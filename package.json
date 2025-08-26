@@ -4,7 +4,8 @@
   "description": "",
   "scripts": {
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepare": "husky"
   },
   "keywords": [],
   "author": "",
@@ -15,6 +16,9 @@
     "tdesign-miniprogram": "^1.10.0"
   },
   "devDependencies": {
+    "@commitlint/cli": "^19.8.1",
+    "@commitlint/config-conventional": "^19.8.1",
+    "husky": "^9.1.7",
     "miniprogram-api-typings": "^4.0.1",
     "prettier": "^3.6.2"
   }

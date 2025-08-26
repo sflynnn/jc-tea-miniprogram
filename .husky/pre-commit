@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# 仅进行格式检查（若脚本存在）
+npm run -s format:check >/dev/null 2>&1 && npm run -s format:check || true
+
+exit 0
