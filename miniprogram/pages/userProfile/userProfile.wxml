@@ -3,40 +3,51 @@
   <view class="safe-top" />
 
   <view class="card">
-    <t-avatar 
-      class="avatar" 
-      image="{{(user && user.avatarUrl) || defaultAvatar}}" 
-      size="large">
+    <t-avatar class="avatar" image="{{(user && user.avatarUrl) || defaultAvatar}}" size="large">
     </t-avatar>
     <text class="nickname">{{ (user && user.nickname) || '未登录' }}</text>
     <text class="subtitle">用于测试 Store 的简单页面</text>
 
     <view wx:if="{{isLoggedIn}}" class="detail-list">
-      <view class="row"><text class="label">用户ID</text><text class="value">{{user.userId}}</text></view>
-      <view class="row"><text class="label">昵称</text><text class="value">{{user.nickname}}</text></view>
-      <view class="row"><text class="label">会员等级</text><text class="value">{{user.currentLevel}}</text></view>
-      <view class="row"><text class="label">积分</text><text class="value">{{user.currentPoints}}</text></view>
-      <view class="row"><text class="label">折扣</text><text class="value">{{user.discountRate}}</text></view>
-      <view class="row"><text class="label">状态</text><text class="value">{{user.status}}</text></view>
-      <view class="row"><text class="label">AccessToken</text><text class="value small">{{accessToken || '-'}}</text></view>
-      <view class="row"><text class="label">RefreshToken</text><text class="value small">{{refreshToken || '-'}}</text></view>
+      <view class="row"
+        ><text class="label">用户ID</text><text class="value">{{user.userId}}</text></view
+      >
+      <view class="row"
+        ><text class="label">昵称</text><text class="value">{{user.nickname}}</text></view
+      >
+      <view class="row"
+        ><text class="label">会员等级</text><text class="value">{{user.currentLevel}}</text></view
+      >
+      <view class="row"
+        ><text class="label">积分</text><text class="value">{{user.currentPoints}}</text></view
+      >
+      <view class="row"
+        ><text class="label">折扣</text><text class="value">{{user.discountRate}}</text></view
+      >
+      <view class="row"
+        ><text class="label">状态</text><text class="value">{{user.status}}</text></view
+      >
+      <view class="row"
+        ><text class="label">AccessToken</text
+        ><text class="value small">{{accessToken || '-'}}</text></view
+      >
+      <view class="row"
+        ><text class="label">RefreshToken</text
+        ><text class="value small">{{refreshToken || '-'}}</text></view
+      >
     </view>
   </view>
 
-  <button 
+  <button
     wx:if="{{!isLoggedIn}}"
     class="phone-auth-btn"
-    open-type="getPhoneNumber" 
-    bindgetphonenumber="onGetPhoneNumber">
+    open-type="getPhoneNumber"
+    bindgetphonenumber="onGetPhoneNumber"
+  >
     获取手机号登录
   </button>
 
-  <button 
-    wx:if="{{isLoggedIn}}"
-    class="phone-auth-btn"
-    bindtap="onLogout">
-    退出登录
-  </button>
+  <button wx:if="{{isLoggedIn}}" class="phone-auth-btn" bindtap="onLogout">退出登录</button>
 
   <view class="safe-bottom" />
 </view>

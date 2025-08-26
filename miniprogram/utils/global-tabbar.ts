@@ -20,11 +20,7 @@ export function registerTabBar(instance: any) {
  * 更新TabBar状态（备用方案）
  */
 export function updateTabBarGlobal(pagePath: string) {
-  const tabBarPages = [
-    "/pages/index/index",
-    "/pages/test/test",
-    "/pages/userProfile/userProfile",
-  ];
+  const tabBarPages = ["/pages/index/index", "/pages/test/test", "/pages/userProfile/userProfile"];
 
   const index = tabBarPages.findIndex((page) => page === pagePath);
 

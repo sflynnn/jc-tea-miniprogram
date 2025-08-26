@@ -2,12 +2,7 @@
  * 网络请求封装服务
  */
 
-import {
-  getCurrentApiConfig,
-  API_PREFIX,
-  RESPONSE_CODE,
-  TOKEN_CONFIG,
-} from "../config/api.js";
+import { getCurrentApiConfig, API_PREFIX, RESPONSE_CODE, TOKEN_CONFIG } from "../config/api.js";
 import type {
   ApiResponse,
   RequestConfig,
@@ -88,8 +83,7 @@ class RequestService {
           // 开发环境域名校验错误
           wx.showModal({
             title: "开发环境配置提示",
-            content:
-              "请在微信开发者工具中勾选'不校验合法域名'选项，或检查API地址配置",
+            content: "请在微信开发者工具中勾选'不校验合法域名'选项，或检查API地址配置",
             showCancel: false,
           });
         } else if (error.errMsg.includes("fail")) {
@@ -242,8 +236,7 @@ class RequestService {
           }
         },
         fail: (error) => {
-          const handledError =
-            this.interceptors.responseError?.(error) || error;
+          const handledError = this.interceptors.responseError?.(error) || error;
           reject(handledError);
         },
         complete: () => {
@@ -259,13 +252,10 @@ class RequestService {
   /**
    * 统一请求方法
    */
-  public async request<T = any>(
-    config: RequestConfig
-  ): Promise<ApiResponse<T>> {
+  public async request<T = any>(config: RequestConfig): Promise<ApiResponse<T>> {
     try {
       // 请求前拦截
-      const processedConfig = await (this.interceptors.request?.(config) ||
-        config);
+      const processedConfig = await (this.interceptors.request?.(config) || config);
 
       // 检查缓存
       if (processedConfig.useCache && processedConfig.method === "GET") {
@@ -278,10 +268,7 @@ class RequestService {
 
       // 处理重复请求
       const requestKey = this.generateRequestKey(processedConfig);
-      const response = await this.handleDuplicateRequest<T>(
-        requestKey,
-        processedConfig
-      );
+      const response = await this.handleDuplicateRequest<T>(requestKey, processedConfig);
 
       // 设置缓存
       if (processedConfig.useCache && processedConfig.method === "GET") {
@@ -352,10 +339,7 @@ class RequestService {
   /**
    * DELETE请求
    */
-  public delete<T = any>(
-    url: string,
-    options?: Partial<RequestConfig>
-  ): Promise<ApiResponse<T>> {
+  public delete<T = any>(url: string, options?: Partial<RequestConfig>): Promise<ApiResponse<T>> {
     return this.request<T>({
       url,
       method: "DELETE",
@@ -369,9 +353,7 @@ class RequestService {
   private buildQuery(params: Record<string, any>): string {
     const query = Object.keys(params)
       .filter((key) => params[key] !== undefined && params[key] !== null)
-      .map(
-        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
-      )
+      .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
       .join("&");
     return query;
   }

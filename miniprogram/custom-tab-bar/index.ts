@@ -40,9 +40,7 @@ Component({
       if (!pages.length) return;
       const current = pages[pages.length - 1];
       const currentPath = `/${current.route}`;
-      const index = (this.data.list || []).findIndex(
-        (it: any) => it.pagePath === currentPath
-      );
+      const index = (this.data.list || []).findIndex((it: any) => it.pagePath === currentPath);
       if (index !== -1 && index !== this.data.selected) {
         this.setData({ selected: index });
       }

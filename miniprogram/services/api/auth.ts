@@ -36,17 +36,11 @@ export class AuthApi {
   /**
    * 微信小程序登录
    */
-  static async wechatLogin(
-    params: WechatLoginParams
-  ): Promise<ApiResponse<LoginResponse>> {
-    return request.post<LoginResponse>(
-      "/api/miniprogram/app/auth/login/",
-      params,
-      {
-        showLoading: true,
-        showError: true,
-      }
-    );
+  static async wechatLogin(params: WechatLoginParams): Promise<ApiResponse<LoginResponse>> {
+    return request.post<LoginResponse>("/api/miniprogram/app/auth/login/", params, {
+      showLoading: true,
+      showError: true,
+    });
   }
 }
 

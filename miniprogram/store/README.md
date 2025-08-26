@@ -25,10 +25,7 @@ export const userStore = observable({
   user: null as null | { id: string; name: string; avatar?: string },
   isLoggedIn: false,
 
-  setUser: action(function (
-    this: any,
-    payload: { id: string; name: string; avatar?: string }
-  ) {
+  setUser: action(function (this: any, payload: { id: string; name: string; avatar?: string }) {
     this.user = payload;
     this.isLoggedIn = true;
   }),

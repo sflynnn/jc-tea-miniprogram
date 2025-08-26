@@ -80,9 +80,7 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: calc(
-    env(safe-area-inset-bottom) + 200rpx
-  ); /* 提高避让高度，确保不被 tabbar 遮挡 */
+  bottom: calc(env(safe-area-inset-bottom) + 200rpx); /* 提高避让高度，确保不被 tabbar 遮挡 */
   width: 92%;
   height: 96rpx;
   background: #0052d9;

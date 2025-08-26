@@ -15,9 +15,7 @@ export function updateTabBarSelected(pageCtx: any, pagePath: string) {
   setTimeout(() => {
     try {
       const tabbar =
-        pageCtx && typeof pageCtx.getTabBar === "function"
-          ? pageCtx.getTabBar()
-          : null;
+        pageCtx && typeof pageCtx.getTabBar === "function" ? pageCtx.getTabBar() : null;
       console.log("TabBar instance:", tabbar);
 
       if (tabbar && tabbar.setData) {
@@ -32,9 +30,7 @@ export function updateTabBarSelected(pageCtx: any, pagePath: string) {
         });
 
         if (index !== -1) {
-          console.log(
-            `Setting TabBar selected from ${tabbar.data.selected} to ${index}`
-          );
+          console.log(`Setting TabBar selected from ${tabbar.data.selected} to ${index}`);
           tabbar.setData({
             selected: index,
           });
@@ -61,11 +57,7 @@ export function updateTabBarSelected(pageCtx: any, pagePath: string) {
  * @returns TabBar索引，如果不是TabBar页面返回-1
  */
 export function getTabBarIndex(pagePath: string): number {
-  const tabBarPages = [
-    "/pages/index/index",
-    "/pages/test/test",
-    "/pages/userProfile/userProfile",
-  ];
+  const tabBarPages = ["/pages/index/index", "/pages/test/test", "/pages/userProfile/userProfile"];
 
   return tabBarPages.findIndex((page) => page === pagePath);
 }
