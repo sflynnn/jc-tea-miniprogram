@@ -1,0 +1,48 @@
+/**
+ * API配置文件
+ */
+
+// 环境配置
+export const ENV = {
+  DEVELOPMENT: "development",
+  PRODUCTION: "production",
+} as const;
+
+// 当前环境（后续可以通过构建工具动态设置）
+export const CURRENT_ENV = ENV.DEVELOPMENT;
+
+// API基础配置
+export const API_CONFIG = {
+  [ENV.DEVELOPMENT]: {
+    BASE_URL: "http://localhost:8000",
+    TIMEOUT: 10000, // 10秒超时
+  },
+  [ENV.PRODUCTION]: {
+    BASE_URL: "https://your-production-api.com", // 生产环境域名
+    TIMEOUT: 15000, // 15秒超时
+  },
+};
+
+// 获取当前环境的API配置
+export const getCurrentApiConfig = () => API_CONFIG[CURRENT_ENV];
+
+// API路径前缀
+export const API_PREFIX = "";
+
+// 响应码定义
+export const RESPONSE_CODE = {
+  SUCCESS: "0000",
+  UNAUTHORIZED: "0401",
+  FORBIDDEN: "0403",
+  NOT_FOUND: "0404",
+  SERVER_ERROR: "0500",
+  NETWORK_ERROR: "0600", // 自定义网络错误码
+} as const;
+
+// Token相关配置
+export const TOKEN_CONFIG = {
+  HEADER_KEY: "Authorization",
+  TOKEN_PREFIX: "Bearer ",
+  STORAGE_KEY: "accessToken",
+  REFRESH_STORAGE_KEY: "refreshToken",
+} as const;

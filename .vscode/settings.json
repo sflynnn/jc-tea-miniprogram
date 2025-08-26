@@ -1,0 +1,7 @@
+{
+  "i18n-ally.localesPaths": [
+    "miniprogram/miniprogram_npm/tdesign-miniprogram/date-time-picker/locale",
+    "miniprogram/miniprogram_npm/tdesign-miniprogram/miniprogram_npm/dayjs/locale"
+  ],
+  "cSpell.words": ["bindtap"]
+}

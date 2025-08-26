@@ -1,0 +1,63 @@
+/**
+ * API相关类型定义
+ */
+
+// 基础响应结构
+export interface ApiResponse<T = any> {
+  code: string;
+  message: string;
+  data: T;
+  success: boolean;
+}
+
+// 分页数据结构
+export interface PaginationData<T = any> {
+  list: T[];
+  total: number;
+  page: number;
+  pageSize: number;
+  hasNextPage: boolean;
+}
+
+// 请求配置接口
+export interface RequestConfig {
+  url: string;
+  method?: "GET" | "POST" | "PUT" | "DELETE";
+  data?: any;
+  header?: Record<string, string>;
+  timeout?: number;
+  showLoading?: boolean;
+  showError?: boolean;
+  useCache?: boolean;
+  cacheTime?: number;
+}
+
+// 请求拦截器接口
+export interface RequestInterceptor {
+  request?: (config: RequestConfig) => RequestConfig | Promise<RequestConfig>;
+  requestError?: (error: any) => any;
+  response?: (response: any) => any | Promise<any>;
+  responseError?: (error: any) => any | Promise<any>;
+}
+
+// 缓存项接口
+export interface CacheItem<T = any> {
+  data: T;
+  timestamp: number;
+  expire: number;
+}
+
+// 请求队列项接口
+export interface RequestQueueItem {
+  config: RequestConfig;
+  resolve: (value: any) => void;
+  reject: (reason?: any) => void;
+  timestamp: number;
+}
+
+// 基础业务类型（待根据实际API文档补充）
+// 示例：
+// export interface User {
+//   id: number;
+//   username: string;
+// }

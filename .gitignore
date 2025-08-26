@@ -1,0 +1,54 @@
+# 依赖包
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 小程序构建产物
+miniprogram_npm/
+miniprogram/miniprogram_npm/
+
+# 开发工具配置
+.idea/
+.vscode/settings.json
+.vscode/launch.json
+.vscode/tasks.json
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp
+
+# 环境变量文件
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 备份文件
+*_backup/
+backup/
+__backup_*/
+
+# 微信开发者工具临时文件
+.wechatide/
+
+# 编译输出
+dist/
+build/
+
+# 测试覆盖率
+coverage/
+
+# 其他
+*.swp
+*.swo
+*~

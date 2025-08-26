@@ -1,0 +1,267 @@
+/* pages/userProfile/userProfile.wxss */
+
+.user-profile {
+  background: #f5f5f5;
+  min-height: 100vh;
+  padding: 24rpx 0 120rpx 0; /* 为TabBar留出空间，增加顶部间距 */
+}
+
+/* 会员卡轮播区域 */
+.membership-section {
+  background: #ffffff;
+  padding: 32rpx 0;
+  margin: 0 24rpx 24rpx 24rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.membership-swiper {
+  height: 320rpx;
+}
+
+.membership-card {
+  margin: 0 32rpx;
+  height: 280rpx;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+
+.membership-card:active {
+  transform: scale(0.98);
+}
+
+.membership-card.bronze {
+  background: linear-gradient(135deg, #cd7f32 0%, #daa520 100%);
+}
+
+.membership-card.silver {
+  background: linear-gradient(135deg, #c0c0c0 0%, #e5e4e2 100%);
+}
+
+.membership-card.gold {
+  background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.card-title {
+  color: #ffffff;
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+.card-level {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+.card-content {
+  flex: 1;
+}
+
+.card-desc {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 28rpx;
+  margin-bottom: 16rpx;
+  display: block;
+}
+
+.card-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.benefit-item {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+/* 用户信息区域 */
+.user-info-section {
+  background: #ffffff;
+  padding: 32rpx;
+  margin: 0 24rpx 24rpx 24rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.user-avatar-section {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.avatar-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.user-avatar {
+  flex-shrink: 0;
+}
+
+.user-details {
+  flex: 1;
+}
+
+.user-nickname {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: 16rpx;
+  display: block;
+}
+
+.experience-section {
+  position: relative;
+}
+
+.exp-progress {
+  margin-bottom: 8rpx;
+}
+
+.exp-text {
+  font-size: 24rpx;
+  color: #999999;
+  font-weight: 400;
+}
+
+.login-tip {
+  margin-top: 8rpx;
+}
+
+.tip-text {
+  font-size: 24rpx;
+  color: #0052d9;
+  font-weight: 400;
+}
+
+/* 手机号授权按钮 */
+.phone-auth-btn {
+  position: fixed;
+  bottom: 160rpx; /* 增加底部边距，避免被TabBar遮挡 */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  height: 88rpx;
+  background: #0052d9;
+  color: #ffffff;
+  border: none;
+  border-radius: 44rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+  box-shadow: 0 4rpx 12rpx rgba(0, 82, 217, 0.3);
+  z-index: 1000;
+}
+
+/* 用户数据统计 */
+.user-stats-section {
+  background: #ffffff;
+  padding: 32rpx;
+  margin: 0 24rpx 24rpx 24rpx;
+  border-radius: 16rpx;
+  display: flex;
+  justify-content: space-around;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.stat-item {
+  text-align: center;
+  flex: 1;
+}
+
+.stat-value {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 600;
+  color: #0052d9;
+  margin-bottom: 8rpx;
+}
+
+.stat-label {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* TDesign Cell 样式覆盖 */
+.t-cell-group {
+  margin: 0 24rpx 24rpx 24rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.t-cell {
+  padding: 32rpx !important;
+  border-bottom: 1rpx solid #f0f0f0 !important;
+}
+
+.t-cell:last-child {
+  border-bottom: none !important;
+}
+
+.t-cell__title {
+  font-size: 32rpx !important;
+  color: #000000 !important;
+  font-weight: 500 !important;
+}
+
+.t-cell__description {
+  font-size: 24rpx !important;
+  color: #999999 !important;
+  margin-top: 4rpx !important;
+}
+
+.t-cell__left-icon {
+  margin-right: 24rpx !important;
+  font-size: 40rpx !important;
+  color: #0052d9 !important;
+}
+
+.t-cell__right-icon {
+  color: #c4c6cc !important;
+  font-size: 32rpx !important;
+}
+
+/* 响应式适配 */
+@media (max-width: 750rpx) {
+  .user-profile {
+    padding: 16rpx 0 120rpx 0;
+  }
+
+  .membership-section,
+  .user-info-section,
+  .user-stats-section,
+  .t-cell-group {
+    margin: 0 16rpx 16rpx 16rpx;
+  }
+
+  .membership-card {
+    margin: 0 24rpx;
+    padding: 24rpx;
+  }
+
+  .user-info-section,
+  .user-stats-section {
+    padding: 24rpx;
+  }
+
+  .t-cell {
+    padding: 24rpx !important;
+  }
+}
