@@ -7,14 +7,14 @@ import {
   API_PREFIX,
   RESPONSE_CODE,
   TOKEN_CONFIG,
-} from "../config/api";
+} from "../config/api.js";
 import type {
   ApiResponse,
   RequestConfig,
   RequestInterceptor,
   CacheItem,
   RequestQueueItem,
-} from "../types/api";
+} from "../types/api.js";
 
 class RequestService {
   private baseURL: string;

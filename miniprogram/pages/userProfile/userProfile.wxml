@@ -1,95 +1,42 @@
 <!--pages/userProfile/userProfile.wxml-->
 <view class="user-profile">
-  <!-- 会员卡轮播区域 -->
-  <view class="membership-section">
-    <swiper class="membership-swiper" indicator-dots="{{false}}" autoplay="{{false}}" circular="{{true}}">
-      <swiper-item wx:for="{{membershipCards}}" wx:key="id" bindtap="onCardTap" data-card="{{item}}">
-        <view class="membership-card {{item.type}}">
-          <view class="card-header">
-            <text class="card-title">{{item.title}}</text>
-            <t-tag class="card-level" theme="light" variant="light">{{item.level}}</t-tag>
-          </view>
-          <view class="card-content">
-            <text class="card-desc">{{item.description}}</text>
-            <view class="card-benefits">
-              <t-tag wx:for="{{item.benefits}}" wx:key="*this" wx:for-item="benefit" 
-                     class="benefit-item" theme="light" variant="light" size="small">
-                {{benefit}}
-              </t-tag>
-            </view>
-          </view>
-        </view>
-      </swiper-item>
-    </swiper>
-  </view>
+  <view class="safe-top" />
 
-  <!-- 用户信息区域 -->
-  <view class="user-info-section">
-    <view class="user-avatar-section">
-      <view class="avatar-wrapper" bindtap="onAvatarTap">
-        <t-avatar 
-          class="user-avatar" 
-          image="{{userInfo.avatarUrl || defaultAvatar}}" 
-          size="large">
-        </t-avatar>
-      </view>
-      <view class="user-details">
-        <text class="user-nickname">{{userInfo.nickname || '点击头像登录'}}</text>
-        <view class="experience-section" wx:if="{{isLoggedIn}}">
-          <t-progress 
-            percentage="{{userInfo.expProgress || 0}}" 
-            stroke-width="8"
-            color="#0052d9"
-            track-color="#e7e7e7"
-            class="exp-progress">
-          </t-progress>
-          <text class="exp-text">经验值 {{userInfo.experience || 0}}/{{userInfo.nextLevelExp || 1000}}</text>
-        </view>
-        <view class="login-tip" wx:else>
-          <text class="tip-text">点击头像获取手机号登录</text>
-        </view>
-      </view>
+  <view class="card">
+    <t-avatar 
+      class="avatar" 
+      image="{{(user && user.avatarUrl) || defaultAvatar}}" 
+      size="large">
+    </t-avatar>
+    <text class="nickname">{{ (user && user.nickname) || '未登录' }}</text>
+    <text class="subtitle">用于测试 Store 的简单页面</text>
+
+    <view wx:if="{{isLoggedIn}}" class="detail-list">
+      <view class="row"><text class="label">用户ID</text><text class="value">{{user.userId}}</text></view>
+      <view class="row"><text class="label">昵称</text><text class="value">{{user.nickname}}</text></view>
+      <view class="row"><text class="label">会员等级</text><text class="value">{{user.currentLevel}}</text></view>
+      <view class="row"><text class="label">积分</text><text class="value">{{user.currentPoints}}</text></view>
+      <view class="row"><text class="label">折扣</text><text class="value">{{user.discountRate}}</text></view>
+      <view class="row"><text class="label">状态</text><text class="value">{{user.status}}</text></view>
+      <view class="row"><text class="label">AccessToken</text><text class="value small">{{accessToken || '-'}}</text></view>
+      <view class="row"><text class="label">RefreshToken</text><text class="value small">{{refreshToken || '-'}}</text></view>
     </view>
   </view>
 
-  <!-- 手机号授权按钮 -->
   <button 
     wx:if="{{!isLoggedIn}}"
-    id="phoneAuthBtn"
     class="phone-auth-btn"
     open-type="getPhoneNumber" 
     bindgetphonenumber="onGetPhoneNumber">
     获取手机号登录
   </button>
 
-  <!-- 用户数据统计 -->
-  <view class="user-stats-section" wx:if="{{isLoggedIn}}">
-    <view class="stat-item">
-      <text class="stat-value">¥{{userInfo.balance || 0}}</text>
-      <text class="stat-label">余额</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-value">{{userInfo.coupons || 0}}</text>
-      <text class="stat-label">优惠券</text>
-    </view>
-    <view class="stat-item">
-      <text class="stat-value">{{userInfo.currentPoints || 0}}</text>
-      <text class="stat-label">积分</text>
-    </view>
-  </view>
+  <button 
+    wx:if="{{isLoggedIn}}"
+    class="phone-auth-btn"
+    bindtap="onLogout">
+    退出登录
+  </button>
 
-  <!-- 功能列表 -->
-  <t-cell-group>
-    <t-cell 
-      wx:for="{{functionList}}" 
-      wx:key="id" 
-      title="{{item.title}}" 
-      description="{{item.description}}"
-      hover
-      bindtap="onFunctionTap" 
-      data-function="{{item}}"
-      left-icon="{{item.icon}}"
-      arrow>
-    </t-cell>
-  </t-cell-group>
+  <view class="safe-bottom" />
 </view>

@@ -2,20 +2,29 @@
  * 认证相关API接口
  */
 
-import request from "../request";
-import type { ApiResponse } from "../../types/api";
+import request from "../request.js";
+import type { ApiResponse } from "../../types/api.js";
 
-// 登录响应数据类型
+// 登录响应数据类型（严格对齐最新提供的结构）
 export interface LoginResponse {
+  user: {
+    userId: number;
+    nickname: string;
+    currentLevel: string;
+    levelOrder: number;
+    currentPoints: number;
+    totalPoints: number;
+    usedPoints: number;
+    totalCheckinDays: number;
+    continuousCheckinDays: number;
+    lastCheckinDate: string | null;
+    discountRate: number;
+    isNewUser: number;
+    lastLoginTime: string;
+    status: string;
+  };
   accessToken: string;
   refreshToken: string;
-  user: {
-    id: number;
-    nickname: string;
-    avatarUrl: string;
-    phone: string | null;
-    currentPoints: number;
-  };
 }
 
 // 微信登录参数

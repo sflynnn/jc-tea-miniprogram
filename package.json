@@ -7,9 +7,11 @@
   "author": "",
   "license": "",
   "dependencies": {
+    "mobx-miniprogram": "^6.12.3",
+    "mobx-miniprogram-bindings": "^5.1.1",
     "tdesign-miniprogram": "^1.10.0"
   },
   "devDependencies": {
-    "miniprogram-api-typings": "^2.8.3-1"
+    "miniprogram-api-typings": "^4.0.1"
   }
 }
