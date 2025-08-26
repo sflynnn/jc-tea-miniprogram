@@ -1,0 +1,77 @@
+/* custom-tab-bar/index.wxss */
+
+.tab-bar-container {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  /* 底部安全区：基础 12px + 安全区 */
+  padding: 0 16rpx calc(env(safe-area-inset-bottom) + 24rpx);
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.06);
+  border-radius: 24rpx;
+  margin: 8rpx 24rpx;
+  padding: 12rpx 8rpx;
+  position: relative;
+}
+
+/* 移除矩形指示器样式 */
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16rpx 8rpx;
+  position: relative;
+}
+
+.tab-item:active {
+  transform: scale(0.95);
+}
+
+.tab-icon {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-placeholder {
+  width: 32rpx;
+  height: 32rpx;
+  background: #e9ecef;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  color: #6c757d;
+}
+
+.tab-item.active .icon-placeholder {
+  background: #007aff;
+  color: #ffffff;
+}
+
+.tab-text {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #6c757d;
+}
+
+.tab-item.active .tab-text {
+  color: #007aff;
+  font-weight: 600;
+}
+
+/* 移除小圆点指示器 */
