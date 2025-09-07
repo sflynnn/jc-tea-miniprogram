@@ -3,7 +3,10 @@
   "miniprogramRoot": "miniprogram/",
   "compileType": "miniprogram",
   "setting": {
-    "useCompilerPlugins": ["typescript", "sass"],
+    "useCompilerPlugins": [
+      "typescript",
+      "sass"
+    ],
     "babelSetting": {
       "ignore": [],
       "disablePlugins": [],
@@ -50,5 +53,5 @@
     "ignore": [],
     "include": []
   },
-  "appid": "wx039c1700fb366e40"
+  "appid": "wxac569d3dcf3dacee"
 }
