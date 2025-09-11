@@ -7,10 +7,6 @@
       "typescript",
       "sass"
     ],
-    "useCompilerPlugins": [
-      "typescript",
-      "sass"
-    ],
     "babelSetting": {
       "ignore": [],
       "disablePlugins": [],
