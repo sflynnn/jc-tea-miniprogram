@@ -20,11 +20,6 @@ Page({
     progressPercent: 0, // 经验条百分比（0-100）
     editingNickname: false, // 是否正在编辑昵称
     tempNickname: '', // 临时昵称（编辑时使用）
-    showProfileCompleteModal: false, // 显示完善资料弹窗
-    profileFormData: { // 完善资料表单数据
-      avatarUrl: '',
-      nickname: '',
-    },
   },
 
   onLoad() {
@@ -197,15 +192,6 @@ Page({
       // 登录成功后重新调整页面布局
       this.checkLoginStatusAndAdjustLayout();
       
-      // 检查是否需要完善资料（新用户或资料不完整）
-      const user = that.user;
-      const isNewUser = d.isNewUser; // 从登录响应中获取
-      if (isNewUser || !user?.avatarUrl || !user?.nickname || user?.nickname === '敬昌茶友') {
-        console.log('新用户或资料不完整，显示完善资料弹窗');
-        setTimeout(() => {
-          this.showProfileCompleteModal();
-        }, 1000); // 延迟显示，让用户先看到登录成功的提示
-      }
       
       // 更新折扣文本（进度条更新在getUserProfileAfterLogin中处理，避免重复调用）
       this.updateMemberDiscountText();
@@ -841,105 +827,6 @@ Page({
     }
   },
 
-  // 显示完善资料弹窗
-  showProfileCompleteModal() {
-    const that = this as any;
-    this.setData({ 
-      showProfileCompleteModal: true,
-      profileFormData: {
-        avatarUrl: that.user?.avatarUrl || this.data.defaultAvatar,
-        nickname: that.user?.nickname === '敬昌茶友' ? '' : (that.user?.nickname || ''),
-      }
-    });
-  },
-
-  // 隐藏完善资料弹窗
-  hideProfileCompleteModal() {
-    this.setData({ showProfileCompleteModal: false });
-  },
-
-  // 完善资料弹窗 - 选择头像
-  onProfileAvatarChoose(e: any) {
-    console.log('完善资料 - 选择头像:', e.detail);
-    const { avatarUrl } = e.detail;
-    if (avatarUrl) {
-      this.setData({
-        'profileFormData.avatarUrl': avatarUrl
-      });
-    }
-  },
-
-  // 完善资料弹窗 - 昵称输入
-  onProfileNicknameInput(e: any) {
-    const nickname = e.detail.value;
-    this.setData({
-      'profileFormData.nickname': nickname
-    });
-  },
-
-  // 完善资料弹窗 - 跳过
-  onSkipProfileComplete() {
-    this.hideProfileCompleteModal();
-    // 开始经验值条更新
-    setTimeout(() => {
-      this.updateProgressPercent();
-    }, 300);
-  },
-
-  // 完善资料弹窗 - 完成
-  async onCompleteProfile() {
-    const { avatarUrl, nickname } = this.data.profileFormData;
-    
-    if (!nickname.trim()) {
-      (this as any).showToast("请输入昵称", "error");
-      return;
-    }
-
-    if (nickname.trim().length > 50) {
-      (this as any).showToast("昵称长度不能超过50个字符", "error");
-      return;
-    }
-
-    try {
-      (this as any).showLoading("完善资料中...");
-
-      // 如果头像不是默认头像，需要上传
-      if (avatarUrl !== this.data.defaultAvatar) {
-        const uploadRes = await this.uploadAvatarToServer(avatarUrl);
-        if (!uploadRes.success) {
-          throw new Error(uploadRes.message || '头像上传失败');
-        }
-      }
-
-      // 更新昵称
-      const updateRes = await AuthApi.updateProfile({
-        nickname: nickname.trim()
-      });
-
-      if (updateRes.success) {
-        // 刷新用户数据
-        await this.refreshUserData();
-        
-        (this as any).hideLoading();
-        (this as any).showToast("资料完善成功", "success");
-        
-        // 隐藏弹窗
-        this.hideProfileCompleteModal();
-        
-        // 开始经验值条更新
-        setTimeout(() => {
-          this.updateProgressPercent();
-        }, 500);
-      } else {
-        throw new Error(updateRes.message || '资料更新失败');
-      }
-
-    } catch (error: any) {
-      (this as any).hideLoading();
-      console.error('完善资料失败:', error);
-      (this as any).showToast("完善资料失败", "error");
-    }
-  },
 
   // 防止弹窗背景滚动
   preventMove() {

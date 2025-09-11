@@ -269,48 +269,4 @@
     bind:close="hideLoginGuide" 
     bind:login="handleLogin" />
 
-  <!-- 完善资料弹窗 -->
-  <view class="profile-complete-overlay {{showProfileCompleteModal ? 'show' : 'hide'}}" catchtouchmove="preventMove">
-    <view class="profile-complete-modal" catchtap="onModalTap">
-      <!-- 弹窗头部 -->
-      <view class="profile-complete-header">
-        <text class="profile-complete-title">完善个人资料</text>
-        <text class="profile-complete-subtitle">让我们更好地为您服务</text>
-      </view>
-
-      <!-- 头像选择 -->
-      <view class="profile-avatar-section">
-        <text class="profile-section-title">选择头像</text>
-        <button class="profile-avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onProfileAvatarChoose">
-          <image 
-            class="profile-avatar-image" 
-            src="{{profileFormData.avatarUrl}}" 
-            mode="aspectFill" 
-          />
-          <view class="profile-avatar-icon">
-            <t-icon name="camera" size="12" color="#FFFFFF" />
-          </view>
-        </button>
-      </view>
-
-      <!-- 昵称输入 -->
-      <view class="profile-nickname-section">
-        <text class="profile-section-title">输入昵称</text>
-        <input 
-          class="profile-nickname-input" 
-          type="nickname" 
-          value="{{profileFormData.nickname}}"
-          placeholder="请输入您的昵称"
-          bindinput="onProfileNicknameInput"
-          maxlength="50"
-        />
-      </view>
-
-      <!-- 操作按钮 -->
-      <view class="profile-complete-actions">
-        <button class="profile-btn skip-btn" bindtap="onSkipProfileComplete">跳过</button>
-        <button class="profile-btn complete-btn" bindtap="onCompleteProfile">完成</button>
-      </view>
-    </view>
-  </view>
 </view>
