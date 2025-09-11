@@ -1,0 +1,261 @@
+/* 会员卡组件样式 */
+
+.member-card-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 会员等级标题 */
+.member-level-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 40rpx;
+}
+
+.level-text {
+  color: #FFFFFF;
+  font-size: 36rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.current-badge {
+  border: 1rpx solid #F6E1AB;
+  border-radius: 8rpx;
+  padding: 2rpx 12rpx;
+}
+
+.current-text {
+  color: #F6E1AB;
+  font-size: 24rpx;
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+/* 会员卡片swiper */
+.member-cards-swiper {
+  width: calc(100% + 50rpx); /* 扩展宽度突破容器限制 */
+  height: 250rpx;
+  margin-bottom: 40rpx;
+  margin-right: -50rpx; /* 抵消外部容器的右侧padding，让卡片顶到屏幕边缘 */
+}
+
+/* 隐藏swiper指示器 */
+.member-cards-swiper .wx-swiper-dots {
+  display: none !important;
+}
+
+.member-cards-swiper .wx-swiper-dot {
+  display: none !important;
+}
+
+.swiper-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.member-card {
+  width: 600rpx; /* 增加宽度，更接近屏幕边缘 */
+  height: 250rpx;
+  border-radius: 32rpx;
+  overflow: hidden;
+  position: relative;
+  transform-origin: center;
+  transition: transform 0.3s ease;
+}
+
+.member-card.active {
+  background: #FFFFFF;
+  background-image: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjk1IiBoZWlnaHQ9IjEyOCIgdmlld0JveD0iMCAwIDI5NSAxMjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2ZfNzFfMzc3KSI+CjxyZWN0IHdpZHRoPSIyOTUiIGhlaWdodD0iMTI4IiByeD0iMTYiIGZpbGw9IndoaXRlIi8+CjwvZz4KPGRlZnM+CjxmaWx0ZXIgaWQ9ImZpbHRlcjBfZl83MV8zNzciIHg9IjAiIHk9IjAiIHdpZHRoPSIyOTUiIGhlaWdodD0iMTI4IiBmaWx0ZXJVbml0cz0idXNlclNwYWNlT25Vc2UiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CjxmZUZsb29kIGZsb29kLW9wYWNpdHk9IjAiIHJlc3VsdD0iQmFja2dyb3VuZEltYWdlRml4Ii8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9InNoYXBlIi8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEwIiByZXN1bHQ9ImVmZmVjdDFfZm9yZWdyb3VuZEJsdXJfNzFfMzc3Ii8+CjwvZmlsdGVyPgo8L2RlZnM+Cjwvc3ZnPgo=');
+  opacity: 1;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.15);
+}
+
+.member-card.preview {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  opacity: 0.8;
+}
+
+.member-card.preview.platinum {
+  background: linear-gradient(135deg, #C0C0C0 0%, #808080 100%);
+}
+
+.card-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 24rpx 28rpx;
+  box-sizing: border-box;
+}
+
+/* 展开/收起指示器 */
+.expand-indicator {
+  position: absolute;
+  top: 50%;
+  right: 20rpx;
+  transform: translateY(-50%);
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.card-logo {
+  position: absolute;
+  top: 24rpx;
+  left: 28rpx;
+  color: #000000;
+  font-size: 26rpx;
+  font-weight: 500;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.member-card.preview .card-logo {
+  color: #FFFFFF;
+}
+
+.card-info {
+  position: absolute;
+  bottom: 24rpx;
+  left: 28rpx;
+  right: 28rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.card-level {
+  color: #000000;
+  font-size: 22rpx;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.card-number {
+  color: #000000;
+  font-size: 22rpx;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.member-card.preview .card-level,
+.member-card.preview .card-number {
+  color: #FFFFFF;
+}
+
+.member-card.preview.platinum .card-logo {
+  color: #FFFFFF;
+}
+
+.member-card.preview.platinum .card-level,
+.member-card.preview.platinum .card-number {
+  color: #FFFFFF;
+}
+
+/* 会员权益说明 */
+.member-benefits {
+  width: calc(100% - 35rpx); /* 减去左侧padding的宽度 */
+  padding-left: 35rpx; /* 与会员卡片左侧对齐 */
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* 会员权益显示状态 */
+.member-benefits.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.member-benefits.hidden {
+  opacity: 0;
+  transform: translateY(-20rpx);
+}
+
+.benefits-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.benefits-title {
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.view-all-benefits {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.view-all-text {
+  color: #F6E1AB;
+  font-size: 24rpx;
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+.arrow-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.benefits-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.benefit-item {
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 300;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+/* 未登录时的权益预览 */
+.member-benefits-preview {
+  width: calc(100% - 35rpx);
+  padding-left: 35rpx;
+  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.member-benefits-preview.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.member-benefits-preview.hidden {
+  opacity: 0;
+  transform: translateY(-20rpx);
+}
+
+.login-prompt-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 8rpx 16rpx;
+  border: 1rpx solid #F6E1AB;
+  border-radius: 20rpx;
+  background: rgba(246, 225, 171, 0.1);
+}
+
+.prompt-text {
+  color: #F6E1AB;
+  font-size: 24rpx;
+  font-weight: 300;
+  line-height: 1.4;
+}

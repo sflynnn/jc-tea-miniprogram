@@ -1,0 +1,57 @@
+<!-- 协议说明列表页面 -->
+<view class="policy-list-container">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="协议说明"
+    background="#ffffff"
+    color="#333333"
+    back="{{true}}"
+    delta="{{0}}"
+    bind:back="onNavigationBack"
+  />
+  
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <t-loading theme="circular" size="40rpx" text="加载中..." />
+  </view>
+
+  <!-- 协议列表 -->
+  <view wx:elif="{{policyList.length > 0}}" class="policy-list">
+    <view 
+      wx:for="{{policyList}}" 
+      wx:key="id" 
+      class="policy-item"
+      data-id="{{item.id}}"
+      data-title="{{item.title}}"
+      data-type="{{item.policyType}}"
+      bindtap="onPolicyTap"
+    >
+      <view class="policy-item-content">
+        <view class="policy-main">
+          <text class="policy-title">{{item.title}}</text>
+          <text class="policy-summary">{{item.summary}}</text>
+        </view>
+        <view class="policy-meta">
+          <view class="policy-version">v{{item.version}}</view>
+          <view class="policy-date">{{item.effectiveDate}}</view>
+        </view>
+      </view>
+      <view class="policy-arrow">
+        <t-icon name="chevron-right" size="16" color="#CCCCCC" />
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:elif="{{!loading && policyList.length === 0 && !errorMessage}}" class="empty-container">
+    <t-icon name="file" size="48" color="#CCCCCC" />
+    <text class="empty-text">暂无协议说明</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:elif="{{errorMessage}}" class="error-container">
+    <t-icon name="info-circle" size="48" color="#999999" />
+    <text class="error-text">{{errorMessage}}</text>
+    <button class="retry-btn" bindtap="onRetry">重新加载</button>
+  </view>
+</view>

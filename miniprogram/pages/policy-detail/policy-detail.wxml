@@ -1,0 +1,46 @@
+<!-- 协议详情页面 -->
+<view class="policy-detail-container">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="{{policyDetail.title || '协议详情'}}"
+    background="#ffffff"
+    color="#333333"
+    back="{{true}}"
+    delta="{{0}}"
+    bind:back="onNavigationBack"
+  />
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <t-loading theme="circular" size="40rpx" text="加载中..." />
+  </view>
+
+  <!-- 协议内容 -->
+  <view wx:elif="{{policyDetail.content}}" class="policy-content">
+    <!-- 协议标题和版本信息 -->
+    <view class="policy-header">
+      <text class="policy-title">{{policyDetail.title}}</text>
+      <view class="policy-meta">
+        <text class="policy-version">版本：{{policyDetail.version}}</text>
+        <text class="policy-date">生效日期：{{policyDetail.effectiveDate}}</text>
+      </view>
+    </view>
+
+    <!-- 协议正文 -->
+    <view class="policy-body">
+      <rich-text nodes="{{policyDetail.content}}"></rich-text>
+    </view>
+
+    <!-- 最后更新时间 -->
+    <view class="policy-footer">
+      <text class="update-time">最后更新：{{policyDetail.lastUpdated}}</text>
+    </view>
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:else class="error-container">
+    <t-icon name="info-circle" size="48" color="#999999" />
+    <text class="error-text">{{errorMessage || '协议内容加载失败'}}</text>
+    <button class="retry-btn" bindtap="loadPolicyDetail">重新加载</button>
+  </view>
+</view>

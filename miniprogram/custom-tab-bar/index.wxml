@@ -10,7 +10,7 @@
       bindtap="switchTab"
     >
       <view class="tab-icon">
-        <view class="icon-placeholder">{{item.iconText}}</view>
+        <t-icon name="{{item.iconName}}" size="44rpx" />
       </view>
       <view class="tab-text">{{item.text}}</view>
     </view>

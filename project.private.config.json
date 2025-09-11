@@ -1,5 +1,5 @@
 {
-  "libVersion": "2.32.3",
+  "libVersion": "3.9.3",
   "projectname": "jc-tea",
   "setting": {
     "urlCheck": false,
@@ -18,5 +18,6 @@
     "bigPackageSizeSupport": false,
     "checkInvalidKey": true,
     "ignoreDevUnusedFiles": true
-  }
+  },
+  "condition": {}
 }

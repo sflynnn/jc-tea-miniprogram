@@ -1,0 +1,89 @@
+<!-- 会员卡组件 -->
+<view class="member-card-container">
+  <!-- 会员等级标题 -->
+  <view class="member-level-header">
+    <text class="level-text">{{(user && user.currentLevel && user.currentLevel.name) || '银卡'}}</text>
+    <view class="current-badge">
+      <text class="current-text">当前</text>
+    </view>
+  </view>
+  
+  <!-- 可滑动的会员卡片 -->
+  <swiper class="member-cards-swiper" 
+          indicator-dots="{{false}}" 
+          autoplay="{{false}}" 
+          circular="{{false}}"
+          display-multiple-items="1"
+          next-margin="30rpx"
+          previous-margin="0rpx"
+          skip-hidden-item-layout="{{true}}"
+          item-margin="24rpx">
+    <!-- 当前会员卡 -->
+    <swiper-item class="swiper-item">
+      <view class="member-card active" bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
+        <view class="card-content">
+          <text class="card-logo">logo</text>
+          <view class="card-info">
+            <text class="card-level">{{(user && user.currentLevel && user.currentLevel.name) || '银卡'}}会员</text>
+            <text class="card-number">{{isLoggedIn ? 'No.1008 0000 699' : '点击登录查看'}}</text>
+          </view>
+        </view>
+      </view>
+    </swiper-item>
+    
+    <!-- 下一级会员卡（预览） -->
+    <swiper-item class="swiper-item">
+      <view class="member-card preview" bindtap="{{isLoggedIn ? '' : 'onLoginPrompt'}}">
+        <view class="card-content">
+          <text class="card-logo">logo</text>
+          <view class="card-info">
+            <text class="card-level">金卡会员</text>
+            <text class="card-number">{{isLoggedIn ? 'No.1008 0000 699' : '升级后解锁'}}</text>
+          </view>
+        </view>
+      </view>
+    </swiper-item>
+    
+    <!-- 白金卡预览 -->
+    <swiper-item class="swiper-item">
+      <view class="member-card preview platinum" bindtap="{{isLoggedIn ? '' : 'onLoginPrompt'}}">
+        <view class="card-content">
+          <text class="card-logo">logo</text>
+          <view class="card-info">
+            <text class="card-level">白金会员</text>
+            <text class="card-number">{{isLoggedIn ? 'No.1008 0000 699' : '升级后解锁'}}</text>
+          </view>
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+  
+  <!-- 会员权益说明（仅在登录且展开状态显示） -->
+  <view class="member-benefits {{isExpanded ? 'visible' : 'hidden'}}" wx:if="{{isLoggedIn && isExpanded}}">
+    <view class="benefits-header">
+      <text class="benefits-title">会员权益：</text>
+      <view class="view-all-benefits">
+        <text class="view-all-text">全部订单</text>
+        <view class="arrow-icon">
+          <t-icon name="chevron-right-s" size="18" color="#FFFFFF" />
+        </view>
+      </view>
+    </view>
+    <view class="benefits-list">
+      <text class="benefit-item">· {{(user && user.currentLevel && user.currentLevel.name) || '银卡'}}会员可享{{memberDiscountText}}折优惠</text>
+      <text class="benefit-item">· 下单多累计20%积分，积分可兑换奖品</text>
+      <text class="benefit-item">· {{(user && user.currentLevel && user.currentLevel.name) || '银卡'}}其他权益文案，其他文案</text>
+    </view>
+  </view>
+  
+  <!-- 未登录时的权益预览 -->
+  <view class="member-benefits-preview {{isExpanded ? 'visible' : 'hidden'}}" wx:if="{{!isLoggedIn && isExpanded}}">
+    <view class="benefits-header">
+      <text class="benefits-title">登录查看会员权益</text>
+      <view class="login-prompt-btn" bindtap="onLoginPrompt">
+        <text class="prompt-text">立即登录</text>
+        <t-icon name="chevron-right-s" size="18" color="#F6E1AB" />
+      </view>
+    </view>
+  </view>
+</view>

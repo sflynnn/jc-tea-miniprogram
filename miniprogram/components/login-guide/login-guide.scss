@@ -1,0 +1,552 @@
+/* 登录引导弹窗组件样式 */
+
+.login-guide-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.login-guide-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.login-guide-overlay.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.login-guide-modal {
+  width: 100%;
+  max-width: 600rpx;
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 48rpx 40rpx 40rpx;
+  position: relative;
+  transform: scale(1);
+  transition: transform 0.3s ease;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.15);
+}
+
+.login-guide-overlay.hide .login-guide-modal {
+  transform: scale(0.9);
+}
+
+/* 关闭按钮 */
+.close-btn {
+  position: absolute;
+  top: 24rpx;
+  right: 24rpx;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.05);
+  transition: background 0.2s ease;
+}
+
+.close-btn:active {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* 标题区域 */
+.modal-header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.header-title {
+  display: block;
+  color: #333333;
+  font-size: 36rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 12rpx;
+}
+
+.header-subtitle {
+  display: block;
+  color: #666666;
+  font-size: 26rpx;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* 权益展示区域 */
+.benefits-section {
+  margin-bottom: 32rpx;
+}
+
+.benefit-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 32rpx;
+  padding: 24rpx;
+  background: #F8F9FA;
+  border-radius: 16rpx;
+  border-left: 6rpx solid #114C86;
+}
+
+.benefit-item:last-child {
+  margin-bottom: 0;
+}
+
+.benefit-icon {
+  width: 40rpx;
+  height: 40rpx;
+  background: rgba(17, 76, 134, 0.1);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.benefit-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.benefit-title {
+  color: #333333;
+  font-size: 28rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.benefit-desc {
+  color: #666666;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* 登录按钮区域 */
+.login-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.login-primary-btn {
+  width: 100%;
+  height: 88rpx;
+  background: linear-gradient(135deg, #114C86 0%, #1a5fa0 100%);
+  border-radius: 44rpx;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  box-shadow: 0 8rpx 24rpx rgba(17, 76, 134, 0.3);
+  transition: all 0.3s ease;
+}
+
+.login-primary-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 16rpx rgba(17, 76, 134, 0.2);
+}
+
+.login-primary-btn .btn-text {
+  color: #FFFFFF;
+  font-size: 32rpx;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+
+/* 登录提示 */
+.login-tip {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.tip-text {
+  color: #999999;
+  font-size: 22rpx;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.tip-link {
+  color: #114C86;
+  font-size: 22rpx;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: underline;
+}
+
+/* 协议勾选区域 */
+.agreement-section {
+  margin-bottom: 32rpx;
+}
+
+.agreement-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 0;
+}
+
+.agreement-content {
+  flex: 1;
+  line-height: 1.6;
+}
+
+.checkbox {
+  width: 26rpx;
+  height: 26rpx;
+  border: 2rpx solid #cccccc;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.checkbox.checked {
+  background-color: #195C9C;
+  border-color: #195C9C;
+}
+
+.agreement-text {
+  color: #666666;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.agreement-link {
+  color: #195C9C;
+  font-size: 24rpx;
+  line-height: 1.5;
+  text-decoration: underline;
+}
+
+/* 协议确认弹窗 */
+.agreement-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 10002;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.agreement-modal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.agreement-modal-overlay.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.agreement-modal {
+  width: 100%;
+  max-width: 500rpx;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 40rpx 32rpx;
+  transform: scale(1);
+  transition: transform 0.3s ease;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.15);
+}
+
+.agreement-modal-overlay.hide .agreement-modal {
+  transform: scale(0.9);
+}
+
+.agreement-modal-header {
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+.agreement-modal-title {
+  color: #333333;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.agreement-modal-content {
+  margin-bottom: 40rpx;
+  padding: 0 16rpx;
+  text-align: center;
+}
+
+.agreement-modal-text-wrapper {
+  line-height: 1.8;
+  text-align: left;
+}
+
+.agreement-modal-text {
+  color: #666666;
+  font-size: 26rpx;
+}
+
+.agreement-modal-link {
+  color: #195C9C;
+  font-size: 26rpx;
+  text-decoration: underline;
+}
+
+.agreement-modal-actions {
+  display: flex;
+  gap: 24rpx;
+}
+
+.agreement-btn {
+  flex: 1;
+  height: 72rpx;
+  border-radius: 36rpx;
+  border: none;
+  font-size: 28rpx;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.agreement-btn::after {
+  border: none;
+}
+
+.disagree-btn {
+  background-color: #f5f5f5;
+  color: #666666;
+}
+
+.disagree-btn:active {
+  background-color: #e5e5e5;
+}
+
+.agree-btn {
+  background-color: #195C9C;
+  color: #ffffff;
+}
+
+.agree-btn:active {
+  background-color: #164a89;
+}
+
+/* 协议详情悬浮弹窗 */
+.policy-detail-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 10003;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx 20rpx;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.policy-detail-overlay.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.policy-detail-overlay.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.policy-detail-modal {
+  width: 100%;
+  max-width: 680rpx;
+  max-height: 80vh;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  display: flex;
+  flex-direction: column;
+  transform: scale(1);
+  transition: transform 0.3s ease;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.policy-detail-overlay.hide .policy-detail-modal {
+  transform: scale(0.9);
+}
+
+/* 弹窗头部 */
+.policy-detail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 40rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+  flex-shrink: 0;
+}
+
+.policy-detail-title {
+  color: #333333;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  flex: 1;
+  padding-right: 20rpx;
+}
+
+.policy-close-btn {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.05);
+  transition: background 0.2s ease;
+}
+
+.policy-close-btn:active {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+/* 加载状态 */
+.policy-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 40rpx;
+}
+
+/* 错误状态 */
+.policy-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 100rpx 40rpx;
+}
+
+.policy-error-text {
+  margin: 24rpx 0;
+  color: #999999;
+  font-size: 26rpx;
+  text-align: center;
+}
+
+.policy-retry-btn {
+  padding: 16rpx 32rpx;
+  background-color: #195C9C;
+  color: #ffffff;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  border: none;
+}
+
+.policy-retry-btn::after {
+  border: none;
+}
+
+/* 协议内容区域 */
+.policy-detail-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32rpx 40rpx;
+}
+
+/* 版本信息 */
+.policy-meta {
+  margin-bottom: 32rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 2rpx solid #f0f0f0;
+}
+
+.policy-version,
+.policy-date {
+  display: block;
+  color: #666666;
+  font-size: 24rpx;
+  line-height: 1.5;
+  margin-bottom: 8rpx;
+}
+
+.policy-date {
+  margin-bottom: 0;
+}
+
+/* 协议正文 */
+.policy-body {
+  line-height: 1.8;
+  color: #333333;
+  font-size: 26rpx;
+  margin-bottom: 40rpx;
+}
+
+/* 协议底部 */
+.policy-footer {
+  padding-top: 24rpx;
+  border-top: 2rpx solid #f0f0f0;
+  text-align: center;
+}
+
+.policy-update-time {
+  color: #999999;
+  font-size: 22rpx;
+}
+
+/* 阻止滚动穿透 */
+.login-guide-overlay,
+.agreement-modal-overlay,
+.policy-detail-overlay {
+  overflow: hidden;
+}
+
+/* 协议详情内容滚动条样式 */
+.policy-detail-content::-webkit-scrollbar {
+  width: 6rpx;
+}
+
+.policy-detail-content::-webkit-scrollbar-track {
+  background: #f0f0f0;
+  border-radius: 3rpx;
+}
+
+.policy-detail-content::-webkit-scrollbar-thumb {
+  background: #cccccc;
+  border-radius: 3rpx;
+}
+
+.policy-detail-content::-webkit-scrollbar-thumb:hover {
+  background: #999999;
+}

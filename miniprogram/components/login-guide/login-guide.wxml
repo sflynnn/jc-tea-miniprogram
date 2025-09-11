@@ -1,0 +1,172 @@
+<!-- 登录引导弹窗组件 -->
+<view class="login-guide-overlay {{visible ? 'show' : 'hide'}}" bindtap="onOverlayTap" catchtouchmove="preventMove">
+  <view class="login-guide-modal" catchtap="onModalTap">
+    <!-- 关闭按钮 -->
+    <view class="close-btn" bindtap="onClose">
+      <t-icon name="close" size="24" color="#999999" />
+    </view>
+    
+    <!-- 标题区域 -->
+    <view class="modal-header">
+      <text class="header-title">登录享受更多权益</text>
+      <text class="header-subtitle">敬昌号茶业为您提供优质服务</text>
+    </view>
+    
+    <!-- 权益展示区域 -->
+    <view class="benefits-section">
+      <view class="benefit-item">
+        <view class="benefit-icon">
+          <t-icon name="discount" size="20" color="#114C86" />
+        </view>
+        <view class="benefit-content">
+          <text class="benefit-title">会员专享折扣</text>
+          <text class="benefit-desc">银卡八折，金卡七折，白金卡六折</text>
+        </view>
+      </view>
+      
+      <view class="benefit-item">
+        <view class="benefit-icon">
+          <t-icon name="gift" size="20" color="#114C86" />
+        </view>
+        <view class="benefit-content">
+          <text class="benefit-title">积分兑换奖品</text>
+          <text class="benefit-desc">消费积分，兑换精美茶具和好礼</text>
+        </view>
+      </view>
+      
+      <view class="benefit-item">
+        <view class="benefit-icon">
+          <t-icon name="bill" size="20" color="#114C86" />
+        </view>
+        <view class="benefit-content">
+          <text class="benefit-title">订单便捷管理</text>
+          <text class="benefit-desc">查看订单状态，享受贴心服务</text>
+        </view>
+      </view>
+      
+      <view class="benefit-item">
+        <view class="benefit-icon">
+          <t-icon name="user-circle" size="20" color="#114C86" />
+        </view>
+        <view class="benefit-content">
+          <text class="benefit-title">个人信息管理</text>
+          <text class="benefit-desc">管理收货地址，个性化设置</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 协议勾选区域 -->
+    <view class="agreement-section">
+      <view class="agreement-checkbox">
+        <view class="checkbox {{agreedToTerms ? 'checked' : ''}}" bindtap="toggleAgreement">
+          <t-icon wx:if="{{agreedToTerms}}" name="check" size="12" color="#FFFFFF" />
+        </view>
+        <view class="agreement-content">
+          <text class="agreement-text">我已阅读并同意</text>
+          <block wx:if="{{!policyListLoading && policyList.length > 0}}">
+            <block wx:for="{{policyList}}" wx:key="id" wx:for-index="index">
+              <text class="agreement-link" catchtap="onPolicyTap" data-id="{{item.id}}" data-title="{{item.title}}">《{{item.title}}》</text>
+              <text wx:if="{{index < policyList.length - 1}}" class="agreement-text">、</text>
+            </block>
+          </block>
+          <block wx:else>
+            <text class="agreement-text">加载中...</text>
+          </block>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 登录按钮区域 -->
+    <view class="login-actions">
+      <button 
+        wx:if="{{agreedToTerms}}"
+        class="login-primary-btn" 
+        bindgetphonenumber="onGetPhoneNumber" 
+        open-type="getPhoneNumber">
+        <t-icon name="mobile" size="18" color="#FFFFFF" />
+        <text class="btn-text">微信一键登录</text>
+      </button>
+      
+      <button 
+        wx:else
+        class="login-primary-btn" 
+        bindtap="onLoginButtonTap">
+        <t-icon name="mobile" size="18" color="#FFFFFF" />
+        <text class="btn-text">微信一键登录</text>
+      </button>
+    </view>
+  </view>
+  
+  <!-- 协议确认提示弹窗 -->
+  <view class="agreement-modal-overlay {{showAgreementModal ? 'show' : 'hide'}}" bindtap="onAgreementOverlayTap" catchtouchmove="preventMove">
+    <view class="agreement-modal" catchtap="onAgreementModalTap">
+      <view class="agreement-modal-header">
+        <text class="agreement-modal-title">温馨提示</text>
+      </view>
+      
+      <view class="agreement-modal-content">
+        <view class="agreement-modal-text-wrapper">
+          <text class="agreement-modal-text">我已阅读并同意</text>
+          <block wx:if="{{!policyListLoading && policyList.length > 0}}">
+            <block wx:for="{{policyList}}" wx:key="id" wx:for-index="index">
+              <text class="agreement-modal-link" catchtap="onPolicyTap" data-id="{{item.id}}" data-title="{{item.title}}">《{{item.title}}》</text>
+              <text wx:if="{{index < policyList.length - 1}}" class="agreement-modal-text">、</text>
+            </block>
+          </block>
+          <block wx:else>
+            <text class="agreement-modal-text">加载中...</text>
+          </block>
+        </view>
+      </view>
+      
+      <view class="agreement-modal-actions">
+        <button class="agreement-btn disagree-btn" bindtap="onDisagree">不同意</button>
+        <button class="agreement-btn agree-btn" bindgetphonenumber="onAgreeAndLogin" open-type="getPhoneNumber">同意并登录</button>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 协议详情悬浮弹窗 -->
+  <view class="policy-detail-overlay {{showPolicyModal ? 'show' : 'hide'}}" bindtap="onPolicyOverlayTap" catchtouchmove="preventMove">
+    <view class="policy-detail-modal" catchtap="onPolicyModalTap">
+      <!-- 弹窗头部 -->
+      <view class="policy-detail-header">
+        <text class="policy-detail-title">{{currentPolicy.title || '协议详情'}}</text>
+        <view class="policy-close-btn" bindtap="closePolicyModal">
+          <t-icon name="close" size="20" color="#666666" />
+        </view>
+      </view>
+      
+      <!-- 加载状态 -->
+      <view wx:if="{{policyLoading}}" class="policy-loading">
+        <t-loading theme="circular" size="32rpx" text="加载中..." />
+      </view>
+      
+      <!-- 协议内容 -->
+      <view wx:elif="{{currentPolicy.content}}" class="policy-detail-content">
+        <!-- 版本信息 -->
+        <view class="policy-meta" wx:if="{{currentPolicy.version}}">
+          <text class="policy-version">版本：{{currentPolicy.version}}</text>
+          <text class="policy-date">生效日期：{{currentPolicy.effectiveDate}}</text>
+        </view>
+        
+        <!-- 协议正文 -->
+        <view class="policy-body">
+          <rich-text nodes="{{currentPolicy.content}}"></rich-text>
+        </view>
+        
+        <!-- 更新时间 -->
+        <view class="policy-footer" wx:if="{{currentPolicy.lastUpdated}}">
+          <text class="policy-update-time">最后更新：{{currentPolicy.lastUpdated}}</text>
+        </view>
+      </view>
+      
+      <!-- 错误状态 -->
+      <view wx:else class="policy-error">
+        <t-icon name="info-circle" size="40" color="#999999" />
+        <text class="policy-error-text">{{policyErrorMessage || '协议内容加载失败'}}</text>
+        <button class="policy-retry-btn" bindtap="retryLoadPolicy">重新加载</button>
+      </view>
+    </view>
+  </view>
+</view>

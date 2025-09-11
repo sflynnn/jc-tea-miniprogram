@@ -1,0 +1,156 @@
+/* 协议说明列表页面样式 */
+
+.policy-list-container {
+  min-height: 100vh;
+  background: #F8F8F8;
+}
+
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 40rpx;
+  text-align: center;
+}
+
+/* 协议列表 */
+.policy-list {
+  padding: 32rpx 32rpx 40rpx;
+}
+
+.policy-item {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border-radius: 16rpx;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.policy-item:active {
+  background: #F8F8F8;
+  transform: scale(0.98);
+}
+
+.policy-item-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.policy-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.policy-title {
+  color: #333333;
+  font-size: 32rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.policy-summary {
+  color: #666666;
+  font-size: 26rpx;
+  font-weight: 400;
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.policy-meta {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.policy-version {
+  background: #E8F4FD;
+  color: #1890FF;
+  font-size: 22rpx;
+  font-weight: 500;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+}
+
+.policy-date {
+  color: #999999;
+  font-size: 24rpx;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.policy-arrow {
+  margin-left: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 空状态 */
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 40rpx;
+  text-align: center;
+}
+
+.empty-text {
+  color: #999999;
+  font-size: 28rpx;
+  font-weight: 400;
+  line-height: 1.4;
+  margin-top: 24rpx;
+}
+
+/* 错误状态 */
+.error-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 40rpx;
+  text-align: center;
+}
+
+.error-text {
+  color: #999999;
+  font-size: 28rpx;
+  font-weight: 400;
+  line-height: 1.4;
+  margin: 24rpx 0 32rpx;
+}
+
+.retry-btn {
+  background: #1890FF;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12rpx;
+  padding: 16rpx 32rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.retry-btn::after {
+  border: none;
+}
+
+.retry-btn:active {
+  background: #096DD9;
+}
+

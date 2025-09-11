@@ -8,6 +8,7 @@ export interface ApiResponse<T = any> {
   message: string;
   data: T;
   success: boolean;
+  timestamp?: number; // 可选的时间戳字段
 }
 
 // 分页数据结构

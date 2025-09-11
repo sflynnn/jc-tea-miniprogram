@@ -1,53 +1,316 @@
 <!--pages/userProfile/userProfile.wxml-->
 <view class="user-profile">
   <view class="safe-top" />
+  
+  <view class="bottom-background"></view>
+  
+  <!-- 上方蓝色区域内容 -->
+  <view class="blue-section">
+    <!-- 会员卡组件 -->
+    <member-card 
+      user="{{user}}"
+      isLoggedIn="{{isLoggedIn}}"
+      isExpanded="{{isExpanded}}"
+      memberDiscountText="{{memberDiscountText}}"
+      bind:cardtap="onMemberCardTap"
+      bind:loginprompt="showLoginGuide"
+    />
+  </view>
 
-  <view class="card">
-    <t-avatar class="avatar" image="{{(user && user.avatarUrl) || defaultAvatar}}" size="large">
-    </t-avatar>
-    <text class="nickname">{{ (user && user.nickname) || '未登录' }}</text>
-    <text class="subtitle">用于测试 Store 的简单页面</text>
+  <!-- 下方浅色区域内容 -->
+  <view class="bottom-section {{isExpanded ? 'expanded' : ''}}" 
+        style="transform: translateY({{isExpanded ? translateY : 0}}px); min-height: {{bottomSectionHeight}}px;">
+    <!-- 跨越边界的圆形头像（可点击选择） -->
+    <view class="center-avatar">
+      <button wx:if="{{isLoggedIn}}" class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+        <image class="avatar-image" src="{{(user && user.avatarUrl && user.avatarUrl !== '') ? user.avatarUrl : defaultAvatar}}" mode="aspectFill" />
+      </button>
+      <view wx:else class="avatar-container" bindtap="showLoginGuide">
+        <image class="avatar-image" src="{{defaultAvatar}}" mode="aspectFill" />
+      </view>
+    </view>
+    
+    <!-- 用户信息区域 -->
+    <view class="user-info">
+      <!-- 用户名称 -->
+      <view class="name-header">
+        <view wx:if="{{isLoggedIn && editingNickname}}" class="nickname-edit-container">
+          <input 
+            class="nickname-input" 
+            type="nickname" 
+            value="{{user.nickname || ''}}"
+            placeholder="请输入昵称"
+            bindblur="onNicknameBlur"
+            bindconfirm="onNicknameConfirm"
+            focus="{{editingNickname}}"
+            maxlength="50"
+          />
+          <view class="nickname-actions">
+            <view class="nickname-btn cancel-btn" bindtap="cancelNicknameEdit">取消</view>
+            <view class="nickname-btn confirm-btn" bindtap="confirmNicknameEdit">保存</view>
+          </view>
+        </view>
+        <view wx:else class="user-name-container">
+          <text class="user-name" bindtap="{{isLoggedIn ? 'startNicknameEdit' : 'showLoginGuide'}}">{{ (user && user.nickname) || (isLoggedIn ? '点击编辑昵称' : '点击登录') }}
+          </text>
+          <view wx:if="{{isLoggedIn}}" class="edit-nickname-icon" bindtap="startNicknameEdit">
+            <t-icon name="edit" size="10" color="#114C86" />
+          </view>
+        </view>
+      </view>
+      
+      <!-- 经验条区域 - 仅登录后显示 -->
+      <view wx:if="{{isLoggedIn}}" class="experience-section">
+        <view class="progress-bar-container">
+          <view class="progress-bar-background">
+            <view class="progress-bar-fill" style="width: {{progressPercent}}%;"></view>
+          </view>
+        </view>
+        <view class="progress-text">
+          <text class="progress-current">{{(user && user.currentPoints) || 108}}</text>
+          <text class="progress-separator">/</text>
+          <text class="progress-total">{{(user && user.totalPoints) || 500}}</text>
+        </view>
+      </view>
+      
+      <!-- 未登录提示 -->
+      <view wx:else class="login-hint-section" bindtap="showLoginGuide">
+        <text class="login-hint-text">登录查看会员等级和积分</text>
+      </view>
+    </view>
+    
+    <!-- 数据统计区域 -->
+    <view class="stats-container">
+      <!-- 统计卡片 -->
+      <view class="stats-cards">
+        <view class="stats-background">
+          <view class="stats-gradient-bg"></view>
+          <view class="stats-content">
+            <view class="stats-item" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
+              <text class="stats-value">{{isLoggedIn ? '¥1900.00' : '--'}}</text>
+              <text class="stats-label">余额</text>
+            </view>
+            <view class="stats-item" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
+              <text class="stats-value">{{isLoggedIn ? '3' : '--'}}</text>
+              <text class="stats-label">优惠券数量</text>
+            </view>
+            <view class="stats-item" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
+              <text class="stats-value">{{isLoggedIn ? ((user && user.currentPoints) || 0) : '--'}}</text>
+              <text class="stats-label">积分</text>
+            </view>
+          </view>
+        </view>
+        
+        <!-- 充值推广区域 -->
+        <view class="recharge-section" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
+          <view class="recharge-content">
+            <view class="recharge-icon">
+              <t-icon name="wallet" size="24" color="#D9B360" />
+            </view>
+            <view class="recharge-text">
+              <text class="recharge-title">{{isLoggedIn ? '会员充值' : '登录后充值'}}</text>
+              <text class="recharge-subtitle">{{isLoggedIn ? '充值会员享专属茶福利' : '充值享受更多优惠'}}</text>
+            </view>
+          </view>
+          <view class="recharge-button">
+            <text class="recharge-btn-text">{{isLoggedIn ? '立即充值' : '立即登录'}}</text>
+            <t-icon name="chevron-right" size="12" color="#712702" />
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 我的订单区域 -->
+    <view class="order-section">
+      <view class="order-header">
+        <text class="order-title">我的订单</text>
+        <view class="order-all-link" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
+          <text class="order-all-text">{{isLoggedIn ? '全部订单' : '登录查看'}}</text>
+          <t-icon name="chevron-right" size="14" color="#999999" />
+        </view>
+      </view>
+      
+      <!-- 已登录：显示订单状态 -->
+      <view wx:if="{{isLoggedIn}}" class="order-status-list">
+        <view class="order-status-item">
+          <view class="status-icon">
+            <t-icon name="wallet" size="24" color="#333333" />
+          </view>
+          <text class="status-text">待付款</text>
+        </view>
+        <view class="order-status-item">
+          <view class="status-icon">
+            <t-icon name="shop" size="24" color="#333333" />
+          </view>
+          <text class="status-text">待发货</text>
+        </view>
+        <view class="order-status-item">
+          <view class="status-icon">
+            <t-icon name="undertake-delivery" size="24" color="#333333" />
+          </view>
+          <text class="status-text">待收货</text>
+        </view>
+        <view class="order-status-item">
+          <view class="status-icon">
+            <t-icon name="chat" size="24" color="#333333" />
+          </view>
+          <text class="status-text">待评价</text>
+        </view>
+        <view class="order-status-item">
+          <view class="status-icon">
+            <t-icon name="rollback" size="24" color="#333333" />
+          </view>
+          <text class="status-text">退款退货</text>
+        </view>
+      </view>
+      
+      <!-- 未登录：显示登录提示 -->
+      <view wx:else class="order-login-prompt">
+        <view class="prompt-icon">
+          <t-icon name="order" size="48" color="#CCCCCC" />
+        </view>
+        <text class="prompt-title">登录后查看订单</text>
+        <text class="prompt-desc">管理您的订单，享受便捷服务</text>
+        <view class="prompt-btn" bindtap="showLoginGuide">
+          <text class="prompt-btn-text">立即登录</text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 设置菜单区域 -->
+    <view class="settings-section">
+      <view class="settings-menu">
+        <!-- 需要登录的菜单项 -->
+        <view wx:if="{{isLoggedIn}}">
+          <view class="menu-item" bindtap="navigateToPersonalInfo">
+            <view class="menu-item-content">
+              <view class="menu-icon">
+                <t-icon name="user" size="16" color="#333333" />
+              </view>
+              <text class="menu-text">个人信息</text>
+            </view>
+            <t-icon name="chevron-right" size="18" color="#999999" />
+          </view>
+          <view class="menu-item" bindtap="navigateToAddress">
+            <view class="menu-item-content">
+              <view class="menu-icon">
+                <t-icon name="location" size="16" color="#333333" />
+              </view>
+              <text class="menu-text">我的地址</text>
+            </view>
+            <t-icon name="chevron-right" size="18" color="#999999" />
+          </view>
+          <view class="menu-divider"></view>
+        </view>
 
-    <view wx:if="{{isLoggedIn}}" class="detail-list">
-      <view class="row"
-        ><text class="label">用户ID</text><text class="value">{{user.userId}}</text></view
-      >
-      <view class="row"
-        ><text class="label">昵称</text><text class="value">{{user.nickname}}</text></view
-      >
-      <view class="row"
-        ><text class="label">会员等级</text><text class="value">{{user.currentLevel}}</text></view
-      >
-      <view class="row"
-        ><text class="label">积分</text><text class="value">{{user.currentPoints}}</text></view
-      >
-      <view class="row"
-        ><text class="label">折扣</text><text class="value">{{user.discountRate}}</text></view
-      >
-      <view class="row"
-        ><text class="label">状态</text><text class="value">{{user.status}}</text></view
-      >
-      <view class="row"
-        ><text class="label">AccessToken</text
-        ><text class="value small">{{accessToken || '-'}}</text></view
-      >
-      <view class="row"
-        ><text class="label">RefreshToken</text
-        ><text class="value small">{{refreshToken || '-'}}</text></view
-      >
+        <!-- 未登录时显示登录菜单项 -->
+        <view wx:else>
+          <view class="menu-item" bindtap="showLoginGuide">
+            <view class="menu-item-content">
+              <view class="menu-icon">
+                <t-icon name="mobile" size="16" color="#333333" />
+              </view>
+              <text class="menu-text">登录</text>
+            </view>
+            <t-icon name="chevron-right" size="18" color="#999999" />
+          </view>
+          <view class="menu-divider"></view>
+        </view>
+
+        <!-- 无需登录的菜单项 -->
+        <view class="menu-item" bindtap="navigateToPrivacy">
+          <view class="menu-item-content">
+            <view class="menu-icon">
+              <t-icon name="secured" size="16" color="#333333" />
+            </view>
+            <text class="menu-text">协议说明</text>
+          </view>
+          <t-icon name="chevron-right" size="18" color="#999999" />
+        </view>
+        <view class="menu-divider"></view>
+        <view class="menu-item" bindtap="navigateToSettings">
+          <view class="menu-item-content">
+            <view class="menu-icon">
+              <t-icon name="setting" size="16" color="#333333" />
+            </view>
+            <text class="menu-text">系统设置</text>
+          </view>
+          <t-icon name="chevron-right" size="18" color="#999999" />
+        </view>
+        
+        <!-- 退出登录菜单项（仅登录后显示） -->
+        <view wx:if="{{isLoggedIn}}">
+          <view class="menu-divider"></view>
+          <view class="menu-item" bindtap="onLogout">
+            <view class="menu-item-content">
+              <view class="menu-icon">
+                <t-icon name="logout" size="16" color="#333333" />
+              </view>
+              <text class="menu-text">退出登录</text>
+            </view>
+            <t-icon name="chevron-right" size="18" color="#999999" />
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 版权和版本信息区域 -->
+    <view class="copyright-section">
+      <text class="copyright-text">敬昌号茶业 提供服务支持</text>
+      <text class="version-text" bindlongpress="toggleDebugMode">版本：v1.0{{debugMode ? ' (调试模式)' : ''}}</text>
     </view>
   </view>
 
-  <button
-    wx:if="{{!isLoggedIn}}"
-    class="phone-auth-btn"
-    open-type="getPhoneNumber"
-    bindgetphonenumber="onGetPhoneNumber"
-  >
-    获取手机号登录
-  </button>
-
-  <button wx:if="{{isLoggedIn}}" class="phone-auth-btn" bindtap="onLogout">退出登录</button>
-
   <view class="safe-bottom" />
+
+  <!-- 登录引导弹窗 -->
+  <login-guide 
+    visible="{{showLoginModal}}" 
+    bind:close="hideLoginGuide" 
+    bind:login="handleLogin" />
+
+  <!-- 完善资料弹窗 -->
+  <view class="profile-complete-overlay {{showProfileCompleteModal ? 'show' : 'hide'}}" catchtouchmove="preventMove">
+    <view class="profile-complete-modal" catchtap="onModalTap">
+      <!-- 弹窗头部 -->
+      <view class="profile-complete-header">
+        <text class="profile-complete-title">完善个人资料</text>
+        <text class="profile-complete-subtitle">让我们更好地为您服务</text>
+      </view>
+
+      <!-- 头像选择 -->
+      <view class="profile-avatar-section">
+        <text class="profile-section-title">选择头像</text>
+        <button class="profile-avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onProfileAvatarChoose">
+          <image 
+            class="profile-avatar-image" 
+            src="{{profileFormData.avatarUrl}}" 
+            mode="aspectFill" 
+          />
+          <view class="profile-avatar-icon">
+            <t-icon name="camera" size="12" color="#FFFFFF" />
+          </view>
+        </button>
+      </view>
+
+      <!-- 昵称输入 -->
+      <view class="profile-nickname-section">
+        <text class="profile-section-title">输入昵称</text>
+        <input 
+          class="profile-nickname-input" 
+          type="nickname" 
+          value="{{profileFormData.nickname}}"
+          placeholder="请输入您的昵称"
+          bindinput="onProfileNicknameInput"
+          maxlength="50"
+        />
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="profile-complete-actions">
+        <button class="profile-btn skip-btn" bindtap="onSkipProfileComplete">跳过</button>
+        <button class="profile-btn complete-btn" bindtap="onCompleteProfile">完成</button>
+      </view>
+    </view>
+  </view>
 </view>
