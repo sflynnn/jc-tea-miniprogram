@@ -66,6 +66,68 @@ export interface UserProfileResponse {
   continuousCheckinDays: number;
   hasPhone: number;
   hasEmail: number;
+  birthday?: string;
+  city?: string;
+  
+  // 金额字段（支持字符串和数字类型）
+  accountBalance: string | number;        // 账户余额
+  totalRecharge: string | number;         // 累计充值金额
+  totalConsumption: string | number;      // 累计消费金额
+  totalOrders: number;                    // 历史订单数量
+  avgOrderAmount: string | number;        // 平均订单金额（计算字段）
+  balanceStatus: 'empty' | 'low' | 'normal' | 'high';  // 余额状态
+  consumptionLevel: 'bronze' | 'silver' | 'gold' | 'platinum'; // 消费等级
+  
+  // 时间字段
+  firstOrderTime?: string;       // 首次购买时间
+  lastOrderTime?: string;        // 最后购买时间
+  lastRechargeTime?: string;     // 最后充值时间
+}
+
+// 充值记录数据类型
+export interface RechargeRecord {
+  id: number;
+  amount: number;
+  formattedAmount: string;
+  rechargeMethod: string;
+  rechargeMethodDisplay: string;
+  status: number;
+  statusDisplay: string;
+  statusColor: string;
+  statusIcon: string;
+  orderNo: string;
+  canCancel: boolean;
+  expiresAt: string | null;
+  remark: string;
+  createdAt: string;
+}
+
+// 统计信息（根据实际返回结构）
+export interface RechargeRecordsSummary {
+  totalRechargeAmount: number;
+  totalRechargeCount: number;
+  currentBalance: number;
+  formattedTotalAmount: string;
+  failedCount: number;
+  formattedCurrentBalance: string;
+  formattedLastAmount: string;
+  formattedRecentAmount: string;
+  lastRechargeAmount: number;
+  lastRechargeTime: string;
+  pendingCount: number;
+  recentDaysCount: number;
+  recentRechargeAmount: number;
+  recentRechargeCount: number;
+  successCount: number;
+}
+
+// 充值记录响应数据类型（根据实际返回结构）
+export interface RechargeRecordsResponse {
+  list: RechargeRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+  summary: RechargeRecordsSummary;
 }
 
 export class AuthApi {
@@ -73,7 +135,7 @@ export class AuthApi {
    * 微信小程序登录
    */
   static async wechatLogin(params: WechatLoginParams): Promise<ApiResponse<LoginResponse>> {
-    return request.post<LoginResponse>("/api/miniprogram/app/auth/login/", params, {
+    return request.post<LoginResponse>("/miniprogram/app/auth/login/", params, {
       showLoading: true,
       showError: true,
     });
@@ -83,7 +145,7 @@ export class AuthApi {
    * 获取用户状态信息
    */
   static async getUserProfile(): Promise<ApiResponse<UserProfileResponse>> {
-    return request.get<UserProfileResponse>("/api/miniprogram/app/user/profile/", undefined, {
+    return request.get<UserProfileResponse>("/miniprogram/app/user/profile/", undefined, {
       showLoading: false, // 首页进入不显示加载动画
       showError: false,   // 不自动显示错误，由调用方处理
       useCache: false,    // 状态查询不使用缓存
@@ -94,7 +156,7 @@ export class AuthApi {
    * 退出登录
    */
   static async logout(refreshToken: string): Promise<ApiResponse<{}>> {
-    return request.post<{}>("/api/miniprogram/app/auth/logout/", { refreshToken }, {
+    return request.post<{}>("/miniprogram/app/auth/logout/", { refreshToken }, {
       showLoading: true,
       showError: true,
     });
@@ -108,8 +170,106 @@ export class AuthApi {
     realName?: string;   // 可选 - 真实姓名，最大50字符
     gender?: number;     // 可选 - 性别：0-未知，1-男，2-女
     email?: string;      // 可选 - 邮箱地址
+    birthDate?: string;  // 可选 - 生日，格式：YYYY-MM-DD
+    city?: string;       // 可选 - 所在城市
   }): Promise<ApiResponse<UserProfileResponse>> {
-    return request.put<UserProfileResponse>("/api/miniprogram/app/user/profile/", params, {
+    return request.put<UserProfileResponse>("/miniprogram/app/user/profile/", params, {
+      showLoading: false,
+      showError: false,
+    });
+  }
+
+  /**
+   * 绑定手机号
+   */
+  static async bindPhone(params: {
+    sessionKey: string;    // 必需 - 微信登录code（后端用此code换取真正的sessionKey）
+    encryptedData: string; // 必需 - 微信手机号加密数据
+    iv: string;           // 必需 - 微信手机号加密初始向量
+  }): Promise<ApiResponse<{}>> {
+    return request.post<{}>("/miniprogram/app/user/bind-phone/", params, {
+      showLoading: false,
+      showError: false,
+    });
+  }
+
+  /**
+   * 获取用户充值记录
+   */
+  static async getRechargeHistory(params?: {
+    page?: number;      // 页码，默认1
+    pageSize?: number;  // 每页数量，默认20
+  }): Promise<ApiResponse<{
+    records: Array<{
+      id: string;
+      amount: number;
+      bonus: number;
+      status: string;
+      createTime: string;
+      payMethod: string;
+      orderNo: string;
+    }>;
+    total: number;
+    totalAmount: number;
+    totalBonus: number;
+  }>> {
+    return request.get<any>("/miniprogram/app/user/profile/recharge-history/", params, {
+      showLoading: false,
+      showError: false,
+    });
+  }
+
+  /**
+   * 获取用户消费记录
+   */
+  static async getConsumeHistory(params?: {
+    page?: number;      // 页码，默认1
+    pageSize?: number;  // 每页数量，默认20
+  }): Promise<ApiResponse<{
+    records: Array<{
+      id: string;
+      orderNo: string;
+      amount: number;
+      description: string;
+      createTime: string;
+      status: string;
+      payMethod: string;
+    }>;
+    total: number;
+    totalAmount: number;
+  }>> {
+    return request.get<any>("/miniprogram/app/user/profile/consume-history/", params, {
+      showLoading: false,
+      showError: false,
+    });
+  }
+
+  /**
+   * 发起充值请求
+   */
+  static async createRecharge(params: {
+    amount: number;     // 充值金额
+    payMethod: string;  // 支付方式：wechat_pay
+  }): Promise<ApiResponse<{
+    orderNo: string;
+    payInfo: any;       // 微信支付参数
+    amount: number;
+    bonus: number;
+  }>> {
+    return request.post<any>("/miniprogram/app/user/profile/recharge/", params, {
+      showLoading: true,
+      showError: true,
+    });
+  }
+
+  /**
+   * 获取充值记录列表（新接口）
+   */
+  static async getRechargeRecords(params?: {
+    page?: number;      // 页码，默认1
+    pageSize?: number;  // 每页数量，默认20
+  }): Promise<ApiResponse<RechargeRecordsResponse>> {
+    return request.get<RechargeRecordsResponse>("/miniprogram/app/recharge/records/", params, {
       showLoading: false,
       showError: false,
     });

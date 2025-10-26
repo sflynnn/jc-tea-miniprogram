@@ -13,8 +13,15 @@
   flex: none;
 }
 
+/* 占位元素，保持页面布局 */
+.weui-navigation-bar__placeholder {
+  width: 100%;
+  /* iOS 设备的默认高度 */
+  height: calc(var(--height) + env(safe-area-inset-top));
+}
+
 .weui-navigation-bar__inner {
-  position: relative;
+  position: fixed;
   top: 0;
   left: 0;
   height: calc(var(--height) + env(safe-area-inset-top));
@@ -25,6 +32,7 @@
   padding-top: env(safe-area-inset-top);
   width: 100%;
   box-sizing: border-box;
+  z-index: 1000;
 }
 
 .weui-navigation-bar__left {
@@ -61,7 +69,7 @@
     no-repeat 50% 50%;
   -webkit-mask-size: cover;
   mask-size: cover;
-  background-color: var(--weui-FG-0);
+  background-color: currentColor;
 }
 
 .weui-navigation-bar__center {
@@ -102,4 +110,13 @@
   to {
     transform: rotate(360deg);
   }
+}
+
+/* 备选方案：为页面内容提供的全局样式类 */
+.page-with-fixed-navbar {
+  padding-top: calc(var(--height) + env(safe-area-inset-top));
+}
+
+.page-with-fixed-navbar.android {
+  padding-top: calc(48px + env(safe-area-inset-top));
 }

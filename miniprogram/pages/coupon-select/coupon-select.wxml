@@ -1,0 +1,204 @@
+<!--pages/coupon-select/coupon-select.wxml-->
+<view class="coupon-select">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="选择优惠券" 
+    background="#ffffff"
+    color="#000000"
+  />
+
+  <!-- 订单信息栏 -->
+  <view class="order-info">
+    <view class="order-amount">
+      <text class="label">订单金额：</text>
+      <text class="amount">¥{{ orderAmount.toFixed(2) }}</text>
+    </view>
+    <view wx:if="{{ bestCoupon }}" class="best-tip">
+      <t-icon name="discount" size="32rpx" color="#ff6b6b" />
+      <text class="tip-text">为您推荐最优优惠券，可省¥{{ bestCoupon.maxDiscount }}</text>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{ loading }}" class="loading-container">
+    <t-loading theme="circular" size="40rpx" text="加载可用优惠券..." />
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:elif="{{ error }}" class="error-container">
+    <t-empty 
+      icon="error-circle" 
+      description="{{ error }}"
+    />
+    <t-button 
+      theme="primary" 
+      size="medium"
+      bind:tap="onRefresh"
+    >
+      重新加载
+    </t-button>
+  </view>
+
+  <!-- 优惠券列表 -->
+  <view wx:else class="coupon-list-container">
+    <!-- 不使用优惠券选项 -->
+    <view 
+      class="no-coupon-option {{ selectedCouponId === null ? 'selected' : '' }}"
+      bindtap="onCouponSelect"
+      data-coupon="{{ null }}"
+    >
+      <view class="option-content">
+        <view class="option-info">
+          <text class="option-title">不使用优惠券</text>
+          <text class="option-desc">不使用任何优惠券</text>
+        </view>
+        <view class="option-select">
+          <t-icon 
+            name="{{ selectedCouponId === null ? 'check-circle-filled' : 'circle' }}" 
+            size="24rpx" 
+            color="{{ selectedCouponId === null ? '#07c160' : '#dcdcdc' }}"
+          />
+        </view>
+      </view>
+    </view>
+
+    <!-- 可用优惠券列表 -->
+    <view wx:if="{{ availableCoupons.length > 0 }}" class="available-coupons">
+      <view class="section-title">
+        <text class="title-text">可用优惠券</text>
+        <text class="count-text">({{ availableCoupons.length }}张)</text>
+      </view>
+      
+      <view class="coupon-items">
+        <view 
+          wx:for="{{ availableCoupons }}" 
+          wx:key="id"
+          class="coupon-item {{ selectedCouponId === item.id ? 'selected' : '' }} {{ isBestCoupon(item.id) ? 'best' : '' }}"
+          bindtap="onCouponSelect"
+          data-coupon="{{ item }}"
+        >
+          <!-- 推荐标签 -->
+          <view wx:if="{{ isBestCoupon(item.id) }}" class="best-badge">
+            <text class="badge-text">推荐</text>
+          </view>
+
+          <!-- 优惠券内容 -->
+          <view class="coupon-content">
+            <!-- 左侧优惠金额 -->
+            <view class="coupon-left">
+              <view class="discount-amount">
+                <text wx:if="{{ item.couponType === 1 || item.couponType === 3 }}" class="currency">¥</text>
+                <text class="amount">
+                  {{ item.couponType === 2 ? Math.floor(item.discountRate * 10) : item.discountAmount }}
+                </text>
+                <text wx:if="{{ item.couponType === 2 }}" class="unit">折</text>
+              </view>
+              <view class="discount-condition">
+                <text wx:if="{{ item.couponType === 1 }}">满{{ item.minAmount }}可用</text>
+                <text wx:elif="{{ item.couponType === 2 }}">全场通用</text>
+                <text wx:else>新人专享</text>
+              </view>
+            </view>
+
+            <!-- 分割线 -->
+            <view class="coupon-divider">
+              <view class="circle-top"></view>
+              <view class="dashed-line"></view>
+              <view class="circle-bottom"></view>
+            </view>
+
+            <!-- 右侧信息 -->
+            <view class="coupon-right">
+              <view class="coupon-info">
+                <view class="coupon-name">{{ item.templateName }}</view>
+                <view class="coupon-meta">
+                  <text class="expire-info">{{ item.daysRemaining }}天后过期</text>
+                  <text wx:if="{{ item.expectedDiscount }}" class="expected-discount">
+                    预计优惠¥{{ item.expectedDiscount }}
+                  </text>
+                </view>
+              </view>
+
+              <!-- 选择状态 -->
+              <view class="coupon-select">
+                <t-icon 
+                  name="{{ selectedCouponId === item.id ? 'check-circle-filled' : 'circle' }}" 
+                  size="24rpx" 
+                  color="{{ selectedCouponId === item.id ? '#07c160' : '#dcdcdc' }}"
+                />
+              </view>
+            </view>
+          </view>
+
+          <!-- 验证状态 -->
+          <view wx:if="{{ selectedCouponId === item.id && validating }}" class="validating-overlay">
+            <t-loading theme="circular" size="32rpx" />
+            <text class="validating-text">验证中...</text>
+          </view>
+
+          <!-- 不可用状态 -->
+          <view 
+            wx:if="{{ selectedCouponId === item.id && validationResult && validationResult.canUse === 0 }}" 
+            class="invalid-overlay"
+          >
+            <text class="invalid-text">不可用</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 无可用优惠券 -->
+    <view wx:else class="no-coupons">
+      <t-empty 
+        icon="coupon" 
+        description="暂无可用优惠券"
+      />
+      <t-button 
+        theme="primary" 
+        size="medium"
+        bind:tap="goToCouponCenter"
+      >
+        去领取优惠券
+      </t-button>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-actions">
+    <view class="selected-info">
+      <text wx:if="{{ selectedCouponId }}" class="selected-text">
+        已选择优惠券
+        <text wx:if="{{ validationResult && validationResult.canUse === 1 }}" class="discount-info">
+          ，预计优惠¥{{ validationResult.expectedDiscount }}
+        </text>
+      </text>
+      <text wx:else class="selected-text">未选择优惠券</text>
+    </view>
+    
+    <view class="action-buttons">
+      <t-button 
+        theme="default" 
+        size="large"
+        bind:tap="onCancel"
+      >
+        取消
+      </t-button>
+      <t-button 
+        theme="primary" 
+        size="large"
+        disabled="{{ validating || (selectedCouponId && validationResult && validationResult.canUse === 0) }}"
+        bind:tap="onConfirmSelect"
+      >
+        确认选择
+      </t-button>
+    </view>
+  </view>
+
+  <!-- Toast 提示 -->
+  <t-toast
+    visible="{{ toastConfig.visible }}"
+    message="{{ toastConfig.message }}"
+    theme="{{ toastConfig.type }}"
+    bind:close="onToastClose"
+  />
+</view>

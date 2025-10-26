@@ -17,41 +17,63 @@
           next-margin="30rpx"
           previous-margin="0rpx"
           skip-hidden-item-layout="{{true}}"
-          item-margin="24rpx">
-    <!-- 当前会员卡 -->
+          item-margin="24rpx"
+          current="{{currentCardIndex}}">
+    <!-- 银卡 VIP1 -->
     <swiper-item class="swiper-item">
-      <view class="member-card active" bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
+      <view class="member-card {{currentLevel === '银卡' ? 'active' : 'preview'}}" 
+            bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
+        <image class="card-bg-image {{currentLevel === '银卡' ? '' : 'preview-bg'}}" 
+               src="{{silverVipImage}}" mode="aspectFill"></image>
         <view class="card-content">
-          <text class="card-logo">logo</text>
           <view class="card-info">
-            <text class="card-level">{{(user && user.currentLevel && user.currentLevel.name) || '银卡'}}会员</text>
-            <text class="card-number">{{isLoggedIn ? 'No.1008 0000 699' : '点击登录查看'}}</text>
+            <text class="card-level">银卡会员</text>
+            <text class="card-number">{{silverCardNumber}}</text>
           </view>
         </view>
       </view>
     </swiper-item>
     
-    <!-- 下一级会员卡（预览） -->
+    <!-- 金卡 VIP2 -->
     <swiper-item class="swiper-item">
-      <view class="member-card preview" bindtap="{{isLoggedIn ? '' : 'onLoginPrompt'}}">
+      <view class="member-card {{currentLevel === '金卡' ? 'active' : 'preview'}}" 
+            bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
+        <image class="card-bg-image {{currentLevel === '金卡' ? '' : 'preview-bg'}}" 
+               src="{{goldVipImage}}" mode="aspectFill"></image>
         <view class="card-content">
-          <text class="card-logo">logo</text>
           <view class="card-info">
             <text class="card-level">金卡会员</text>
-            <text class="card-number">{{isLoggedIn ? 'No.1008 0000 699' : '升级后解锁'}}</text>
+            <text class="card-number">{{goldCardNumber}}</text>
           </view>
         </view>
       </view>
     </swiper-item>
     
-    <!-- 白金卡预览 -->
+    <!-- 白金卡 VIP3 -->
     <swiper-item class="swiper-item">
-      <view class="member-card preview platinum" bindtap="{{isLoggedIn ? '' : 'onLoginPrompt'}}">
+      <view class="member-card {{currentLevel === '白金' ? 'active' : 'preview'}}" 
+            bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
+        <image class="card-bg-image {{currentLevel === '白金' ? '' : 'preview-bg'}}" 
+               src="{{platinumVipImage}}" mode="aspectFill"></image>
         <view class="card-content">
-          <text class="card-logo">logo</text>
           <view class="card-info">
             <text class="card-level">白金会员</text>
-            <text class="card-number">{{isLoggedIn ? 'No.1008 0000 699' : '升级后解锁'}}</text>
+            <text class="card-number">{{platinumCardNumber}}</text>
+          </view>
+        </view>
+      </view>
+    </swiper-item>
+    
+    <!-- 钻石卡 VIP4 -->
+    <swiper-item class="swiper-item">
+      <view class="member-card {{currentLevel === '钻石' ? 'active' : 'preview'}}" 
+            bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
+        <image class="card-bg-image {{currentLevel === '钻石' ? '' : 'preview-bg'}}" 
+               src="{{diamondVipImage}}" mode="aspectFill"></image>
+        <view class="card-content">
+          <view class="card-info">
+            <text class="card-level">钻石会员</text>
+            <text class="card-number">{{diamondCardNumber}}</text>
           </view>
         </view>
       </view>

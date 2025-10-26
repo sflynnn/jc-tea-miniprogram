@@ -1,0 +1,275 @@
+/* pages/address-list/address-list.scss */
+.address-list-container {
+  background-color: #E8E3D8;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400rpx;
+}
+
+.loading-text {
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 空状态 */
+.empty-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 40rpx 100rpx;
+  text-align: center;
+}
+
+.empty-icon {
+  width: 200rpx;
+  height: 200rpx;
+  margin-bottom: 40rpx;
+  background: linear-gradient(135deg, #114C86 0%, #0d3a66 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(17, 76, 134, 0.2);
+}
+
+.empty-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16rpx;
+}
+
+.empty-subtitle {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 地址列表 */
+.address-list {
+  padding: 24rpx 24rpx 140rpx;
+}
+
+.address-item {
+  background: #fff;
+  border-radius: 16rpx;
+  margin-bottom: 24rpx;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  min-height: 140rpx;
+  box-sizing: border-box;
+}
+
+.address-card {
+  display: flex;
+  align-items: center;
+  min-height: 92rpx;
+}
+
+.address-content {
+  flex: 1;
+  padding-right: 16rpx;
+}
+
+.address-detail {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+  line-height: 1.5;
+  margin-bottom: 24rpx;
+  padding-bottom: 4rpx;
+}
+
+.address-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  padding-top: 4rpx;
+}
+
+.address-tag {
+  background: #FFF9E6;
+  color: #C9A961;
+  font-size: 22rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 6rpx;
+  white-space: nowrap;
+  border: 1rpx solid #E6D5A8;
+}
+
+.contact-name {
+  font-size: 24rpx;
+  color: #333;
+}
+
+.contact-phone {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.default-badge {
+  background: linear-gradient(135deg, #114C86 0%, #0d3a66 100%);
+  color: #fff;
+  font-size: 20rpx;
+  padding: 4rpx 10rpx;
+  border-radius: 6rpx;
+  font-weight: 500;
+}
+
+.edit-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8rpx;
+  transition: opacity 0.2s ease;
+}
+
+.edit-icon:active {
+  opacity: 0.6;
+}
+
+/* 右滑操作按钮 */
+.swipe-actions {
+  display: flex;
+  height: 100%;
+  min-height: 140rpx;
+}
+
+.swipe-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 140rpx;
+  height: 100%;
+  min-height: 140rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #fff;
+  transition: all 0.2s ease;
+}
+
+.swipe-btn:active {
+  opacity: 0.8;
+}
+
+.delete-btn {
+  background: #dc2626;
+}
+
+/* 新建地址按钮 */
+.add-button-container {
+  position: fixed;
+  bottom: 50rpx;
+  left: 0;
+  right: 0;
+  padding: 24rpx 24rpx;
+  background: rgba(232, 227, 216, 0.95);
+  backdrop-filter: blur(10rpx);
+  border-top: 1rpx solid rgba(17, 76, 134, 0.2);
+  z-index: 100;
+}
+
+.add-button {
+  width: 100%;
+  height: 80rpx;
+  background: linear-gradient(135deg, #114C86 0%, #0d3a66 100%);
+  color: #fff;
+  border-radius: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.add-button:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+
+.add-icon {
+  font-size: 32rpx;
+  margin-right: 8rpx;
+  font-weight: normal;
+}
+
+.add-text {
+  font-size: 28rpx;
+}
+
+/* 删除确认弹窗 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-container {
+  background: #fff;
+  border-radius: 16rpx;
+  margin: 40rpx;
+  max-width: 600rpx;
+  width: 100%;
+}
+
+.modal-title {
+  padding: 40rpx 40rpx 20rpx;
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+}
+
+.modal-content {
+  padding: 0 40rpx 40rpx;
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.modal-actions {
+  display: flex;
+  border-top: 1rpx solid #e5e7eb;
+}
+
+.modal-btn {
+  flex: 1;
+  padding: 32rpx;
+  text-align: center;
+  font-size: 32rpx;
+  transition: background-color 0.2s ease;
+}
+
+.cancel-btn {
+  color: #6b7280;
+  border-right: 1rpx solid #e5e7eb;
+}
+
+.cancel-btn:active {
+  background: #f9fafb;
+}
+
+.confirm-btn {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.confirm-btn:active {
+  background: #fef2f2;
+}

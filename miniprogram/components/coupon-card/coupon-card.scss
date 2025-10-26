@@ -1,0 +1,525 @@
+/* components/coupon-card/coupon-card.scss */
+
+// 主题色定义
+$primary-color: #E8E3D8;
+$secondary-color: #114C86;
+$accent-color: #D4AF37;
+$text-dark: #2C2C2C;
+$text-light: #666666;
+$border-color: rgba(17, 76, 134, 0.1);
+$shadow-light: rgba(17, 76, 134, 0.08);
+
+.coupon-card {
+  position: relative;
+  width: 100%;
+  height: 180rpx;
+  margin-bottom: 24rpx;
+  background: white;
+  border-radius: 20rpx;
+  border: 2rpx solid $border-color;
+  overflow: hidden;
+  box-shadow: 0 8rpx 24rpx $shadow-light;
+  transition: all 0.3s ease;
+
+  &:active {
+    transform: translateY(4rpx) scale(0.98);
+    box-shadow: 0 4rpx 16rpx $shadow-light;
+  }
+
+  // 优惠券类型样式
+  &.full-reduction {
+    border-left: 8rpx solid $secondary-color;
+    
+    .coupon-left {
+      background: linear-gradient(135deg, $secondary-color, lighten($secondary-color, 15%));
+    }
+  }
+
+  &.discount {
+    border-left: 8rpx solid $accent-color;
+    
+    .coupon-left {
+      background: linear-gradient(135deg, $accent-color, lighten($accent-color, 10%));
+    }
+  }
+
+  &.newbie {
+    border-left: 8rpx solid #28A745;
+    
+    .coupon-left {
+      background: linear-gradient(135deg, #28A745, #20C997);
+    }
+  }
+
+  // 状态样式
+  &.used {
+    background: #F8F9FA;
+    border-color: #DEE2E6;
+    
+    .coupon-left {
+      background: linear-gradient(135deg, #95A5A6, #BDC3C7);
+    }
+  }
+
+  &.expired {
+    background: #F8F9FA;
+    border-color: #DEE2E6;
+    opacity: 0.7;
+    
+    .coupon-left {
+      background: linear-gradient(135deg, #95A5A6, #BDC3C7);
+    }
+  }
+
+  // 选中状态
+  &.selected {
+    border-color: $secondary-color;
+    border-width: 3rpx;
+    box-shadow: 0 8rpx 32rpx rgba(17, 76, 134, 0.2);
+    background: rgba(232, 227, 216, 0.1);
+  }
+
+  // 禁用状态
+  &.disabled {
+    opacity: 0.6;
+    pointer-events: none;
+    filter: grayscale(0.3);
+  }
+}
+
+.coupon-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 220rpx;
+  position: relative;
+  background: linear-gradient(135deg, $secondary-color, lighten($secondary-color, 15%));
+  padding: 24rpx 20rpx;
+  
+  // 装饰性图案
+  &::before {
+    content: '';
+    position: absolute;
+    top: -10rpx;
+    right: -10rpx;
+    width: 40rpx;
+    height: 40rpx;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -5rpx;
+    left: -5rpx;
+    width: 20rpx;
+    height: 20rpx;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+  }
+
+  .discount-amount {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    margin-bottom: 12rpx;
+    color: white;
+
+    .currency {
+      font-size: 28rpx;
+      font-weight: 600;
+      margin-right: 6rpx;
+      opacity: 0.9;
+    }
+
+    .amount {
+      font-size: 56rpx;
+      font-weight: bold;
+      line-height: 1;
+      letter-spacing: -2rpx;
+    }
+
+    .unit {
+      font-size: 28rpx;
+      font-weight: 600;
+      margin-left: 6rpx;
+      opacity: 0.9;
+    }
+  }
+
+  .discount-condition {
+    font-size: 22rpx;
+    color: rgba(255, 255, 255, 0.85);
+    text-align: center;
+    font-weight: 500;
+    letter-spacing: 1rpx;
+  }
+}
+
+.coupon-divider {
+  position: relative;
+  width: 1rpx;
+  margin: 30rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .circle-top,
+  .circle-bottom {
+    position: absolute;
+    left: 50%;
+    width: 24rpx;
+    height: 24rpx;
+    background: $primary-color;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    border: 2rpx solid white;
+    box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.1);
+  }
+
+  .circle-top {
+    top: -12rpx;
+  }
+
+  .circle-bottom {
+    bottom: -12rpx;
+  }
+
+  .dashed-line {
+    width: 100%;
+    height: 100%;
+    border-left: 2rpx dashed rgba(17, 76, 134, 0.2);
+  }
+}
+
+.coupon-right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24rpx 28rpx;
+  background: white;
+  position: relative;
+  
+  // 右侧装饰元素
+  &::before {
+    content: '';
+    position: absolute;
+    top: 20rpx;
+    right: 20rpx;
+    width: 60rpx;
+    height: 2rpx;
+    background: linear-gradient(90deg, transparent, $border-color, transparent);
+  }
+}
+
+.coupon-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  .coupon-name {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: $text-dark;
+    margin-bottom: 12rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 0.5rpx;
+  }
+
+  .coupon-desc {
+    font-size: 24rpx;
+    color: $text-light;
+    margin-bottom: 16rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+
+  .coupon-status,
+  .template-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 22rpx;
+
+    .status-text {
+      &.available {
+        color: #28A745;
+        background: rgba(40, 167, 69, 0.1);
+        padding: 6rpx 12rpx;
+        border-radius: 12rpx;
+        font-size: 20rpx;
+        font-weight: 500;
+      }
+
+      &.used {
+        color: #95A5A6;
+        background: rgba(149, 165, 166, 0.1);
+        padding: 6rpx 12rpx;
+        border-radius: 12rpx;
+        font-size: 20rpx;
+      }
+
+      &.expired {
+        color: #DC3545;
+        background: rgba(220, 53, 69, 0.1);
+        padding: 6rpx 12rpx;
+        border-radius: 12rpx;
+        font-size: 20rpx;
+      }
+    }
+
+    .expire-info {
+      color: $text-light;
+      font-weight: 500;
+
+      .expire-warning {
+        color: #DC3545;
+        font-weight: 600;
+      }
+    }
+
+    .stats-text,
+    .valid-days {
+      color: $text-light;
+      font-weight: 500;
+    }
+  }
+}
+
+.coupon-action {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 12rpx;
+
+  .receive-btn,
+  .use-btn {
+    padding: 12rpx 24rpx;
+    border-radius: 24rpx;
+    border: none;
+    background: linear-gradient(135deg, $secondary-color, lighten($secondary-color, 10%));
+    color: white;
+    font-size: 24rpx;
+    font-weight: 600;
+    letter-spacing: 1rpx;
+    box-shadow: 0 4rpx 12rpx rgba(17, 76, 134, 0.2);
+    transition: all 0.3s ease;
+
+    &:active {
+      transform: scale(0.95);
+      box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.15);
+    }
+
+    &.primary {
+      background: linear-gradient(135deg, $accent-color, lighten($accent-color, 5%));
+      box-shadow: 0 4rpx 12rpx rgba(212, 175, 55, 0.2);
+
+      &:active {
+        box-shadow: 0 2rpx 8rpx rgba(212, 175, 55, 0.15);
+      }
+    }
+  }
+
+  .select-btn {
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+    padding: 12rpx 24rpx;
+    border-radius: 24rpx;
+    background: white;
+    border: 2rpx solid $secondary-color;
+    color: $secondary-color;
+    font-size: 24rpx;
+    font-weight: 600;
+    letter-spacing: 1rpx;
+    transition: all 0.3s ease;
+
+    &:active {
+      transform: scale(0.95);
+      background: rgba(17, 76, 134, 0.05);
+    }
+  }
+}
+
+.coupon-select {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48rpx;
+  height: 48rpx;
+}
+
+.disabled-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(44, 44, 44, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20rpx;
+  backdrop-filter: blur(2rpx);
+
+  .disabled-text {
+    color: white;
+    font-size: 28rpx;
+    font-weight: 600;
+    letter-spacing: 2rpx;
+    text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+  }
+}
+
+.selected-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(17, 76, 134, 0.08);
+  border-radius: 20rpx;
+  pointer-events: none;
+}
+
+// 响应式设计
+@media screen and (max-width: 375px) {
+  .coupon-card {
+    height: 160rpx;
+
+    .coupon-left {
+      width: 200rpx;
+      padding: 20rpx 16rpx;
+
+      .discount-amount {
+        .amount {
+          font-size: 48rpx;
+        }
+
+        .currency,
+        .unit {
+          font-size: 24rpx;
+        }
+      }
+
+      .discount-condition {
+        font-size: 20rpx;
+      }
+    }
+
+    .coupon-right {
+      padding: 20rpx 24rpx;
+
+      .coupon-info {
+        .coupon-name {
+          font-size: 28rpx;
+        }
+
+        .coupon-desc {
+          font-size: 22rpx;
+        }
+
+        .coupon-status,
+        .template-stats {
+          font-size: 20rpx;
+
+          .status-text {
+            font-size: 18rpx;
+            padding: 4rpx 8rpx;
+          }
+        }
+      }
+
+      .coupon-action {
+        .receive-btn,
+        .use-btn,
+        .select-btn {
+          padding: 10rpx 20rpx;
+          font-size: 22rpx;
+        }
+      }
+    }
+  }
+}
+
+// 深色模式适配
+@media (prefers-color-scheme: dark) {
+  $primary-color-dark: #2C3E50;
+  $text-dark-mode: #E8E3D8;
+  $text-light-mode: #BDC3C7;
+
+  .coupon-card {
+    background: #34495E;
+    border-color: rgba(232, 227, 216, 0.15);
+
+    &.used,
+    &.expired {
+      background: #2C3E50;
+      border-color: rgba(149, 165, 166, 0.2);
+    }
+
+    &.selected {
+      background: rgba(232, 227, 216, 0.1);
+      border-color: $secondary-color;
+    }
+
+    .coupon-right {
+      background: #34495E;
+
+      .coupon-info {
+        .coupon-name {
+          color: $text-dark-mode;
+        }
+
+        .coupon-desc {
+          color: $text-light-mode;
+        }
+
+        .coupon-status,
+        .template-stats {
+          .stats-text,
+          .valid-days,
+          .expire-info {
+            color: $text-light-mode;
+          }
+        }
+      }
+
+      .coupon-action {
+        .select-btn {
+          background: #2C3E50;
+          border-color: $secondary-color;
+          color: $secondary-color;
+        }
+      }
+    }
+  }
+
+  .coupon-divider {
+    .circle-top,
+    .circle-bottom {
+      background: $primary-color-dark;
+      border-color: #2C3E50;
+    }
+
+    .dashed-line {
+      border-color: rgba(232, 227, 216, 0.2);
+    }
+  }
+
+  .disabled-mask {
+    background: rgba(44, 62, 80, 0.8);
+  }
+
+  .selected-overlay {
+    background: rgba(232, 227, 216, 0.1);
+  }
+}

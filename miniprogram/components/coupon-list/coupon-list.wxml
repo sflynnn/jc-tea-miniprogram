@@ -1,0 +1,45 @@
+<!--components/coupon-list/coupon-list.wxml-->
+<view class="coupon-list">
+  <!-- 加载状态 -->
+  <view wx:if="{{ loading }}" class="loading-container">
+    <t-loading theme="circular" size="40rpx" text="加载中..." />
+  </view>
+
+  <!-- 优惠券列表 -->
+  <view wx:elif="{{ coupons && coupons.length > 0 }}" class="coupon-items">
+    <coupon-card
+      wx:for="{{ coupons }}"
+      wx:key="id"
+      coupon="{{ item }}"
+      type="{{ type }}"
+      show-action="{{ showAction }}"
+      selectable="{{ selectable }}"
+      selected="{{ isCouponSelected(item) }}"
+      disabled="{{ !isCouponAvailable(item) }}"
+      bind:tap="onCouponTap"
+      bind:select="onCouponSelect"
+      bind:receive="onCouponReceive"
+      bind:detail="onCouponDetail"
+    />
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:else class="empty-container">
+    <t-empty 
+      icon="{{ emptyImage }}"
+      description="{{ getEmptyConfig().text }}"
+    />
+    <view class="empty-description">{{ getEmptyConfig().description }}</view>
+    
+    <!-- 空状态操作按钮 -->
+    <view wx:if="{{ emptyActionText }}" class="empty-action">
+      <t-button 
+        theme="primary" 
+        size="large"
+        bindtap="onEmptyAction"
+      >
+        {{ emptyActionText }}
+      </t-button>
+    </view>
+  </view>
+</view>

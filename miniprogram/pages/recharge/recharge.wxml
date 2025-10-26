@@ -1,0 +1,145 @@
+<!--pages/recharge/recharge.wxml-->
+<view class="recharge-page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="会员充值" 
+    background="#114C86" 
+    color="#FFFFFF" 
+    back="{{true}}"
+  />
+  
+  <!-- 顶部蓝色区域 -->
+  <view class="top-section">
+    <!-- 账户余额信息 -->
+    <view class="account-info">
+      <view class="balance-text">账户余额（元）</view>
+      <view class="balance-amount">{{formattedBalance}}</view>
+      <view class="store-info">*仅限门店点单使用</view>
+       <!-- 右下角充值历史入口 -->
+        <view class="history-section">
+        <view class="history-item" bindtap="showRechargeHistory">
+            <text class="history-text">充值历史</text>
+        </view>
+        <view class="history-divider">|</view>
+        <view class="history-item" bindtap="showConsumeHistory">
+            <text class="history-text">消费充值记录</text>
+        </view>
+        </view>
+    </view>
+  </view>
+
+  <!-- 浅色背景区域 -->
+  <view class="content-section">
+    <!-- 充值档位标题和门店选择同一行 -->
+    <view class="title-store-row">
+      <view class="recharge-title">
+        <text class="title-text">充值档位</text>
+      </view>
+      <view class="store-selection">
+        <text class="store-text">天津市亲达永旺店</text>
+        <t-icon name="chevron-right" size="14" color="#999" />
+      </view>
+    </view>
+    
+    <!-- 充值选项 -->
+    <view class="recharge-options">
+      <view 
+        class="recharge-option {{selectedAmount === 98 ? 'selected' : ''}}" 
+        bindtap="selectAmount" 
+        data-amount="98" 
+        data-bonus="5"
+      >
+        <view class="amount-text">¥98</view>
+        <view class="bonus-text">+5元</view>
+      </view>
+      
+      <view 
+        class="recharge-option recommended {{selectedAmount === 168 ? 'selected' : ''}}" 
+        bindtap="selectAmount" 
+        data-amount="168" 
+        data-bonus="12"
+      >
+        <view class="recommend-tag">推荐</view>
+        <view class="amount-text">¥168</view>
+        <view class="bonus-text">+12元</view>
+      </view>
+      
+      <view 
+        class="recharge-option {{selectedAmount === 328 ? 'selected' : ''}}" 
+        bindtap="selectAmount" 
+        data-amount="328" 
+        data-bonus="28"
+      >
+        <view class="amount-text">¥328</view>
+        <view class="bonus-text">+28元</view>
+      </view>
+      
+      <view 
+        class="recharge-option {{selectedAmount === 648 ? 'selected' : ''}}" 
+        bindtap="selectAmount" 
+        data-amount="648" 
+        data-bonus="78"
+      >
+        <view class="amount-text">¥648</view>
+        <view class="bonus-text">+78元</view>
+      </view>
+    </view>
+    
+    <!-- 充值说明 -->
+    <view class="recharge-description">
+      <view class="description-title">充值说明</view>
+      <scroll-view class="description-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view class="description-content">
+          <view class="description-item">充168送茶叶优惠券，券领取后当日有效，有效期60天。</view>
+          <view class="description-item">1、储值余额不可提现、不计利息、不可转赠；</view>
+          <view class="description-item">2、储值时不累计成长值、积分，当订单结算由储值卡支付时，会根据储值卡实付金额累计相应的成长值和积分；</view>
+          <view class="description-item">3、敬昌号储值卡仅通过官方运营的"敬昌号茶业"小程序进行充值，请勿购买任何第三方优惠或折扣，避免上当受骗；</view>
+          <view class="description-item">4、储值后请设置支付密码</view>
+          <view class="description-item">5、储值余额将按照本金和赠金等比例消耗，若赠券将优先消耗券（券按照市场价值计算）</view>
+        </view>
+      </scroll-view>
+    </view>
+    
+    <!-- 协议同意 -->
+    <view class="agreement-section">
+      <!-- 协议加载状态遮罩 -->
+      <view wx:if="{{policyListLoading}}" class="agreement-loading-overlay">
+        <view class="agreement-loading-content">
+          <t-loading theme="circular" size="32rpx" />
+          <text class="agreement-loading-text">正在加载充值协议...</text>
+        </view>
+      </view>
+      
+      <!-- 协议内容 -->
+      <view wx:else class="checkbox-container" bindtap="toggleAgreement">
+        <view class="checkbox {{agreed ? 'checked' : ''}}">
+          <t-icon wx:if="{{agreed}}" name="check" size="12" color="#fff" />
+        </view>
+        <view class="agreement-text-container">
+          <text class="agreement-text">我已阅读并同意</text>
+          <!-- 动态协议列表 -->
+          <block wx:if="{{policyList.length > 0}}">
+            <block wx:for="{{policyList}}" wx:key="id" wx:for-index="index">
+              <text class="agreement-link" catchtap="onPolicyTap" data-id="{{item.id}}" data-title="{{item.title}}">《{{item.title}}》</text>
+              <text wx:if="{{index < policyList.length - 1}}" class="agreement-text">、</text>
+            </block>
+          </block>
+          <!-- 协议加载失败时的默认文本 -->
+          <block wx:else>
+            <text class="agreement-text">《敬昌号会员储值协议》《储值章程》</text>
+          </block>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 立即充值按钮 -->
+    <view class="recharge-button-container">
+      <view 
+        class="recharge-button {{!agreed || !selectedAmount || policyListLoading ? 'disabled' : ''}}" 
+        bindtap="proceedRecharge"
+      >
+        <text class="button-text">{{policyListLoading ? '加载中...' : '立即充值'}}</text>
+      </view>
+    </view>
+  </view>
+</view>

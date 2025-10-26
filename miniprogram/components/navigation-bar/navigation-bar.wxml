@@ -1,4 +1,8 @@
 <view class="weui-navigation-bar {{extClass}}">
+  <!-- 占位元素，保持页面布局不变 -->
+  <view class="weui-navigation-bar__placeholder {{ios ? 'ios' : 'android'}}" style="{{placeholderHeight}}"></view>
+  
+  <!-- 固定定位的导航栏 -->
   <view
     class="weui-navigation-bar__inner {{ios ? 'ios' : 'android'}}"
     style="color: {{color}}; background: {{background}}; {{displayStyle}}; {{innerPaddingRight}}; {{safeAreaTop}};"

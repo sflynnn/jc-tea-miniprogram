@@ -1,0 +1,145 @@
+<!--pages/recharge-history/recharge-history.wxml-->
+<view class="history-page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="{{currentType === 'recharge' ? '充值历史' : '消费记录'}}" 
+    background="#114C86" 
+    color="#FFFFFF" 
+    back="{{true}}"
+  />
+  
+  <!-- 类型切换标签 -->
+  <view class="tab-container">
+    <view class="tab-item {{currentType === 'recharge' ? 'active' : ''}}" bindtap="switchTab" data-type="recharge">
+      <text class="tab-text">充值历史</text>
+    </view>
+    <view class="tab-item {{currentType === 'consume' ? 'active' : ''}}" bindtap="switchTab" data-type="consume">
+      <text class="tab-text">消费记录</text>
+    </view>
+  </view>
+
+  <!-- 记录列表 -->
+  <scroll-view 
+    class="records-scroll-container" 
+    scroll-y="{{true}}"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+    bindscrolltolower="loadMoreRecords"
+  >
+    <!-- 加载中状态 -->
+    <view wx:if="{{loading}}" class="loading-container">
+      <view class="loading-item" wx:for="{{3}}" wx:key="index">
+        <view class="loading-avatar"></view>
+        <view class="loading-content">
+          <view class="loading-line loading-line-title"></view>
+          <view class="loading-line loading-line-desc"></view>
+        </view>
+        <view class="loading-amount"></view>
+      </view>
+    </view>
+
+    <!-- 有数据时显示列表 -->
+    <view wx:elif="{{records.length > 0}}" class="records-list">
+      <view 
+        class="record-item" 
+        wx:for="{{records}}" 
+        wx:key="id"
+        bindtap="{{currentType === 'recharge' ? 'onRechargeRecordTap' : ''}}"
+        data-index="{{index}}"
+      >
+        <!-- 状态徽章 - 移到卡片右上角 -->
+        <view wx:if="{{currentType === 'recharge' && item.originalData}}" class="status-badge-corner">
+          <text class="status-text" style="color: {{item.originalData.statusColor}}">{{item.originalData.statusDisplay}}</text>
+        </view>
+        <view class="record-icon">
+          <!-- 充值记录显示状态图标 -->
+          <view wx:if="{{currentType === 'recharge' && item.originalData}}" class="status-icon">
+            <t-icon 
+              name="{{item.originalData.status === 2 ? 'check-circle' : item.originalData.status === 1 ? 'time' : item.originalData.status === 0 ? 'close-circle' : 'wallet'}}" 
+              size="24" 
+              color="{{item.originalData.statusColor || '#52C41A'}}" 
+            />
+          </view>
+          <!-- 消费记录显示默认图标 -->
+          <t-icon 
+            wx:else
+            name="{{currentType === 'recharge' ? 'wallet' : 'shop'}}" 
+            size="24" 
+            color="{{currentType === 'recharge' ? '#52C41A' : '#FF6B35'}}" 
+          />
+        </view>
+        <view class="record-content">
+          <view class="record-title">
+            <text>{{item.title}}</text>
+          </view>
+          <view class="record-desc">{{item.description}}</view>
+          <view class="record-time-row">
+            <text class="record-time">{{item.createTime}}</text>
+          </view>
+          <!-- 充值记录显示订单号 -->
+          <view wx:if="{{currentType === 'recharge' && item.originalData}}" class="record-order-row">
+            <text class="order-no">订单号：{{item.originalData.orderNo}}</text>
+          </view>
+        </view>
+        <view class="record-amount {{currentType === 'recharge' ? 'income' : 'expense'}}">
+          <view class="amount-main">
+            <text class="amount-value">¥{{item.amount}}</text>
+          </view>
+          <view wx:if="{{item.bonus && currentType === 'recharge'}}" class="bonus-amount">
+            <text class="bonus-text">赠送¥{{item.bonus}}</text>
+          </view>
+          <!-- 充值记录可取消标识 -->
+          <view wx:if="{{currentType === 'recharge' && item.originalData && item.originalData.canCancel}}" class="cancel-badge">
+            <text class="cancel-text">可取消</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 加载更多指示器 -->
+      <view wx:if="{{hasMore || loadingMore}}" class="load-more-container">
+        <view wx:if="{{loadingMore}}" class="loading-more">
+          <t-loading theme="circular" size="32rpx" />
+          <text class="loading-more-text">加载中...</text>
+        </view>
+        <view wx:elif="{{hasMore}}" class="load-more-btn" bindtap="loadMoreRecords">
+          <text class="load-more-text">点击加载更多</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:else class="empty-container">
+      <t-empty 
+        icon="{{currentType === 'recharge' ? 'wallet' : 'order'}}"
+        description="{{currentType === 'recharge' ? '暂无充值记录' : '暂无消费记录'}}"
+      />
+    </view>
+  </scroll-view>
+
+  <!-- 统计信息 - 固定在底部 -->
+  <view wx:if="{{records.length > 0}}" class="summary-container">
+    <!-- 充值记录使用新的统计数据 -->
+    <block wx:if="{{currentType === 'recharge' && summary}}">
+      <view class="summary-item">
+        <text class="summary-label">累计充值</text>
+        <text class="summary-value">{{summary.formattedTotalAmount}}</text>
+      </view>
+      <view class="summary-item">
+        <text class="summary-label">当前余额</text>
+        <text class="summary-value balance">{{summary.formattedCurrentBalance}}</text>
+      </view>
+    </block>
+    
+    <!-- 消费记录使用原有统计逻辑 -->
+    <block wx:else>
+      <view class="summary-item">
+        <text class="summary-label">{{currentType === 'recharge' ? '累计充值' : '累计消费'}}</text>
+        <text class="summary-value">¥{{totalAmount}}</text>
+      </view>
+      <view wx:if="{{currentType === 'recharge' && totalBonus > 0}}" class="summary-item">
+        <text class="summary-label">累计赠送</text>
+        <text class="summary-value bonus">¥{{totalBonus}}</text>
+      </view>
+    </block>
+  </view>
+</view>

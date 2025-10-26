@@ -1,0 +1,327 @@
+/**
+ * 优惠券相关API服务
+ */
+
+import request from "../request";
+import type { ApiResponse } from "../../types/api";
+
+// 优惠券模板接口类型定义
+export interface CouponTemplate {
+  id: number;
+  name: string;
+  description: string;
+  couponType: number; // 1=满减券，2=折扣券，3=新人券
+  couponTypeDisplay: string;
+  issueModeDisplay: string;
+  minAmount: string;
+  discountAmount: string;
+  discountRate: string;
+  validDays: number;
+  isPublished: number;
+  issuedCount: number;
+  usedCount: number;
+  canIssue: number;
+  isActive: number;
+  createdAt: string;
+}
+
+// 用户优惠券接口类型定义
+export interface UserCoupon {
+  id: number;
+  userId?: number;
+  userNickname?: string;
+  templateId?: number;
+  templateName: string;
+  couponType: number;
+  couponTypeDisplay: string;
+  minAmount: string;
+  discountAmount: string;
+  discountRate: string;
+  maxDiscount?: string | null;
+  status: number; // 1=可使用，2=已使用，3=已过期
+  statusDisplay: string;
+  source?: string;
+  sourceDisplay?: string;
+  receivedAt?: string;
+  expireAt: string;
+  usedAt?: string | null;
+  orderId?: string;
+  actualDiscountAmount?: string;
+  issuedBy?: string;
+  issueReason?: string;
+  isExpired?: number;
+  isAvailable: number;
+  daysRemaining: number;
+  discountText?: string; // 用于UI显示的优惠文案
+  expectedDiscount?: string; // 预计优惠金额（针对当前订单）
+  createdAt?: string;
+}
+
+// 优惠券汇总统计
+export interface CouponSummary {
+  totalCount: number;
+  availableCount: number;
+  usedCount: number;
+  expiredCount: number;
+  totalSavedAmount: string;
+  nearExpireCount?: number;
+}
+
+// 可领取优惠券列表响应
+export interface CouponTemplatesResponse {
+  templates: CouponTemplate[];
+  count: number;
+}
+
+// 我的优惠券列表响应
+export interface MyCouponsResponse {
+  coupons: UserCoupon[];
+  summary: CouponSummary;
+}
+
+// 可用优惠券响应
+export interface AvailableCouponsResponse {
+  availableCoupons: UserCoupon[];
+  bestCoupon: {
+    couponId: number;
+    maxDiscount: string;
+  };
+}
+
+// 即将过期优惠券响应
+export interface ExpiringSoonResponse {
+  coupons: UserCoupon[];
+  count: number;
+  days: number;
+}
+
+// 我的优惠券查询参数
+export interface MyCouponsParams {
+  status?: number; // 1=可使用，2=已使用，3=已过期
+  includeExpired?: string; // 1=包含，0=不包含
+}
+
+// 可用优惠券查询参数
+export interface AvailableCouponsParams {
+  orderAmount: number;
+  productIds?: number[];
+  categoryIds?: number[];
+}
+
+// 验证优惠券请求参数
+export interface ValidateCouponParams {
+  orderAmount: number;
+  productIds?: number[];
+  categoryIds?: number[];
+}
+
+// 使用优惠券请求参数
+export interface UseCouponParams {
+  orderId: string;
+  orderAmount: number;
+  productIds?: number[];
+  categoryIds?: number[];
+}
+
+// 即将过期优惠券查询参数
+export interface ExpiringSoonParams {
+  days?: number;
+}
+
+// 验证优惠券响应
+export interface ValidateCouponResponse {
+  canUse: number;
+  expectedDiscount: string;
+}
+
+// 使用优惠券响应
+export interface UseCouponResponse {
+  discountAmount: string;
+  orderId: string;
+}
+
+class CouponsApi {
+  private readonly baseUrl = '/miniprogram/app/coupons';
+
+  /**
+   * 获取可领取优惠券列表
+   */
+  public async getTemplates(): Promise<ApiResponse<CouponTemplatesResponse>> {
+    return request.get<CouponTemplatesResponse>(`${this.baseUrl}/templates/`, undefined, {
+      useCache: true,
+      cacheTime: 2 * 60 * 1000 // 2分钟缓存
+    });
+  }
+
+  /**
+   * 获取优惠券模板详情
+   */
+  public async getTemplateDetail(id: number): Promise<ApiResponse<CouponTemplate>> {
+    return request.get<CouponTemplate>(`${this.baseUrl}/templates/${id}/`, undefined, {
+      useCache: true,
+      cacheTime: 5 * 60 * 1000 // 5分钟缓存
+    });
+  }
+
+  /**
+   * 领取优惠券
+   */
+  public async receiveCoupon(templateId: number): Promise<ApiResponse<UserCoupon>> {
+    return request.post<UserCoupon>(`${this.baseUrl}/templates/${templateId}/receive/`);
+  }
+
+  /**
+   * 获取我的优惠券列表
+   */
+  public async getMyCoupons(params?: MyCouponsParams): Promise<ApiResponse<MyCouponsResponse>> {
+    return request.get<MyCouponsResponse>(`${this.baseUrl}/my-coupons/`, params, {
+      useCache: true,
+      cacheTime: 1 * 60 * 1000 // 1分钟缓存
+    });
+  }
+
+  /**
+   * 获取我的优惠券详情
+   */
+  public async getMyCouponDetail(id: number): Promise<ApiResponse<UserCoupon>> {
+    return request.get<UserCoupon>(`${this.baseUrl}/my-coupons/${id}/`, undefined, {
+      useCache: true,
+      cacheTime: 5 * 60 * 1000 // 5分钟缓存
+    });
+  }
+
+  /**
+   * 获取可用优惠券（下单时）
+   */
+  public async getAvailableCoupons(params: AvailableCouponsParams): Promise<ApiResponse<AvailableCouponsResponse>> {
+    // 处理数组参数为查询字符串
+    const queryParams: any = {
+      orderAmount: params.orderAmount
+    };
+
+    if (params.productIds && params.productIds.length > 0) {
+      queryParams.productIds = JSON.stringify(params.productIds);
+    }
+
+    if (params.categoryIds && params.categoryIds.length > 0) {
+      queryParams.categoryIds = JSON.stringify(params.categoryIds);
+    }
+
+    return request.get<AvailableCouponsResponse>(`${this.baseUrl}/available/`, queryParams);
+  }
+
+  /**
+   * 验证优惠券可用性
+   */
+  public async validateCoupon(
+    couponId: number, 
+    params: ValidateCouponParams
+  ): Promise<ApiResponse<ValidateCouponResponse>> {
+    return request.post<ValidateCouponResponse>(`${this.baseUrl}/my-coupons/${couponId}/validate/`, params);
+  }
+
+  /**
+   * 使用优惠券
+   */
+  public async useCoupon(
+    couponId: number, 
+    params: UseCouponParams
+  ): Promise<ApiResponse<UseCouponResponse>> {
+    return request.post<UseCouponResponse>(`${this.baseUrl}/my-coupons/${couponId}/use/`, params);
+  }
+
+  /**
+   * 获取优惠券汇总统计
+   */
+  public async getSummary(): Promise<ApiResponse<CouponSummary>> {
+    return request.get<CouponSummary>(`${this.baseUrl}/summary/`, undefined, {
+      useCache: true,
+      cacheTime: 5 * 60 * 1000 // 5分钟缓存
+    });
+  }
+
+  /**
+   * 获取即将过期的优惠券
+   */
+  public async getExpiringSoon(params?: ExpiringSoonParams): Promise<ApiResponse<ExpiringSoonResponse>> {
+    return request.get<ExpiringSoonResponse>(`${this.baseUrl}/expiring-soon/`, params, {
+      useCache: true,
+      cacheTime: 2 * 60 * 1000 // 2分钟缓存
+    });
+  }
+
+  /**
+   * 获取优惠券类型显示文本
+   */
+  public getCouponTypeText(type: number): string {
+    const typeMap: Record<number, string> = {
+      1: '满减券',
+      2: '折扣券',
+      3: '新人券'
+    };
+    return typeMap[type] || '未知类型';
+  }
+
+  /**
+   * 获取优惠券状态显示文本
+   */
+  public getCouponStatusText(status: number): string {
+    const statusMap: Record<number, string> = {
+      1: '可使用',
+      2: '已使用',
+      3: '已过期'
+    };
+    return statusMap[status] || '未知状态';
+  }
+
+  /**
+   * 格式化优惠券显示文案
+   */
+  public formatDiscountText(coupon: UserCoupon | CouponTemplate): string {
+    const { couponType, discountAmount, discountRate, minAmount } = coupon;
+    
+    switch (couponType) {
+      case 1: // 满减券
+        return `满${minAmount}减${discountAmount}`;
+      case 2: // 折扣券
+        const discount = Math.floor(parseFloat(discountRate) * 10);
+        return `${discount}折券`;
+      case 3: // 新人券
+        return `新人专享${discountAmount}元`;
+      default:
+        return `优惠${discountAmount}元`;
+    }
+  }
+
+  /**
+   * 计算优惠券剩余天数
+   */
+  public calculateDaysRemaining(expireAt: string): number {
+    const expireDate = new Date(expireAt);
+    const now = new Date();
+    const diffTime = expireDate.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return Math.max(0, diffDays);
+  }
+
+  /**
+   * 判断优惠券是否即将过期（7天内）
+   */
+  public isExpiringSoon(expireAt: string, days: number = 7): boolean {
+    const remaining = this.calculateDaysRemaining(expireAt);
+    return remaining <= days && remaining > 0;
+  }
+
+  /**
+   * 判断优惠券是否已过期
+   */
+  public isExpired(expireAt: string): boolean {
+    const expireDate = new Date(expireAt);
+    const now = new Date();
+    return expireDate.getTime() < now.getTime();
+  }
+}
+
+// 导出单例实例
+export const couponsApi = new CouponsApi();
+export default couponsApi;

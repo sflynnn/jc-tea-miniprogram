@@ -41,12 +41,20 @@ export const LoginPageExample = {
       // 模拟登录API调用
       const loginData = await this.mockLoginApi();
       
+      // 类型断言以消除loginData类型推断错误
+      const { user, accessToken, refreshToken } = loginData as {
+        user: any;
+        accessToken: string;
+        refreshToken: string;
+      };
+
       // 设置用户信息和token
-      that.setUser(loginData.user);
+      that.setUser(user);
       that.setAuth({
-        accessToken: loginData.accessToken,
-        refreshToken: loginData.refreshToken,
+        accessToken,
+        refreshToken,
       });
+
       
       that.hideLoading();
       that.showToast("登录成功", "success");
@@ -320,8 +328,9 @@ export class StoreDataSync {
 
     try {
       const userData = await this.mockFetchApi();
-      userStore.updateUser(userData);
-      
+      if (userData && typeof userData === "object") {
+        userStore.updateUser(userData as Partial<NonNullable<typeof userStore["user"]>>);
+      }
     } catch (error) {
       console.error("Fetch user data failed:", error);
     }
@@ -352,7 +361,6 @@ export class StoreListeners {
   // 监听用户登录状态变化
   static setupUserLoginListener() {
     // 注意：这只是示例，实际使用时需要根据mobx的observe API
-    console.log("设置用户登录状态监听器");
     
     // 模拟监听逻辑
     setInterval(() => {

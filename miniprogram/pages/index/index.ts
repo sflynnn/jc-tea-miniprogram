@@ -4,9 +4,11 @@ import { StoreUtils } from "../../store/utils";
 import { uiStore, appStore, userStore } from "../../store/index";
 import { productsApi } from "../../services/api/products";
 import { storesApi } from "../../services/api/stores";
+import { resourcesApi } from "../../services/api/resources";
 import { AuthApi } from "../../services/api/auth";
 import type { HotProduct } from "../../services/api/products";
 import type { NearbyStore } from "../../services/api/stores";
+import type { ResourceCategory, StaticResource } from "../../services/api/resources";
 
 // 移除重复的接口定义，使用从API文件导入的类型
 
@@ -22,16 +24,33 @@ Page({
     // 附近的店铺数据
     nearbyStores: [] as NearbyStore[],
     
+    // 静态资源数据
+    resourceCategories: [] as ResourceCategory[],
+    homeBanners: [] as StaticResource[], // 首页轮播图
+    pageBackgrounds: {} as { [key: string]: StaticResource }, // 页面背景图
+    productImageResources: [] as StaticResource[], // 商品图片资源
+    storeImageResources: [] as StaticResource[], // 店铺图片资源
+    
+    // 图片资源映射
+    resourceImages: {
+      headerBg: '',
+      browseProductsBg: '',
+      bookTeahouseBg: '',
+      activityNewBg: '',
+      activityFlashBg: '',
+      activitySpecialBg: ''
+    } as { [key: string]: string },
+    
     // 加载状态
     isLoadingProducts: false,
     isLoadingStores: false,
+    isLoadingResources: false,
     
     // 登录引导弹窗
     showLoginModal: false,
   },
 
   onLoad() {
-    console.log("Index page onLoad");
     
     // 绑定Store
     (this as any).storeBindings = StoreUtils.createPageStoreBindings(this, {
@@ -51,7 +70,6 @@ Page({
   },
 
   onReady() {
-    console.log("Index page onReady");
     // 页面渲染完成时同步TabBar状态
     // @ts-ignore
     updateTabBarSelected(this, "/pages/index/index");
@@ -68,7 +86,6 @@ Page({
   },
 
   onShow() {
-    console.log("Index page onShow");
     // 页面显示时同步TabBar状态
     // @ts-ignore
     updateTabBarSelected(this, "/pages/index/index");
@@ -97,7 +114,6 @@ Page({
 
   // 功能卡片点击事件
   onBrowseProducts() {
-    console.log('浏览商品');
     if (!this.checkLoginRequired()) return;
     
     wx.navigateTo({
@@ -106,7 +122,6 @@ Page({
   },
 
   onBookTeahouse() {
-    console.log('预约茶室');
     if (!this.checkLoginRequired()) return;
     
     wx.showToast({
@@ -117,7 +132,6 @@ Page({
 
   // 活动卡片点击事件
   onNewProducts() {
-    console.log('当季新品');
     if (!this.checkLoginRequired()) return;
     
     wx.navigateTo({
@@ -126,7 +140,6 @@ Page({
   },
 
   onFlashSale() {
-    console.log('限时秒杀');
     if (!this.checkLoginRequired()) return;
     
     wx.navigateTo({
@@ -135,7 +148,6 @@ Page({
   },
 
   onSpecialOffer() {
-    console.log('特价商品');
     if (!this.checkLoginRequired()) return;
     
     wx.navigateTo({
@@ -146,7 +158,6 @@ Page({
   // 商品点击事件
   onProductTap(e: any) {
     const productId = e.currentTarget.dataset.id;
-    console.log('商品点击:', productId);
     if (!this.checkLoginRequired()) return;
     
     wx.navigateTo({
@@ -157,7 +168,6 @@ Page({
   // 店铺查看事件
   onViewStore(e: any) {
     const storeId = e.currentTarget.dataset.id;
-    console.log('查看店铺:', storeId);
     if (!this.checkLoginRequired()) return;
     
     wx.showToast({
@@ -168,7 +178,6 @@ Page({
 
   // 会员充值点击事件（仅在已登录时调用）
   onMembershipRecharge() {
-    console.log('会员充值 - 已登录用户');
     // 已登录状态下的会员充值功能
     wx.showToast({
       title: '功能开发中',
@@ -178,7 +187,6 @@ Page({
 
   // 搜索点击事件
   onSearchTap() {
-    console.log('搜索');
     if (!this.checkLoginRequired()) return;
     
     wx.navigateTo({
@@ -188,7 +196,6 @@ Page({
 
   // 通知点击事件
   onNotificationTap() {
-    console.log('通知');
     if (!this.checkLoginRequired()) return;
     
     wx.showToast({
@@ -199,19 +206,19 @@ Page({
 
   // 扫码点击事件
   onScanTap() {
-    console.log('扫码');
+    //console.log('扫码');
     if (!this.checkLoginRequired()) return;
     
     wx.scanCode({
       success: (res) => {
-        console.log('扫码结果:', res);
+        //console.log('扫码结果:', res);
         wx.showToast({
           title: '扫码成功',
           icon: 'success'
         });
       },
       fail: (err) => {
-        console.log('扫码失败:', err);
+        //console.log('扫码失败:', err);
         wx.showToast({
           title: '扫码失败',
           icon: 'none'
@@ -241,7 +248,7 @@ Page({
 
   // 启动自动滚动
   startAutoScroll() {
-    console.log('启动自动滚动');
+    //console.log('启动自动滚动');
     this.setData({
       isScrollPaused: false
     });
@@ -249,7 +256,7 @@ Page({
 
   // 停止自动滚动
   stopAutoScroll() {
-    console.log('停止自动滚动');
+    //console.log('停止自动滚动');
     this.setData({
       isScrollPaused: true
     });
@@ -275,10 +282,12 @@ Page({
     // 首先检查用户状态
     await this.checkUserStatus();
     
-    // 并行加载热卖商品和附近店铺数据
+    // 并行加载热卖商品、附近店铺、资源分类和首页资源数据
     await Promise.all([
       this.loadHotProducts(),
-      this.loadNearbyStores()
+      this.loadNearbyStores(),
+      this.loadResourceCategories(),
+      this.loadHomeResources()
     ]);
   },
 
@@ -294,17 +303,17 @@ Page({
                                 userStore.accessToken.trim() !== '';
       
       if (hasValidLoginState) {
-        console.log('检查用户登录状态，携带token调用profile接口...');
+        //console.log('检查用户登录状态，携带token调用profile接口...');
         
         const response = await AuthApi.getUserProfile();
         
         if (response.success && response.data) {
           // API调用成功，更新用户信息
-          console.log('用户状态查询成功，更新用户信息');
+          //console.log('用户状态查询成功，更新用户信息');
           userStore.updateUser(response.data);
         } else {
           // API调用失败，清除登录状态
-          console.log('用户状态查询失败，清除登录状态');
+          //console.log('用户状态查询失败，清除登录状态');
           userStore.clearUser();
           wx.showToast({
             title: '登录状态已过期',
@@ -312,10 +321,10 @@ Page({
           });
         }
       } else {
-        console.log('用户未登录或token无效，跳过profile接口调用');
+        //console.log('用户未登录或token无效，跳过profile接口调用');
         // 清理不完整的登录状态
         if (userStore.isLoggedIn && !hasValidLoginState) {
-          console.log('清理不完整的登录状态');
+          //console.log('清理不完整的登录状态');
           userStore.clearUser();
         }
       }
@@ -324,7 +333,7 @@ Page({
       // 网络错误或其他错误，暂时保持当前状态
       // 只在明确的身份验证错误时才清除用户状态
       if ((error as any)?.message?.includes('登录') || (error as any)?.message?.includes('授权')) {
-        console.log('身份验证错误，清除登录状态');
+        //console.log('身份验证错误，清除登录状态');
         userStore.clearUser();
       }
     }
@@ -346,8 +355,13 @@ Page({
           hotProducts: response.data.products
         });
         
-        // 初始化显示商品列表（重复3次以支持无限滚动）
-        this.initDisplayProducts();
+        // 如果商品图片资源已经加载，更新商品图片
+        if (this.data.productImageResources.length > 0) {
+          this.updateProductImages(this.data.productImageResources);
+        } else {
+          // 否则先初始化显示商品列表
+          this.initDisplayProducts();
+        }
       }
     } catch (error) {
       console.error('加载热卖商品失败:', error);
@@ -376,7 +390,7 @@ Page({
         latitude = location.latitude;
         longitude = location.longitude;
       } catch (locationError) {
-        console.log('获取位置失败，使用默认位置:', locationError);
+        //console.log('获取位置失败，使用默认位置:', locationError);
         // 使用杭州西湖区的默认坐标
         latitude = 30.2741;
         longitude = 120.1551;
@@ -393,6 +407,11 @@ Page({
         this.setData({
           nearbyStores: response.data.stores
         });
+        
+        // 如果店铺图片资源已经加载，更新店铺图片
+        if (this.data.storeImageResources.length > 0) {
+          this.updateStoreImages(this.data.storeImageResources);
+        }
       }
     } catch (error) {
       console.error('加载附近店铺失败:', error);
@@ -402,6 +421,109 @@ Page({
       });
     } finally {
       this.setData({ isLoadingStores: false });
+    }
+  },
+
+  /**
+   * 加载静态资源分类数据
+   */
+  async loadResourceCategories() {
+    try {
+      //console.log('开始加载静态资源分类数据...');
+      this.setData({ isLoadingResources: true });
+      
+      const response = await resourcesApi.getResourceCategories();
+      
+      //console.log('资源分类API响应:', response);
+      
+      if (response.success && response.data) {
+        //console.log('资源分类数据:', response.data);
+        this.setData({
+          resourceCategories: response.data.list
+        });
+        
+        // 处理资源映射
+        this.processResourceMapping(response.data.list);
+        
+        wx.showToast({
+          title: `加载了 ${response.data.list.length} 个资源分类`,
+          icon: 'success',
+          duration: 2000
+        });
+      } else {
+        console.error('资源分类API调用失败:', response.message);
+        wx.showToast({
+          title: response.message || '加载资源分类失败',
+          icon: 'none'
+        });
+      }
+    } catch (error) {
+      console.error('加载静态资源分类失败:', error);
+      wx.showToast({
+        title: '加载资源分类失败',
+        icon: 'none'
+      });
+    } finally {
+      this.setData({ isLoadingResources: false });
+    }
+  },
+
+  /**
+   * 加载首页相关资源（轮播图、背景等）
+   */
+  async loadHomeResources() {
+    try {
+      //console.log('开始加载首页资源...');
+      
+      // 并行加载多个资源
+      const batchRequests = [
+        { categoryCode: 'carousel', groupNumber: 1 }, // 首页轮播图
+        { categoryCode: 'background', groupNumber: 1 }, // 首页背景图
+        { categoryCode: 'icon', groupNumber: 1 }, // 图标
+        { categoryCode: 'decoration', groupNumber: 1 } // 装饰图
+      ];
+      
+      const batchResults = await resourcesApi.getBatchResources(batchRequests);
+      
+      //console.log('批量资源加载结果:', batchResults);
+      
+      // 处理轮播图
+      const carouselData = batchResults['carousel_1'];
+      if (carouselData && carouselData.resources) {
+        //console.log('首页轮播图数据:', carouselData.resources);
+        this.setData({
+          homeBanners: carouselData.resources
+        });
+      }
+      
+      // 处理背景图
+      const backgroundData = batchResults['background_1'];
+      if (backgroundData && backgroundData.resources && backgroundData.resources.length > 0) {
+        //console.log('首页背景图数据:', backgroundData.resources[0]);
+        this.setData({
+          pageBackgrounds: {
+            ...this.data.pageBackgrounds,
+            home: backgroundData.resources[0]
+          }
+        });
+      }
+      
+      // 显示成功信息
+      const loadedCount = Object.keys(batchResults).filter(key => batchResults[key] !== null).length;
+      if (loadedCount > 0) {
+        wx.showToast({
+          title: `加载了 ${loadedCount} 类资源`,
+          icon: 'success',
+          duration: 1500
+        });
+      }
+      
+    } catch (error) {
+      console.error('加载首页资源失败:', error);
+      wx.showToast({
+        title: '加载页面资源失败',
+        icon: 'none'
+      });
     }
   },
 
@@ -431,7 +553,7 @@ Page({
   checkLoginRequired(): boolean {
     const that = this as any;
     if (!that.isLoggedIn) {
-      console.log('用户未登录，显示登录引导');
+      //console.log('用户未登录，显示登录引导');
       this.showLoginGuide();
       return false;
     }
@@ -460,7 +582,7 @@ Page({
    * 处理登录引导弹窗的登录事件
    */
   handleLogin(e: any) {
-    console.log('首页收到登录引导组件的登录事件:', e);
+    //console.log('首页收到登录引导组件的登录事件:', e);
     
     // 隐藏弹窗
     this.hideLoginGuide();
@@ -480,10 +602,237 @@ Page({
       detail: e.detail.phoneAuthData
     };
     
-    console.log('构造的手机号授权事件:', phoneAuthEvent);
+    //console.log('构造的手机号授权事件:', phoneAuthEvent);
     
     // 处理登录逻辑（复用用户资料页面的逻辑）
     this.processLogin(phoneAuthEvent);
+  },
+
+
+  /**
+   * 获取完整的资源URL
+   */
+  getFullResourceUrl(fileUrl: string): string {
+    if (fileUrl.startsWith('http')) {
+      return fileUrl;
+    }
+    // 从配置中获取基础URL，去掉API前缀
+    const config = require('../../config/api.js').getCurrentApiConfig();
+    return config.BASE_URL + fileUrl;
+  },
+
+  /**
+   * 处理资源映射，将API返回的资源映射到页面元素
+   */
+  processResourceMapping(categories: ResourceCategory[]) {
+    //console.log('开始处理资源映射...', categories);
+    
+    const resourceImages = { ...this.data.resourceImages };
+    
+    categories.forEach(category => {
+      //console.log(`处理分类: ${category.code} - ${category.name}`);
+      
+      category.groups.forEach(group => {
+        //console.log(`  处理组: ${group.groupNumber} - ${group.name}`);
+        
+        if (category.code === 'home' && group.groupNumber === 4) {
+          // 首页背景图
+          const headerBgResource = group.resources.find(r => r.name.includes('header-bg'));
+          if (headerBgResource) {
+            resourceImages.headerBg = this.getFullResourceUrl(headerBgResource.fileUrl);
+            //console.log('更新首页背景:', resourceImages.headerBg);
+          }
+        }
+        
+        if (category.code === 'home' && group.groupNumber === 1) {
+          // 首页装饰图
+          const decorateResources = group.resources;
+          decorateResources.forEach((resource, index) => {
+            const fullUrl = this.getFullResourceUrl(resource.fileUrl);
+            if (index === 0) resourceImages.browseProductsBg = fullUrl;
+            if (index === 1) resourceImages.bookTeahouseBg = fullUrl;
+            //console.log(`更新装饰图${index + 1}:`, fullUrl);
+          });
+        }
+        
+        if (category.code === 'carousel' && group.groupNumber === 1) {
+          // 轮播图资源
+          const carouselResources = group.resources;
+          carouselResources.forEach((resource, index) => {
+            const fullUrl = this.getFullResourceUrl(resource.fileUrl);
+            if (index === 0) resourceImages.activityNewBg = fullUrl;
+            if (index === 1) resourceImages.activityFlashBg = fullUrl;
+            if (index === 2) resourceImages.activitySpecialBg = fullUrl;
+            //console.log(`更新活动图${index + 1}:`, fullUrl);
+          });
+          
+          // 同时更新 homeBanners 数据，处理完整URL
+          const processedBanners = carouselResources.map(resource => ({
+            ...resource,
+            fileUrl: this.getFullResourceUrl(resource.fileUrl)
+          }));
+          
+          this.setData({
+            homeBanners: processedBanners
+          });
+        }
+        
+        if (category.code === 'home' && group.groupNumber === 2) {
+          // 商品图片资源 - 保存资源用于后续更新商品图片
+          const productResources = group.resources;
+          //console.log('找到商品图片资源:', productResources);
+          
+          // 将商品资源保存到数据中
+          this.setData({
+            productImageResources: productResources
+          });
+          
+          // 如果热卖商品已经加载，立即更新图片
+          if (this.data.hotProducts.length > 0) {
+            this.updateProductImages(productResources);
+          }
+        }
+        
+        if (category.code === 'home' && group.groupNumber === 3) {
+          // 店铺图片资源 - 保存资源用于后续更新店铺图片
+          const storeResources = group.resources;
+          //console.log('找到店铺图片资源:', storeResources);
+          
+          // 将店铺资源保存到数据中
+          this.setData({
+            storeImageResources: storeResources
+          });
+          
+          // 如果附近店铺已经加载，立即更新图片
+          if (this.data.nearbyStores.length > 0) {
+            this.updateStoreImages(storeResources);
+          }
+        }
+      });
+    });
+    
+    // 更新图片资源映射
+    //console.log('最终资源映射:', resourceImages);
+    this.setData({
+      resourceImages: resourceImages
+    });
+  },
+
+  /**
+   * 商品图片加载错误处理
+   */
+  onProductImageError(e: any) {
+    const index = e.currentTarget.dataset.index;
+    //console.log(`商品图片加载失败，索引: ${index}`);
+    
+    // 使用默认图片
+    const displayProducts = [...this.data.displayProducts];
+    if (displayProducts[index]) {
+      displayProducts[index].image = '/assets/images/default-product.png'; // 默认商品图片
+      this.setData({
+        displayProducts: displayProducts
+      });
+    }
+  },
+
+  /**
+   * 更新商品图片资源
+   */
+  updateProductImages(productResources: StaticResource[]) {
+    //console.log('开始更新商品图片...', productResources);
+    
+    // 获取当前的热卖商品数据
+    const hotProducts = this.data.hotProducts;
+    if (hotProducts.length === 0) {
+      //console.log('热卖商品数据为空，跳过图片更新');
+      return;
+    }
+    
+    // 更新商品图片
+    const updatedProducts = hotProducts.map((product, index) => {
+      const resourceIndex = index % productResources.length; // 循环使用资源
+      const resource = productResources[resourceIndex];
+      
+      if (resource) {
+        const updatedProduct = {
+          ...product,
+          image: this.getFullResourceUrl(resource.fileUrl)
+        };
+        //console.log(`更新商品${index + 1}图片:`, updatedProduct.image);
+        return updatedProduct;
+      }
+      return product;
+    });
+    
+    // 更新数据
+    this.setData({
+      hotProducts: updatedProducts
+    });
+    
+    // 重新初始化显示商品列表
+    this.initDisplayProducts();
+    
+    //console.log('商品图片更新完成');
+  },
+
+  /**
+   * 店铺图片加载错误处理
+   */
+  onStoreImageError(e: any) {
+    const storeId = e.currentTarget.dataset.id;
+    //console.log(`店铺图片加载失败，店铺ID: ${storeId}`);
+    
+    // 使用默认图片
+    const nearbyStores = [...this.data.nearbyStores];
+    const storeIndex = nearbyStores.findIndex(store => store.id === storeId);
+    
+    if (storeIndex !== -1) {
+      nearbyStores[storeIndex].image = '/assets/images/default-store.png'; // 默认店铺图片
+      this.setData({
+        nearbyStores: nearbyStores
+      });
+    }
+  },
+
+  /**
+   * 更新店铺图片资源
+   */
+  updateStoreImages(storeResources: StaticResource[]) {
+    //console.log('开始更新店铺图片...', storeResources);
+    
+    // 获取当前的附近店铺数据
+    const nearbyStores = this.data.nearbyStores;
+    if (nearbyStores.length === 0) {
+      //console.log('附近店铺数据为空，跳过图片更新');
+      return;
+    }
+    
+    // 找到店铺图片资源
+    const storeImageResource = storeResources.find(resource => 
+      resource.name.includes('store-image') || resource.name.includes('store')
+    );
+    
+    if (!storeImageResource) {
+      //console.log('未找到店铺图片资源');
+      return;
+    }
+    
+    // 更新所有店铺的图片
+    const updatedStores = nearbyStores.map((store, index) => {
+      const updatedStore = {
+        ...store,
+        image: this.getFullResourceUrl(storeImageResource.fileUrl)
+      };
+      //console.log(`更新店铺${index + 1}图片:`, updatedStore.image);
+      return updatedStore;
+    });
+    
+    // 更新数据
+    this.setData({
+      nearbyStores: updatedStores
+    });
+    
+    //console.log('店铺图片更新完成');
   },
 
   /**
@@ -499,12 +848,12 @@ Page({
     }
 
     if (e.detail.errMsg !== "getPhoneNumber:ok") {
-      console.log('手机号授权失败:', e.detail.errMsg);
+      //console.log('手机号授权失败:', e.detail.errMsg);
       that.showToast?.('需要手机号授权', 'warning');
       return;
     }
 
-    console.log('手机号授权成功，开始登录流程');
+    //console.log('手机号授权成功，开始登录流程');
     
     // 显示加载状态
     that.showLoading?.('登录中...');
@@ -523,9 +872,9 @@ Page({
       }
 
       // 打印登录code、手机号加密数据与初始向量
-      console.log('获取到微信登录:', loginRes);
-      console.log('获取到手机号加密数据 encryptedData:', e.detail?.encryptedData);
-      console.log('获取到初始向量 iv:', e.detail?.iv);
+      //console.log('获取到微信登录:', loginRes);
+      //console.log('获取到手机号加密数据 encryptedData:', e.detail?.encryptedData);
+      //console.log('获取到初始向量 iv:', e.detail?.iv);
 
       // 调用登录API
       const response = await AuthApi.wechatLogin({
@@ -548,7 +897,7 @@ Page({
       const data = response.data;
       
       // 设置用户数据
-      userStore.setUser(data.user);
+      userStore.setUser(data.user as any);
       userStore.setAuth({
         accessToken: data.accessToken,
         refreshToken: data.refreshToken,
@@ -561,8 +910,8 @@ Page({
         duration: 2000
       });
 
-      console.log('登录成功，用户信息已更新');
-      console.log('登录成功，服务器返回的手机号:', data?.user?.phone || '(空)');
+      //console.log('登录成功，用户信息已更新');
+      //console.log('登录成功，服务器返回的手机号:', data?.user?.phone || '(空)');
 
     } catch (error: any) {
       console.error('登录失败:', error);

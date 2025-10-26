@@ -1,0 +1,103 @@
+<!--components/coupon-card/coupon-card.wxml-->
+<view 
+  class="coupon-card {{ typeClass }} {{ statusClass }} {{ selected ? 'selected' : '' }} {{ disabled ? 'disabled' : '' }}"
+  bindtap="onCardTap"
+>
+  <!-- 左侧优惠金额区域 -->
+  <view class="coupon-left">
+    <view class="discount-amount">
+      <text wx:if="{{ coupon.couponType === 1 || coupon.couponType === 3 }}" class="currency">¥</text>
+      <text class="amount">
+        {{ coupon.couponType === 2 ? Math.floor(coupon.discountRate * 10) : coupon.discountAmount }}
+      </text>
+      <text wx:if="{{ coupon.couponType === 2 }}" class="unit">折</text>
+    </view>
+    <view class="discount-condition">
+      <text wx:if="{{ coupon.couponType === 1 }}">满{{ coupon.minAmount }}可用</text>
+      <text wx:elif="{{ coupon.couponType === 2 }}">全场通用</text>
+      <text wx:else>新人专享</text>
+    </view>
+  </view>
+
+  <!-- 分割线 -->
+  <view class="coupon-divider">
+    <view class="circle-top"></view>
+    <view class="dashed-line"></view>
+    <view class="circle-bottom"></view>
+  </view>
+
+  <!-- 右侧信息区域 -->
+  <view class="coupon-right">
+    <view class="coupon-info">
+      <view class="coupon-name">{{ coupon.name || coupon.templateName }}</view>
+      <view class="coupon-desc" wx:if="{{ coupon.description }}">{{ coupon.description }}</view>
+      
+      <!-- 用户优惠券状态信息 -->
+      <view wx:if="{{ type === 'user' }}" class="coupon-status">
+        <text class="status-text {{ statusClass }}">{{ coupon.statusDisplay }}</text>
+        <text wx:if="{{ coupon.status === 1 }}" class="expire-info">
+          <text wx:if="{{ isExpiring }}" class="expire-warning">
+            {{ daysRemaining }}天后过期
+          </text>
+          <text wx:else>
+            {{ daysRemaining }}天有效
+          </text>
+        </text>
+      </view>
+
+      <!-- 模板优惠券统计信息 -->
+      <view wx:if="{{ type === 'template' }}" class="template-stats">
+        <text class="stats-text">已领{{ coupon.issuedCount }}张</text>
+        <text class="valid-days">{{ coupon.validDays }}天有效</text>
+      </view>
+    </view>
+
+    <!-- 操作按钮区域 -->
+    <view wx:if="{{ showAction && !selectable }}" class="coupon-action" catchtap="stopPropagation">
+      <!-- 模板卡片显示领取按钮 -->
+      <t-button 
+        wx:if="{{ type === 'template' }}"
+        size="small"
+        theme="primary"
+        disabled="{{ !coupon.canIssue }}"
+        bind:tap="onActionTap"
+      >
+        {{ coupon.canIssue ? '立即领取' : '已领完' }}
+      </t-button>
+
+      <!-- 用户优惠券显示详情按钮 -->
+      <t-button 
+        wx:elif="{{ type === 'user' }}"
+        size="small"
+        variant="outline"
+        bind:tap="onActionTap"
+      >
+        查看详情
+      </t-button>
+    </view>
+
+    <!-- 选择模式下的选中标识 -->
+    <view wx:if="{{ selectable }}" class="coupon-select">
+      <t-icon 
+        wx:if="{{ selected }}"
+        name="check-circle-filled" 
+        size="24rpx" 
+        color="#07c160"
+      />
+      <t-icon 
+        wx:else
+        name="circle" 
+        size="24rpx" 
+        color="#dcdcdc"
+      />
+    </view>
+  </view>
+
+  <!-- 不可用遮罩 -->
+  <view wx:if="{{ disabled }}" class="disabled-mask">
+    <text class="disabled-text">不可用</text>
+  </view>
+
+  <!-- 选中状态遮罩 -->
+  <view wx:if="{{ selected && selectable }}" class="selected-overlay"></view>
+</view>

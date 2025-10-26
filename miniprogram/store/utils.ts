@@ -157,10 +157,9 @@ export function debugStore() {
 
   const snapshot = getStoreSnapshot();
   console.group('🏪 Store Debug Info');
-  console.log('📊 Store Snapshot:', snapshot);
-  console.log('👤 User Store:', userStore);
-  console.log('🎨 UI Store:', uiStore);
-  console.log('⚙️ App Store:', appStore);
+  console.log('用户状态:', snapshot.user);
+  console.log('UI状态:', snapshot.ui);
+  console.log('应用状态:', snapshot.app);
   console.groupEnd();
 }
 
@@ -178,8 +177,11 @@ export function monitorStorePerformance() {
       const start = Date.now();
       const result = fn.apply(this, args);
       const end = Date.now();
+      const duration = end - start;
       
-      console.log(`🚀 Action ${fn.name} took ${(end - start)}ms`);
+      if (duration > 100) { // 只记录耗时超过100ms的操作
+        console.warn(`⚠️ Store action took ${duration}ms`, fn.name || 'anonymous');
+      }
       
       return result;
     });
@@ -222,21 +224,15 @@ export function validateStoreData() {
     return false;
   }
 
-  console.log('✅ Store data validation passed');
   return true;
 }
 
 // Store数据清理工具
 export function cleanupStoreData() {
-  // 清理过期的缓存数据
-  const expireTime = appStore.config.cacheExpireTime;
-  const now = Date.now();
-
-  // 检查用户登录是否过期
-  if (userStore.isLoggedIn && userStore.user) {
-    const lastLoginTime = new Date(userStore.user.lastLoginTime).getTime();
-    if (now - lastLoginTime > expireTime) {
-      console.log('🧹 Clearing expired user session');
+  // 检查用户登录token是否过期
+  if (userStore.isLoggedIn && userStore.accessToken) {
+    // 简单的token过期检查，如果token存在但用户数据为空，则清除登录状态
+    if (!userStore.user) {
       userStore.clearUser();
     }
   }
@@ -248,7 +244,6 @@ export function cleanupStoreData() {
     }, uiStore.toast.duration);
   }
 
-  console.log('🧹 Store cleanup completed');
 }
 
 // 导出所有工具函数

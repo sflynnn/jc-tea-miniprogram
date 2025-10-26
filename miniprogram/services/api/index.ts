@@ -6,6 +6,8 @@ export { default as AuthApi } from "./auth.js";
 export { default as ProductsApi, productsApi } from "./products.js";
 export { default as StoresApi, storesApi } from "./stores.js";
 export { PolicyApi } from "./policies.js";
+export { AddressApi } from "./address.js";
+export { default as ResourcesApi, resourcesApi } from "./resources.js";
 
 // 导出核心请求服务
 export { default as request } from "../request.js";

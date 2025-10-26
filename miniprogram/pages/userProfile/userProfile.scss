@@ -30,7 +30,7 @@
 .bottom-section {
   position: absolute;
   left: 0;
-  bottom: -240rpx;
+  bottom: -340rpx;
   width: 100%;
   background: #E8E3D8;
   border-radius: 8px 8px 0px 0px;
@@ -52,13 +52,13 @@
 }
 
 /* 头像按钮样式 */
-.avatar-btn {
+.avatar-btn, .avatar-container {
   position: relative;
   padding: 0;
   margin: 0;
   border: none;
   background: transparent;
-  width: 120rpx;
+  width: 132rpx;
   height: 132rpx;
 }
 
@@ -69,8 +69,8 @@
 /* 头像容器（未登录时） */
 .avatar-container {
   position: relative;
-  width: 120rpx;
-  height: 120rpx;
+  width: 132rpx;
+  height: 132rpx;
 }
 
 .avatar-image {
@@ -116,7 +116,6 @@
   justify-content: center;
   align-items: center;
   width: 100%;
-  margin-top: 20rpx;
 }
 
 /* 用户名点击登录样式 */

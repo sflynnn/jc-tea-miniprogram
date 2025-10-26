@@ -13,7 +13,6 @@ Page({
   },
 
   onLoad(options: any) {
-    console.log('协议详情页面加载参数:', options);
     
     const policyId = parseInt(options.id || '0');
     const policyType = options.type || '';
@@ -60,7 +59,6 @@ Page({
         errorMessage: ''
       });
 
-      console.log('开始加载协议详情，ID:', this.data.policyId);
       
       const response: ApiResponse<PolicyDetailResponse> = await PolicyApi.getPolicyDetail(this.data.policyId);
       
@@ -68,7 +66,6 @@ Page({
         throw new Error(response.message || '获取协议详情失败');
       }
 
-      console.log('协议详情加载成功:', response.data);
 
       // 格式化日期
       const policyDetail = {
@@ -117,12 +114,10 @@ Page({
 
   // 导航栏返回处理
   onNavigationBack() {
-    console.log('协议详情页：点击返回按钮，准备返回到协议列表页');
     // 返回到上一层（协议列表页）
     wx.navigateBack({
       delta: 1
     });
-    console.log('协议详情页：已执行 wx.navigateBack({ delta: 1 })');
   },
 
   // 分享配置

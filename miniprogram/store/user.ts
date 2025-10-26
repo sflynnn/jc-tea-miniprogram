@@ -80,6 +80,22 @@ export const userStore = observable({
     continuousCheckinDays: number;
     hasPhone: number;
     hasEmail: number;
+    birthday?: string;
+    city?: string;
+    
+    // 金额字段（支持字符串和数字类型）
+    accountBalance: string | number;
+    totalRecharge: string | number;
+    totalConsumption: string | number;
+    totalOrders: number;
+    avgOrderAmount: string | number;
+    balanceStatus: 'empty' | 'low' | 'normal' | 'high';
+    consumptionLevel: 'bronze' | 'silver' | 'gold' | 'platinum';
+    
+    // 时间字段
+    firstOrderTime?: string;
+    lastOrderTime?: string;
+    lastRechargeTime?: string;
   },
   isLoggedIn: initialState.isLoggedIn,
 
@@ -109,6 +125,22 @@ export const userStore = observable({
       continuousCheckinDays: number;
       hasPhone: number;
       hasEmail: number;
+      birthday?: string;
+      city?: string;
+      
+      // 金额字段（支持字符串和数字类型）
+      accountBalance: string | number;
+      totalRecharge: string | number;
+      totalConsumption: string | number;
+      totalOrders: number;
+      avgOrderAmount: string | number;
+      balanceStatus: 'empty' | 'low' | 'normal' | 'high';
+      consumptionLevel: 'bronze' | 'silver' | 'gold' | 'platinum';
+      
+      // 时间字段
+      firstOrderTime?: string;
+      lastOrderTime?: string;
+      lastRechargeTime?: string;
     }
   ) {
     this.user = payload;
@@ -153,6 +185,22 @@ export const userStore = observable({
       continuousCheckinDays: number;
       hasPhone: number;
       hasEmail: number;
+      birthday?: string;
+      city?: string;
+      
+      // 金额字段（支持字符串和数字类型）
+      accountBalance: string | number;
+      totalRecharge: string | number;
+      totalConsumption: string | number;
+      totalOrders: number;
+      avgOrderAmount: string | number;
+      balanceStatus: 'empty' | 'low' | 'normal' | 'high';
+      consumptionLevel: 'bronze' | 'silver' | 'gold' | 'platinum';
+      
+      // 时间字段
+      firstOrderTime: string;
+      lastOrderTime: string;
+      lastRechargeTime: string;
     }>
   ) {
     if (this.user) {

@@ -3,7 +3,7 @@
   <!-- 自定义导航栏 -->
   <navigation-bar 
     title="协议说明"
-    background="#ffffff"
+    background="#E8E3D8"
     color="#333333"
     back="{{true}}"
     delta="{{0}}"

@@ -14,8 +14,8 @@ export const CURRENT_ENV = ENV.DEVELOPMENT;
 // API基础配置
 export const API_CONFIG = {
   [ENV.DEVELOPMENT]: {
-    // BASE_URL: "https://jingchangtea.cpolar.top",
-    BASE_URL: "http://127.0.0.1:8000",
+    BASE_URL: "https://jingchangtea.cpolar.top",
+    // BASE_URL: "http://127.0.0.1:8000",
     TIMEOUT: 10000, // 10秒超时
   },
   [ENV.PRODUCTION]: {
@@ -28,11 +28,12 @@ export const API_CONFIG = {
 export const getCurrentApiConfig = () => API_CONFIG[CURRENT_ENV];
 
 // API路径前缀
-export const API_PREFIX = "";
+export const API_PREFIX = "/api";
 
 // 响应码定义
 export const RESPONSE_CODE = {
   SUCCESS: "0000",
+  BAD_REQUEST: "0400", // 请求错误
   UNAUTHORIZED: "0401",
   FORBIDDEN: "0403",
   NOT_FOUND: "0404",

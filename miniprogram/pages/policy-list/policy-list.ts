@@ -12,7 +12,6 @@ Page({
   },
 
   onLoad() {
-    console.log('协议说明页面加载');
     this.loadPolicyList();
   },
 
@@ -24,18 +23,18 @@ Page({
         errorMessage: ''
       });
 
-      console.log('开始加载协议列表');
-      const response: ApiResponse<PolicyListResponse> = await PolicyApi.getPolicyList();
+      const response: ApiResponse<PolicyListResponse> = await PolicyApi.getPolicyList('all');
       
       if (!response.success || !response.data) {
         throw new Error(response.message || '获取协议列表失败');
       }
 
-      console.log('协议列表加载成功:', response.data);
+      
+      // 根据新的API返回结构，协议列表在data.policies中
+      const policyList = response.data.policies || [];
       
       // 只显示激活的协议 (isActive = 1)
-      const activePolicies = response.data.list.filter(policy => policy.isActive === 1);
-      console.log('过滤后的激活协议数量:', activePolicies.length);
+      const activePolicies = policyList.filter(policy => policy.isActive === 1);
 
       this.setData({
         policyList: activePolicies,
@@ -66,7 +65,6 @@ Page({
       return;
     }
 
-    console.log('点击协议:', title, 'ID:', id);
     
     // 跳转到协议详情页面
     wx.navigateTo({
@@ -93,7 +91,6 @@ Page({
 
   // 导航栏返回处理
   onNavigationBack() {
-    console.log('协议列表页：点击返回按钮，准备返回到我的页面');
     // 设置我的页面需要刷新的标记
     appStore.setPageRefreshFlag('userProfile', true);
     
@@ -101,7 +98,6 @@ Page({
     wx.switchTab({
       url: '/pages/userProfile/userProfile'
     });
-    console.log('协议列表页：已执行 wx.switchTab 到我的页面');
   },
 
   // 重试加载

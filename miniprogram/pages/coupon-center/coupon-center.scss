@@ -1,0 +1,258 @@
+/* pages/coupon-center/coupon-center.scss */
+
+// 主题色定义
+$primary-color: #E8E3D8;
+$secondary-color: #114C86;
+$accent-color: #D4AF37;
+$text-dark: #2C2C2C;
+$text-light: #666666;
+$shadow-light: rgba(17, 76, 134, 0.08);
+
+.coupon-center {
+  min-height: 100vh;
+  background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
+}
+
+// 页面头部
+.center-header {
+  background: white;
+  padding: 0 24rpx 32rpx;
+  margin-bottom: 24rpx;
+  border-radius: 0 0 32rpx 32rpx;
+  box-shadow: 0 4rpx 20rpx $shadow-light;
+  border-top: 6rpx solid $secondary-color;
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24rpx 0;
+    border-bottom: 1rpx solid #f0f0f0;
+
+    .header-title {
+      .title-main {
+        display: block;
+        font-size: 36rpx;
+        font-weight: bold;
+        color: $text-dark;
+        margin-bottom: 8rpx;
+        letter-spacing: 1rpx;
+      }
+
+      .title-sub {
+        font-size: 26rpx;
+        color: $text-light;
+        font-weight: 500;
+      }
+    }
+
+    .header-actions {
+      .action-item {
+        display: flex;
+        align-items: center;
+        padding: 12rpx 16rpx;
+        background: #f8f9fa;
+        border-radius: 20rpx;
+        
+        .action-text {
+          font-size: 24rpx;
+          color: #666;
+          margin-right: 8rpx;
+        }
+
+        .action-icon {
+          font-size: 20rpx;
+          color: #999;
+        }
+
+        &:active {
+          background: #e9ecef;
+        }
+      }
+    }
+  }
+
+  .stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 24rpx 0;
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+
+      .stat-number {
+        font-size: 32rpx;
+        font-weight: 600;
+        color: #ff6b6b;
+        margin-bottom: 8rpx;
+      }
+
+      .stat-label {
+        font-size: 22rpx;
+        color: #999;
+      }
+
+      &:active {
+        opacity: 0.7;
+      }
+    }
+
+    .stat-divider {
+      width: 1rpx;
+      height: 40rpx;
+      background: #e9ecef;
+    }
+  }
+}
+
+// 标签页容器
+.tabs-container {
+  .tab-content {
+    min-height: 400rpx;
+    padding: 16rpx 0 120rpx;
+  }
+}
+
+// 底部操作栏
+.bottom-actions {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 16rpx 24rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  background: white;
+  border-top: 1rpx solid #f0f0f0;
+  z-index: 100;
+}
+
+// 响应式设计
+@media screen and (max-width: 375px) {
+  .center-header {
+    padding: 0 20rpx 20rpx;
+
+    .header-content {
+      padding: 20rpx 0;
+
+      .header-title .title-main {
+        font-size: 28rpx;
+      }
+
+      .header-actions .action-item {
+        padding: 10rpx 14rpx;
+
+        .action-text {
+          font-size: 22rpx;
+        }
+      }
+    }
+
+    .stats-row {
+      padding: 20rpx 0;
+
+      .stat-item .stat-number {
+        font-size: 28rpx;
+      }
+    }
+  }
+
+  .bottom-actions {
+    padding: 14rpx 20rpx;
+    padding-bottom: calc(14rpx + env(safe-area-inset-bottom));
+  }
+}
+
+// 深色模式适配
+@media (prefers-color-scheme: dark) {
+  .coupon-center {
+    background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
+  }
+
+  .center-header {
+    background: #1a1a1a;
+    border-color: #333;
+
+    .header-content {
+      border-color: #333;
+
+      .header-title {
+        .title-main {
+          color: #fff;
+        }
+
+        .title-sub {
+          color: #999;
+        }
+      }
+
+      .header-actions .action-item {
+        background: #2a2a2a;
+
+        .action-text {
+          color: #ccc;
+        }
+
+        .action-icon {
+          color: #666;
+        }
+
+        &:active {
+          background: #333;
+        }
+      }
+    }
+
+    .stats-row {
+      .stat-item .stat-label {
+        color: #666;
+      }
+
+      .stat-divider {
+        background: #333;
+      }
+    }
+  }
+
+  .bottom-actions {
+    background: #1a1a1a;
+    border-color: #333;
+  }
+}
+
+// 优化滚动性能
+.tabs-container,
+.tab-content {
+  contain: layout style paint;
+}
+
+// 加载动画
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tab-content {
+  animation: fadeIn 0.3s ease-out;
+}
+
+// 安全区域适配
+.bottom-actions {
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+}
+
+// iOS 刘海屏适配
+@supports (padding: max(0px)) {
+  .bottom-actions {
+    padding-bottom: max(16rpx, env(safe-area-inset-bottom));
+  }
+}

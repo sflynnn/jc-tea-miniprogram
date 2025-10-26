@@ -8,23 +8,25 @@
   <view class="blue-section">
     <!-- 会员卡组件 -->
     <member-card 
+      id="member-card"
       user="{{user}}"
       isLoggedIn="{{isLoggedIn}}"
       isExpanded="{{isExpanded}}"
       memberDiscountText="{{memberDiscountText}}"
       bind:cardtap="onMemberCardTap"
       bind:loginprompt="showLoginGuide"
+      bind:swiperUpdate="onSwiperUpdate"
     />
   </view>
 
   <!-- 下方浅色区域内容 -->
   <view class="bottom-section {{isExpanded ? 'expanded' : ''}}" 
         style="transform: translateY({{isExpanded ? translateY : 0}}px); min-height: {{bottomSectionHeight}}px;">
-    <!-- 跨越边界的圆形头像（可点击选择） -->
+    <!-- 跨越边界的圆形头像（点击进入编辑页面） -->
     <view class="center-avatar">
-      <button wx:if="{{isLoggedIn}}" class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+      <view wx:if="{{isLoggedIn}}" class="avatar-container" bindtap="onEditProfile">
         <image class="avatar-image" src="{{(user && user.avatarUrl && user.avatarUrl !== '') ? user.avatarUrl : defaultAvatar}}" mode="aspectFill" />
-      </button>
+      </view>
       <view wx:else class="avatar-container" bindtap="showLoginGuide">
         <image class="avatar-image" src="{{defaultAvatar}}" mode="aspectFill" />
       </view>
@@ -34,26 +36,10 @@
     <view class="user-info">
       <!-- 用户名称 -->
       <view class="name-header">
-        <view wx:if="{{isLoggedIn && editingNickname}}" class="nickname-edit-container">
-          <input 
-            class="nickname-input" 
-            type="nickname" 
-            value="{{user.nickname || ''}}"
-            placeholder="请输入昵称"
-            bindblur="onNicknameBlur"
-            bindconfirm="onNicknameConfirm"
-            focus="{{editingNickname}}"
-            maxlength="50"
-          />
-          <view class="nickname-actions">
-            <view class="nickname-btn cancel-btn" bindtap="cancelNicknameEdit">取消</view>
-            <view class="nickname-btn confirm-btn" bindtap="confirmNicknameEdit">保存</view>
-          </view>
-        </view>
-        <view wx:else class="user-name-container">
-          <text class="user-name" bindtap="{{isLoggedIn ? 'startNicknameEdit' : 'showLoginGuide'}}">{{ (user && user.nickname) || (isLoggedIn ? '点击编辑昵称' : '点击登录') }}
+        <view class="user-name-container">
+          <text class="user-name" bindtap="{{isLoggedIn ? 'onEditProfile' : 'showLoginGuide'}}">{{ (user && user.nickname) || (isLoggedIn ? '点击设置个人资料' : '点击登录') }}
           </text>
-          <view wx:if="{{isLoggedIn}}" class="edit-nickname-icon" bindtap="startNicknameEdit">
+          <view wx:if="{{isLoggedIn}}" class="edit-nickname-icon" bindtap="onEditProfile">
             <t-icon name="edit" size="10" color="#114C86" />
           </view>
         </view>
@@ -86,12 +72,12 @@
         <view class="stats-background">
           <view class="stats-gradient-bg"></view>
           <view class="stats-content">
-            <view class="stats-item" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
-              <text class="stats-value">{{isLoggedIn ? '¥1900.00' : '--'}}</text>
+            <view class="stats-item" bindtap="{{isLoggedIn ? 'navigateToRecharge' : 'showLoginGuide'}}">
+              <text class="stats-value">{{isLoggedIn ? formattedBalance : '--'}}</text>
               <text class="stats-label">余额</text>
             </view>
-            <view class="stats-item" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
-              <text class="stats-value">{{isLoggedIn ? '3' : '--'}}</text>
+            <view class="stats-item" bindtap="{{isLoggedIn ? 'navigateToMyCoupons' : 'showLoginGuide'}}">
+              <text class="stats-value">{{isLoggedIn ? availableCouponsCount : '--'}}</text>
               <text class="stats-label">优惠券数量</text>
             </view>
             <view class="stats-item" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
@@ -102,7 +88,7 @@
         </view>
         
         <!-- 充值推广区域 -->
-        <view class="recharge-section" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
+        <view class="recharge-section" bindtap="{{isLoggedIn ? 'navigateToRecharge' : 'showLoginGuide'}}">
           <view class="recharge-content">
             <view class="recharge-icon">
               <t-icon name="wallet" size="24" color="#D9B360" />
@@ -200,6 +186,15 @@
             </view>
             <t-icon name="chevron-right" size="18" color="#999999" />
           </view>
+          <view class="menu-item" bindtap="navigateToMyCoupons">
+            <view class="menu-item-content">
+              <view class="menu-icon">
+                <t-icon name="coupon" size="16" color="#333333" />
+              </view>
+              <text class="menu-text">我的优惠券</text>
+            </view>
+            <t-icon name="chevron-right" size="18" color="#999999" />
+          </view>
           <view class="menu-divider"></view>
         </view>
 
@@ -211,6 +206,15 @@
                 <t-icon name="mobile" size="16" color="#333333" />
               </view>
               <text class="menu-text">登录</text>
+            </view>
+            <t-icon name="chevron-right" size="18" color="#999999" />
+          </view>
+          <view class="menu-item" bindtap="navigateToCouponCenter">
+            <view class="menu-item-content">
+              <view class="menu-icon">
+                <t-icon name="coupon" size="16" color="#333333" />
+              </view>
+              <text class="menu-text">优惠券中心</text>
             </view>
             <t-icon name="chevron-right" size="18" color="#999999" />
           </view>

@@ -1,0 +1,214 @@
+/* pages/address-edit/address-edit.scss */
+.address-edit-container {
+  min-height: 100vh;
+  background-color: #E8E3D8;
+  padding-bottom: 140rpx;
+}
+
+/* 加载状态 */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400rpx;
+}
+
+.loading-text {
+  color: #999;
+  font-size: 28rpx;
+}
+
+/* 表单容器 */
+.form-container {
+  padding: 24rpx;
+}
+
+/* 表单卡片 */
+.form-card {
+  background: #FAFAF8;
+  border-radius: 16rpx;
+  padding: 8rpx 0;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+}
+
+/* 表单项 */
+.form-item {
+  background: transparent;
+  padding: 24rpx 32rpx;
+  border-bottom: 1rpx solid rgba(17, 76, 134, 0.08);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &.clickable {
+    &:active {
+      background: rgba(17, 76, 134, 0.03);
+    }
+  }
+}
+
+.form-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.form-item-label {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  flex-shrink: 0;
+  min-width: 140rpx;
+}
+
+.form-item-content {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16rpx;
+  
+  &.align-start {
+    justify-content: flex-start;
+  }
+}
+
+/* 输入框 */
+.form-item-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333;
+  height: 60rpx;
+  line-height: 60rpx;
+
+  &::placeholder {
+    color: #cccccc;
+    font-size: 28rpx;
+  }
+
+  &.error {
+    color: #ef4444;
+  }
+}
+
+/* 微信导入按钮 */
+.wechat-import-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 0;
+  white-space: nowrap;
+
+  &:active {
+    opacity: 0.6;
+  }
+}
+
+.wechat-text {
+  font-size: 24rpx;
+  color: #07c160;
+}
+
+/* 地址文本 */
+.address-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: #333;
+
+  &.placeholder {
+    color: #cccccc;
+  }
+}
+
+/* 标签选项 */
+.tag-options {
+  display: flex;
+  gap: 20rpx;
+}
+
+.tag-option {
+  padding: 12rpx 32rpx;
+  background: rgba(17, 76, 134, 0.06);
+  color: #666;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  transition: all 0.2s ease;
+
+  &.active {
+    background: rgba(17, 76, 134, 0.15);
+    color: #114C86;
+    font-weight: 500;
+  }
+
+  &:active {
+    opacity: 0.7;
+  }
+}
+
+/* 错误提示 */
+.error-text {
+  color: #ef4444;
+  font-size: 24rpx;
+  margin-top: 12rpx;
+}
+
+/* 底部按钮容器 */
+.button-container {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20rpx 32rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: #E8E3D8;
+  border-top: 1rpx solid rgba(17, 76, 134, 0.1);
+  z-index: 100;
+  display: flex;
+  gap: 16rpx;
+}
+
+.delete-button {
+  flex: 1;
+  height: 88rpx;
+  background: #F5F5F5;
+  color: #666;
+  border: 2rpx solid #E0E0E0;
+  border-radius: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  transition: all 0.2s ease;
+
+  &:active {
+    background: #E8E8E8;
+  }
+}
+
+.save-button {
+  height: 88rpx;
+  background: linear-gradient(135deg, #114C86 0%, #0d3a66 100%);
+  color: #fff;
+  border-radius: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32rpx;
+  transition: all 0.2s ease;
+
+  &.half-width {
+    flex: 1;
+  }
+
+  &.full-width {
+    width: 100%;
+  }
+
+  &:active {
+    transform: scale(0.98);
+    opacity: 0.9;
+  }
+}

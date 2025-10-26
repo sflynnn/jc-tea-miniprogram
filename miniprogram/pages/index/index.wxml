@@ -3,7 +3,7 @@
   <!-- 顶部图片区域 -->
   <view class="header-section">
     <!-- 背景图片 -->
-    <image class="header-bg" src="/assets/images/header-bg-new.png" mode="aspectFill"></image>
+    <image class="header-bg" src="{{resourceImages.headerBg}}" mode="aspectFill"></image>
     
     <!-- 左上角提醒标志 -->
     <view class="notification-icon" bindtap="onNotificationTap">
@@ -23,7 +23,7 @@
     <view class="feature-cards">
       <!-- 浏览商品卡片 -->
       <view class="feature-card browse-products-card" bindtap="onBrowseProducts">
-        <image class="card-bg-image" src="/assets/images/browse-products-bg-3886b2.png" mode="aspectFill"></image>
+        <image class="card-bg-image" src="{{resourceImages.browseProductsBg}}" mode="aspectFill"></image>
         <view class="card-content">
           <view class="card-title">浏览商品</view>
           <view class="card-subtitle">寻味心仪茶品</view>
@@ -32,7 +32,7 @@
       
       <!-- 预约茶室卡片 -->
       <view class="feature-card book-teahouse-card" bindtap="onBookTeahouse">
-        <image class="card-bg-image" src="/assets/images/book-teahouse-bg-4d5b4c.png" mode="aspectFill"></image>
+        <image class="card-bg-image" src="{{resourceImages.bookTeahouseBg}}" mode="aspectFill"></image>
         <view class="card-content">
           <view class="card-title">预约茶室</view>
           <view class="card-subtitle">锁定专属茶空间</view>
@@ -75,7 +75,7 @@
               <text class="badge-text">新</text>
             </view>
           </view>
-          <image class="activity-bg-image" src="/assets/images/activity-new-421860.png" mode="aspectFill"></image>
+          <image class="activity-bg-image" src="{{resourceImages.activityNewBg}}" mode="aspectFill"></image>
         </view>
         
         <!-- 限时秒杀卡片 -->
@@ -90,7 +90,7 @@
               <text class="badge-text">00:15:33</text>
             </view>
           </view>
-          <image class="activity-bg-image" src="/assets/images/activity-flash-3fca5c.png" mode="aspectFill"></image>
+          <image class="activity-bg-image" src="{{resourceImages.activityFlashBg}}" mode="aspectFill"></image>
         </view>
         
         <!-- 特价商品卡片 -->
@@ -105,7 +105,7 @@
               <text class="badge-text">00:15:33</text>
             </view>
           </view>
-          <image class="activity-bg-image" src="/assets/images/activity-special-d075e1.png" mode="aspectFill"></image>
+          <image class="activity-bg-image" src="{{resourceImages.activitySpecialBg}}" mode="aspectFill"></image>
         </view>
       </view>
     </scroll-view>
@@ -149,7 +149,7 @@
             class="product-item" 
             bindtap="onProductTap" 
             data-id="{{item.id}}">
-            <image class="product-image" src="{{item.image}}" mode="aspectFill"></image>
+            <image class="product-image" src="{{item.image}}" mode="aspectFill" binderror="onProductImageError" data-index="{{index}}"></image>
             <view class="product-name">{{item.name}}</view>
             <view class="product-price">¥ {{item.price}}</view>
             <!-- 商品标签 -->
@@ -199,7 +199,7 @@
       
       <swiper-item wx:for="{{nearbyStores}}" wx:key="id" class="swiper-item">
         <view class="store-card" bindtap="onViewStore" data-id="{{item.id}}">
-          <image class="store-image" src="{{item.image}}" mode="aspectFill"></image>
+          <image class="store-image" src="{{item.image}}" mode="aspectFill" binderror="onStoreImageError" data-id="{{item.id}}"></image>
           <view class="store-info">
             <view class="store-name">{{item.name}}</view>
             <view class="store-address">

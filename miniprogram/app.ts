@@ -5,7 +5,6 @@ App<IAppOption>({
   globalData: {},
   
   onLaunch() {
-    console.log('App Launch');
     
     // 初始化应用Store
     appStore.initSystemInfo();
@@ -23,7 +22,6 @@ App<IAppOption>({
       // 自动登录
       wx.login({
         success: (res) => {
-          console.log('Auto login with code:', res.code);
           // 发送 res.code 到后台换取 openId, sessionKey, unionId
           // 这里可以调用登录API
         },
@@ -41,7 +39,6 @@ App<IAppOption>({
     // 获取初始网络状态
     wx.getNetworkType({
       success: (res) => {
-        console.log('初始网络状态:', res);
         const isConnected = res.networkType !== 'none';
         uiStore.updateNetworkStatus(isConnected, res.networkType);
       },
@@ -54,12 +51,10 @@ App<IAppOption>({
   },
 
   onShow() {
-    console.log('App Show');
     appStore.onAppForeground();
   },
 
   onHide() {
-    console.log('App Hide');
     appStore.onAppBackground();
   },
 

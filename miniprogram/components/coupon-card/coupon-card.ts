@@ -1,0 +1,230 @@
+import type { CouponTemplate, UserCoupon } from "../../services/api/coupons";
+
+Component({
+  /**
+   * 组件的属性列表
+   */
+  properties: {
+    // 优惠券数据
+    coupon: {
+      type: Object,
+      value: {}
+    },
+    // 卡片类型：template(模板卡片) | user(用户优惠券)
+    type: {
+      type: String,
+      value: 'user'
+    },
+    // 是否显示操作按钮
+    showAction: {
+      type: Boolean,
+      value: true
+    },
+    // 是否可选择（用于下单选择优惠券）
+    selectable: {
+      type: Boolean,
+      value: false
+    },
+    // 是否选中
+    selected: {
+      type: Boolean,
+      value: false
+    },
+    // 是否禁用
+    disabled: {
+      type: Boolean,
+      value: false
+    }
+  },
+
+  /**
+   * 组件的初始数据
+   */
+  data: {
+    // 优惠券类型映射
+    typeMap: {
+      1: '满减券',
+      2: '折扣券',
+      3: '新人券'
+    },
+    // 状态映射
+    statusMap: {
+      1: '可使用',
+      2: '已使用',
+      3: '已过期'
+    },
+    // 计算属性
+    typeClass: '',
+    statusClass: '',
+    daysRemaining: 0,
+    isExpiring: false
+  },
+
+  /**
+   * 组件的方法列表
+   */
+  methods: {
+    /**
+     * 格式化优惠券显示文案
+     */
+    formatDiscountText(coupon: UserCoupon | CouponTemplate): string {
+      if (!coupon) return '';
+      
+      const { couponType, discountAmount, discountRate, minAmount } = coupon;
+      
+      switch (couponType) {
+        case 1: // 满减券
+          return `满${minAmount}减${discountAmount}`;
+        case 2: // 折扣券
+          const discount = Math.floor(parseFloat(discountRate) * 10);
+          return `${discount}折券`;
+        case 3: // 新人券
+          return `新人专享${discountAmount}元`;
+        default:
+          return `优惠${discountAmount}元`;
+      }
+    },
+
+    /**
+     * 获取优惠券状态样式类
+     */
+    getStatusClass(coupon: UserCoupon): string {
+      if (!coupon || (this.properties as any).type !== 'user') return '';
+      
+      switch (coupon.status) {
+        case 1:
+          return 'available';
+        case 2:
+          return 'used';
+        case 3:
+          return 'expired';
+        default:
+          return '';
+      }
+    },
+
+    /**
+     * 获取优惠券类型样式类
+     */
+    getTypeClass(coupon: UserCoupon | CouponTemplate): string {
+      if (!coupon) return '';
+      
+      switch (coupon.couponType) {
+        case 1:
+          return 'full-reduction';
+        case 2:
+          return 'discount';
+        case 3:
+          return 'newbie';
+        default:
+          return 'default';
+      }
+    },
+
+    /**
+     * 计算剩余天数
+     */
+    calculateDaysRemaining(expireAt: string): number {
+      const expireDate = new Date(expireAt);
+      const now = new Date();
+      const diffTime = expireDate.getTime() - now.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      return Math.max(0, diffDays);
+    },
+
+    /**
+     * 判断是否即将过期
+     */
+    isExpiringSoon(expireAt: string, days: number = 7): boolean {
+      const remaining = this.calculateDaysRemaining(expireAt);
+      return remaining <= days && remaining > 0;
+    },
+
+    /**
+     * 点击卡片
+     */
+    onCardTap() {
+      const coupon = (this as any).properties.coupon as CouponTemplate | UserCoupon | null;
+      const selectable = (this as any).properties.selectable;
+      const disabled = (this as any).properties.disabled;
+      
+      if (disabled) return;
+      
+      if (selectable) {
+        // 选择模式：触发选择事件
+        this.triggerEvent('select', { coupon });
+      } else {
+        // 普通模式：触发点击事件
+        this.triggerEvent('tap', { coupon });
+      }
+    },
+
+    /**
+     * 点击操作按钮
+     */
+    onActionTap() {
+      const coupon = (this as any).properties.coupon as CouponTemplate | UserCoupon | null;
+      const type = (this as any).properties.type;
+      
+      if (type === 'template') {
+        // 模板卡片：领取优惠券
+        this.triggerEvent('receive', { coupon });
+      } else {
+        // 用户优惠券：查看详情
+        this.triggerEvent('detail', { coupon });
+      }
+    },
+
+    /**
+     * 阻止事件冒泡
+     */
+    stopPropagation() {
+      // 阻止事件冒泡到父元素
+    }
+  },
+
+  /**
+   * 组件生命周期
+   */
+  lifetimes: {
+    attached() {
+      // 组件被创建时
+    },
+
+    detached() {
+      // 组件被销毁时
+    }
+  },
+
+  /**
+   * 组件所在页面的生命周期
+   */
+  pageLifetimes: {
+    show() {
+      // 页面显示时
+    },
+
+    hide() {
+      // 页面隐藏时
+    }
+  },
+
+  /**
+   * 数据监听器
+   */
+  observers: {
+    'coupon, type': function(coupon: any) {
+      if (coupon) {
+        const daysRemaining = coupon.expireAt ? this.calculateDaysRemaining(coupon.expireAt) : 0;
+        const isExpiring = coupon.expireAt ? this.isExpiringSoon(coupon.expireAt) : false;
+        
+        this.setData({
+          typeClass: this.getTypeClass(coupon),
+          statusClass: this.getStatusClass(coupon),
+          daysRemaining: daysRemaining,
+          isExpiring: isExpiring
+        });
+      }
+    }
+  }
+});

@@ -1,0 +1,100 @@
+<!--pages/coupon-center/coupon-center.wxml-->
+<view class="coupon-center">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="优惠券中心" 
+    background="#ffffff"
+    color="#000000"
+  />
+
+  <!-- 页面头部信息 -->
+  <view class="center-header">
+    <view class="header-content">
+      <view class="header-title">
+        <text class="title-main">领券中心</text>
+        <text class="title-sub">精选优惠券，专享好价格</text>
+      </view>
+      <view class="header-actions">
+        <view class="action-item" bindtap="goToMyCoupons">
+          <text class="action-text">我的优惠券</text>
+          <text class="action-icon">></text>
+        </view>
+      </view>
+    </view>
+    
+    <!-- 统计信息 -->
+    <view class="stats-row">
+      <view class="stat-item">
+        <text class="stat-number">{{ templates.length }}</text>
+        <text class="stat-label">可领取</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <text class="stat-number">{{ getCurrentCoupons().length }}</text>
+        <text class="stat-label">本期推荐</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item" bindtap="goToHelp">
+        <text class="stat-number">?</text>
+        <text class="stat-label">使用说明</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 标签页导航 -->
+  <view class="tabs-container">
+    <t-tabs 
+      value="{{ activeTab }}" 
+      bind:change="onTabChange"
+      swipeable
+      sticky
+      sticky-props="{{ { offsetTop: 0 } }}"
+    >
+      <t-tab-panel 
+        wx:for="{{ tabs }}" 
+        wx:key="value"
+        label="{{ item.label }}" 
+        value="{{ index }}"
+      >
+        <!-- 下拉刷新容器 -->
+        <t-pull-down-refresh 
+          value="{{ refreshing }}"
+          bind:refresh="handleRefresh"
+          loading-props="{{ { text: '刷新中...' } }}"
+        >
+          <!-- 优惠券列表 -->
+          <view class="tab-content">
+            <coupon-list
+              coupons="{{ getCurrentCoupons() }}"
+              type="template"
+              loading="{{ loading.templates }}"
+              empty-text="{{ activeTab === 0 ? '暂无可领取的优惠券' : '暂无优惠券' }}"
+              bind:couponTap="onCouponTap"
+              bind:couponReceive="onCouponReceive"
+            />
+          </view>
+        </t-pull-down-refresh>
+      </t-tab-panel>
+    </t-tabs>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-actions">
+    <t-button 
+      theme="primary" 
+      size="large" 
+      block
+      bindtap="goToMyCoupons"
+    >
+      查看我的优惠券
+    </t-button>
+  </view>
+
+  <!-- Toast 提示 -->
+  <t-toast
+    visible="{{ toastConfig.visible }}"
+    message="{{ toastConfig.message }}"
+    theme="{{ toastConfig.type }}"
+    bind:close="onToastClose"
+  />
+</view>

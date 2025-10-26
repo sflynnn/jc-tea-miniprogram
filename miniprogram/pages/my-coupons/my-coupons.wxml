@@ -1,0 +1,108 @@
+<!--pages/my-coupons/my-coupons.wxml-->
+<view class="my-coupons">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="我的优惠券" 
+    background="#ffffff"
+    color="#000000"
+  />
+
+  <!-- 页面头部统计信息 -->
+  <view class="header-stats" wx:if="{{ summary }}">
+    <view class="stats-container">
+      <view class="stats-main">
+        <view class="total-saved">
+          <text class="saved-amount">¥{{ summary.totalSavedAmount || '0.00' }}</text>
+          <text class="saved-label">累计节省</text>
+        </view>
+        <view class="stats-grid">
+          <view class="stat-item">
+            <text class="stat-number">{{ summary.totalCount || 0 }}</text>
+            <text class="stat-label">总计</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-number">{{ summary.availableCount || 0 }}</text>
+            <text class="stat-label">可用</text>
+          </view>
+          <view class="stat-item">
+            <text class="stat-number">{{ summary.usedCount || 0 }}</text>
+            <text class="stat-label">已用</text>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 快捷操作 -->
+      <view class="quick-actions">
+        <view class="action-btn" bindtap="goToCouponCenter">
+          <text class="action-text">领券中心</text>
+        </view>
+        <view 
+          class="action-btn expire-btn" 
+          bindtap="goToExpiringSoon"
+          wx:if="{{ summary.nearExpireCount > 0 }}"
+        >
+          <t-badge count="{{ summary.nearExpireCount }}" offset="{{ [10, -2] }}">
+            <text class="action-text">即将过期</text>
+          </t-badge>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 标签页导航 -->
+  <view class="tabs-container">
+    <!-- 标签头部 -->
+    <view class="tabs-header">
+      <view 
+        wx:for="{{ tabs }}" 
+        wx:key="key"
+        class="tab-item {{ activeTab === index ? 'active' : '' }}"
+        bindtap="onTabChange"
+        data-index="{{ index }}"
+      >
+        <view class="tab-content">
+          <text class="tab-text">{{ item.label }}</text>
+        </view>
+        <view class="tab-badge" wx:if="{{ statusCounts[item.key] > 0 }}">
+          <t-badge 
+            count="{{ statusCounts[item.key] }}" 
+            size="small"
+          />
+        </view>
+      </view>
+    </view>
+    
+    <!-- 标签内容 -->
+    <view class="tab-content-container">
+      <!-- 下拉刷新容器 -->
+      <t-pull-down-refresh 
+        value="{{ refreshing }}"
+        bind:refresh="handleRefresh"
+        loading-props="{{ { text: '刷新中...' } }}"
+      >
+        <!-- 优惠券列表 -->
+        <view class="tab-content">
+          <coupon-list
+            coupons="{{ filteredCoupons }}"
+            type="user"
+            loading="{{ tabLoading }}"
+            empty-text="{{ getEmptyText() }}"
+            empty-action-text="去领取优惠券"
+            bind:couponTap="onCouponTap"
+            bind:couponDetail="onCouponDetail"
+            bind:emptyAction="goToCouponCenter"
+          />
+        </view>
+      </t-pull-down-refresh>
+    </view>
+  </view>
+
+
+  <!-- Toast 提示 -->
+  <t-toast
+    visible="{{ toastConfig.visible }}"
+    message="{{ toastConfig.message }}"
+    theme="{{ toastConfig.type }}"
+    bind:close="onToastClose"
+  />
+</view>

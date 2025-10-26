@@ -12,7 +12,6 @@ let globalTabBarState = {
  * 注册TabBar实例
  */
 export function registerTabBar(instance: any) {
-  console.log("Registering TabBar instance:", instance);
   globalTabBarState.instance = instance;
 }
 
@@ -31,7 +30,6 @@ export function updateTabBarGlobal(pagePath: string) {
       globalTabBarState.instance.setData({
         selected: index,
       });
-      console.log("Global TabBar state updated to:", index);
     }
   }
 }

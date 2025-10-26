@@ -1,19 +1,30 @@
 <!-- 登录引导弹窗组件 -->
 <view class="login-guide-overlay {{visible ? 'show' : 'hide'}}" bindtap="onOverlayTap" catchtouchmove="preventMove">
   <view class="login-guide-modal" catchtap="onModalTap">
-    <!-- 关闭按钮 -->
-    <view class="close-btn" bindtap="onClose">
-      <t-icon name="close" size="24" color="#999999" />
+    <!-- 协议加载状态遮罩 -->
+    <view wx:if="{{policyListLoading}}" class="full-loading-overlay">
+      <view class="full-loading-content">
+        <t-loading theme="circular" size="48rpx" />
+        <text class="full-loading-text">正在加载协议信息...</text>
+        <text class="full-loading-tip">请稍候</text>
+      </view>
     </view>
     
-    <!-- 标题区域 -->
-    <view class="modal-header">
-      <text class="header-title">登录享受更多权益</text>
-      <text class="header-subtitle">敬昌号茶业为您提供优质服务</text>
-    </view>
+    <!-- 主要内容区域 -->
+    <view wx:else class="main-content">
+      <!-- 关闭按钮 -->
+      <view class="close-btn" bindtap="onClose">
+        <t-icon name="close" size="24" color="#999999" />
+      </view>
+      
+      <!-- 标题区域 -->
+      <view class="modal-header">
+        <text class="header-title">登录享受更多权益</text>
+        <text class="header-subtitle">敬昌号茶业为您提供优质服务</text>
+      </view>
     
-    <!-- 权益展示区域 -->
-    <view class="benefits-section">
+      <!-- 权益展示区域 -->
+      <view class="benefits-section">
       <view class="benefit-item">
         <view class="benefit-icon">
           <t-icon name="discount" size="20" color="#114C86" />
@@ -55,73 +66,91 @@
       </view>
     </view>
     
-    <!-- 协议勾选区域 -->
-    <view class="agreement-section">
-      <view class="agreement-checkbox">
-        <view class="checkbox {{agreedToTerms ? 'checked' : ''}}" bindtap="toggleAgreement">
-          <t-icon wx:if="{{agreedToTerms}}" name="check" size="12" color="#FFFFFF" />
-        </view>
-        <view class="agreement-content">
-          <text class="agreement-text">我已阅读并同意</text>
-          <block wx:if="{{!policyListLoading && policyList.length > 0}}">
-            <block wx:for="{{policyList}}" wx:key="id" wx:for-index="index">
-              <text class="agreement-link" catchtap="onPolicyTap" data-id="{{item.id}}" data-title="{{item.title}}">《{{item.title}}》</text>
-              <text wx:if="{{index < policyList.length - 1}}" class="agreement-text">、</text>
+      <!-- 协议勾选区域 -->
+      <view class="agreement-section">
+        <view class="agreement-checkbox">
+          <view class="checkbox {{agreedToTerms ? 'checked' : ''}}" bindtap="toggleAgreement">
+            <t-icon wx:if="{{agreedToTerms}}" name="check" size="12" color="#FFFFFF" />
+          </view>
+          <view class="agreement-content">
+            <text class="agreement-text">我已阅读并同意</text>
+            <block wx:if="{{policyList.length > 0}}">
+              <block wx:for="{{policyList}}" wx:key="id" wx:for-index="index">
+                <text class="agreement-link" catchtap="onPolicyTap" data-id="{{item.id}}" data-title="{{item.title}}">《{{item.title}}》</text>
+                <text wx:if="{{index < policyList.length - 1}}" class="agreement-text">、</text>
+              </block>
             </block>
-          </block>
-          <block wx:else>
-            <text class="agreement-text">加载中...</text>
-          </block>
+            <block wx:else>
+              <text class="agreement-text">协议加载失败，请重试</text>
+            </block>
+          </view>
         </view>
       </view>
-    </view>
-    
-    <!-- 登录按钮区域 -->
-    <view class="login-actions">
-      <button 
-        wx:if="{{agreedToTerms}}"
-        class="login-primary-btn" 
-        bindgetphonenumber="onGetPhoneNumber" 
-        open-type="getPhoneNumber">
-        <t-icon name="mobile" size="18" color="#FFFFFF" />
-        <text class="btn-text">微信一键登录</text>
-      </button>
       
-      <button 
-        wx:else
-        class="login-primary-btn" 
-        bindtap="onLoginButtonTap">
-        <t-icon name="mobile" size="18" color="#FFFFFF" />
-        <text class="btn-text">微信一键登录</text>
-      </button>
+      <!-- 登录按钮区域 -->
+      <view class="login-actions">
+        <button 
+          wx:if="{{agreedToTerms}}"
+          class="login-primary-btn" 
+          bindgetphonenumber="onGetPhoneNumber" 
+          open-type="getPhoneNumber">
+          <t-icon name="mobile" size="18" color="#FFFFFF" />
+          <text class="btn-text">微信一键登录</text>
+        </button>
+        
+        <button 
+          wx:else
+          class="login-primary-btn" 
+          bindtap="onLoginButtonTap">
+          <t-icon name="mobile" size="18" color="#FFFFFF" />
+          <text class="btn-text">微信一键登录</text>
+        </button>
+      </view>
     </view>
   </view>
   
   <!-- 协议确认提示弹窗 -->
   <view class="agreement-modal-overlay {{showAgreementModal ? 'show' : 'hide'}}" bindtap="onAgreementOverlayTap" catchtouchmove="preventMove">
     <view class="agreement-modal" catchtap="onAgreementModalTap">
-      <view class="agreement-modal-header">
-        <text class="agreement-modal-title">温馨提示</text>
-      </view>
-      
-      <view class="agreement-modal-content">
-        <view class="agreement-modal-text-wrapper">
-          <text class="agreement-modal-text">我已阅读并同意</text>
-          <block wx:if="{{!policyListLoading && policyList.length > 0}}">
-            <block wx:for="{{policyList}}" wx:key="id" wx:for-index="index">
-              <text class="agreement-modal-link" catchtap="onPolicyTap" data-id="{{item.id}}" data-title="{{item.title}}">《{{item.title}}》</text>
-              <text wx:if="{{index < policyList.length - 1}}" class="agreement-modal-text">、</text>
-            </block>
-          </block>
-          <block wx:else>
-            <text class="agreement-modal-text">加载中...</text>
-          </block>
+      <!-- 协议加载状态遮罩 -->
+      <view wx:if="{{policyListLoading}}" class="agreement-modal-loading-overlay">
+        <view class="agreement-modal-loading-content">
+          <t-loading theme="circular" size="40rpx" />
+          <text class="agreement-modal-loading-title">正在加载协议信息...</text>
+          <text class="agreement-modal-loading-subtitle">请稍候</text>
         </view>
       </view>
       
-      <view class="agreement-modal-actions">
-        <button class="agreement-btn disagree-btn" bindtap="onDisagree">不同意</button>
-        <button class="agreement-btn agree-btn" bindgetphonenumber="onAgreeAndLogin" open-type="getPhoneNumber">同意并登录</button>
+      <!-- 主要内容 -->
+      <view wx:else class="agreement-modal-main">
+        <view class="agreement-modal-header">
+          <text class="agreement-modal-title">温馨提示</text>
+        </view>
+        
+        <view class="agreement-modal-content">
+          <view class="agreement-modal-text-wrapper">
+            <text class="agreement-modal-text">我已阅读并同意</text>
+            <block wx:if="{{policyList.length > 0}}">
+              <block wx:for="{{policyList}}" wx:key="id" wx:for-index="index">
+                <text class="agreement-modal-link" catchtap="onPolicyTap" data-id="{{item.id}}" data-title="{{item.title}}">《{{item.title}}》</text>
+                <text wx:if="{{index < policyList.length - 1}}" class="agreement-modal-text">、</text>
+              </block>
+            </block>
+            <block wx:else>
+              <text class="agreement-modal-text">协议加载失败，请重试</text>
+            </block>
+          </view>
+        </view>
+        
+        <view class="agreement-modal-actions">
+          <button class="agreement-btn disagree-btn" bindtap="onDisagree">不同意</button>
+          <button 
+            class="agreement-btn agree-btn" 
+            bindgetphonenumber="onAgreeAndLogin" 
+            open-type="getPhoneNumber">
+            同意并登录
+          </button>
+        </view>
       </view>
     </view>
   </view>

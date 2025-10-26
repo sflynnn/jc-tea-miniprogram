@@ -1,0 +1,8 @@
+<!--pages/map-location/map-location.wxml-->
+<view class="loading-container">
+  <view class="loading-content">
+    <view class="loading-icon">📍</view>
+    <view class="loading-text">正在打开位置选择器...</view>
+  </view>
+</view>
+

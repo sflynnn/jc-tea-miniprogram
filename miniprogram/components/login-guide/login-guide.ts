@@ -21,14 +21,23 @@ Component({
     currentPolicy: {} as PolicyDetailResponse, // 当前查看的协议详情
     currentPolicyId: 0, // 当前协议ID
     policyList: [] as any[], // 协议列表
-    policyListLoading: true, // 协议列表加载状态
+    policyListLoading: false, // 协议列表加载状态
   },
 
   lifetimes: {
     attached() {
-      // 组件实例进入页面节点树时
-      this.loadPolicyList();
+      // 组件实例进入页面节点树时，不立即加载协议列表
+      // 只在实际需要显示时才加载
     },
+  },
+
+  observers: {
+    // 监听visible属性变化，只在弹窗显示时加载协议
+    'visible': function(visible: boolean) {
+      if (visible && this.data.policyList.length === 0 && !this.data.policyListLoading) {
+        this.loadPolicyList();
+      }
+    }
   },
 
   methods: {
@@ -39,23 +48,18 @@ Component({
       });
 
       try {
-        console.log('开始加载协议列表');
-        const response: ApiResponse<PolicyListResponse> = await PolicyApi.getPolicyList();
+        const response: ApiResponse<PolicyListResponse> = await PolicyApi.getPolicyList('basic');
         
         if (!response.success || !response.data) {
           throw new Error(response.message || '获取协议列表失败');
         }
 
-        console.log('协议列表加载成功:', response.data);
         
-        // 根据实际API返回结构，协议列表在data.list中
-        const policyList = response.data.list || [];
-        console.log('从data.list获取到协议数据，总数:', policyList.length);
-        console.log('分页信息 - 页码:', response.data.page, '每页大小:', response.data.pageSize, '总数:', response.data.total);
+        // 根据新的API返回结构，协议列表在data.policies中
+        const policyList = response.data.policies || [];
         
         // 只显示激活的协议
         const activePolicies = policyList.filter((policy: any) => policy.isActive === 1);
-        console.log('过滤后的激活协议数量:', activePolicies.length);
         
         this.setData({
           policyList: activePolicies,
@@ -63,14 +67,14 @@ Component({
         });
 
       } catch (error: any) {
-        console.error('加载协议列表失败:', error);
+        console.error('加载基础协议列表失败:', error);
         this.setData({
           policyList: [],
           policyListLoading: false,
-          policyErrorMessage: error?.message || '加载协议列表失败'
+          policyErrorMessage: error?.message || '加载基础协议失败'
         });
         wx.showToast({
-          title: '加载协议列表失败',
+          title: '加载基础协议失败',
           icon: 'none'
         });
       }
@@ -97,7 +101,6 @@ Component({
 
     // 处理登录按钮点击（未同意协议时）
     onLoginButtonTap() {
-      console.log('用户点击登录按钮，但未同意协议');
       
       // 立即显示协议确认弹窗
       this.setData({
@@ -107,7 +110,6 @@ Component({
 
     // 处理手机号授权结果（已同意协议时）
     async onGetPhoneNumber(e: any) {
-      console.log('登录引导组件收到手机号授权事件:', e);
       
       if (!e || !e.detail) {
         console.error('手机号授权事件格式错误:', e);
@@ -119,7 +121,6 @@ Component({
       }
 
       if (e.detail.errMsg !== "getPhoneNumber:ok") {
-        console.log('手机号授权失败:', e.detail.errMsg);
         wx.showToast({
           title: '需要手机号授权',
           icon: 'none'
@@ -127,7 +128,6 @@ Component({
         return;
       }
 
-      console.log('手机号授权成功，触发登录事件');
       // 触发登录事件，让父组件处理登录逻辑
       this.triggerEvent('login', {
         phoneAuthData: e.detail
@@ -149,7 +149,6 @@ Component({
         return;
       }
       
-      console.log('查看协议:', title, 'ID:', id);
       this.showPolicyDetail(Number(id), title);
     },
 
@@ -197,12 +196,10 @@ Component({
         agreedToTerms: true
       });
       
-      console.log('用户同意协议');
     },
 
     // 用户同意协议并直接登录
     onAgreeAndLogin(e: any) {
-      console.log('用户同意协议并进行登录授权:', e);
       
       // 先设置同意状态
       this.setData({
@@ -221,7 +218,6 @@ Component({
       }
 
       if (e.detail.errMsg !== "getPhoneNumber:ok") {
-        console.log('手机号授权失败:', e.detail.errMsg);
         wx.showToast({
           title: '需要手机号授权',
           icon: 'none'
@@ -229,7 +225,6 @@ Component({
         return;
       }
 
-      console.log('手机号授权成功，触发登录事件');
       // 触发登录事件，让父组件处理登录逻辑
       this.triggerEvent('login', {
         phoneAuthData: e.detail
@@ -247,14 +242,12 @@ Component({
       });
 
       try {
-        console.log('加载协议详情，ID:', policyId);
         const response: ApiResponse<PolicyDetailResponse> = await PolicyApi.getPolicyDetail(policyId);
         
         if (!response.success || !response.data) {
           throw new Error(response.message || '获取协议详情失败');
         }
 
-        console.log('协议详情加载成功:', response.data);
 
         // 格式化日期
         const policyDetail = {

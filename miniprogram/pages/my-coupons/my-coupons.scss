@@ -1,0 +1,432 @@
+/* pages/my-coupons/my-coupons.scss */
+
+// 主题色定义
+$primary-color: #E8E3D8;
+$secondary-color: #114C86;
+$accent-color: #D4AF37;
+$text-dark: #2C2C2C;
+$text-light: #666666;
+$background-light: #F8F9FA;
+$border-color: rgba(17, 76, 134, 0.1);
+$shadow-light: rgba(17, 76, 134, 0.08);
+
+.my-coupons {
+  min-height: 100vh;
+  background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
+}
+
+// 头部统计信息
+.header-stats {
+  background: white;
+  margin-bottom: 24rpx;
+  border-radius: 0 0 32rpx 32rpx;
+  box-shadow: 0 4rpx 20rpx $shadow-light;
+
+  .stats-container {
+    display: flex;
+    align-items: center;
+    padding: 32rpx 24rpx;
+
+    .stats-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+
+      .total-saved {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-right: 40rpx;
+        padding-right: 40rpx;
+        border-right: 1rpx solid #f0f0f0;
+
+        .saved-amount {
+          font-size: 42rpx;
+          font-weight: bold;
+          color: $secondary-color;
+          margin-bottom: 8rpx;
+          letter-spacing: 1rpx;
+        }
+
+        .saved-label {
+          font-size: 26rpx;
+          color: $text-light;
+          font-weight: 500;
+        }
+      }
+
+      .stats-grid {
+        display: flex;
+        flex: 1;
+
+        .stat-item {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          flex: 1;
+
+          .stat-number {
+            font-size: 32rpx;
+            font-weight: bold;
+            color: $text-dark;
+            margin-bottom: 8rpx;
+            letter-spacing: 0.5rpx;
+          }
+
+          .stat-label {
+            font-size: 24rpx;
+            color: $text-light;
+            font-weight: 500;
+          }
+        }
+      }
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12rpx;
+
+      .action-btn {
+        padding: 12rpx 20rpx;
+        background: #f8f9fa;
+        border-radius: 20rpx;
+        text-align: center;
+        min-width: 120rpx;
+
+        .action-text {
+          font-size: 24rpx;
+          color: #666;
+        }
+
+        &:active {
+          background: #e9ecef;
+        }
+
+        &.expire-btn {
+          background: linear-gradient(135deg, $secondary-color, lighten($secondary-color, 10%));
+          box-shadow: 0 4rpx 12rpx rgba(17, 76, 134, 0.2);
+
+          .action-text {
+            color: white;
+            font-weight: 600;
+          }
+
+          &:active {
+            opacity: 0.8;
+            transform: translateY(1rpx);
+          }
+        }
+      }
+    }
+  }
+}
+
+// 标签页容器
+.tabs-container {
+  background: white;
+  
+  .tabs-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: white;
+    border-bottom: 1rpx solid #f0f0f0;
+    padding: 0 24rpx;
+    
+    .tab-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      height: 88rpx;
+      transition: all 0.3s ease;
+      
+      .tab-content {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+      }
+      
+      .tab-text {
+        font-size: 28rpx;
+        color: #666;
+        font-weight: 500;
+        transition: color 0.3s ease;
+        position: relative;
+        z-index: 1;
+      }
+      
+      .tab-badge {
+        position: absolute;
+        top: -8rpx;
+        right: 36rpx;
+        z-index: 2;
+        transition: all 0.3s ease;
+        
+        .t-badge {
+          --td-badge-color: #fff;
+          --td-badge-bg-color: #{$secondary-color};
+          --td-badge-font-size: 20rpx;
+          --td-badge-border-radius: 12rpx;
+          --td-badge-font-weight: 600;
+          box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.2);
+        }
+      }
+      
+      &.active {
+        .tab-text {
+          color: $secondary-color;
+          font-weight: 600;
+        }
+        
+        .tab-badge {
+          .t-badge {
+            --td-badge-bg-color: #{$accent-color};
+            box-shadow: 0 2rpx 8rpx rgba(212, 175, 55, 0.3);
+          }
+        }
+        
+        &::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 60rpx;
+          height: 4rpx;
+          background: linear-gradient(135deg, $secondary-color, lighten($secondary-color, 15%));
+          border-radius: 2rpx;
+          animation: fadeIn 0.3s ease-out;
+        }
+      }
+      
+      &:active {
+        opacity: 0.7;
+      }
+    }
+  }
+
+  .tab-content-container {
+    background: transparent;
+  }
+
+  .tab-content {
+    padding: 16rpx 0 0;
+  }
+}
+
+
+// 响应式设计
+@media screen and (max-width: 375px) {
+  .header-stats .stats-container {
+    padding: 28rpx 20rpx;
+
+    .stats-main {
+      .total-saved {
+        margin-right: 32rpx;
+        padding-right: 32rpx;
+
+        .saved-amount {
+          font-size: 32rpx;
+        }
+
+        .saved-label {
+          font-size: 20rpx;
+        }
+      }
+
+      .stats-grid .stat-item {
+        .stat-number {
+          font-size: 26rpx;
+        }
+
+        .stat-label {
+          font-size: 20rpx;
+        }
+      }
+    }
+
+    .quick-actions .action-btn {
+      padding: 10rpx 16rpx;
+      min-width: 100rpx;
+
+      .action-text {
+        font-size: 22rpx;
+      }
+    }
+  }
+
+  .tabs-container .tabs-header {
+    padding: 0 20rpx;
+    
+    .tab-item {
+      height: 80rpx;
+      
+      .tab-text {
+        font-size: 26rpx;
+      }
+
+      .tab-badge {
+        top: 8rpx;
+        right: 6rpx;
+        
+        .t-badge {
+          --td-badge-font-size: 18rpx;
+        }
+      }
+    }
+  }
+}
+
+// 深色模式适配
+@media (prefers-color-scheme: dark) {
+  .my-coupons {
+    background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
+  }
+
+  .header-stats {
+    background: #1a1a1a;
+
+    .stats-container {
+      .stats-main {
+        .total-saved {
+          border-color: #333;
+
+          .saved-label {
+            color: #666;
+          }
+        }
+
+        .stats-grid .stat-item {
+          .stat-number {
+            color: #fff;
+          }
+
+          .stat-label {
+            color: #666;
+          }
+        }
+      }
+
+      .quick-actions .action-btn {
+        background: #2a2a2a;
+
+        .action-text {
+          color: #ccc;
+        }
+
+        &:active {
+          background: #333;
+        }
+
+        &.expire-btn {
+          background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+
+          .action-text {
+            color: white;
+          }
+        }
+      }
+    }
+  }
+
+  .tabs-container {
+    .tabs-header {
+      background: #2a2a2a;
+      border-color: #444;
+
+      .tab-item {
+        .tab-text {
+          color: #999;
+        }
+
+        &.active {
+          .tab-text {
+            color: $accent-color;
+          }
+
+          .tab-badge {
+            .t-badge {
+              --td-badge-bg-color: #{$accent-color};
+              box-shadow: 0 2rpx 8rpx rgba(212, 175, 55, 0.4);
+            }
+          }
+
+          &::after {
+            background: linear-gradient(135deg, $accent-color, lighten($accent-color, 10%));
+          }
+        }
+
+        .tab-badge {
+          .t-badge {
+            --td-badge-bg-color: #{lighten($secondary-color, 10%)};
+            --td-badge-color: #fff;
+            box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.3);
+          }
+        }
+      }
+    }
+
+    .tab-content-container {
+      background: #1a1a1a;
+    }
+  }
+}
+
+// 标签页样式优化
+.tabs-container {
+  contain: layout style paint;
+}
+
+// 动画效果
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.tab-content {
+  animation: slideInUp 0.3s ease-out;
+}
+
+.tab-item {
+  &.active::after {
+    animation: fadeIn 0.3s ease-out;
+  }
+}
+
+// 滚动优化
+.my-coupons {
+  contain: layout style paint;
+}
+
+
+// Badge 样式调整
+.tab-label {
+  .t-badge {
+    margin-left: 4rpx;
+  }
+}
+
+// 快捷操作按钮的徽章样式
+.expire-btn .t-badge {
+  position: relative;
+  display: inline-block;
+}

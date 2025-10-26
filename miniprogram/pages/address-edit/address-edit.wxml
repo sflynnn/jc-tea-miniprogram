@@ -1,0 +1,131 @@
+<!--pages/address-edit/address-edit.wxml-->
+<navigation-bar title="{{isEditMode ? '编辑地址' : '添加地址'}}" show-back="{{true}}"></navigation-bar>
+
+<view class="address-edit-container">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-container">
+    <view class="loading-text">加载中...</view>
+  </view>
+
+  <!-- 表单内容 -->
+  <view wx:else class="form-container">
+    
+    <view class="form-card">
+    <!-- 联系人 -->
+    <view class="form-item">
+      <view class="form-item-row">
+        <view class="form-item-label">联系人</view>
+        <view class="form-item-content">
+          <input
+            class="form-item-input {{nameError ? 'error' : ''}}"
+            type="text"
+            placeholder="用于购物时对您的称呼"
+            value="{{formData.contactName}}"
+            data-field="contactName"
+            bindinput="onInputChange"
+            maxlength="20"
+          />
+          <view class="wechat-import-btn" bindtap="onImportFromWechat">
+            <t-icon name="logo-wechat-stroke-filled" size="20" color="#07c160" />
+            <text class="wechat-text">微信导入</text>
+          </view>
+        </view>
+      </view>
+      <view wx:if="{{nameError}}" class="error-text">{{nameError}}</view>
+    </view>
+
+    <!-- 手机号 -->
+    <view class="form-item">
+      <view class="form-item-row">
+        <view class="form-item-label">手机号</view>
+        <view class="form-item-content">
+          <input
+            class="form-item-input {{phoneError ? 'error' : ''}}"
+            type="number"
+            placeholder="请输入您的手机号"
+            value="{{formData.contactPhone}}"
+            data-field="contactPhone"
+            bindinput="onInputChange"
+            maxlength="11"
+          />
+        </view>
+      </view>
+      <view wx:if="{{phoneError}}" class="error-text">{{phoneError}}</view>
+    </view>
+
+    <!-- 地址 -->
+    <view class="form-item clickable" bindtap="onChooseAddress">
+      <view class="form-item-row">
+        <view class="form-item-label">地址</view>
+        <view class="form-item-content">
+          <text class="address-text {{!formData.province ? 'placeholder' : ''}}">{{formData.province && formData.city && formData.district ? formData.province + formData.city + formData.district : '选择收货地址'}}
+          </text>
+          <t-icon name="chevron-right" size="18" color="#CCCCCC" />
+        </view>
+      </view>
+      <view wx:if="{{addressError && !formData.addressDetail}}" class="error-text">{{addressError}}</view>
+    </view>
+
+    <!-- 门牌号 -->
+    <view class="form-item">
+      <view class="form-item-row">
+        <view class="form-item-label">门牌号</view>
+        <view class="form-item-content">
+          <input
+            class="form-item-input {{addressError && formData.addressDetail ? 'error' : ''}}"
+            type="text"
+            placeholder="如：5号楼208室"
+            value="{{formData.addressDetail}}"
+            data-field="addressDetail"
+            bindinput="onInputChange"
+            maxlength="100"
+          />
+        </view>
+      </view>
+      <view wx:if="{{addressError && formData.addressDetail}}" class="error-text">{{addressError}}</view>
+    </view>
+
+    <!-- 标签 -->
+    <view class="form-item">
+      <view class="form-item-row">
+        <view class="form-item-label">标签</view>
+        <view class="form-item-content align-start">
+          <view class="tag-options">
+            <view
+              wx:for="{{tagOptions}}"
+              wx:key="value"
+              class="tag-option {{formData.tag === item.value ? 'active' : ''}}"
+              data-tag="{{item.value}}"
+              bindtap="onTagChange"
+            >
+              {{item.label}}
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 默认地址 -->
+    <view class="form-item">
+      <view class="form-item-row">
+        <view class="form-item-label">默认地址</view>
+        <view class="form-item-content">
+          <t-switch value="{{formData.isDefault === 1}}" bind:change="onDefaultChange" />
+        </view>
+      </view>
+    </view>
+    </view>
+
+  </view>
+</view>
+
+<!-- 底部按钮 -->
+<view class="button-container">
+  <!-- 编辑模式下显示删除按钮 -->
+  <view wx:if="{{isEditMode}}" class="delete-button" bindtap="onDelete">
+    删除
+  </view>
+  <view class="save-button {{isEditMode ? 'half-width' : 'full-width'}}" bindtap="onSave">
+    保存
+  </view>
+</view>
