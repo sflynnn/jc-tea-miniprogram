@@ -28,9 +28,6 @@ Page({
       expired: 0
     },
 
-    // 下拉刷新状态
-    refreshing: false,
-
     // Tab切换loading状态
     tabLoading: false,
 
@@ -115,19 +112,14 @@ Page({
    */
   async initData() {
     try {
-      const { activeTab, tabs } = this.data;
-      const currentTab = tabs[activeTab];
-      
       // 设置初始loading状态
       this.setData({ tabLoading: true });
       
-      // 检查缓存是否过期或需要按状态筛选
-      if (couponsStore.isCacheExpired() || currentTab) {
-        // 获取汇总统计和当前tab对应状态的优惠券
+      // 检查缓存是否过期
+      if (couponsStore.isCacheExpired()) {
+        // 获取所有优惠券数据和汇总统计（不传status参数，获取所有数据）
         await Promise.all([
-          currentTab ? 
-            couponsStore.fetchMyCoupons({ status: currentTab.value }) :
-            couponsStore.fetchMyCoupons(),
+          couponsStore.fetchMyCoupons(), // 不传status，获取所有优惠券
           couponsStore.fetchSummary()
         ]);
         
@@ -154,16 +146,12 @@ Page({
    */
   async refreshData() {
     try {
-      const { activeTab, tabs } = this.data;
-      const currentTab = tabs[activeTab];
-      
       // 设置tab loading状态
       this.setData({ tabLoading: true });
       
+      // 刷新所有优惠券数据和汇总统计（不传status参数，获取所有数据）
       await Promise.all([
-        currentTab ? 
-          couponsStore.fetchMyCoupons({ status: currentTab.value }) :
-          couponsStore.fetchMyCoupons(),
+        couponsStore.fetchMyCoupons(), // 不传status，获取所有优惠券
         couponsStore.fetchSummary()
       ]);
       
@@ -181,16 +169,20 @@ Page({
 
   /**
    * 根据状态加载优惠券数据
+   * 注意：不再按状态加载，而是使用本地筛选，确保角标数量正确
    */
-  async loadCouponsForStatus(status: number) {
+  async loadCouponsForStatus() {
     try {
-      // 调用接口获取指定状态的优惠券
-      await couponsStore.fetchMyCoupons({ status });
+      // 如果缓存过期或数据不完整，先加载所有数据
+      if (couponsStore.isCacheExpired() || !couponsStore.myCoupons || couponsStore.myCoupons.length === 0) {
+        await couponsStore.fetchMyCoupons(); // 不传status，获取所有优惠券
+        await couponsStore.fetchSummary();
+      }
       
-      // 更新筛选后的优惠券列表
+      // 更新筛选后的优惠券列表（使用本地筛选）
       this.updateFilteredCoupons();
       
-      // 更新统计数据
+      // 更新统计数据（使用summary数据，确保角标正确）
       this.updateStatusCounts();
       
     } catch (error) {
@@ -203,8 +195,6 @@ Page({
    * 处理下拉刷新
    */
   async handleRefresh() {
-    this.setData({ refreshing: true });
-    
     try {
       await this.refreshData();
       this.showToast('刷新成功', 'success');
@@ -212,7 +202,6 @@ Page({
       console.error('下拉刷新失败:', error);
       this.showToast('刷新失败，请重试', 'error');
     } finally {
-      this.setData({ refreshing: false });
       wx.stopPullDownRefresh();
     }
   },
@@ -224,7 +213,11 @@ Page({
     const index = parseInt(event.currentTarget.dataset.index);
     const currentTab = this.data.tabs[index];
     
+    // 先更新当前标签页索引，立即更新筛选结果
     this.setData({ activeTab: index });
+    
+    // 立即更新筛选后的优惠券列表（使用已有数据）
+    this.updateFilteredCoupons();
     
     // 更新页面标题
     const title = this.data.pageTitles[index as keyof typeof this.data.pageTitles];
@@ -232,13 +225,25 @@ Page({
       wx.setNavigationBarTitle({ title });
     }
 
-    // 根据当前tab状态重新获取数据
+    // 如果数据不完整，加载数据（不按状态加载，确保角标正确）
     if (currentTab) {
       try {
         // 设置tab内部loading状态
         this.setData({ tabLoading: true });
         
-        await this.loadCouponsForStatus(currentTab.value);
+        // 如果缓存过期或数据不完整，先加载所有数据
+        if (couponsStore.isCacheExpired() || !couponsStore.myCoupons || couponsStore.myCoupons.length === 0) {
+          await Promise.all([
+            couponsStore.fetchMyCoupons(), // 不传status，获取所有优惠券
+            couponsStore.fetchSummary()
+          ]);
+        }
+        
+        // 更新筛选后的优惠券列表
+        this.updateFilteredCoupons();
+        
+        // 更新统计数据（使用summary数据，确保角标正确）
+        this.updateStatusCounts();
         
         // 清除tab loading状态
         this.setData({ tabLoading: false });
@@ -259,61 +264,74 @@ Page({
     const currentTab = tabs[activeTab];
     const allCoupons = couponsStore.myCoupons || [];
     
+    // 首先过滤掉无效的 coupon 对象
+    const validCoupons = allCoupons.filter(coupon => coupon && coupon.id);
+    
     let filteredCoupons: UserCoupon[] = [];
     
     if (currentTab) {
-      filteredCoupons = allCoupons.filter(coupon => coupon.status === currentTab.value);
+      filteredCoupons = validCoupons.filter(coupon => coupon.status === currentTab.value);
     } else {
-      filteredCoupons = allCoupons;
+      filteredCoupons = validCoupons;
     }
 
-    // 按到期时间排序（可用的按到期时间升序，其他按使用/过期时间降序）
-    filteredCoupons.sort((a, b) => {
-      if (currentTab.value === 1) {
-        // 可用优惠券：即将过期的排在前面
-        return new Date(a.expireAt).getTime() - new Date(b.expireAt).getTime();
-      } else {
-        // 已使用/已过期：按时间降序
-        const timeA = a.usedAt || a.expireAt;
-        const timeB = b.usedAt || b.expireAt;
-        return new Date(timeB).getTime() - new Date(timeA).getTime();
-      }
-    });
+    // 如果有数据，按到期时间排序（可用的按到期时间升序，其他按使用/过期时间降序）
+    if (filteredCoupons.length > 0 && currentTab) {
+      filteredCoupons.sort((a, b) => {
+        if (currentTab.value === 1) {
+          // 可用优惠券：即将过期的排在前面
+          return new Date(a.expireAt).getTime() - new Date(b.expireAt).getTime();
+        } else {
+          // 已使用/已过期：按时间降序
+          const timeA = a.usedAt || a.expireAt;
+          const timeB = b.usedAt || b.expireAt;
+          return new Date(timeB).getTime() - new Date(timeA).getTime();
+        }
+      });
+    }
 
-    this.setData({ filteredCoupons });
+    // 确保始终是一个数组，并且只包含有效的 coupon
+    this.setData({ filteredCoupons: Array.isArray(filteredCoupons) ? filteredCoupons.filter(c => c && c.id) : [] });
   },
 
   /**
    * 更新各状态下的优惠券数量
+   * 优先使用summary数据，确保角标数量准确且常驻
    */
   updateStatusCounts() {
-    const allCoupons = couponsStore.myCoupons || [];
-    const statusCounts = {
-      available: allCoupons.filter(c => c.status === 1).length,
-      used: allCoupons.filter(c => c.status === 2).length,
-      expired: allCoupons.filter(c => c.status === 3).length
-    };
+    const summary = couponsStore.summary;
     
-    this.setData({ statusCounts });
+    // 优先使用summary数据，确保角标数量准确
+    if (summary) {
+      const statusCounts = {
+        available: summary.availableCount || 0,
+        used: summary.usedCount || 0,
+        expired: summary.expiredCount || 0
+      };
+      this.setData({ statusCounts });
+    } else {
+      // 如果没有summary数据，则从myCoupons中统计
+      const allCoupons = couponsStore.myCoupons || [];
+      const statusCounts = {
+        available: allCoupons.filter(c => c.status === 1).length,
+        used: allCoupons.filter(c => c.status === 2).length,
+        expired: allCoupons.filter(c => c.status === 3).length
+      };
+      this.setData({ statusCounts });
+    }
   },
 
   /**
-   * 处理优惠券卡片点击
+   * 处理优惠券卡片点击（统一处理卡片点击和详情查看）
    */
   onCouponTap(event: any) {
-    const { coupon } = event.detail as { coupon: UserCoupon };
+    const { coupon } = event.detail || {};
     
-    // 跳转到优惠券详情页
-    wx.navigateTo({
-      url: `/pages/coupon-detail/coupon-detail?type=user&id=${coupon.id}`
-    });
-  },
-
-  /**
-   * 处理优惠券详情查看
-   */
-  onCouponDetail(event: any) {
-    const { coupon } = event.detail as { coupon: UserCoupon };
+    if (!coupon || !coupon.id) {
+      console.error('onCouponTap: coupon is invalid', event);
+      this.showToast('优惠券信息错误', 'error');
+      return;
+    }
     
     // 跳转到优惠券详情页
     wx.navigateTo({
@@ -370,13 +388,48 @@ Page({
     const { activeTab, tabs } = this.data;
     const currentTab = tabs[activeTab];
     
-    const emptyTexts = {
+    const emptyTexts: Record<number, string> = {
       1: '您还没有可用的优惠券',
       2: '您还没有使用过优惠券',
       3: '您没有过期的优惠券'
     };
     
-    return emptyTexts[currentTab?.value as keyof typeof emptyTexts] || '暂无优惠券';
+    const text = currentTab?.value ? emptyTexts[currentTab.value] : null;
+    return text && typeof text === 'string' ? text : '暂无优惠券';
+  },
+
+  /**
+   * 获取当前标签页的空状态图标
+   */
+  getEmptyIcon() {
+    const { activeTab, tabs } = this.data;
+    const currentTab = tabs[activeTab];
+    
+    const emptyIcons: Record<number, string> = {
+      1: 'coupon',      // 可使用：优惠券图标
+      2: 'check-circle', // 已使用：勾选图标
+      3: 'time'         // 已过期：时间图标
+    };
+    
+    const icon = currentTab?.value ? emptyIcons[currentTab.value] : null;
+    return icon && typeof icon === 'string' ? icon : 'coupon';
+  },
+
+  /**
+   * 获取当前标签页的空状态描述
+   */
+  getEmptyDescription() {
+    const { activeTab, tabs } = this.data;
+    const currentTab = tabs[activeTab];
+    
+    const descriptions: Record<number, string> = {
+      1: '快去优惠券中心领取优惠券吧',
+      2: '使用优惠券可以享受更多优惠哦',
+      3: '优惠券过期后无法使用，请及时使用'
+    };
+    
+    const description = currentTab?.value ? descriptions[currentTab.value] : null;
+    return description && typeof description === 'string' ? description : '快去优惠券中心领取吧';
   },
 
   /**

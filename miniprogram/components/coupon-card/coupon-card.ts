@@ -57,7 +57,9 @@ Component({
     typeClass: '',
     statusClass: '',
     daysRemaining: 0,
-    isExpiring: false
+    isExpiring: false,
+    formattedExpireDate: '',
+    formattedUsedDate: ''
   },
 
   /**
@@ -72,16 +74,29 @@ Component({
       
       const { couponType, discountAmount, discountRate, minAmount } = coupon;
       
+      // 辅助函数：安全转换为数字
+      const toNumber = (value: number | string | undefined): number => {
+        if (typeof value === 'number') return value;
+        if (typeof value === 'string') return parseFloat(value) || 0;
+        return 0;
+      };
+      
+      // 辅助函数：安全转换为字符串
+      const toString = (value: number | string | undefined): string => {
+        if (value === undefined || value === null) return '';
+        return String(value);
+      };
+      
       switch (couponType) {
         case 1: // 满减券
-          return `满${minAmount}减${discountAmount}`;
+          return `满${toString(minAmount)}减${toString(discountAmount)}`;
         case 2: // 折扣券
-          const discount = Math.floor(parseFloat(discountRate) * 10);
+          const discount = Math.floor(toNumber(discountRate) * 10);
           return `${discount}折券`;
         case 3: // 新人券
-          return `新人专享${discountAmount}元`;
+          return `新人专享${toString(discountAmount)}元`;
         default:
-          return `优惠${discountAmount}元`;
+          return `优惠${toString(discountAmount)}元`;
       }
     },
 
@@ -141,6 +156,23 @@ Component({
     },
 
     /**
+     * 格式化日期显示
+     */
+    formatDate(dateString: string): string {
+      if (!dateString) return '';
+      try {
+        const date = new Date(dateString);
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      } catch (error) {
+        console.error('日期格式化失败:', error);
+        return dateString;
+      }
+    },
+
+    /**
      * 点击卡片
      */
     onCardTap() {
@@ -149,6 +181,12 @@ Component({
       const disabled = (this as any).properties.disabled;
       
       if (disabled) return;
+      
+      // 检查 coupon 是否存在
+      if (!coupon) {
+        console.warn('onCardTap: coupon is undefined');
+        return;
+      }
       
       if (selectable) {
         // 选择模式：触发选择事件
@@ -165,6 +203,12 @@ Component({
     onActionTap() {
       const coupon = (this as any).properties.coupon as CouponTemplate | UserCoupon | null;
       const type = (this as any).properties.type;
+      
+      // 检查 coupon 是否存在
+      if (!coupon) {
+        console.warn('onActionTap: coupon is undefined');
+        return;
+      }
       
       if (type === 'template') {
         // 模板卡片：领取优惠券
@@ -217,12 +261,16 @@ Component({
       if (coupon) {
         const daysRemaining = coupon.expireAt ? this.calculateDaysRemaining(coupon.expireAt) : 0;
         const isExpiring = coupon.expireAt ? this.isExpiringSoon(coupon.expireAt) : false;
+        const formattedExpireDate = coupon.expireAt ? this.formatDate(coupon.expireAt) : '';
+        const formattedUsedDate = coupon.usedAt ? this.formatDate(coupon.usedAt) : '';
         
         this.setData({
           typeClass: this.getTypeClass(coupon),
           statusClass: this.getStatusClass(coupon),
           daysRemaining: daysRemaining,
-          isExpiring: isExpiring
+          isExpiring: isExpiring,
+          formattedExpireDate: formattedExpireDate,
+          formattedUsedDate: formattedUsedDate
         });
       }
     }

@@ -3,6 +3,7 @@
   "usingComponents": {
     "coupon-card": "../coupon-card/coupon-card",
     "t-empty": "tdesign-miniprogram/empty/empty",
-    "t-loading": "tdesign-miniprogram/loading/loading"
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "t-button": "tdesign-miniprogram/button/button"
   }
 }

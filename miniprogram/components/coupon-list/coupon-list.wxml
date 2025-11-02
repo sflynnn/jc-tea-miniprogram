@@ -1,4 +1,6 @@
 <!--components/coupon-list/coupon-list.wxml-->
+<wxs module="utils" src="./coupon-list.wxs"></wxs>
+
 <view class="coupon-list">
   <!-- 加载状态 -->
   <view wx:if="{{ loading }}" class="loading-container">
@@ -6,7 +8,15 @@
   </view>
 
   <!-- 优惠券列表 -->
-  <view wx:elif="{{ coupons && coupons.length > 0 }}" class="coupon-items">
+  <scroll-view 
+    wx:elif="{{ coupons && coupons.length > 0 }}" 
+    class="coupon-items"
+    scroll-y
+    enhanced
+    show-scrollbar="{{ false }}"
+    enable-back-to-top
+    style="height: 100%;"
+  >
     <coupon-card
       wx:for="{{ coupons }}"
       wx:key="id"
@@ -14,22 +24,24 @@
       type="{{ type }}"
       show-action="{{ showAction }}"
       selectable="{{ selectable }}"
-      selected="{{ isCouponSelected(item) }}"
-      disabled="{{ !isCouponAvailable(item) }}"
+      selected="{{ utils.isCouponSelected(item, selectable, selectedId) }}"
+      disabled="{{ !utils.isCouponAvailable(item, type, selectable) }}"
       bind:tap="onCouponTap"
       bind:select="onCouponSelect"
       bind:receive="onCouponReceive"
       bind:detail="onCouponDetail"
     />
-  </view>
+  </scroll-view>
 
-  <!-- 空状态 -->
-  <view wx:else class="empty-container">
-    <t-empty 
-      icon="{{ emptyImage }}"
-      description="{{ getEmptyConfig().text }}"
-    />
-    <view class="empty-description">{{ getEmptyConfig().description }}</view>
+  <!-- 空状态：不在加载中，且没有优惠券数据 -->
+  <view wx:elif="{{ !loading && (!coupons || coupons.length === 0) }}" class="empty-container">
+    <view class="empty-icon-wrapper">
+      <t-empty 
+        icon="{{ getEmptyConfig().icon || 'coupon' }}"
+        description="{{ getEmptyConfig().text || '暂无优惠券' }}"
+      />
+    </view>
+    <view class="empty-description">{{ getEmptyConfig().description || '' }}</view>
     
     <!-- 空状态操作按钮 -->
     <view wx:if="{{ emptyActionText }}" class="empty-action">

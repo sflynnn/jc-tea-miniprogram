@@ -211,10 +211,17 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
   .tab-content-container {
     background: transparent;
+    height: calc(100vh - 450rpx); // 减去头部统计和tab高度，降低列表高度
+    min-height: 500rpx;
+    display: flex;
+    flex-direction: column;
   }
 
   .tab-content {
     padding: 16rpx 0 0;
+    height: 100%;
+    flex: 1;
+    overflow: hidden;
   }
 }
 

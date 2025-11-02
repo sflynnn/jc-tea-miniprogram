@@ -13,9 +13,9 @@ export interface CouponTemplate {
   couponType: number; // 1=满减券，2=折扣券，3=新人券
   couponTypeDisplay: string;
   issueModeDisplay: string;
-  minAmount: string;
-  discountAmount: string;
-  discountRate: string;
+  minAmount: number | string; // API可能返回number或string
+  discountAmount: number | string; // API可能返回number或string
+  discountRate: number | string; // API可能返回number或string
   validDays: number;
   isPublished: number;
   issuedCount: number;
@@ -34,9 +34,9 @@ export interface UserCoupon {
   templateName: string;
   couponType: number;
   couponTypeDisplay: string;
-  minAmount: string;
-  discountAmount: string;
-  discountRate: string;
+  minAmount: number | string; // API可能返回number或string
+  discountAmount: number | string; // API可能返回number或string
+  discountRate: number | string; // API可能返回number或string
   maxDiscount?: string | null;
   status: number; // 1=可使用，2=已使用，3=已过期
   statusDisplay: string;
@@ -50,7 +50,9 @@ export interface UserCoupon {
   issuedBy?: string;
   issueReason?: string;
   isExpired?: number;
+  isDeleted?: number; // 删除标记
   isAvailable: number;
+  isActive?: number; // 激活状态
   daysRemaining: number;
   discountText?: string; // 用于UI显示的优惠文案
   expectedDiscount?: string; // 预计优惠金额（针对当前订单）
@@ -275,6 +277,23 @@ class CouponsApi {
   }
 
   /**
+   * 安全地将值转换为数字
+   */
+  private toNumber(value: number | string | undefined): number {
+    if (typeof value === 'number') return value;
+    if (typeof value === 'string') return parseFloat(value) || 0;
+    return 0;
+  }
+
+  /**
+   * 安全地将值转换为字符串
+   */
+  private toString(value: number | string | undefined): string {
+    if (value === undefined || value === null) return '';
+    return String(value);
+  }
+
+  /**
    * 格式化优惠券显示文案
    */
   public formatDiscountText(coupon: UserCoupon | CouponTemplate): string {
@@ -282,14 +301,14 @@ class CouponsApi {
     
     switch (couponType) {
       case 1: // 满减券
-        return `满${minAmount}减${discountAmount}`;
+        return `满${this.toString(minAmount)}减${this.toString(discountAmount)}`;
       case 2: // 折扣券
-        const discount = Math.floor(parseFloat(discountRate) * 10);
+        const discount = Math.floor(this.toNumber(discountRate) * 10);
         return `${discount}折券`;
       case 3: // 新人券
-        return `新人专享${discountAmount}元`;
+        return `新人专享${this.toString(discountAmount)}元`;
       default:
-        return `优惠${discountAmount}元`;
+        return `优惠${this.toString(discountAmount)}元`;
     }
   }
 

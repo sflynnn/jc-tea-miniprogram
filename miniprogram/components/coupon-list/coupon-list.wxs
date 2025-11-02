@@ -1,0 +1,54 @@
+// components/coupon-list/coupon-list.wxs
+
+/**
+ * 判断优惠券是否可用
+ * @param {Object} coupon - 优惠券对象
+ * @param {String} type - 列表类型：template(模板列表) | user(用户优惠券列表)
+ * @param {Boolean} selectable - 是否可选择（用于下单选择优惠券）
+ * @return {Boolean} 是否可用
+ */
+function isCouponAvailable(coupon, type, selectable) {
+  // 模板类型始终可用
+  if (!type || type !== 'user') {
+    return true;
+  }
+  
+  // 检查coupon是否存在
+  if (!coupon) {
+    return false;
+  }
+  
+  // 如果不是选择场景（我的优惠券列表页面），永远不显示遮罩
+  // 因为各个tab中的优惠券都是筛选后的，不需要遮罩
+  if (!selectable) {
+    return true;
+  }
+  
+  // 只有在选择场景（下单选择优惠券）中，才根据status和isAvailable判断
+  // 处理可能的数据类型问题（字符串或数字）
+  var status = coupon.status;
+  var isAvailable = coupon.isAvailable;
+  
+  // status=1且isAvailable=1才可用
+  return (status === 1 || status === '1') && (isAvailable === 1 || isAvailable === '1');
+}
+
+/**
+ * 判断优惠券是否选中
+ * @param {Object} coupon - 优惠券对象
+ * @param {Boolean} selectable - 是否可选择
+ * @param {Number} selectedId - 已选中的优惠券ID
+ * @return {Boolean} 是否选中
+ */
+function isCouponSelected(coupon, selectable, selectedId) {
+  if (!selectable || !coupon) {
+    return false;
+  }
+  return selectedId === coupon.id;
+}
+
+module.exports = {
+  isCouponAvailable: isCouponAvailable,
+  isCouponSelected: isCouponSelected
+};
+

@@ -74,26 +74,21 @@
     
     <!-- 标签内容 -->
     <view class="tab-content-container">
-      <!-- 下拉刷新容器 -->
-      <t-pull-down-refresh 
-        value="{{ refreshing }}"
-        bind:refresh="handleRefresh"
-        loading-props="{{ { text: '刷新中...' } }}"
-      >
-        <!-- 优惠券列表 -->
-        <view class="tab-content">
-          <coupon-list
-            coupons="{{ filteredCoupons }}"
-            type="user"
-            loading="{{ tabLoading }}"
-            empty-text="{{ getEmptyText() }}"
-            empty-action-text="去领取优惠券"
-            bind:couponTap="onCouponTap"
-            bind:couponDetail="onCouponDetail"
-            bind:emptyAction="goToCouponCenter"
-          />
-        </view>
-      </t-pull-down-refresh>
+      <!-- 优惠券列表 -->
+      <view class="tab-content">
+        <coupon-list
+          coupons="{{ filteredCoupons }}"
+          type="user"
+          loading="{{ tabLoading }}"
+          empty-text="{{ getEmptyText() }}"
+          empty-icon="{{ getEmptyIcon() }}"
+          empty-description="{{ getEmptyDescription() }}"
+          empty-action-text="{{ activeTab === 0 ? '去领取优惠券' : '' }}"
+          bind:couponTap="onCouponTap"
+          bind:couponDetail="onCouponTap"
+          bind:emptyAction="goToCouponCenter"
+        />
+      </view>
     </view>
   </view>
 

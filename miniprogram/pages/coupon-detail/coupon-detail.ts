@@ -275,16 +275,29 @@ Page({
     
     const { couponType, discountAmount, discountRate, minAmount } = coupon;
     
+    // 辅助函数：安全转换为数字
+    const toNumber = (value: number | string | undefined): number => {
+      if (typeof value === 'number') return value;
+      if (typeof value === 'string') return parseFloat(value) || 0;
+      return 0;
+    };
+    
+    // 辅助函数：安全转换为字符串
+    const toString = (value: number | string | undefined): string => {
+      if (value === undefined || value === null) return '';
+      return String(value);
+    };
+    
     switch (couponType) {
       case 1: // 满减券
-        return `满${minAmount}减${discountAmount}`;
+        return `满${toString(minAmount)}减${toString(discountAmount)}`;
       case 2: // 折扣券
-        const discount = Math.floor(parseFloat(discountRate) * 10);
+        const discount = Math.floor(toNumber(discountRate) * 10);
         return `${discount}折券`;
       case 3: // 新人券
-        return `新人专享${discountAmount}元`;
+        return `新人专享${toString(discountAmount)}元`;
       default:
-        return `优惠${discountAmount}元`;
+        return `优惠${toString(discountAmount)}元`;
     }
   },
 
