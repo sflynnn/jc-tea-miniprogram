@@ -20,7 +20,6 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   margin-bottom: 24rpx;
   border-radius: 0 0 32rpx 32rpx;
   box-shadow: 0 4rpx 20rpx $shadow-light;
-  border-top: 6rpx solid $secondary-color;
 
   .header-content {
     display: flex;
@@ -87,7 +86,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
       .stat-number {
         font-size: 32rpx;
         font-weight: 600;
-        color: #ff6b6b;
+        color: $secondary-color;
         margin-bottom: 8rpx;
       }
 
