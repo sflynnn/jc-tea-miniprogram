@@ -1,10 +1,10 @@
 /* pages/coupon-center/coupon-center.scss */
 
 // 主题色定义
-$primary-color: #E8E3D8;
-$secondary-color: #114C86;
-$accent-color: #D4AF37;
-$text-dark: #2C2C2C;
+$primary-color: #e8e3d8;
+$secondary-color: #114c86;
+$accent-color: #d4af37;
+$text-dark: #2c2c2c;
 $text-light: #666666;
 $shadow-light: rgba(17, 76, 134, 0.08);
 
@@ -52,7 +52,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
         padding: 12rpx 16rpx;
         background: #f8f9fa;
         border-radius: 20rpx;
-        
+
         .action-text {
           font-size: 24rpx;
           color: #666;
@@ -255,3 +255,5 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     padding-bottom: max(16rpx, env(safe-area-inset-bottom));
   }
 }
+
+

@@ -175,10 +175,12 @@ class CouponsApi {
   /**
    * 获取我的优惠券列表
    */
-  public async getMyCoupons(params?: MyCouponsParams): Promise<ApiResponse<MyCouponsResponse>> {
+  public async getMyCoupons(params?: MyCouponsParams, options?: { skipDuplicateCheck?: boolean; skipCache?: boolean }): Promise<ApiResponse<MyCouponsResponse>> {
     return request.get<MyCouponsResponse>(`${this.baseUrl}/my-coupons/`, params, {
       useCache: true,
-      cacheTime: 1 * 60 * 1000 // 1分钟缓存
+      cacheTime: 1 * 60 * 1000, // 1分钟缓存
+      skipDuplicateCheck: options?.skipDuplicateCheck,
+      skipCache: options?.skipCache
     });
   }
 
@@ -235,10 +237,12 @@ class CouponsApi {
   /**
    * 获取优惠券汇总统计
    */
-  public async getSummary(): Promise<ApiResponse<CouponSummary>> {
+  public async getSummary(options?: { skipDuplicateCheck?: boolean; skipCache?: boolean }): Promise<ApiResponse<CouponSummary>> {
     return request.get<CouponSummary>(`${this.baseUrl}/summary/`, undefined, {
       useCache: true,
-      cacheTime: 5 * 60 * 1000 // 5分钟缓存
+      cacheTime: 5 * 60 * 1000, // 5分钟缓存
+      skipDuplicateCheck: options?.skipDuplicateCheck,
+      skipCache: options?.skipCache
     });
   }
 

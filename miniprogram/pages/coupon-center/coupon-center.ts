@@ -1,5 +1,6 @@
 import { storeBindingsBehavior, createStoreBindings } from "../../store/index";
 import { couponsStore } from "../../store/coupons";
+import { userStore } from "../../store/user";
 import type { CouponTemplate } from "../../services/api/coupons";
 
 Page({
@@ -168,13 +169,8 @@ Page({
         return;
       }
 
-      // 显示loading
-      wx.showLoading({ title: "领取中..." });
-
       // 调用领取接口
       await couponsStore.receiveCoupon(coupon.id);
-
-      wx.hideLoading();
 
       // 显示成功提示
       this.showToast(`成功领取"${coupon.name}"`, "success");
@@ -186,7 +182,6 @@ Page({
         });
       }, 1500);
     } catch (error: any) {
-      wx.hideLoading();
       console.error("领取优惠券失败:", error);
 
       // 显示错误提示
@@ -211,11 +206,14 @@ Page({
    * 检查登录状态
    */
   checkLoginStatus(): boolean {
-    // 这里应该检查用户是否已登录
-    // 可以从 userStore 中获取登录状态
-    const userStore = getApp().globalData?.userStore;
+    // 检查用户登录状态和token
+    console.log('检查登录状态:', {
+      isLoggedIn: userStore.isLoggedIn,
+      hasUser: !!userStore.user,
+      hasToken: !!userStore.accessToken
+    });
 
-    if (!userStore?.isLoggedIn) {
+    if (!userStore.isLoggedIn || !userStore.accessToken) {
       wx.showModal({
         title: "提示",
         content: "请先登录再领取优惠券",

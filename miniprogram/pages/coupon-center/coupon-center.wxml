@@ -17,7 +17,6 @@
       <view class="header-actions">
         <view class="action-item" bindtap="goToMyCoupons">
           <text class="action-text">我的优惠券</text>
-          <text class="action-icon">></text>
         </view>
       </view>
     </view>
