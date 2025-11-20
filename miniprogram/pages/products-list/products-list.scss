@@ -1,0 +1,273 @@
+/* pages/products-list/products-list.scss */
+
+// 主题色定义
+$primary-color: #E8E3D8;
+$secondary-color: #114C86;
+$accent-color: #D4AF37;
+$text-dark: #2C2C2C;
+$text-light: #666666;
+$shadow-light: rgba(17, 76, 134, 0.08);
+
+.products-list {
+  min-height: 100vh;
+  background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
+}
+
+// 搜索栏
+.search-bar {
+  padding: 16rpx 24rpx;
+  background: white;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.search-input {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 24rpx;
+  background: #f5f5f5;
+  border-radius: 32rpx;
+  
+  .search-placeholder {
+    margin-left: 16rpx;
+    font-size: 28rpx;
+    color: #999;
+  }
+}
+
+// 工具栏
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 24rpx;
+  background: white;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.toolbar-left {
+  flex: 1;
+}
+
+.toolbar-right {
+  margin-left: 16rpx;
+}
+
+.filter-btn {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 24rpx;
+  background: #f8f9fa;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: $text-dark;
+  
+  text {
+    margin-left: 8rpx;
+  }
+  
+  &:active {
+    background: #e9ecef;
+  }
+}
+
+// 商品容器
+.products-container {
+  padding: 24rpx;
+}
+
+// 商品网格
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24rpx;
+  padding-bottom: 32rpx;
+}
+
+// 加载容器
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 80rpx 0;
+}
+
+// 加载更多
+.load-more {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32rpx 0;
+}
+
+.no-more-text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+// 筛选弹窗
+.filter-popup {
+  width: 560rpx;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: white;
+}
+
+.filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.filter-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: $text-dark;
+}
+
+.filter-content {
+  flex: 1;
+  padding: 24rpx;
+}
+
+.filter-section {
+  margin-bottom: 48rpx;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.filter-section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: $text-dark;
+  margin-bottom: 24rpx;
+}
+
+.filter-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.filter-tag {
+  padding: 12rpx 24rpx;
+  background: #f5f5f5;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: $text-light;
+  transition: all 0.3s ease;
+  
+  &.active {
+    background: $secondary-color;
+    color: white;
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.filter-footer {
+  display: flex;
+  gap: 16rpx;
+  padding: 24rpx;
+  border-top: 1rpx solid #f0f0f0;
+  
+  button {
+    flex: 1;
+  }
+}
+
+// 响应式设计
+@media screen and (max-width: 375px) {
+  .products-grid {
+    gap: 16rpx;
+  }
+  
+  .filter-popup {
+    width: 520rpx;
+  }
+}
+
+// 深色模式适配
+@media (prefers-color-scheme: dark) {
+  .products-list {
+    background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
+  }
+  
+  .search-bar,
+  .toolbar {
+    background: #1a1a1a;
+    border-color: #333;
+  }
+  
+  .search-input {
+    background: #2a2a2a;
+    
+    .search-placeholder {
+      color: #666;
+    }
+  }
+  
+  .filter-btn {
+    background: #2a2a2a;
+    color: #fff;
+    
+    &:active {
+      background: #333;
+    }
+  }
+  
+  .filter-popup {
+    background: #1a1a1a;
+  }
+  
+  .filter-header {
+    border-color: #333;
+  }
+  
+  .filter-title {
+    color: #fff;
+  }
+  
+  .filter-tag {
+    background: #2a2a2a;
+    color: #ccc;
+    
+    &.active {
+      background: $secondary-color;
+      color: white;
+    }
+  }
+  
+  .filter-footer {
+    border-color: #333;
+  }
+}
+
+// 性能优化
+.products-grid,
+.filter-content {
+  contain: layout style paint;
+}
+
+// 加载动画
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.products-grid {
+  animation: fadeIn 0.3s ease-out;
+}
+

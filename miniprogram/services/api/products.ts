@@ -1,193 +1,356 @@
 /**
  * 商品相关API服务
+ * 基于 PRODUCTS_MINIPROGRAM_API.md 文档实现
  */
 
 import request from "../request";
 import type { ApiResponse } from "../../types/api";
 
-// 商品接口类型定义
-export interface HotProduct {
-  id: string;
+// ==================== 类型定义 ====================
+
+// 茶叶类型枚举
+export type TeaType = 'green' | 'black' | 'oolong' | 'white' | 'yellow' | 'dark';
+
+// 采摘季节枚举
+export type HarvestSeason = 'spring' | 'autumn';
+
+// 包装方式枚举
+export type PackagingType = 'bag' | 'can' | 'box' | 'gift' | 'bulk';
+
+// 图片类型枚举
+export type ImageType = 'main' | 'detail' | 'package' | 'brewing';
+
+// 属性类型枚举
+export type AttributeType = 'basic' | 'quality' | 'brewing' | 'storage' | 'certification';
+
+// 品牌信息
+export interface Brand {
+  id: number;
   name: string;
-  price: string;
-  originalPrice?: string;
-  image: string;
-  description?: string;
-  category: string;
-  stock: number;
-  sales: number;
-  rating: number;
-  isHot: boolean;
-  isNew: boolean;
-  isOnSale: boolean;
+  marketingTag?: string;
 }
 
-export interface ProductListParams {
-  page?: number;
-  pageSize?: number;
-  category?: string;
-  sortBy?: 'price' | 'sales' | 'rating' | 'created_at';
-  sortOrder?: 'asc' | 'desc';
+// 产地信息
+export interface Origin {
+  id: number;
+  name: string;
+  fullAddress: string;
+  hasGeographicCertification: number; // 0或1
 }
 
-export interface ProductListResponse {
-  products: HotProduct[];
+// 商品图片
+export interface ProductImage {
+  id: number;
+  imageUrl: string;
+  imageType: ImageType;
+  isPrimary: number; // 0或1
+  altText?: string;
+}
+
+// 商品规格
+export interface ProductSpecification {
+  id: number;
+  specName: string;
+  weight: string;
+  packaging: PackagingType;
+  packagingDisplay: string;
+  salePrice: number;
+  marketPrice: number;
+  priceStatus: number;
+  isDefault: number; // 0或1
+  isActive: number; // 0或1
+  discountRate?: number;
+  sortOrder: number;
+  stock?: number;
+}
+
+// 商品属性
+export interface ProductAttribute {
+  id: number;
+  attributeName: string;
+  attributeValue: string;
+  attrType: AttributeType;
+  sortOrder: number;
+}
+
+// 商品列表项
+export interface Product {
+  id: number;
+  name: string;
+  teaType: TeaType;
+  teaTypeDisplay: string;
+  brand: Brand;
+  origin: Origin;
+  harvestYear: number;
+  harvestSeason: HarvestSeason;
+  primaryImage: string;
+  minPrice: number;
+  maxPrice: number;
+  totalStock: number;
+  isFeatured: number; // 0或1
+  isNew: number; // 0或1
+  productCode: string;
+  subtitle?: string;
+  saleCount?: number;
+  viewCount?: number;
+}
+
+// 商品详情
+export interface ProductDetail extends Product {
+  description: string;
+  brewingMethod: string;
+  storageMethod: string;
+  shelfLife: string;
+  grade?: string;
+  harvestSeasonDisplay: string;
+  images: ProductImage[];
+  specifications: ProductSpecification[];
+  attributes: ProductAttribute[];
+  createdAt: string;
+}
+
+// 分页响应
+export interface PaginationResponse<T> {
+  list: T[];
   total: number;
   page: number;
   pageSize: number;
-  totalPages: number;
 }
 
+// 商品列表请求参数
+export interface ProductListParams {
+  page?: number;
+  pageSize?: number;
+  teaType?: TeaType;
+  brandId?: number;
+  originId?: number;
+  isFeatured?: number;
+  isNew?: number;
+  priceMin?: number;
+  priceMax?: number;
+  search?: string;
+  ordering?: string;
+}
+
+// 商品搜索请求参数
+export interface ProductSearchParams {
+  keyword: string;
+  teaType?: TeaType;
+  brand?: number;
+  origin?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  page?: number;
+  pageSize?: number;
+}
+
+// 筛选选项
+export interface FilterOptions {
+  teaTypes: Array<{ value: TeaType; label: string }>;
+  brands: Array<{ id: number; name: string }>;
+  origins: Array<{ id: number; name: string }>;
+  priceRanges: Array<{ label: string; min: number; max: number }>;
+  priceStats: {
+    min_price: number;
+    max_price: number;
+  };
+}
+
+// 首页数据
+export interface HomeData {
+  banners: Product[];
+  newProducts: Product[];
+  hotProducts: Product[];
+  teaTypeProducts: {
+    [key in TeaType]?: {
+      name: string;
+      products: Product[];
+    };
+  };
+}
+
+// 按茶叶类型分组
+export interface ProductsByTeaType {
+  [key: string]: {
+    count: number;
+    tea_type_display: string;
+    products: Product[];
+  };
+}
+
+// ==================== API 服务类 ====================
+
 class ProductsApi {
+  private readonly BASE_PATH = '/miniprogram/app/products';
+
   /**
-   * 获取热卖商品列表
+   * 1.1 获取商品列表
+   * GET /api/miniprogram/products/
    */
-  public async getHotProducts(params?: ProductListParams): Promise<ApiResponse<ProductListResponse>> {
-    // 模拟API数据
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        const mockData: ProductListResponse = {
-          products: [
-            {
-              id: '1',
-              name: '山巅·纪念版',
-              price: '69.9',
-              originalPrice: '89.9',
-              image: '/assets/images/tea-product-1-712137.png',
-              description: '精选高山茶叶，口感醇厚，回味悠长',
-              category: 'premium',
-              stock: 50,
-              sales: 1280,
-              rating: 4.8,
-              isHot: true,
-              isNew: false,
-              isOnSale: true
-            },
-            {
-              id: '2',
-              name: '烟陈香韵',
-              price: '139.9',
-              originalPrice: '159.9',
-              image: '/assets/images/tea-product-2-7b386b.png',
-              description: '陈年普洱，香气浓郁，茶汤红润',
-              category: 'premium',
-              stock: 30,
-              sales: 856,
-              rating: 4.9,
-              isHot: true,
-              isNew: false,
-              isOnSale: false
-            },
-            {
-              id: '3',
-              name: '武山易高',
-              price: '72.3',
-              originalPrice: '88.0',
-              image: '/assets/images/tea-product-3-66d486.png',
-              description: '武夷山岩茶，韵味独特，岩骨花香',
-              category: 'rock-tea',
-              stock: 45,
-              sales: 967,
-              rating: 4.7,
-              isHot: false,
-              isNew: true,
-              isOnSale: true
-            },
-            {
-              id: '4',
-              name: '武夷肉桂',
-              price: '69.9',
-              originalPrice: '79.9',
-              image: '/assets/images/tea-product-4-32c607.png',
-              description: '正宗武夷肉桂，桂皮香浓，回甘持久',
-              category: 'rock-tea',
-              stock: 60,
-              sales: 1156,
-              rating: 4.6,
-              isHot: false,
-              isNew: false,
-              isOnSale: true
-            },
-            {
-              id: '5',
-              name: '铁观音·清香型',
-              price: '88.8',
-              originalPrice: '108.0',
-              image: '/assets/images/tea-product-3-66d486.png',
-              description: '安溪铁观音，清香淡雅，兰花香明显',
-              category: 'oolong',
-              stock: 35,
-              sales: 723,
-              rating: 4.8,
-              isHot: false,
-              isNew: true,
-              isOnSale: false
-            },
-            {
-              id: '6',
-              name: '大红袍·特级',
-              price: '168.0',
-              originalPrice: '198.0',
-              image: '/assets/images/tea-product-4-32c607.png',
-              description: '武夷山大红袍，岩韵浓郁，茶中之王',
-              category: 'rock-tea',
-              stock: 20,
-              sales: 445,
-              rating: 4.9,
-              isHot: true,
-              isNew: false,
-              isOnSale: false
-            }
-          ],
-          total: 6,
-          page: params?.page || 1,
-          pageSize: params?.pageSize || 10,
-          totalPages: 1
-        };
-
-        const response: ApiResponse<ProductListResponse> = {
-          success: true,
-          code: "0000",
-          message: "获取成功",
-          data: mockData
-        };
-
-        resolve(response);
-      }, 500); // 模拟网络延迟
-    });
+  public async getProductList(
+    params?: ProductListParams
+  ): Promise<ApiResponse<PaginationResponse<Product>>> {
+    return request.get<PaginationResponse<Product>>(
+      `${this.BASE_PATH}/`,
+      params,
+      {
+        useCache: true,
+        cacheTime: 5 * 60 * 1000, // 5分钟缓存
+      }
+    );
   }
 
   /**
-   * 获取商品详情
+   * 1.2 获取商品详情
+   * GET /api/miniprogram/products/{id}/
    */
-  public async getProductDetail(productId: string): Promise<ApiResponse<HotProduct>> {
-    return request.get<HotProduct>(`/products/${productId}`, undefined, {
-      useCache: true,
-      cacheTime: 5 * 60 * 1000 // 5分钟缓存
-    });
+  public async getProductDetail(productId: number): Promise<ApiResponse<ProductDetail>> {
+    return request.get<ProductDetail>(
+      `${this.BASE_PATH}/${productId}/`,
+      undefined,
+      {
+        useCache: true,
+        cacheTime: 3 * 60 * 1000, // 3分钟缓存
+      }
+    );
   }
 
   /**
-   * 搜索商品
+   * 1.3 获取推荐商品
+   * GET /api/miniprogram/products/featured/
    */
-  public async searchProducts(keyword: string, params?: ProductListParams): Promise<ApiResponse<ProductListResponse>> {
-    return request.get<ProductListResponse>('/products/search', {
-      keyword,
-      ...params
-    }, {
-      useCache: true,
-      cacheTime: 2 * 60 * 1000 // 2分钟缓存
-    });
+  public async getFeaturedProducts(limit: number = 10): Promise<ApiResponse<Product[]>> {
+    return request.get<Product[]>(
+      `${this.BASE_PATH}/featured/`,
+      { limit },
+      {
+        useCache: true,
+        cacheTime: 10 * 60 * 1000, // 10分钟缓存
+      }
+    );
   }
 
   /**
-   * 获取商品分类
+   * 1.4 获取新品推荐
+   * GET /api/miniprogram/products/new_arrivals/
    */
-  public async getProductCategories(): Promise<ApiResponse<any[]>> {
-    return request.get<any[]>('/products/categories', undefined, {
-      useCache: true,
-      cacheTime: 10 * 60 * 1000 // 10分钟缓存
-    });
+  public async getNewArrivals(limit: number = 10): Promise<ApiResponse<Product[]>> {
+    return request.get<Product[]>(
+      `${this.BASE_PATH}/new_arrivals/`,
+      { limit },
+      {
+        useCache: true,
+        cacheTime: 10 * 60 * 1000, // 10分钟缓存
+      }
+    );
+  }
+
+  /**
+   * 1.5 获取热销商品
+   * GET /api/miniprogram/products/hot_sales/
+   */
+  public async getHotSales(limit: number = 10): Promise<ApiResponse<Product[]>> {
+    return request.get<Product[]>(
+      `${this.BASE_PATH}/hot_sales/`,
+      { limit },
+      {
+        useCache: true,
+        cacheTime: 10 * 60 * 1000, // 10分钟缓存
+      }
+    );
+  }
+
+  /**
+   * 1.6 按茶叶类型分组
+   * GET /api/miniprogram/products/by_tea_type/
+   */
+  public async getProductsByTeaType(): Promise<ApiResponse<ProductsByTeaType>> {
+    return request.get<ProductsByTeaType>(
+      `${this.BASE_PATH}/by_tea_type/`,
+      undefined,
+      {
+        useCache: true,
+        cacheTime: 10 * 60 * 1000, // 10分钟缓存
+      }
+    );
+  }
+
+  /**
+   * 1.7 获取首页数据
+   * GET /api/miniprogram/products/home_data/
+   */
+  public async getHomeData(): Promise<ApiResponse<HomeData>> {
+    return request.get<HomeData>(
+      `${this.BASE_PATH}/home_data/`,
+      undefined,
+      {
+        useCache: true,
+        cacheTime: 5 * 60 * 1000, // 5分钟缓存
+      }
+    );
+  }
+
+  /**
+   * 1.8 获取相关商品
+   * GET /api/miniprogram/products/{id}/related_products/
+   */
+  public async getRelatedProducts(productId: number): Promise<ApiResponse<Product[]>> {
+    return request.get<Product[]>(
+      `${this.BASE_PATH}/${productId}/related_products/`,
+      undefined,
+      {
+        useCache: true,
+        cacheTime: 10 * 60 * 1000, // 10分钟缓存
+      }
+    );
+  }
+
+  /**
+   * 2.1 搜索商品
+   * GET /api/miniprogram/products/search/
+   */
+  public async searchProducts(
+    params: ProductSearchParams
+  ): Promise<ApiResponse<PaginationResponse<Product>>> {
+    return request.get<PaginationResponse<Product>>(
+      `${this.BASE_PATH}/search/`,
+      params,
+      {
+        useCache: true,
+        cacheTime: 2 * 60 * 1000, // 2分钟缓存
+      }
+    );
+  }
+
+  /**
+   * 2.2 搜索建议
+   * GET /api/miniprogram/products/search_suggestions/
+   */
+  public async getSearchSuggestions(keyword: string): Promise<ApiResponse<string[]>> {
+    return request.get<string[]>(
+      `${this.BASE_PATH}/search_suggestions/`,
+      { keyword },
+      {
+        useCache: true,
+        cacheTime: 5 * 60 * 1000, // 5分钟缓存
+        showLoading: false, // 搜索建议不显示loading
+      }
+    );
+  }
+
+  /**
+   * 3.1 获取筛选选项
+   * GET /api/miniprogram/products/filter_options/
+   */
+  public async getFilterOptions(): Promise<ApiResponse<FilterOptions>> {
+    return request.get<FilterOptions>(
+      `${this.BASE_PATH}/filter_options/`,
+      undefined,
+      {
+        useCache: true,
+        cacheTime: 30 * 60 * 1000, // 30分钟缓存
+      }
+    );
   }
 }
 

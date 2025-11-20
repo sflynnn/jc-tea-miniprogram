@@ -1,0 +1,292 @@
+/* pages/product-search/product-search.scss */
+
+// 主题色定义
+$primary-color: #E8E3D8;
+$secondary-color: #114C86;
+$accent-color: #D4AF37;
+$text-dark: #2C2C2C;
+$text-light: #666666;
+$shadow-light: rgba(17, 76, 134, 0.08);
+
+.product-search {
+  min-height: 100vh;
+  background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
+}
+
+// 搜索头部
+.search-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 24rpx;
+  background: white;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.search-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx 24rpx;
+  background: #f5f5f5;
+  border-radius: 32rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: $text-dark;
+}
+
+.search-cancel {
+  font-size: 28rpx;
+  color: $text-light;
+  white-space: nowrap;
+  padding: 0 8rpx;
+}
+
+// 搜索建议
+.suggestions-container {
+  background: white;
+  border-bottom: 1rpx solid #f0f0f0;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 32rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+  
+  &:active {
+    background: #f8f9fa;
+  }
+}
+
+.suggestion-text {
+  flex: 1;
+  font-size: 28rpx;
+  color: $text-dark;
+}
+
+// 搜索内容
+.search-content {
+  padding: 32rpx 24rpx;
+}
+
+.history-section,
+.hot-section {
+  margin-bottom: 48rpx;
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: $text-dark;
+}
+
+.section-action {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 24rpx;
+  color: #999;
+  
+  &:active {
+    opacity: 0.7;
+  }
+}
+
+.tags-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.tag {
+  padding: 12rpx 24rpx;
+  background: white;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: $text-light;
+  box-shadow: 0 2rpx 8rpx $shadow-light;
+  transition: all 0.3s ease;
+  
+  &:active {
+    transform: scale(0.95);
+    background: #f8f9fa;
+  }
+  
+  &.tag-hot {
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+    background: linear-gradient(135deg, rgba(#FF6B6B, 0.1) 0%, rgba(#FF6B6B, 0.05) 100%);
+    color: $text-dark;
+    font-weight: 500;
+  }
+}
+
+// 搜索结果
+.search-results {
+  padding: 24rpx;
+}
+
+.result-info {
+  padding: 16rpx 0 24rpx;
+  font-size: 26rpx;
+  color: $text-light;
+  text-align: center;
+  
+  .result-count {
+    color: $secondary-color;
+    font-weight: 600;
+    margin: 0 8rpx;
+  }
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24rpx;
+  padding-bottom: 32rpx;
+}
+
+.empty-tip {
+  margin-top: 24rpx;
+  font-size: 26rpx;
+  color: #999;
+}
+
+// 加载容器
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 80rpx 0;
+}
+
+// 加载更多
+.load-more {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 32rpx 0;
+}
+
+.no-more-text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+// 响应式设计
+@media screen and (max-width: 375px) {
+  .products-grid {
+    gap: 16rpx;
+  }
+  
+  .search-content {
+    padding: 24rpx 20rpx;
+  }
+}
+
+// 深色模式适配
+@media (prefers-color-scheme: dark) {
+  .product-search {
+    background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
+  }
+  
+  .search-header,
+  .suggestions-container {
+    background: #1a1a1a;
+    border-color: #333;
+  }
+  
+  .search-bar {
+    background: #2a2a2a;
+  }
+  
+  .search-input {
+    color: #fff;
+  }
+  
+  .search-cancel {
+    color: #999;
+  }
+  
+  .suggestion-item {
+    border-color: #333;
+    
+    &:active {
+      background: #2a2a2a;
+    }
+  }
+  
+  .suggestion-text {
+    color: #fff;
+  }
+  
+  .section-title {
+    color: #fff;
+  }
+  
+  .tag {
+    background: #2a2a2a;
+    color: #ccc;
+    
+    &:active {
+      background: #333;
+    }
+    
+    &.tag-hot {
+      background: rgba(#FF6B6B, 0.2);
+      color: #fff;
+    }
+  }
+  
+  .result-info {
+    color: #999;
+  }
+}
+
+// 性能优化
+.suggestions-container,
+.products-grid {
+  contain: layout style paint;
+}
+
+// 加载动画
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.products-grid,
+.suggestions-container {
+  animation: fadeIn 0.3s ease-out;
+}
+

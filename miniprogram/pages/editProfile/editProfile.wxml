@@ -81,12 +81,12 @@
         <view class="phone-section">
         <picker 
           mode="date" 
-          value="{{userInfo.birthDate}}" 
+          value="{{userInfo.birthday}}" 
           bind:change="onBirthDateChange"
           disabled="{{!canEditBirthDate}}"
         >
           <view class="date-picker">
-            {{userInfo.birthDate || '请选择生日'}}
+            {{userInfo.birthday || '请选择生日'}}
             <text class="birth-note" wx:if="{{!canEditBirthDate}}">填写完不可修改</text>
           </view>
         </picker>

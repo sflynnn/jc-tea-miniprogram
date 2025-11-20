@@ -1,0 +1,13 @@
+{
+  "usingComponents": {
+    "product-card": "/components/product-card/product-card",
+    "t-icon": "tdesign-miniprogram/icon/icon",
+    "t-empty": "tdesign-miniprogram/empty/empty",
+    "t-loading": "tdesign-miniprogram/loading/loading",
+    "t-toast": "tdesign-miniprogram/toast/toast"
+  },
+  "navigationBarTitleText": "搜索商品",
+  "navigationStyle": "custom",
+  "backgroundTextStyle": "dark"
+}
+

@@ -1,0 +1,278 @@
+<!--pages/product-detail/product-detail.wxml-->
+<view class="product-detail" wx:if="{{ productDetail }}">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="商品详情" 
+    background="#ffffff"
+    color="#000000"
+  />
+
+  <scroll-view class="detail-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+    <!-- 商品轮播图 -->
+    <view class="product-swiper-container">
+      <swiper 
+        class="product-swiper"
+        indicator-dots
+        indicator-color="rgba(0, 0, 0, 0.3)"
+        indicator-active-color="#114C86"
+        autoplay
+        circular
+        bindchange="onSwiperChange"
+      >
+        <swiper-item 
+          wx:for="{{ productDetail.images }}" 
+          wx:key="id"
+          bindtap="previewImage"
+          data-index="{{ index }}"
+        >
+          <image 
+            class="swiper-image" 
+            src="{{ item.imageUrl }}" 
+            mode="aspectFill"
+          />
+        </swiper-item>
+      </swiper>
+      
+      <!-- 标签 -->
+      <view class="product-tags">
+        <view class="product-tag tag-featured" wx:if="{{ productDetail.isFeatured === 1 }}">
+          推荐
+        </view>
+        <view class="product-tag tag-new" wx:if="{{ productDetail.isNew === 1 }}">
+          新品
+        </view>
+      </view>
+    </view>
+
+    <!-- 商品基本信息 -->
+    <view class="product-info">
+      <view class="info-header">
+        <view class="product-title">{{ productDetail.name }}</view>
+        <view class="product-subtitle" wx:if="{{ productDetail.subtitle }}">
+          {{ productDetail.subtitle }}
+        </view>
+      </view>
+
+      <view class="product-price-section">
+        <view class="price-main">
+          <text class="price-symbol">¥</text>
+          <text class="price-value">{{ selectedSpec ? selectedSpec.salePrice.toFixed(2) : productDetail.minPrice.toFixed(2) }}</text>
+          <text class="price-unit">/{{ selectedSpec ? selectedSpec.weight : '起' }}</text>
+        </view>
+        <view class="price-market" wx:if="{{ selectedSpec && selectedSpec.marketPrice > selectedSpec.salePrice }}">
+          市场价：¥{{ selectedSpec.marketPrice.toFixed(2) }}
+        </view>
+      </view>
+
+      <view class="product-meta">
+        <view class="meta-item">
+          <text class="meta-label">茶叶类型</text>
+          <text class="meta-value">{{ productDetail.teaTypeDisplay }}</text>
+        </view>
+        <view class="meta-item">
+          <text class="meta-label">品牌</text>
+          <text class="meta-value">{{ productDetail.brand.name }}</text>
+        </view>
+        <view class="meta-item">
+          <text class="meta-label">产地</text>
+          <text class="meta-value">{{ productDetail.origin.name }}</text>
+        </view>
+        <view class="meta-item">
+          <text class="meta-label">年份</text>
+          <text class="meta-value">{{ productDetail.harvestYear }}年{{ productDetail.harvestSeasonDisplay }}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 规格选择 -->
+    <view class="spec-section" bindtap="showSpecDialog">
+      <view class="spec-header">
+        <text class="spec-title">规格</text>
+        <view class="spec-selected">
+          <text wx:if="{{ selectedSpec }}">{{ selectedSpec.specName }}</text>
+          <text wx:else class="spec-placeholder">请选择规格</text>
+          <t-icon name="chevron-right" size="32rpx" color="#999" />
+        </view>
+      </view>
+    </view>
+
+    <!-- 商品详情 -->
+    <view class="detail-section">
+      <view class="section-title">商品详情</view>
+      <view class="detail-content">
+        <text class="detail-text">{{ productDetail.description }}</text>
+      </view>
+    </view>
+
+    <!-- 商品属性 -->
+    <view class="attributes-section" wx:if="{{ productDetail.attributes.length > 0 }}">
+      <view class="section-title">商品属性</view>
+      <view class="attributes-list">
+        <view 
+          wx:for="{{ productDetail.attributes }}" 
+          wx:key="id"
+          class="attribute-item"
+        >
+          <text class="attribute-name">{{ item.attributeName }}</text>
+          <text class="attribute-value">{{ item.attributeValue }}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 冲泡方法 -->
+    <view class="brewing-section">
+      <view class="section-title">冲泡方法</view>
+      <view class="brewing-content">
+        <text class="brewing-text">{{ productDetail.brewingMethod }}</text>
+      </view>
+    </view>
+
+    <!-- 储存方法 -->
+    <view class="storage-section">
+      <view class="section-title">储存方法</view>
+      <view class="storage-content">
+        <text class="storage-text">{{ productDetail.storageMethod }}</text>
+        <text class="storage-shelf-life">保质期：{{ productDetail.shelfLife }}</text>
+      </view>
+    </view>
+
+    <!-- 相关商品 -->
+    <view class="related-section" wx:if="{{ relatedProducts.length > 0 }}">
+      <view class="section-title">相关推荐</view>
+      <scroll-view class="related-scroll" scroll-x>
+        <view class="related-list">
+          <view 
+            wx:for="{{ relatedProducts }}" 
+            wx:key="id"
+            class="related-item"
+            data-id="{{ item.id }}"
+            bindtap="onRelatedProductTap"
+          >
+            <image class="related-image" src="{{ item.primaryImage }}" mode="aspectFill" />
+            <view class="related-info">
+              <text class="related-name">{{ item.name }}</text>
+              <text class="related-price">¥{{ item.minPrice.toFixed(2) }}</text>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <view class="bar-left">
+      <view class="bar-icon" bindtap="goToHome">
+        <t-icon name="home" size="48rpx" />
+        <text>首页</text>
+      </view>
+      <view class="bar-icon" bindtap="contactService">
+        <t-icon name="service" size="48rpx" />
+        <text>客服</text>
+      </view>
+    </view>
+    <view class="bar-right">
+      <t-button 
+        theme="default" 
+        size="large"
+        bindtap="addToCart"
+      >
+        加入购物车
+      </t-button>
+      <t-button 
+        theme="primary" 
+        size="large"
+        bindtap="buyNow"
+      >
+        立即购买
+      </t-button>
+    </view>
+  </view>
+
+  <!-- 规格弹窗 -->
+  <t-popup
+    visible="{{ showSpecPopup }}"
+    placement="bottom"
+    bind:visible-change="hideSpecDialog"
+  >
+    <view class="spec-popup">
+      <view class="spec-popup-header">
+        <view class="spec-popup-info">
+          <image 
+            class="spec-popup-image" 
+            src="{{ productDetail.primaryImage }}" 
+            mode="aspectFill"
+          />
+          <view class="spec-popup-price">
+            <text class="spec-popup-price-value">
+              ¥{{ selectedSpec ? selectedSpec.salePrice.toFixed(2) : productDetail.minPrice.toFixed(2) }}
+            </text>
+            <text class="spec-popup-stock" wx:if="{{ selectedSpec }}">
+              库存：{{ selectedSpec.stock || '充足' }}
+            </text>
+          </view>
+        </view>
+        <t-icon name="close" size="48rpx" bind:click="hideSpecDialog" />
+      </view>
+
+      <scroll-view class="spec-popup-content" scroll-y>
+        <view class="spec-list">
+          <view class="spec-group">
+            <view class="spec-group-title">规格</view>
+            <view class="spec-options">
+              <view 
+                wx:for="{{ productDetail.specifications }}" 
+                wx:key="id"
+                class="spec-option {{ selectedSpec && selectedSpec.id === item.id ? 'active' : '' }} {{ item.stock === 0 ? 'disabled' : '' }}"
+                data-spec="{{ item }}"
+                bindtap="onSpecSelect"
+              >
+                <text class="spec-option-name">{{ item.specName }}</text>
+                <text class="spec-option-price">¥{{ item.salePrice.toFixed(2) }}</text>
+                <view class="spec-option-tag" wx:if="{{ item.stock === 0 }}">缺货</view>
+              </view>
+            </view>
+          </view>
+
+          <view class="quantity-group">
+            <view class="quantity-title">数量</view>
+            <t-stepper 
+              value="{{ quantity }}"
+              min="1"
+              max="{{ selectedSpec && selectedSpec.stock ? selectedSpec.stock : 999 }}"
+              bind:change="onQuantityChange"
+            />
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="spec-popup-footer">
+        <t-button 
+          theme="primary" 
+          size="large" 
+          block
+          bindtap="buyNow"
+        >
+          确定
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- Toast 提示 -->
+  <t-toast
+    visible="{{ toastConfig.visible }}"
+    message="{{ toastConfig.message }}"
+    theme="{{ toastConfig.type }}"
+    bind:close="onToastClose"
+  />
+</view>
+
+<!-- 加载中 -->
+<view class="loading-container" wx:if="{{ loading.detail && !productDetail }}">
+  <t-loading theme="circular" size="80rpx" text="加载中..." />
+</view>
+

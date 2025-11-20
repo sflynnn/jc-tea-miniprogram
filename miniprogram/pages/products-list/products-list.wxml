@@ -1,0 +1,170 @@
+<!--pages/products-list/products-list.wxml-->
+<view class="products-list">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="商品列表" 
+    background="#ffffff"
+    color="#000000"
+  />
+
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-input" bindtap="goToSearch">
+      <t-icon name="search" size="40rpx" color="#999" />
+      <text class="search-placeholder">搜索商品...</text>
+    </view>
+  </view>
+
+  <!-- 排序和筛选栏 -->
+  <view class="toolbar">
+    <!-- 排序选择 -->
+    <view class="toolbar-left">
+      <t-dropdown-menu>
+        <t-dropdown-item 
+          value="{{ activeOrderingIndex }}" 
+          options="{{ orderingOptions }}"
+          bind:change="onOrderingChange"
+        />
+      </t-dropdown-menu>
+    </view>
+    
+    <!-- 筛选按钮 -->
+    <view class="toolbar-right">
+      <view class="filter-btn" bindtap="showFilterDialog">
+        <t-icon name="filter" size="36rpx" />
+        <text>筛选</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 商品列表 -->
+  <view class="products-container">
+    <t-pull-down-refresh 
+      value="{{ refreshing }}"
+      bind:refresh="handleRefresh"
+      loading-props="{{ { text: '刷新中...' } }}"
+    >
+      <!-- 商品网格 -->
+      <view class="products-grid" wx:if="{{ products.length > 0 }}">
+        <product-card
+          wx:for="{{ products }}"
+          wx:key="id"
+          product="{{ item }}"
+          layout="default"
+          show-tags="{{ true }}"
+          show-button="{{ true }}"
+          bind:cardTap="onProductTap"
+          bind:buttonTap="onProductButtonTap"
+        />
+      </view>
+
+      <!-- 空状态 -->
+      <t-empty 
+        wx:if="{{ !loading.products && products.length === 0 }}"
+        icon="error-circle"
+        description="暂无商品"
+      />
+
+      <!-- 加载中 -->
+      <view class="loading-container" wx:if="{{ loading.products && products.length === 0 }}">
+        <t-loading theme="circular" size="80rpx" text="加载中..." />
+      </view>
+
+      <!-- 加载更多 -->
+      <view class="load-more" wx:if="{{ products.length > 0 }}">
+        <t-loading 
+          wx:if="{{ loadingMore }}"
+          theme="circular" 
+          size="60rpx"
+          text="加载更多..."
+        />
+        <view wx:elif="{{ !hasMore }}" class="no-more-text">
+          没有更多商品了
+        </view>
+      </view>
+    </t-pull-down-refresh>
+  </view>
+
+  <!-- 筛选弹窗 -->
+  <t-popup
+    visible="{{ showFilterPopup }}"
+    placement="right"
+    bind:visible-change="hideFilterDialog"
+  >
+    <view class="filter-popup" wx:if="{{ filterOptions }}">
+      <view class="filter-header">
+        <text class="filter-title">筛选条件</text>
+        <t-icon name="close" size="48rpx" bind:click="hideFilterDialog" />
+      </view>
+
+      <scroll-view class="filter-content" scroll-y>
+        <!-- 茶叶类型 -->
+        <view class="filter-section" wx:if="{{ filterOptions.teaTypes && filterOptions.teaTypes.length > 0 }}">
+          <view class="filter-section-title">茶叶类型</view>
+          <view class="filter-tags">
+            <view 
+              wx:for="{{ filterOptions.teaTypes }}" 
+              wx:key="value"
+              class="filter-tag {{ filters.teaType === item.value ? 'active' : '' }}"
+              data-type="{{ item.value }}"
+              bindtap="onTeaTypeSelect"
+            >
+              {{ item.label }}
+            </view>
+          </view>
+        </view>
+
+        <!-- 品牌 -->
+        <view class="filter-section" wx:if="{{ filterOptions.brands && filterOptions.brands.length > 0 }}">
+          <view class="filter-section-title">品牌</view>
+          <view class="filter-tags">
+            <view 
+              wx:for="{{ filterOptions.brands }}" 
+              wx:key="id"
+              class="filter-tag {{ filters.brandId === item.id ? 'active' : '' }}"
+              data-id="{{ item.id }}"
+              bindtap="onBrandSelect"
+            >
+              {{ item.name }}
+            </view>
+          </view>
+        </view>
+
+        <!-- 价格区间 -->
+        <view class="filter-section" wx:if="{{ filterOptions.priceRanges && filterOptions.priceRanges.length > 0 }}">
+          <view class="filter-section-title">价格区间</view>
+          <view class="filter-tags">
+            <view 
+              wx:for="{{ filterOptions.priceRanges }}" 
+              wx:key="label"
+              class="filter-tag {{ filters.priceMin === item.min && filters.priceMax === item.max ? 'active' : '' }}"
+              data-min="{{ item.min }}"
+              data-max="{{ item.max }}"
+              bindtap="onPriceRangeSelect"
+            >
+              {{ item.label }}
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <view class="filter-footer">
+        <t-button theme="default" size="large" bind:tap="resetFilters">
+          重置
+        </t-button>
+        <t-button theme="primary" size="large" bind:tap="applyFilters">
+          确定
+        </t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <!-- Toast 提示 -->
+  <t-toast
+    visible="{{ toastConfig.visible }}"
+    message="{{ toastConfig.message }}"
+    theme="{{ toastConfig.type }}"
+    bind:close="onToastClose"
+  />
+</view>
+

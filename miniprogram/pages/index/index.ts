@@ -1,12 +1,11 @@
 // index.ts
 import { updateTabBarSelected } from "../../utils/tabbar";
 import { StoreUtils } from "../../store/utils";
-import { uiStore, appStore, userStore } from "../../store/index";
-import { productsApi } from "../../services/api/products";
+import { uiStore, appStore, userStore, productsStore } from "../../store/index";
 import { storesApi } from "../../services/api/stores";
 import { resourcesApi } from "../../services/api/resources";
 import { AuthApi } from "../../services/api/auth";
-import type { HotProduct } from "../../services/api/products";
+import type { Product, HomeData } from "../../services/api/products";
 import type { NearbyStore } from "../../services/api/stores";
 import type { ResourceCategory, StaticResource } from "../../services/api/resources";
 
@@ -14,8 +13,17 @@ import type { ResourceCategory, StaticResource } from "../../services/api/resour
 
 Page({
   data: {
+    // 首页数据
+    homeData: null as HomeData | null,
+    
     // 热卖商品数据
-    hotProducts: [] as HotProduct[],
+    hotProducts: [] as Product[],
+    
+    // 新品推荐
+    newProducts: [] as Product[],
+    
+    // 推荐商品（轮播）
+    featuredProducts: [] as Product[],
     
     // 自动滚动相关数据
     displayProducts: [] as any[], // 用于显示的商品列表（包含重复项）
@@ -114,10 +122,8 @@ Page({
 
   // 功能卡片点击事件
   onBrowseProducts() {
-    if (!this.checkLoginRequired()) return;
-    
     wx.navigateTo({
-      url: '/pages/products/index'
+      url: '/pages/products-list/products-list'
     });
   },
 
@@ -132,36 +138,36 @@ Page({
 
   // 活动卡片点击事件
   onNewProducts() {
-    if (!this.checkLoginRequired()) return;
-    
     wx.navigateTo({
-      url: '/pages/products/index?category=new'
+      url: '/pages/products-list/products-list?isNew=1'
     });
   },
 
   onFlashSale() {
-    if (!this.checkLoginRequired()) return;
-    
     wx.navigateTo({
-      url: '/pages/products/index?category=flash-sale'
+      url: '/pages/products-list/products-list?ordering=-sale_count'
     });
   },
 
   onSpecialOffer() {
-    if (!this.checkLoginRequired()) return;
-    
     wx.navigateTo({
-      url: '/pages/products/index?category=special-offer'
+      url: '/pages/products-list/products-list?isFeatured=1'
     });
   },
 
   // 商品点击事件
   onProductTap(e: any) {
     const productId = e.currentTarget.dataset.id;
-    if (!this.checkLoginRequired()) return;
     
     wx.navigateTo({
-      url: `/pages/product-detail/index?id=${productId}`
+      url: `/pages/product-detail/product-detail?id=${productId}`
+    });
+  },
+  
+  // 查看更多商品
+  onViewMoreProducts() {
+    wx.navigateTo({
+      url: '/pages/products-list/products-list'
     });
   },
 
@@ -187,10 +193,8 @@ Page({
 
   // 搜索点击事件
   onSearchTap() {
-    if (!this.checkLoginRequired()) return;
-    
     wx.navigateTo({
-      url: '/pages/search/index'
+      url: '/pages/product-search/product-search'
     });
   },
 
@@ -346,22 +350,19 @@ Page({
     try {
       this.setData({ isLoadingProducts: true });
       
-      const response = await productsApi.getHotProducts({
-        pageSize: 6 // 获取6个热卖商品
-      });
+      // 使用新的首页数据API
+      const homeData = await productsStore.fetchHomeData(true);
       
-      if (response.success && response.data) {
+      if (homeData) {
         this.setData({
-          hotProducts: response.data.products
+          homeData: homeData,
+          hotProducts: homeData.hotProducts || [],
+          newProducts: homeData.newProducts || [],
+          featuredProducts: homeData.banners || [],
         });
         
-        // 如果商品图片资源已经加载，更新商品图片
-        if (this.data.productImageResources.length > 0) {
-          this.updateProductImages(this.data.productImageResources);
-        } else {
-          // 否则先初始化显示商品列表
-          this.initDisplayProducts();
-        }
+        // 初始化显示商品列表（热销商品）
+        this.initDisplayProducts();
       }
     } catch (error) {
       console.error('加载热卖商品失败:', error);

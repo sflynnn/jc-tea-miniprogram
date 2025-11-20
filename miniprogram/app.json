@@ -15,7 +15,10 @@
     "pages/coupon-center/coupon-center",
     "pages/my-coupons/my-coupons",
     "pages/coupon-select/coupon-select",
-    "pages/coupon-detail/coupon-detail"
+    "pages/coupon-detail/coupon-detail",
+    "pages/products-list/products-list",
+    "pages/product-detail/product-detail",
+    "pages/product-search/product-search"
   ],
   "window": {
     "navigationBarTextStyle": "black",
