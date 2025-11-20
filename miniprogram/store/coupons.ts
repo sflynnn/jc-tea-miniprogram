@@ -124,12 +124,12 @@ export const couponsStore = observable({
   /**
    * 获取我的优惠券列表
    */
-  fetchMyCoupons: action(async function(params?: MyCouponsParams) {
+  fetchMyCoupons: action(async function(params?: MyCouponsParams, options?: { skipDuplicateCheck?: boolean; skipCache?: boolean }) {
     couponsStore.setLoading('myCoupons', true);
     couponsStore.setError('myCoupons', null);
     
     try {
-      const response = await couponsApi.getMyCoupons(params);
+      const response = await couponsApi.getMyCoupons(params, options);
       if (response.success) {
         couponsStore.myCoupons = response.data.coupons;
         couponsStore.summary = response.data.summary;
@@ -138,7 +138,6 @@ export const couponsStore = observable({
         couponsStore.setError('myCoupons', response.message);
       }
     } catch (error: any) {
-      console.error('Failed to fetch my coupons:', error);
       couponsStore.setError('myCoupons', error.message || '获取我的优惠券失败');
     } finally {
       couponsStore.setLoading('myCoupons', false);
@@ -148,12 +147,12 @@ export const couponsStore = observable({
   /**
    * 获取优惠券汇总统计
    */
-  fetchSummary: action(async function() {
+  fetchSummary: action(async function(options?: { skipDuplicateCheck?: boolean; skipCache?: boolean }) {
     couponsStore.setLoading('summary', true);
     couponsStore.setError('summary', null);
     
     try {
-      const response = await couponsApi.getSummary();
+      const response = await couponsApi.getSummary(options);
       if (response.success) {
         couponsStore.summary = response.data;
         couponsStore.updateCache();
@@ -161,7 +160,6 @@ export const couponsStore = observable({
         couponsStore.setError('summary', response.message);
       }
     } catch (error: any) {
-      console.error('Failed to fetch coupon summary:', error);
       couponsStore.setError('summary', error.message || '获取优惠券统计失败');
     } finally {
       couponsStore.setLoading('summary', false);
@@ -191,28 +189,16 @@ export const couponsStore = observable({
         }
         couponsStore.updateCache();
         
-        wx.showToast({
-          title: '领取成功',
-          icon: 'success'
-        });
-        
         return response.data;
       } else {
         couponsStore.setError('receiving', response.message);
-        wx.showToast({
-          title: response.message || '领取失败',
-          icon: 'none'
-        });
         throw new Error(response.message);
       }
     } catch (error: any) {
       console.error('Failed to receive coupon:', error);
       const errorMsg = error.message || '领取优惠券失败';
       couponsStore.setError('receiving', errorMsg);
-      wx.showToast({
-        title: errorMsg,
-        icon: 'none'
-      });
+
       throw error;
     } finally {
       couponsStore.setLoading('receiving', false);

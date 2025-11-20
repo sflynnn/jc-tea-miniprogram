@@ -17,26 +17,7 @@
       <view class="header-actions">
         <view class="action-item" bindtap="goToMyCoupons">
           <text class="action-text">我的优惠券</text>
-          <text class="action-icon">></text>
         </view>
-      </view>
-    </view>
-    
-    <!-- 统计信息 -->
-    <view class="stats-row">
-      <view class="stat-item">
-        <text class="stat-number">{{ templates.length }}</text>
-        <text class="stat-label">可领取</text>
-      </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item">
-        <text class="stat-number">{{ getCurrentCoupons().length }}</text>
-        <text class="stat-label">本期推荐</text>
-      </view>
-      <view class="stat-divider"></view>
-      <view class="stat-item" bindtap="goToHelp">
-        <text class="stat-number">?</text>
-        <text class="stat-label">使用说明</text>
       </view>
     </view>
   </view>
@@ -65,7 +46,7 @@
           <!-- 优惠券列表 -->
           <view class="tab-content">
             <coupon-list
-              coupons="{{ getCurrentCoupons() }}"
+              coupons="{{ currentCoupons }}"
               type="template"
               loading="{{ loading.templates }}"
               empty-text="{{ activeTab === 0 ? '暂无可领取的优惠券' : '暂无优惠券' }}"
@@ -82,7 +63,6 @@
   <view class="bottom-actions">
     <t-button 
       theme="primary" 
-      size="large" 
       block
       bindtap="goToMyCoupons"
     >

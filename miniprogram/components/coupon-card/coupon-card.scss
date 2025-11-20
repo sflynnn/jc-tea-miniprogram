@@ -1,10 +1,10 @@
 /* components/coupon-card/coupon-card.scss */
 
 // 主题色定义
-$primary-color: #E8E3D8;
-$secondary-color: #114C86;
-$accent-color: #D4AF37;
-$text-dark: #2C2C2C;
+$primary-color: #e8e3d8;
+$secondary-color: #114c86;
+$accent-color: #d4af37;
+$text-dark: #2c2c2c;
 $text-light: #666666;
 $border-color: rgba(17, 76, 134, 0.1);
 $shadow-light: rgba(17, 76, 134, 0.08);
@@ -28,48 +28,53 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     box-shadow: 0 4rpx 12rpx rgba(17, 76, 134, 0.12);
   }
 
-  // 优惠券类型样式
+  // 优惠券类型样式 - 统一使用蓝色主题
   &.full-reduction {
     border-left: 8rpx solid $secondary-color;
-    
+
     .coupon-left {
-      background: linear-gradient(135deg, $secondary-color, lighten($secondary-color, 15%));
+      background: linear-gradient(135deg, $secondary-color 0%, #2d6ba8 100%);
     }
   }
 
   &.discount {
-    border-left: 8rpx solid $accent-color;
-    
+    border-left: 8rpx solid #1565b8;
+
     .coupon-left {
-      background: linear-gradient(135deg, $accent-color, lighten($accent-color, 10%));
+      background: linear-gradient(135deg, #1565b8 0%, #42a5f5 100%);
     }
   }
 
   &.newbie {
-    border-left: 8rpx solid #28A745;
-    
+    border-left: 8rpx solid #0d4275;
+
     .coupon-left {
-      background: linear-gradient(135deg, #28A745, #20C997);
+      background: linear-gradient(135deg, #0d4275 0%, #1976b8 50%, #2d8fb8 100%);
+    }
+
+    // 新人券特殊装饰 - 金色点缀
+    .coupon-left::before {
+      background: rgba($accent-color, 0.2);
     }
   }
 
   // 状态样式
   &.used {
-    background: #F8F9FA;
-    border-color: #DEE2E6;
-    
+    background: #f8f9fa;
+    border-color: #dee2e6;
+
     .coupon-left {
-      background: linear-gradient(135deg, #95A5A6, #BDC3C7);
+      background: linear-gradient(135deg, #7a8a9a 0%, #5d6d7d 100%);
     }
   }
 
   &.expired {
-    background: #F8F9FA;
-    border-color: #DEE2E6;
+    background: #f8f9fa;
+    border-color: #dee2e6;
     opacity: 0.7;
-    
+
     .coupon-left {
-      background: linear-gradient(135deg, #95A5A6, #BDC3C7);
+      background: linear-gradient(135deg, #7a8a9a 0%, #5d6d7d 100%);
     }
   }
 
@@ -86,7 +91,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     opacity: 0.65;
     pointer-events: none;
     filter: grayscale(0.4);
-    
+
     .coupon-left {
       opacity: 0.7;
     }
@@ -101,12 +106,12 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   width: 240rpx;
   min-width: 240rpx;
   position: relative;
-  background: linear-gradient(135deg, $secondary-color, lighten($secondary-color, 15%));
+  background: linear-gradient(135deg, $secondary-color 0%, #2d6ba8 100%);
   padding: 28rpx 24rpx;
-  
+
   // 装饰性图案
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     top: -15rpx;
     right: -15rpx;
@@ -116,9 +121,9 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     border-radius: 50%;
     opacity: 0.6;
   }
-  
+
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     bottom: -10rpx;
     left: -10rpx;
@@ -217,10 +222,10 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   background: white;
   position: relative;
   overflow: hidden;
-  
+
   // 右侧装饰元素
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 24rpx;
     right: 24rpx;
@@ -236,11 +241,11 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   top: 16rpx;
   right: 16rpx;
   z-index: 5;
-  
+
   .status-text {
     &.available {
-      color: #28A745;
-      background: rgba(40, 167, 69, 0.1);
+      color: $secondary-color;
+      background: rgba(17, 76, 134, 0.1);
       padding: 6rpx 12rpx;
       border-radius: 12rpx;
       font-size: 20rpx;
@@ -248,16 +253,16 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     }
 
     &.used {
-      color: #95A5A6;
-      background: rgba(149, 165, 166, 0.1);
+      color: #7a8a9a;
+      background: rgba(122, 138, 154, 0.1);
       padding: 6rpx 12rpx;
       border-radius: 12rpx;
       font-size: 20rpx;
     }
 
     &.expired {
-      color: #DC3545;
-      background: rgba(220, 53, 69, 0.1);
+      color: #95a5a6;
+      background: rgba(149, 165, 166, 0.1);
       padding: 6rpx 12rpx;
       border-radius: 12rpx;
       font-size: 20rpx;
@@ -299,7 +304,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     align-items: center;
     justify-content: space-between;
     margin-top: auto;
-    
+
     .expire-date {
       font-size: 22rpx;
       color: $text-light;
@@ -487,17 +492,17 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
 // 深色模式适配
 @media (prefers-color-scheme: dark) {
-  $primary-color-dark: #2C3E50;
-  $text-dark-mode: #E8E3D8;
-  $text-light-mode: #BDC3C7;
+  $primary-color-dark: #2c3e50;
+  $text-dark-mode: #e8e3d8;
+  $text-light-mode: #bdc3c7;
 
   .coupon-card {
-    background: #34495E;
+    background: #34495e;
     border-color: rgba(232, 227, 216, 0.15);
 
     &.used,
     &.expired {
-      background: #2C3E50;
+      background: #2c3e50;
       border-color: rgba(149, 165, 166, 0.2);
     }
 
@@ -507,7 +512,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     }
 
     .coupon-right {
-      background: #34495E;
+      background: #34495e;
 
       .coupon-info {
         .coupon-name {
@@ -530,7 +535,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
       .coupon-action {
         .select-btn {
-          background: #2C3E50;
+          background: #2c3e50;
           border-color: $secondary-color;
           color: $secondary-color;
         }
@@ -542,7 +547,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     .circle-top,
     .circle-bottom {
       background: $primary-color-dark;
-      border-color: #2C3E50;
+      border-color: #2c3e50;
     }
 
     .dashed-line {
@@ -559,7 +564,11 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   }
 }
 
-wx-button:not([size=mini]) {
-  padding: 0;
-  width: 120rpx;
+// 仅针对卡片内的按钮设置样式
+.coupon-action {
+  wx-button:not([size="mini"]) {
+    padding: 0;
+    width: 120rpx;
+    font-size: small !important;
+  }
 }

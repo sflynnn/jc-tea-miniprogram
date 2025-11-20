@@ -54,10 +54,10 @@ Page({
    * 生命周期函数--监听页面加载
    */
   onLoad(options: PageOptions) {
-    // 创建 store 绑定
+    // 创建 store 绑定（不绑定 loading，使用页面自己的 loading 状态）
     this.storeBindings = createStoreBindings(this, {
       store: couponsStore,
-      fields: ['loading'],
+      fields: [], // 移除 loading 字段绑定，避免覆盖页面本地状态
       actions: ['receiveCoupon']
     });
 
@@ -72,8 +72,26 @@ Page({
    * 生命周期函数--监听页面显示
    */
   onShow() {
-    // 页面显示时更新数据
-    this.refreshCouponDetail();
+    // 页面显示时，先重置加载状态和错误状态
+    this.setData({ loading: false, error: null });
+    
+    // 如果有优惠券详情数据，尝试从 store 中更新
+    if (this.data.couponDetail) {
+      this.refreshCouponDetail();
+      // 如果 store 中有更新，直接使用；如果没有，保持现有数据
+      return;
+    }
+    
+    // 如果没有数据，尝试从 store 中获取
+    const found = this.refreshCouponDetail();
+    
+    // 如果 store 中没有数据且有 couponId，重新加载
+    if (!found && this.data.couponId) {
+      this.loadCouponDetail();
+    } else if (!found && !this.data.couponId) {
+      // 如果既没有数据也没有 couponId，显示错误
+      this.setData({ error: '优惠券ID无效' });
+    }
   },
 
   /**
@@ -152,7 +170,13 @@ Page({
       }
       
       if (response.success) {
-        this.setData({ couponDetail: response.data });
+        console.log('优惠券详情数据:', response.data);
+        const detail = response.data as any;
+        console.log('expireAt字段值:', detail?.expireAt);
+        console.log('expireAt字段类型:', typeof detail?.expireAt);
+        console.log('所有字段:', Object.keys(detail || {}));
+        const transformedDetail = this.transformCouponDetail(detail, type);
+        this.setData({ couponDetail: transformedDetail });
       } else {
         this.setData({ error: response.message || '加载失败' });
       }
@@ -167,8 +191,9 @@ Page({
 
   /**
    * 刷新优惠券详情
+   * @returns 是否在 store 中找到了数据
    */
-  refreshCouponDetail() {
+  refreshCouponDetail(): boolean {
     // 从 store 中获取最新数据
     const { type, couponId } = this.data;
     
@@ -176,15 +201,21 @@ Page({
       const templates = couponsStore.templates || [];
       const template = templates.find(t => t && t.id === couponId);
       if (template) {
-        this.setData({ couponDetail: template });
+        const transformedTemplate = this.transformCouponDetail(template, type);
+        this.setData({ couponDetail: transformedTemplate });
+        return true;
       }
     } else {
       const myCoupons = couponsStore.myCoupons || [];
       const userCoupon = myCoupons.find(c => c && c.id === couponId);
       if (userCoupon) {
-        this.setData({ couponDetail: userCoupon });
+        const transformedCoupon = this.transformCouponDetail(userCoupon, type);
+        this.setData({ couponDetail: transformedCoupon });
+        return true;
       }
     }
+    
+    return false;
   },
 
   /**
@@ -338,28 +369,126 @@ Page({
   },
 
   /**
+   * 转换优惠券详情数据，补充格式化字段
+   */
+  transformCouponDetail(detail: CouponTemplate | UserCoupon, type: 'template' | 'user') {
+    if (!detail) return detail;
+
+    const result: any = { ...detail };
+
+    if (type === 'user') {
+      const userDetail = detail as UserCoupon;
+      result.formattedReceivedAt = userDetail.receivedAt ? this.formatDateTime(userDetail.receivedAt) : '--';
+      result.formattedExpireAt = userDetail.expireAt ? this.formatDateTime(userDetail.expireAt) : '--';
+      result.formattedUsedAt = userDetail.usedAt ? this.formatDateTime(userDetail.usedAt) : '--';
+      result.expireDaysRemaining = userDetail.expireAt ? this.calculateDaysRemaining(userDetail.expireAt) : null;
+    } else {
+      const templateDetail = detail as CouponTemplate;
+      result.formattedValidDays = templateDetail.validDays ?? null;
+    }
+
+    return result;
+  },
+
+  /**
    * 计算剩余天数
    */
   calculateDaysRemaining(expireAt: string): number {
-    const expireDate = new Date(expireAt);
-    const now = new Date();
-    const diffTime = expireDate.getTime() - now.getTime();
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return Math.max(0, diffDays);
+    if (!expireAt) {
+      return 999; // 如果没有过期时间，返回一个很大的数字
+    }
+    
+    try {
+      const expireDate = new Date(expireAt);
+      
+      // 检查日期是否有效
+      if (isNaN(expireDate.getTime())) {
+        console.warn('Invalid expireAt date:', expireAt);
+        return 999;
+      }
+      
+      const now = new Date();
+      const diffTime = expireDate.getTime() - now.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      return Math.max(0, diffDays);
+    } catch (error) {
+      console.error('Error calculating days remaining:', expireAt, error);
+      return 999;
+    }
   },
 
   /**
    * 格式化日期时间
    */
   formatDateTime(dateTime: string): string {
-    const date = new Date(dateTime);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
+    console.log('formatDateTime 被调用，参数:', dateTime, '类型:', typeof dateTime);
     
-    return `${year}-${month}-${day} ${hours}:${minutes}`;
+    if (!dateTime) {
+      console.log('dateTime 为空或falsy');
+      return '--';
+    }
+    
+    try {
+      // 先尝试直接解析，JavaScript Date 构造函数通常能处理 ISO 8601 格式
+      let date = new Date(dateTime);
+      console.log('直接解析创建的 Date 对象:', date);
+      console.log('Date.getTime():', date.getTime());
+      
+      // 检查日期是否有效
+      if (!isNaN(date.getTime())) {
+        const year = date.getFullYear();
+        const month = date.getMonth() + 1;
+        const day = date.getDate();
+        const hours = date.getHours();
+        const minutes = date.getMinutes();
+        
+        // 手动补零，不使用 padStart
+        const monthStr = month < 10 ? '0' + month : String(month);
+        const dayStr = day < 10 ? '0' + day : String(day);
+        const hoursStr = hours < 10 ? '0' + hours : String(hours);
+        const minutesStr = minutes < 10 ? '0' + minutes : String(minutes);
+        
+        const result = `${year}-${monthStr}-${dayStr} ${hoursStr}:${minutesStr}`;
+        console.log('格式化结果:', result);
+        return result;
+      }
+      
+      // 如果直接解析失败，尝试规范化格式
+      console.warn('直接解析失败，尝试规范化格式:', dateTime);
+      let dateStr = dateTime.trim();
+      
+      // 如果包含微秒（超过3位数字），尝试移除多余的位数
+      // 例如: "2025-12-01T15:36:20.352303+08:00" -> "2025-12-01T15:36:20.352+08:00"
+      if (dateStr.match(/\.\d{4,}/)) {
+        dateStr = dateStr.replace(/\.(\d{3})\d+/, '.$1');
+        console.log('规范化后的 dateStr:', dateStr);
+        date = new Date(dateStr);
+        
+        if (!isNaN(date.getTime())) {
+          const year = date.getFullYear();
+          const month = date.getMonth() + 1;
+          const day = date.getDate();
+          const hours = date.getHours();
+          const minutes = date.getMinutes();
+          
+          // 手动补零，不使用 padStart
+          const monthStr = month < 10 ? '0' + month : String(month);
+          const dayStr = day < 10 ? '0' + day : String(day);
+          const hoursStr = hours < 10 ? '0' + hours : String(hours);
+          const minutesStr = minutes < 10 ? '0' + minutes : String(minutes);
+          
+          const result = `${year}-${monthStr}-${dayStr} ${hoursStr}:${minutesStr}`;
+          console.log('规范化后格式化结果:', result);
+          return result;
+        }
+      }
+      
+      console.error('所有解析方式都失败:', dateTime);
+      return '--';
+    } catch (error) {
+      console.error('Error formatting date:', dateTime, error);
+      return '--';
+    }
   },
 
   /**

@@ -31,6 +31,8 @@ export interface RequestConfig {
   showError?: boolean;
   useCache?: boolean;
   cacheTime?: number;
+  skipDuplicateCheck?: boolean; // 跳过重复请求检查，用于强制刷新等场景
+  skipCache?: boolean; // 跳过缓存检查，用于强制刷新等场景
 }
 
 // 请求拦截器接口

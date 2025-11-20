@@ -1,9 +1,12 @@
 import { storeBindingsBehavior, createStoreBindings } from "../../store/index";
 import { couponsStore } from "../../store/coupons";
+import { userStore } from "../../store/user";
 import type { CouponTemplate } from "../../services/api/coupons";
 
 Page({
   behaviors: [storeBindingsBehavior],
+  
+  storeBindings: null as any, // 临时声明，在onLoad中初始化
 
   /**
    * 页面的初始数据
@@ -11,12 +14,15 @@ Page({
   data: {
     // 当前选中的标签页
     activeTab: 0,
-    
+
     // 标签页配置
     tabs: [
-      { label: '可领取', value: 'available' },
-      { label: '全部优惠券', value: 'all' }
+      { label: "可领取", value: "available" },
+      { label: "全部优惠券", value: "all" },
     ],
+
+    // 当前显示的优惠券列表（用于响应式更新）
+    currentCoupons: [] as CouponTemplate[],
 
     // 下拉刷新状态
     refreshing: false,
@@ -24,9 +30,9 @@ Page({
     // Toast 配置
     toastConfig: {
       visible: false,
-      message: '',
-      type: 'success' as 'success' | 'error' | 'warning' | 'info'
-    }
+      message: "",
+      type: "success" as "success" | "error" | "warning" | "info",
+    },
   },
 
   /**
@@ -36,12 +42,15 @@ Page({
     // 创建 store 绑定
     this.storeBindings = createStoreBindings(this, {
       store: couponsStore,
-      fields: ['templates', 'loading', 'error'],
-      actions: ['fetchTemplates', 'receiveCoupon']
+      fields: ["templates", "loading", "error"],
+      actions: [], // 直接使用 couponsStore 调用方法，不需要绑定
     });
 
     // 初始化数据
     this.initData();
+
+    // 初始化当前优惠券列表
+    this.updateCurrentCoupons();
   },
 
   /**
@@ -63,6 +72,16 @@ Page({
   },
 
   /**
+   * 数据监听器 - 监听 templates 和 activeTab 变化
+   */
+  observers: {
+    "templates, activeTab": function () {
+      // 当 templates 或 activeTab 数据变化时，更新当前优惠券列表
+      this.updateCurrentCoupons();
+    },
+  },
+
+  /**
    * 页面相关事件处理函数--监听用户下拉动作
    */
   onPullDownRefresh() {
@@ -74,8 +93,8 @@ Page({
    */
   onShareAppMessage() {
     return {
-      title: '优惠券中心 - 领取专属优惠',
-      path: '/pages/coupon-center/coupon-center'
+      title: "优惠券中心 - 领取专属优惠",
+      path: "/pages/coupon-center/coupon-center",
     };
   },
 
@@ -86,11 +105,13 @@ Page({
     try {
       // 检查缓存是否过期
       if (couponsStore.isCacheExpired()) {
-        await this.fetchTemplates();
+        await couponsStore.fetchTemplates();
       }
+      // 更新当前优惠券列表
+      this.updateCurrentCoupons();
     } catch (error) {
-      console.error('初始化数据失败:', error);
-      this.showToast('加载失败，请重试', 'error');
+      console.error("初始化数据失败:", error);
+      this.showToast("加载失败，请重试", "error");
     }
   },
 
@@ -99,9 +120,11 @@ Page({
    */
   async refreshData() {
     try {
-      await this.fetchTemplates();
+      await couponsStore.fetchTemplates();
+      // 更新当前优惠券列表
+      this.updateCurrentCoupons();
     } catch (error) {
-      console.error('刷新数据失败:', error);
+      console.error("刷新数据失败:", error);
     }
   },
 
@@ -110,13 +133,15 @@ Page({
    */
   async handleRefresh() {
     this.setData({ refreshing: true });
-    
+
     try {
-      await this.fetchTemplates();
-      this.showToast('刷新成功', 'success');
+      await couponsStore.fetchTemplates();
+      // 更新当前优惠券列表
+      this.updateCurrentCoupons();
+      this.showToast("刷新成功", "success");
     } catch (error) {
-      console.error('下拉刷新失败:', error);
-      this.showToast('刷新失败，请重试', 'error');
+      console.error("下拉刷新失败:", error);
+      this.showToast("刷新失败，请重试", "error");
     } finally {
       this.setData({ refreshing: false });
       wx.stopPullDownRefresh();
@@ -129,6 +154,7 @@ Page({
   onTabChange(event: any) {
     const { value } = event.detail;
     this.setData({ activeTab: value });
+    // observers 会自动调用 updateCurrentCoupons，这里不需要手动调用
   },
 
   /**
@@ -136,38 +162,31 @@ Page({
    */
   async onCouponReceive(event: any) {
     const { coupon } = event.detail as { coupon: CouponTemplate };
-    
+
     try {
       // 检查登录状态
       if (!this.checkLoginStatus()) {
         return;
       }
 
-      // 显示loading
-      wx.showLoading({ title: '领取中...' });
-
       // 调用领取接口
-      const result = await this.receiveCoupon(coupon.id);
-      
-      wx.hideLoading();
-      
+      await couponsStore.receiveCoupon(coupon.id);
+
       // 显示成功提示
-      this.showToast(`成功领取"${coupon.name}"`, 'success');
-      
+      this.showToast(`成功领取"${coupon.name}"`, "success");
+
       // 可选：跳转到我的优惠券页面
       setTimeout(() => {
         wx.navigateTo({
-          url: '/pages/my-coupons/my-coupons'
+          url: "/pages/my-coupons/my-coupons",
         });
       }, 1500);
-
     } catch (error: any) {
-      wx.hideLoading();
-      console.error('领取优惠券失败:', error);
-      
+      console.error("领取优惠券失败:", error);
+
       // 显示错误提示
-      const errorMsg = error.message || '领取失败，请重试';
-      this.showToast(errorMsg, 'error');
+      const errorMsg = error.message || "领取失败，请重试";
+      this.showToast(errorMsg, "error");
     }
   },
 
@@ -176,10 +195,10 @@ Page({
    */
   onCouponTap(event: any) {
     const { coupon } = event.detail as { coupon: CouponTemplate };
-    
+
     // 跳转到优惠券详情页
     wx.navigateTo({
-      url: `/pages/coupon-detail/coupon-detail?type=template&id=${coupon.id}`
+      url: `/pages/coupon-detail/coupon-detail?type=template&id=${coupon.id}`,
     });
   },
 
@@ -187,42 +206,67 @@ Page({
    * 检查登录状态
    */
   checkLoginStatus(): boolean {
-    // 这里应该检查用户是否已登录
-    // 可以从 userStore 中获取登录状态
-    const userStore = getApp().globalData?.userStore;
-    
-    if (!userStore?.isLoggedIn) {
+    // 检查用户登录状态和token
+    console.log('检查登录状态:', {
+      isLoggedIn: userStore.isLoggedIn,
+      hasUser: !!userStore.user,
+      hasToken: !!userStore.accessToken
+    });
+
+    if (!userStore.isLoggedIn || !userStore.accessToken) {
       wx.showModal({
-        title: '提示',
-        content: '请先登录再领取优惠券',
-        confirmText: '去登录',
+        title: "提示",
+        content: "请先登录再领取优惠券",
+        confirmText: "去登录",
         success: (res) => {
           if (res.confirm) {
             wx.navigateTo({
-              url: '/pages/login/login'
+              url: "/pages/login/login",
             });
           }
-        }
+        },
       });
       return false;
     }
-    
+
     return true;
   },
 
   /**
-   * 获取当前显示的优惠券列表
+   * 更新当前显示的优惠券列表
+   */
+  updateCurrentCoupons() {
+    const { activeTab } = this.data;
+    const allTemplates = couponsStore.templates || [];
+
+    let currentCoupons: CouponTemplate[];
+
+    if (activeTab === 0) {
+      // 可领取：过滤出可以领取的优惠券
+      currentCoupons = allTemplates.filter(
+        (template) =>
+          template.isPublished === 1 && template.isActive === 1 && template.canIssue === 1
+      );
+    } else {
+      // 全部优惠券
+      currentCoupons = allTemplates;
+    }
+
+    this.setData({ currentCoupons });
+  },
+
+  /**
+   * 获取当前显示的优惠券列表（用于wxml中的统计显示）
    */
   getCurrentCoupons() {
     const { activeTab } = this.data;
     const allTemplates = couponsStore.templates || [];
-    
+
     if (activeTab === 0) {
       // 可领取：过滤出可以领取的优惠券
-      return allTemplates.filter(template => 
-        template.isPublished === 1 && 
-        template.isActive === 1 && 
-        template.canIssue === 1
+      return allTemplates.filter(
+        (template) =>
+          template.isPublished === 1 && template.isActive === 1 && template.canIssue === 1
       );
     } else {
       // 全部优惠券
@@ -233,19 +277,19 @@ Page({
   /**
    * 显示Toast提示
    */
-  showToast(message: string, type: 'success' | 'error' | 'warning' | 'info' = 'success') {
+  showToast(message: string, type: "success" | "error" | "warning" | "info" = "success") {
     this.setData({
       toastConfig: {
         visible: true,
         message,
-        type
-      }
+        type,
+      },
     });
 
     // 自动隐藏
     setTimeout(() => {
       this.setData({
-        'toastConfig.visible': false
+        "toastConfig.visible": false,
       });
     }, 2000);
   },
@@ -255,7 +299,7 @@ Page({
    */
   onToastClose() {
     this.setData({
-      'toastConfig.visible': false
+      "toastConfig.visible": false,
     });
   },
 
@@ -264,7 +308,7 @@ Page({
    */
   goToMyCoupons() {
     wx.navigateTo({
-      url: '/pages/my-coupons/my-coupons'
+      url: "/pages/my-coupons/my-coupons",
     });
   },
 
@@ -273,7 +317,7 @@ Page({
    */
   goToHelp() {
     wx.navigateTo({
-      url: '/pages/coupon-help/coupon-help'
+      url: "/pages/coupon-help/coupon-help",
     });
   },
 
@@ -282,9 +326,9 @@ Page({
    */
   onShareTimeline() {
     return {
-      title: '优惠券中心 - 领取专属优惠',
-      query: '',
-      imageUrl: '/assets/images/share-coupon-center.png'
+      title: "优惠券中心 - 领取专属优惠",
+      query: "",
+      imageUrl: "/assets/images/share-coupon-center.png",
     };
-  }
+  },
 });

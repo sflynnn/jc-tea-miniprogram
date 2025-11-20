@@ -159,6 +159,10 @@ class RequestService {
    * 生成请求唯一标识
    */
   private generateRequestKey(config: RequestConfig): string {
+    // 如果跳过重复检查，添加时间戳确保唯一性
+    if (config.skipDuplicateCheck) {
+      return `${config.method || "GET"}:${config.url}:${Date.now()}`;
+    }
     return `${config.method || "GET"}:${config.url}`;
   }
 
@@ -257,8 +261,8 @@ class RequestService {
       // 请求前拦截
       const processedConfig = await (this.interceptors.request?.(config) || config);
 
-      // 检查缓存
-      if (processedConfig.useCache && processedConfig.method === "GET") {
+      // 检查缓存（如果设置了 skipCache，则跳过缓存检查）
+      if (processedConfig.useCache && !processedConfig.skipCache && processedConfig.method === "GET") {
         const cacheKey = this.generateCacheKey(processedConfig);
         const cachedData = this.getCache<ApiResponse<T>>(cacheKey);
         if (cachedData) {

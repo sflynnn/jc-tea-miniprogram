@@ -28,16 +28,15 @@
   </view>
 
   <!-- 优惠券详情内容 -->
-  <view wx:else class="detail-content">
-    <!-- 优惠券卡片展示 -->
-    <view class="coupon-card {{ getCouponTypeClass(couponDetail) }} {{ getStatusClass(couponDetail) }}">
+  <view wx:else class="detail-content-wrapper">
+    <scroll-view class="detail-content" scroll-y="true">
+      <!-- 优惠券卡片展示 -->
+      <view class="coupon-card {{ getCouponTypeClass(couponDetail) }} {{ getStatusClass(couponDetail) }}">
       <!-- 左侧优惠金额区域 -->
       <view class="coupon-left">
         <view class="discount-amount">
           <text wx:if="{{ couponDetail.couponType === 1 || couponDetail.couponType === 3 }}" class="currency">¥</text>
-          <text class="amount">
-            {{ couponDetail.couponType === 2 ? Math.floor(couponDetail.discountRate * 10) : couponDetail.discountAmount }}
-          </text>
+          <text class="amount">{{ couponDetail.couponType === 2 ? Math.floor(couponDetail.discountRate * 10) : couponDetail.discountAmount }}</text>
           <text wx:if="{{ couponDetail.couponType === 2 }}" class="unit">折</text>
         </view>
         <view class="discount-condition">
@@ -59,17 +58,12 @@
         <view class="coupon-info">
           <view class="coupon-name">{{ couponDetail.name || couponDetail.templateName }}</view>
           <view class="coupon-desc" wx:if="{{ couponDetail.description }}">{{ couponDetail.description }}</view>
-          
-          <!-- 状态信息 -->
-          <view class="status-info">
-            <text wx:if="{{ type === 'user' }}" class="status-text {{ getStatusClass(couponDetail) }}">
-              {{ couponDetail.statusDisplay }}
-            </text>
-            <text wx:elif="{{ type === 'template' }}" class="template-status">
-              {{ couponDetail.canIssue ? '可领取' : '已领完' }}
-            </text>
-          </view>
         </view>
+        <!-- 状态信息 -->
+          <view class="status-info">
+            <text wx:if="{{ type === 'user' }}" class="status-text {{ getStatusClass(couponDetail) }}">{{ couponDetail.statusDisplay }}</text>
+            <text wx:elif="{{ type === 'template' }}" class="template-status">{{ couponDetail.canIssue ? '可领取' : '已领完' }}</text>
+          </view>
       </view>
 
       <!-- 状态遮罩 -->
@@ -91,15 +85,11 @@
             <text class="label">优惠券类型</text>
             <text class="value">{{ couponDetail.couponTypeDisplay }}</text>
           </view>
-          <view wx:if="{{ couponDetail.minAmount > 0 }}" class="info-item">
-            <text class="label">使用门槛</text>
-            <text class="value">满{{ couponDetail.minAmount }}元可用</text>
+          <view wx:if="{{ couponDetail.minAmount > 0 }}" class="info-item"><text class="label">使用门槛</text><text class="value">满{{ couponDetail.minAmount }}元可用</text>
           </view>
           <view class="info-item">
             <text class="label">优惠金额</text>
-            <text class="value">
-              {{ couponDetail.couponType === 2 ? Math.floor(couponDetail.discountRate * 10) + '折' : '¥' + couponDetail.discountAmount }}
-            </text>
+            <text class="value">{{ couponDetail.couponType === 2 ? Math.floor(couponDetail.discountRate * 10) + '折' : '¥' + couponDetail.discountAmount }}</text>
           </view>
           
           <!-- 模板优惠券信息 -->
@@ -118,21 +108,15 @@
           <view wx:if="{{ type === 'user' }}">
             <view class="info-item">
               <text class="label">领取时间</text>
-              <text class="value">{{ formatDateTime(couponDetail.receivedAt) }}</text>
+              <text class="value">{{ couponDetail.formattedReceivedAt }}</text>
             </view>
             <view class="info-item">
               <text class="label">过期时间</text>
-              <text class="value">{{ formatDateTime(couponDetail.expireAt) }}</text>
-            </view>
-            <view wx:if="{{ couponDetail.status === 1 }}" class="info-item">
-              <text class="label">剩余天数</text>
-              <text class="value {{ calculateDaysRemaining(couponDetail.expireAt) <= 7 ? 'expire-warning' : '' }}">
-                {{ calculateDaysRemaining(couponDetail.expireAt) }}天
-              </text>
+              <text class="value {{ couponDetail.expireDaysRemaining !== null && couponDetail.expireDaysRemaining <= 7 ? 'expire-warning' : '' }}">{{ couponDetail.formattedExpireAt }}</text>
             </view>
             <view wx:if="{{ couponDetail.usedAt }}" class="info-item">
               <text class="label">使用时间</text>
-              <text class="value">{{ formatDateTime(couponDetail.usedAt) }}</text>
+              <text class="value">{{ couponDetail.formattedUsedAt }}</text>
             </view>
             <view wx:if="{{ couponDetail.orderId }}" class="info-item">
               <text class="label">使用订单</text>
@@ -148,12 +132,14 @@
           <t-icon name="help-circle" size="32rpx" color="#666" />
           <text class="title-text">使用说明</text>
         </view>
-        <view class="usage-rules">
-          <view wx:for="{{ usageRules }}" wx:key="index" class="rule-item">
-            <text class="rule-index">{{ index + 1 }}.</text>
-            <text class="rule-text">{{ item }}</text>
+        <scroll-view class="usage-rules-scroll" scroll-y="true">
+          <view class="usage-rules">
+            <view wx:for="{{ usageRules }}" wx:key="index" class="rule-item">
+              <text class="rule-index">{{ index + 1 }}.</text>
+              <text class="rule-text">{{ item }}</text>
+            </view>
           </view>
-        </view>
+        </scroll-view>
       </view>
 
       <!-- 特殊说明（如果有） -->
@@ -167,69 +153,63 @@
         </view>
       </view>
     </view>
-  </view>
+    </scroll-view>
 
-  <!-- 底部操作栏 -->
-  <view wx:if="{{ couponDetail && !loading && !error }}" class="bottom-actions">
-    <view class="actions-content">
-      <!-- 模板优惠券：领取操作 -->
-      <view wx:if="{{ type === 'template' }}" class="template-actions">
-        <t-button 
-          wx:if="{{ couponDetail.canIssue }}"
-          theme="primary" 
-          size="large" 
-          block
-          loading="{{ receiving }}"
-          disabled="{{ receiving }}"
-          bind:tap="onReceiveCoupon"
-        >
-          {{ receiving ? '领取中...' : '立即领取' }}
-        </t-button>
-        <t-button 
-          wx:else
-          theme="default" 
-          size="large" 
-          block
-          disabled
-        >
-          已领完
-        </t-button>
-        <t-button 
-          theme="light" 
-          size="medium"
-          bind:tap="goToCouponCenter"
-        >
-          查看更多优惠券
-        </t-button>
-      </view>
+    <!-- 底部操作栏 -->
+    <view wx:if="{{ couponDetail && !loading && !error }}" class="bottom-actions">
+      <view class="actions-content">
+        <!-- 模板优惠券：领取操作 -->
+        <view wx:if="{{ type === 'template' }}" class="template-actions">
+          <t-button 
+            wx:if="{{ couponDetail.canIssue }}"
+            theme="primary" 
+            size="large" 
+            block
+            loading="{{ receiving }}"
+            disabled="{{ receiving }}"
+            bind:tap="onReceiveCoupon"
+          >
+            {{ receiving ? '领取中...' : '立即领取' }}
+          </t-button>
+          <t-button 
+            wx:else
+            theme="default" 
+            size="large" 
+            block
+            disabled
+          >
+            已领完
+          </t-button>
+          <t-button 
+            theme="light" 
+            size="medium"
+            bind:tap="goToCouponCenter"
+          >
+            查看更多优惠券
+          </t-button>
+        </view>
 
-      <!-- 用户优惠券：使用操作 -->
-      <view wx:else class="user-actions">
-        <t-button 
-          wx:if="{{ couponDetail.status === 1 }}"
-          theme="primary" 
-          size="large" 
-          block
-          bind:tap="onUseCoupon"
-        >
-          立即使用
-        </t-button>
-        <t-button 
-          wx:else
-          theme="default" 
-          size="large" 
-          block
-          disabled
-        >
-          {{ couponDetail.statusDisplay }}
-        </t-button>
-        <t-button 
-          theme="light" 
-          size="medium"
-          bind:tap="goToMyCoupons"
-        >
-          查看我的优惠券
-        </t-button>
+        <!-- 用户优惠券：使用操作 -->
+        <view wx:else class="user-actions">
+          <t-button 
+            wx:if="{{ couponDetail.status === 1 }}"
+            theme="primary" 
+            size="large" 
+            block
+            bind:tap="onUseCoupon"
+          >
+            立即使用
+          </t-button>
+          <t-button 
+            wx:else
+            theme="default" 
+            size="large" 
+            block
+            disabled
+          >
+            {{ couponDetail.statusDisplay }}
+          </t-button>
+        </view>
       </view>
     </view>
   </view>

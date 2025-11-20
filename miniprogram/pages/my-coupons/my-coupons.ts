@@ -31,6 +31,9 @@ Page({
     // Tab切换loading状态
     tabLoading: false,
 
+    // 下拉刷新状态
+    refreshing: false,
+
     // 当前筛选的优惠券列表
     filteredCoupons: [] as UserCoupon[],
 
@@ -49,10 +52,22 @@ Page({
     }
   },
 
+  // 页面状态标志（用于避免重复刷新）
+  _pageState: {
+    isFirstLoad: true,  // 是否首次加载
+    isRefreshing: false // 是否正在刷新
+  } as any,
+
   /**
    * 生命周期函数--监听页面加载
    */
   onLoad(options: any) {
+    // 重置页面状态
+    this._pageState = {
+      isFirstLoad: true,
+      isRefreshing: false
+    };
+
     // 创建 store 绑定
     this.storeBindings = createStoreBindings(this, {
       store: couponsStore,
@@ -76,7 +91,13 @@ Page({
    * 生命周期函数--监听页面显示
    */
   onShow() {
-    // 每次显示页面时刷新数据
+    // 标记首次加载完成
+    if (this._pageState.isFirstLoad) {
+      this._pageState.isFirstLoad = false;
+    }
+
+    // 每次显示页面时都强制刷新数据（忽略缓存）
+    // 确保用户看到最新的优惠券状态
     this.refreshData();
   },
 
@@ -111,33 +132,13 @@ Page({
    * 初始化数据
    */
   async initData() {
-    try {
-      // 设置初始loading状态
-      this.setData({ tabLoading: true });
-      
-      // 检查缓存是否过期
-      if (couponsStore.isCacheExpired()) {
-        // 获取所有优惠券数据和汇总统计（不传status参数，获取所有数据）
-        await Promise.all([
-          couponsStore.fetchMyCoupons(), // 不传status，获取所有优惠券
-          couponsStore.fetchSummary()
-        ]);
-        
-        this.updateFilteredCoupons();
-        this.updateStatusCounts();
-      } else {
-        // 使用缓存数据
-        this.updateFilteredCoupons();
-        this.updateStatusCounts();
-      }
-      
-      // 清除loading状态
-      this.setData({ tabLoading: false });
-      
-    } catch (error) {
-      console.error('初始化数据失败:', error);
-      this.setData({ tabLoading: false });
-      this.showToast('加载失败，请重试', 'error');
+    // 如果缓存数据存在，先显示缓存数据（快速响应）
+    // 实际的刷新由 onShow 统一处理
+    const hasCache = couponsStore.myCoupons && couponsStore.myCoupons.length > 0;
+    if (hasCache) {
+      // 先显示缓存数据，提供快速响应
+      this.updateFilteredCoupons();
+      this.updateStatusCounts();
     }
   },
 
@@ -145,14 +146,21 @@ Page({
    * 刷新数据
    */
   async refreshData() {
+    // 如果正在刷新，避免重复请求
+    if (this._pageState.isRefreshing) {
+      return;
+    }
+
     try {
+      this._pageState.isRefreshing = true;
+      
       // 设置tab loading状态
       this.setData({ tabLoading: true });
       
-      // 刷新所有优惠券数据和汇总统计（不传status参数，获取所有数据）
+      // 刷新所有优惠券数据和汇总统计（跳过重复检查和缓存，确保每次刷新都请求接口）
       await Promise.all([
-        couponsStore.fetchMyCoupons(), // 不传status，获取所有优惠券
-        couponsStore.fetchSummary()
+        couponsStore.fetchMyCoupons(undefined, { skipDuplicateCheck: true, skipCache: true }), // 不传status，获取所有优惠券
+        couponsStore.fetchSummary({ skipDuplicateCheck: true, skipCache: true })
       ]);
       
       this.updateFilteredCoupons();
@@ -162,8 +170,9 @@ Page({
       this.setData({ tabLoading: false });
       
     } catch (error) {
-      console.error('刷新数据失败:', error);
       this.setData({ tabLoading: false });
+    } finally {
+      this._pageState.isRefreshing = false;
     }
   },
 
@@ -186,22 +195,55 @@ Page({
       this.updateStatusCounts();
       
     } catch (error) {
-      console.error('加载优惠券数据失败:', error);
       throw error;
     }
   },
 
   /**
    * 处理下拉刷新
+   * @param event 事件对象，可能包含回调函数（t-pull-down-refresh组件）
    */
-  async handleRefresh() {
+  async handleRefresh(event?: any) {
+    // 提取回调函数（TDesign 组件可能通过 event.detail 传递回调）
+    const refreshCallback = event?.detail && typeof event.detail === 'function' 
+      ? event.detail 
+      : null;
+    
     try {
-      await this.refreshData();
-      this.showToast('刷新成功', 'success');
+      // 刷新所有优惠券数据和汇总统计（跳过重复检查和缓存，确保每次刷新都请求接口）
+      await Promise.all([
+        couponsStore.fetchMyCoupons(undefined, { skipDuplicateCheck: true, skipCache: true }),
+        couponsStore.fetchSummary({ skipDuplicateCheck: true, skipCache: true })
+      ]);
+      
+      // 检查是否有错误
+      const hasError = couponsStore.error.myCoupons || couponsStore.error.summary;
+      
+      if (hasError) {
+        // 有错误，显示错误提示
+        const errorMsg = couponsStore.error.myCoupons || couponsStore.error.summary || '刷新失败';
+        this.showToast(errorMsg, 'error');
+      } else {
+        // 更新筛选后的优惠券列表和统计数据
+        this.updateFilteredCoupons();
+        this.updateStatusCounts();
+        
+        // 显示成功提示
+        this.showToast('刷新成功', 'success');
+      }
     } catch (error) {
-      console.error('下拉刷新失败:', error);
       this.showToast('刷新失败，请重试', 'error');
     } finally {
+      // 先调用组件回调，告诉组件刷新已完成（必须在 wx.stopPullDownRefresh 之前）
+      if (refreshCallback) {
+        try {
+          refreshCallback();
+        } catch (err) {
+          // 忽略回调错误
+        }
+      }
+      
+      // 停止下拉刷新动画（原生下拉刷新）
       wx.stopPullDownRefresh();
     }
   },
@@ -249,7 +291,6 @@ Page({
         this.setData({ tabLoading: false });
         
       } catch (error) {
-        console.error('切换标签页失败:', error);
         this.setData({ tabLoading: false });
         this.showToast('加载失败，请重试', 'error');
       }
@@ -328,7 +369,6 @@ Page({
     const { coupon } = event.detail || {};
     
     if (!coupon || !coupon.id) {
-      console.error('onCouponTap: coupon is invalid', event);
       this.showToast('优惠券信息错误', 'error');
       return;
     }
