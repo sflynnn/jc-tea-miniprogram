@@ -41,12 +41,12 @@ Page({
     
     // 图片资源映射
     resourceImages: {
-      headerBg: '',
-      browseProductsBg: '',
-      bookTeahouseBg: '',
-      activityNewBg: '',
-      activityFlashBg: '',
-      activitySpecialBg: ''
+      headerBg: '/assets/images/公众号背景.png',
+      browseProductsBg: '/assets/images/茶壶.png',
+      bookTeahouseBg: '/assets/images/鹤.png',
+      activityNewBg: '/assets/images/茶壶.png',
+      activityFlashBg: '/assets/images/鹤.png',
+      activitySpecialBg: '/assets/images/茶壶.png'
     } as { [key: string]: string },
     
     // 加载状态
@@ -481,7 +481,8 @@ Page({
         { categoryCode: 'carousel', groupNumber: 1 }, // 首页轮播图
         { categoryCode: 'background', groupNumber: 1 }, // 首页背景图
         { categoryCode: 'icon', groupNumber: 1 }, // 图标
-        { categoryCode: 'decoration', groupNumber: 1 } // 装饰图
+        { categoryCode: 'decoration', groupNumber: 1 }, // 装饰图
+        { categoryCode: 'activity', groupNumber: 1 } // 活动背景图
       ];
       
       const batchResults = await resourcesApi.getBatchResources(batchRequests);
@@ -511,6 +512,20 @@ Page({
       
       // 显示成功信息
       const loadedCount = Object.keys(batchResults).filter(key => batchResults[key] !== null).length;
+      
+      // 处理活动背景图
+      const activityData = batchResults['activity_1'];
+      if (activityData && activityData.resources) {
+        const resourceImages = { ...this.data.resourceImages };
+        activityData.resources.forEach((resource) => {
+            const fullUrl = this.getFullResourceUrl(resource.fileUrl);
+            if (resource.name.includes('new')) resourceImages.activityNewBg = fullUrl;
+            if (resource.name.includes('flash')) resourceImages.activityFlashBg = fullUrl;
+            if (resource.name.includes('special')) resourceImages.activitySpecialBg = fullUrl;
+        });
+        this.setData({ resourceImages });
+      }
+
       if (loadedCount > 0) {
         wx.showToast({
           title: `加载了 ${loadedCount} 类资源`,
@@ -659,13 +674,6 @@ Page({
         if (category.code === 'carousel' && group.groupNumber === 1) {
           // 轮播图资源
           const carouselResources = group.resources;
-          carouselResources.forEach((resource, index) => {
-            const fullUrl = this.getFullResourceUrl(resource.fileUrl);
-            if (index === 0) resourceImages.activityNewBg = fullUrl;
-            if (index === 1) resourceImages.activityFlashBg = fullUrl;
-            if (index === 2) resourceImages.activitySpecialBg = fullUrl;
-            //console.log(`更新活动图${index + 1}:`, fullUrl);
-          });
           
           // 同时更新 homeBanners 数据，处理完整URL
           const processedBanners = carouselResources.map(resource => ({
@@ -676,6 +684,17 @@ Page({
           this.setData({
             homeBanners: processedBanners
           });
+        }
+        
+        if (category.code === 'activity' && group.groupNumber === 1) {
+            // 活动背景图
+            const activityResources = group.resources;
+            activityResources.forEach((resource, index) => {
+                const fullUrl = this.getFullResourceUrl(resource.fileUrl);
+                if (resource.name.includes('new')) resourceImages.activityNewBg = fullUrl;
+                if (resource.name.includes('flash')) resourceImages.activityFlashBg = fullUrl;
+                if (resource.name.includes('special')) resourceImages.activitySpecialBg = fullUrl;
+            });
         }
         
         if (category.code === 'home' && group.groupNumber === 2) {

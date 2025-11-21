@@ -59,8 +59,8 @@
         "text": "首页"
       },
       {
-        "pagePath": "pages/test/test",
-        "text": "测试"
+      "pagePath": "pages/products-list/products-list",
+      "text": "商品"
       },
       {
         "pagePath": "pages/userProfile/userProfile",

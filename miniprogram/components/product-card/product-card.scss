@@ -1,145 +1,96 @@
 /* components/product-card/product-card.scss */
 
-// 主题色定义
-$primary-color: #E8E3D8;
-$secondary-color: #114C86;
-$accent-color: #D4AF37;
-$text-dark: #2C2C2C;
-$text-light: #666666;
-$text-lighter: #999999;
-$shadow-light: rgba(17, 76, 134, 0.08);
-$shadow-medium: rgba(17, 76, 134, 0.12);
+// 变量定义
+$card-bg: #FFFFFF;
+$text-main: #2C2C2C;
+$text-sub: #666666;
+$brand-primary: #114C86;
+$price-color: #D4AF37;
+$shadow-color: rgba(0, 0, 0, 0.05);
 
-// 商品卡片基础样式
 .product-card {
-  background: white;
+  background: $card-bg;
   border-radius: 16rpx;
   overflow: hidden;
-  box-shadow: 0 4rpx 16rpx $shadow-light;
+  box-shadow: 0 4rpx 16rpx $shadow-color;
   transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
   
   &:active {
-    transform: translateY(-4rpx);
-    box-shadow: 0 8rpx 24rpx $shadow-medium;
+    transform: scale(0.98);
   }
-  
-  // 默认样式（纵向卡片）
+
+  // 布局变体
   &--default {
-    display: flex;
-    flex-direction: column;
-    
     .product-card__image-wrapper {
-      position: relative;
       width: 100%;
-      height: 320rpx;
-      background: #f5f5f5;
-    }
-    
-    .product-card__image {
-      width: 100%;
-      height: 100%;
-    }
-    
-    .product-card__content {
-      padding: 24rpx;
+      height: 340rpx; // 稍微增高图片比例
     }
   }
   
-  // 横向卡片
   &--horizontal {
-    display: flex;
     flex-direction: row;
-    
     .product-card__image-wrapper {
-      position: relative;
       width: 240rpx;
       height: 240rpx;
       flex-shrink: 0;
-      background: #f5f5f5;
     }
-    
-    .product-card__image {
-      width: 100%;
-      height: 100%;
-    }
-    
     .product-card__content {
       flex: 1;
-      padding: 20rpx 24rpx;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
     }
   }
+}
+
+.product-card__image-wrapper {
+  position: relative;
+  background: #f5f5f5;
   
-  // 大卡片
-  &--large {
+  .product-card__image {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  
+  // 标签
+  .product-card__tags {
+    position: absolute;
+    top: 12rpx;
+    left: 12rpx;
     display: flex;
-    flex-direction: column;
-    
-    .product-card__image-wrapper {
-      position: relative;
-      width: 100%;
-      height: 400rpx;
-      background: #f5f5f5;
-    }
-    
-    .product-card__image {
-      width: 100%;
-      height: 100%;
-    }
-    
-    .product-card__content {
-      padding: 32rpx;
-    }
-    
-    .product-card__title {
-      font-size: 36rpx;
-    }
-  }
-}
-
-// 标签容器
-.product-card__tags {
-  position: absolute;
-  top: 16rpx;
-  left: 16rpx;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8rpx;
-  z-index: 1;
-}
-
-// 单个标签
-.product-card__tag {
-  padding: 6rpx 16rpx;
-  border-radius: 20rpx;
-  font-size: 20rpx;
-  font-weight: 500;
-  color: white;
-  
-  &--featured {
-    background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%);
+    flex-direction: column; // 垂直排列标签
+    gap: 8rpx;
   }
   
-  &--new {
-    background: linear-gradient(135deg, #4CAF50 0%, #45B84C 100%);
+  .product-card__tag {
+    padding: 4rpx 12rpx;
+    background: rgba(0,0,0,0.6);
+    color: #fff;
+    font-size: 20rpx;
+    border-radius: 4rpx;
+    backdrop-filter: blur(4px);
+    
+    &--featured { background: linear-gradient(90deg, #FF7D49, #FF4D4F); }
+    &--new { background: linear-gradient(90deg, #52C41A, #389E0D); }
   }
 }
 
-// 商品内容
 .product-card__content {
+  padding: 20rpx;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
 }
 
-// 商品标题
 .product-card__title {
   font-size: 28rpx;
   font-weight: 600;
-  color: $text-dark;
+  color: $text-main;
   line-height: 1.4;
   margin-bottom: 8rpx;
+  
+  // 两行省略
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -147,52 +98,31 @@ $shadow-medium: rgba(17, 76, 134, 0.12);
   -webkit-box-orient: vertical;
 }
 
-// 副标题
 .product-card__subtitle {
   font-size: 24rpx;
-  color: $text-light;
-  line-height: 1.4;
-  margin-bottom: 12rpx;
+  color: $text-sub;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-bottom: 12rpx;
 }
 
-// 商品信息
 .product-card__info {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8rpx;
   margin-bottom: 16rpx;
+  
+  .product-card__info-label {
+    font-size: 20rpx;
+    color: $brand-primary;
+    background: rgba($brand-primary, 0.08);
+    padding: 2rpx 8rpx;
+    border-radius: 4rpx;
+  }
 }
 
-.product-card__info-item {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-}
-
-.product-card__info-label {
-  font-size: 22rpx;
-  color: $secondary-color;
-  background: rgba($secondary-color, 0.08);
-  padding: 4rpx 12rpx;
-  border-radius: 8rpx;
-  font-weight: 500;
-}
-
-.product-card__info-divider {
-  color: #e0e0e0;
-  font-size: 20rpx;
-}
-
-.product-card__info-text {
-  font-size: 22rpx;
-  color: $text-lighter;
-}
-
-// 底部操作区
 .product-card__footer {
   display: flex;
   align-items: center;
@@ -200,34 +130,34 @@ $shadow-medium: rgba(17, 76, 134, 0.12);
   margin-top: auto;
 }
 
-// 价格
 .product-card__price-wrapper {
   display: flex;
   align-items: baseline;
-}
-
-.product-card__price {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #FF6B6B;
-  line-height: 1;
-}
-
-.product-card__price-unit {
-  font-size: 20rpx;
-  color: $text-lighter;
-  margin-left: 4rpx;
+  
+  .product-card__price {
+    font-size: 32rpx;
+    color: $price-color;
+    font-weight: bold;
+    font-family: DINAlternate-Bold, sans-serif;
+  }
+  
+  .product-card__price-unit {
+    font-size: 22rpx;
+    color: #999;
+    margin-left: 4rpx;
+  }
 }
 
 // 按钮
 .product-card__button {
-  padding: 12rpx 24rpx;
-  background: linear-gradient(135deg, $secondary-color 0%, darken($secondary-color, 10%) 100%);
+  padding: 10rpx 24rpx;
+  background: linear-gradient(135deg, $brand-primary 0%, darken($brand-primary, 10%) 100%);
   color: white;
   border-radius: 32rpx;
   font-size: 24rpx;
   font-weight: 500;
   transition: all 0.3s ease;
+  box-shadow: 0 4rpx 12rpx rgba($brand-primary, 0.2);
   
   &:active {
     transform: scale(0.95);
@@ -235,96 +165,24 @@ $shadow-medium: rgba(17, 76, 134, 0.12);
   }
 }
 
-// 统计信息
 .product-card__stats {
   display: flex;
-  gap: 24rpx;
-  margin-top: 16rpx;
-  padding-top: 16rpx;
-  border-top: 1rpx solid #f0f0f0;
-}
-
-.product-card__stat {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-}
-
-.product-card__stat-label {
-  font-size: 20rpx;
-  color: $text-lighter;
-}
-
-.product-card__stat-value {
-  font-size: 22rpx;
-  color: $text-light;
-  font-weight: 500;
-}
-
-// 响应式设计
-@media screen and (max-width: 375px) {
-  .product-card {
-    &--default .product-card__image-wrapper {
-      height: 280rpx;
-    }
-    
-    &--large .product-card__image-wrapper {
-      height: 360rpx;
-    }
-  }
+  gap: 16rpx;
+  margin-top: 12rpx;
   
-  .product-card__title {
-    font-size: 26rpx;
-  }
-  
-  .product-card__price {
-    font-size: 28rpx;
+  .product-card__stat {
+    font-size: 22rpx;
+    color: #999;
   }
 }
 
-// 深色模式适配
+// 暗黑模式适配
 @media (prefers-color-scheme: dark) {
   .product-card {
-    background: #1a1a1a;
-    
-    &__title {
-      color: #fff;
-    }
-    
-    &__subtitle {
-      color: #999;
-    }
-    
-    &__info-label {
-      background: rgba($secondary-color, 0.2);
-      color: lighten($secondary-color, 20%);
-    }
-    
-    &__stats {
-      border-color: #333;
-    }
+    background: #1E1E1E;
+    box-shadow: none;
   }
+  .product-card__title { color: #EEE; }
+  .product-card__subtitle { color: #888; }
+  .product-card__image-wrapper { background: #2A2A2A; }
 }
-
-// 加载动画
-@keyframes shimmer {
-  0% {
-    background-position: -468rpx 0;
-  }
-  100% {
-    background-position: 468rpx 0;
-  }
-}
-
-.product-card__image-wrapper.loading {
-  background: linear-gradient(to right, #f6f7f8 0%, #edeef1 20%, #f6f7f8 40%, #f6f7f8 100%);
-  background-size: 800rpx 400rpx;
-  animation: shimmer 1s linear infinite forwards;
-}
-
-// 性能优化
-.product-card,
-.product-card__content {
-  contain: layout style paint;
-}
-

@@ -153,6 +153,7 @@
   height: 148rpx;
   z-index: 1;
   border-radius: 0 0 16rpx 0;
+  opacity: 0.6; /* 增加透明度，作为装饰背景 */
 }
 
 /* 卡片内容 */
@@ -393,6 +394,7 @@
   z-index: 1;
   border-radius: 0 0 16rpx 0;
   overflow: hidden; /* 在图片上应用overflow hidden */
+  opacity: 0.6; /* 增加透明度，作为装饰背景 */
 }
 
 /* 企业文化区域 */

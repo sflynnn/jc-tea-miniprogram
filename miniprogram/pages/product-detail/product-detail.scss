@@ -1,579 +1,428 @@
 /* pages/product-detail/product-detail.scss */
 
-// 主题色定义
-$primary-color: #E8E3D8;
-$secondary-color: #114C86;
-$accent-color: #D4AF37;
-$text-dark: #2C2C2C;
-$text-light: #666666;
-$shadow-light: rgba(17, 76, 134, 0.08);
-$shadow-medium: rgba(17, 76, 134, 0.12);
+// 主题色
+$primary-bg: #E8E3D8;
+$card-bg: #FFFFFF;
+$brand-primary: #114C86; // 深蓝
+$brand-secondary: #D4AF37; // 金色
+$text-main: #2C2C2C;
+$text-sub: #666666;
+$border-color: #EEEEEE;
+$price-color: #D4AF37; // 价格金
 
 .product-detail {
   min-height: 100vh;
-  background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
+  background: $primary-bg;
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
 }
 
 .detail-scroll {
-  height: calc(100vh - 120rpx);
-  padding-bottom: 120rpx;
+  height: 100vh;
 }
 
-// 商品轮播图
+// 轮播图
 .product-swiper-container {
   position: relative;
-  width: 100%;
-  height: 750rpx;
-  background: white;
+  background: #fff;
 }
 
 .product-swiper {
-  width: 100%;
-  height: 100%;
-}
-
-.swiper-image {
-  width: 100%;
-  height: 100%;
+  height: 750rpx;
+  
+  .swiper-image {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .product-tags {
   position: absolute;
-  top: 32rpx;
-  left: 32rpx;
+  left: 24rpx;
+  bottom: 24rpx; // 移到底部，不遮挡顶部
   display: flex;
-  gap: 16rpx;
-  z-index: 1;
+  gap: 12rpx;
+  z-index: 10;
 }
 
 .product-tag {
-  padding: 8rpx 20rpx;
-  border-radius: 24rpx;
-  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+  color: #fff;
   font-weight: 500;
-  color: white;
   
   &.tag-featured {
-    background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%);
+    background: linear-gradient(90deg, #FF7D49, #FF4D4F);
   }
-  
   &.tag-new {
-    background: linear-gradient(135deg, #4CAF50 0%, #45B84C 100%);
+    background: linear-gradient(90deg, #52C41A, #389E0D);
   }
 }
 
-// 商品基本信息
-.product-info {
-  background: white;
-  padding: 32rpx;
-  margin-top: 16rpx;
+// 信息卡片通用
+.card-section {
+  margin-bottom: 20rpx;
+  padding: 30rpx;
+  background: $card-bg;
+  // 移除圆角，贴边设计更显大气，或者仅底部圆角
 }
 
-.info-header {
-  margin-bottom: 24rpx;
+.product-info {
+  @extend .card-section;
+  padding-top: 20rpx;
+}
+
+.product-price-section {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 16rpx;
+
+  .price-symbol {
+    font-size: 28rpx;
+    color: $price-color;
+    font-weight: 600;
+  }
+  .price-value {
+    font-size: 48rpx;
+    color: $price-color;
+    font-weight: bold;
+    margin: 0 4rpx;
+    font-family: DINAlternate-Bold, sans-serif;
+  }
+  .price-unit {
+    font-size: 24rpx;
+    color: $text-sub;
+  }
+  .price-market {
+    margin-left: 16rpx;
+    font-size: 24rpx;
+    color: #999;
+    text-decoration: line-through;
+  }
 }
 
 .product-title {
-  font-size: 36rpx;
+  font-size: 34rpx;
   font-weight: 600;
-  color: $text-dark;
+  color: $text-main;
   line-height: 1.4;
   margin-bottom: 12rpx;
 }
 
 .product-subtitle {
-  font-size: 28rpx;
-  color: $text-light;
-  line-height: 1.4;
+  font-size: 26rpx;
+  color: $text-sub;
+  line-height: 1.5;
 }
 
-// 价格区域
-.product-price-section {
-  padding: 24rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
-}
-
-.price-main {
-  display: flex;
-  align-items: baseline;
-  margin-bottom: 8rpx;
-}
-
-.price-symbol {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #FF6B6B;
-}
-
-.price-value {
-  font-size: 48rpx;
-  font-weight: bold;
-  color: #FF6B6B;
-  margin-left: 4rpx;
-}
-
-.price-unit {
-  font-size: 24rpx;
-  color: #999;
-  margin-left: 8rpx;
-}
-
-.price-market {
-  font-size: 24rpx;
-  color: #999;
-  text-decoration: line-through;
-}
-
-// 商品元信息
 .product-meta {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 24rpx;
+  margin-top: 24rpx;
   padding-top: 24rpx;
-}
-
-.meta-item {
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-
-.meta-label {
-  font-size: 24rpx;
-  color: #999;
-}
-
-.meta-value {
-  font-size: 28rpx;
-  color: $text-dark;
-  font-weight: 500;
-}
-
-// 规格选择
-.spec-section {
-  background: white;
-  padding: 32rpx;
-  margin-top: 16rpx;
-}
-
-.spec-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.spec-title {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: $text-dark;
-}
-
-.spec-selected {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  font-size: 28rpx;
-  color: $text-light;
-}
-
-.spec-placeholder {
-  color: #999;
-}
-
-// 通用Section样式
-.detail-section,
-.attributes-section,
-.brewing-section,
-.storage-section,
-.related-section {
-  background: white;
-  padding: 32rpx;
-  margin-top: 16rpx;
-}
-
-.section-title {
-  font-size: 32rpx;
-  font-weight: 600;
-  color: $text-dark;
-  margin-bottom: 24rpx;
-  padding-left: 16rpx;
-  border-left: 6rpx solid $secondary-color;
-}
-
-// 商品详情
-.detail-content {
-  padding: 24rpx;
-  background: #f8f9fa;
-  border-radius: 16rpx;
-}
-
-.detail-text {
-  font-size: 28rpx;
-  color: $text-light;
-  line-height: 1.8;
-}
-
-// 商品属性
-.attributes-list {
-  display: flex;
-  flex-direction: column;
-  gap: 24rpx;
-}
-
-.attribute-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20rpx 24rpx;
-  background: #f8f9fa;
-  border-radius: 12rpx;
-}
-
-.attribute-name {
-  font-size: 26rpx;
-  color: #999;
-}
-
-.attribute-value {
-  font-size: 28rpx;
-  color: $text-dark;
-  font-weight: 500;
-}
-
-// 冲泡方法
-.brewing-content {
-  padding: 24rpx;
-  background: linear-gradient(135deg, rgba($secondary-color, 0.05) 0%, rgba($secondary-color, 0.1) 100%);
-  border-radius: 16rpx;
-  border-left: 6rpx solid $secondary-color;
-}
-
-.brewing-text {
-  font-size: 28rpx;
-  color: $text-dark;
-  line-height: 1.8;
-}
-
-// 储存方法
-.storage-content {
-  padding: 24rpx;
-  background: #f8f9fa;
-  border-radius: 16rpx;
-}
-
-.storage-text {
-  display: block;
-  font-size: 28rpx;
-  color: $text-light;
-  line-height: 1.8;
-  margin-bottom: 16rpx;
-}
-
-.storage-shelf-life {
-  display: block;
-  font-size: 24rpx;
-  color: #999;
-}
-
-// 相关商品
-.related-scroll {
-  white-space: nowrap;
-}
-
-.related-list {
-  display: inline-flex;
-  gap: 24rpx;
-}
-
-.related-item {
-  display: inline-block;
-  width: 240rpx;
-  background: #f8f9fa;
-  border-radius: 16rpx;
-  overflow: hidden;
-}
-
-.related-image {
-  width: 100%;
-  height: 240rpx;
-}
-
-.related-info {
-  padding: 16rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-
-.related-name {
-  font-size: 26rpx;
-  color: $text-dark;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.related-price {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: #FF6B6B;
-}
-
-// 底部占位
-.bottom-placeholder {
-  height: 160rpx;
-}
-
-// 底部操作栏
-.bottom-bar {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16rpx 24rpx;
-  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
-  background: white;
-  border-top: 1rpx solid #f0f0f0;
-  z-index: 100;
-}
-
-.bar-left {
-  display: flex;
-  gap: 32rpx;
-}
-
-.bar-icon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4rpx;
-  
-  text {
-    font-size: 20rpx;
-    color: $text-light;
-  }
-}
-
-.bar-right {
-  display: flex;
-  gap: 16rpx;
-  flex: 1;
-  justify-content: flex-end;
-}
-
-// 规格弹窗
-.spec-popup {
-  max-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  background: white;
-  border-radius: 32rpx 32rpx 0 0;
-}
-
-.spec-popup-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 32rpx;
-  border-bottom: 1rpx solid #f0f0f0;
-}
-
-.spec-popup-info {
-  display: flex;
-  gap: 24rpx;
-}
-
-.spec-popup-image {
-  width: 160rpx;
-  height: 160rpx;
-  border-radius: 12rpx;
-}
-
-.spec-popup-price {
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-
-.spec-popup-price-value {
-  font-size: 40rpx;
-  font-weight: bold;
-  color: #FF6B6B;
-}
-
-.spec-popup-stock {
-  font-size: 24rpx;
-  color: #999;
-}
-
-.spec-popup-content {
-  flex: 1;
-  padding: 32rpx;
-  max-height: 50vh;
-}
-
-.spec-list {
-  display: flex;
-  flex-direction: column;
-  gap: 48rpx;
-}
-
-.spec-group-title,
-.quantity-title {
-  font-size: 28rpx;
-  font-weight: 600;
-  color: $text-dark;
-  margin-bottom: 24rpx;
-}
-
-.spec-options {
+  border-top: 1rpx solid $border-color;
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
-}
-
-.spec-option {
-  position: relative;
-  padding: 20rpx 24rpx;
-  background: #f8f9fa;
-  border-radius: 12rpx;
-  border: 2rpx solid transparent;
-  transition: all 0.3s ease;
   
-  &.active {
-    background: rgba($secondary-color, 0.1);
-    border-color: $secondary-color;
-  }
-  
-  &.disabled {
-    opacity: 0.5;
+  .meta-item {
+    width: 50%;
+    display: flex;
+    margin-bottom: 12rpx;
+    font-size: 24rpx;
     
-    .spec-option-tag {
-      display: block;
+    .meta-label {
+      color: #999;
+      margin-right: 16rpx;
+      min-width: 80rpx;
+    }
+    .meta-value {
+      color: $text-main;
     }
   }
 }
 
-.spec-option-name {
-  display: block;
-  font-size: 26rpx;
-  color: $text-dark;
-  margin-bottom: 8rpx;
-}
-
-.spec-option-price {
-  font-size: 24rpx;
-  color: #FF6B6B;
-  font-weight: 500;
-}
-
-.spec-option-tag {
-  display: none;
-  position: absolute;
-  top: 4rpx;
-  right: 4rpx;
-  padding: 4rpx 12rpx;
-  background: #999;
-  color: white;
-  font-size: 20rpx;
-  border-radius: 8rpx;
-}
-
-.quantity-group {
+// 规格选择条
+.spec-section {
+  @extend .card-section;
   display: flex;
-  align-items: center;
   justify-content: space-between;
-}
-
-.spec-popup-footer {
-  padding: 24rpx 32rpx;
-  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
-  border-top: 1rpx solid #f0f0f0;
-}
-
-// 加载容器
-.loading-container {
-  display: flex;
-  justify-content: center;
   align-items: center;
-  height: 100vh;
-  background: white;
-}
-
-// 响应式设计
-@media screen and (max-width: 375px) {
-  .product-swiper-container {
-    height: 650rpx;
+  
+  .spec-label {
+    font-weight: 600;
+    color: $text-main;
+    margin-right: 20rpx;
   }
   
-  .product-title {
-    font-size: 32rpx;
+  .spec-selected {
+    flex: 1;
+    color: $text-main;
+    font-size: 28rpx;
   }
   
-  .price-value {
-    font-size: 44rpx;
-  }
-}
-
-// 深色模式适配
-@media (prefers-color-scheme: dark) {
-  .product-detail {
-    background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
-  }
-  
-  .product-info,
-  .spec-section,
-  .detail-section,
-  .attributes-section,
-  .brewing-section,
-  .storage-section,
-  .related-section {
-    background: #1a1a1a;
-  }
-  
-  .product-title,
-  .spec-title,
-  .section-title,
-  .meta-value,
-  .attribute-value,
-  .brewing-text {
-    color: #fff;
-  }
-  
-  .product-subtitle,
-  .detail-text,
-  .storage-text {
+  .spec-placeholder {
     color: #999;
   }
+}
+
+// 详情内容区
+.detail-section, .attributes-section, .brewing-section, .storage-section {
+  @extend .card-section;
   
-  .product-meta,
-  .detail-content,
-  .attributes-list,
-  .storage-content {
-    border-color: #333;
+  .section-title {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: $text-main;
+    margin-bottom: 24rpx;
+    padding-left: 16rpx;
+    border-left: 8rpx solid $brand-primary;
+    line-height: 1;
+  }
+}
+
+.detail-content {
+  font-size: 28rpx;
+  color: $text-sub;
+  line-height: 1.8;
+  
+  // 如果有富文本，可能需要额外样式
+  image {
+    max-width: 100%;
+    display: block;
+    margin: 10rpx 0;
+  }
+}
+
+.attributes-list {
+  background: #F8F9FA;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  
+  .attribute-item {
+    display: flex;
+    padding: 16rpx;
+    border-bottom: 1rpx solid #EEE;
+    
+    &:last-child {
+      border-bottom: none;
+    }
+    
+    .attribute-name {
+      width: 160rpx;
+      color: #999;
+      font-size: 26rpx;
+    }
+    .attribute-value {
+      flex: 1;
+      color: $text-main;
+      font-size: 26rpx;
+    }
+  }
+}
+
+.brewing-content, .storage-content {
+  background: rgba($brand-primary, 0.03);
+  padding: 24rpx;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: $text-sub;
+  line-height: 1.6;
+}
+
+// 底部栏
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #fff;
+  box-shadow: 0 -2rpx 10rpx rgba(0,0,0,0.05);
+  padding: 16rpx 24rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  z-index: 99;
+  
+  .bar-left {
+    display: flex;
+    margin-right: 24rpx;
+    
+    .bar-icon {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 90rpx;
+      font-size: 20rpx;
+      color: $text-sub;
+      background: transparent;
+      padding: 0;
+      line-height: 1;
+      
+      &::after { border: none; }
+      
+      t-icon {
+        margin-bottom: 6rpx;
+      }
+    }
   }
   
-  .bottom-bar {
-    background: #1a1a1a;
-    border-color: #333;
+  .bar-right {
+    flex: 1;
+    display: flex;
+    gap: 16rpx;
+    
+    t-button {
+      flex: 1;
+      border-radius: 40rpx;
+      font-weight: 600;
+    }
+    
+    // 强制覆盖TDesign按钮颜色
+    .t-button--default {
+      background: #F2F3F5;
+      color: $text-main;
+      border: none;
+    }
+    
+    .t-button--primary {
+      background: $brand-primary;
+      color: #fff;
+      border: none;
+    }
+  }
+}
+
+// 规格弹窗
+.spec-popup {
+  background: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  overflow: hidden;
+  
+  .spec-popup-header {
+    padding: 30rpx;
+    display: flex;
+    border-bottom: 1rpx solid $border-color;
+    position: relative;
+    
+    .close-icon {
+      position: absolute;
+      right: 30rpx;
+      top: 30rpx;
+    }
+    
+    .spec-popup-image {
+      width: 180rpx;
+      height: 180rpx;
+      border-radius: 12rpx;
+      margin-right: 24rpx;
+      background: #f5f5f5;
+    }
+    
+    .spec-popup-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      
+      .price {
+        font-size: 40rpx;
+        color: $price-color;
+        font-weight: bold;
+        margin-bottom: 8rpx;
+      }
+      .stock {
+        font-size: 24rpx;
+        color: #999;
+      }
+      .selected-tip {
+        font-size: 24rpx;
+        color: $text-main;
+        margin-top: 8rpx;
+      }
+    }
   }
   
-  .spec-popup {
-    background: #1a1a1a;
+  .spec-popup-content {
+    max-height: 600rpx;
+    padding: 30rpx;
+    
+    .spec-group {
+      margin-bottom: 30rpx;
+      
+      .group-title {
+        font-size: 28rpx;
+        color: $text-main;
+        margin-bottom: 20rpx;
+      }
+      
+      .spec-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20rpx;
+        
+        .spec-option {
+          padding: 12rpx 30rpx;
+          background: #F5F5F5;
+          border-radius: 8rpx;
+          font-size: 26rpx;
+          color: $text-main;
+          border: 1rpx solid transparent;
+          
+          &.active {
+            background: rgba($brand-primary, 0.05);
+            border-color: $brand-primary;
+            color: $brand-primary;
+          }
+          
+          &.disabled {
+            opacity: 0.4;
+            background: #EEE;
+          }
+        }
+      }
+    }
+    
+    .quantity-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 20rpx;
+      border-top: 1rpx solid $border-color;
+      
+      .quantity-title {
+        font-size: 28rpx;
+        color: $text-main;
+      }
+    }
   }
   
-  .spec-popup-header,
   .spec-popup-footer {
-    border-color: #333;
+    padding: 20rpx 30rpx;
+    padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+    border-top: 1rpx solid $border-color;
   }
 }
 
-// 性能优化
-.detail-scroll,
-.spec-popup-content {
-  contain: layout style paint;
+// 暗黑模式
+@media (prefers-color-scheme: dark) {
+  .product-detail, .card-section, .spec-section, .bottom-bar, .spec-popup {
+    background: #1E1E1E;
+  }
+  .product-title, .spec-label, .section-title, .quantity-title {
+    color: #EEE;
+  }
+  .product-subtitle, .detail-content, .bar-icon {
+    color: #888;
+  }
+  .attributes-list {
+    background: #2A2A2A;
+    .attribute-item { border-color: #333; }
+  }
+  .spec-popup-header, .spec-popup-footer, .quantity-group {
+    border-color: #333;
+  }
+  .spec-option {
+    background: #2A2A2A;
+    color: #EEE;
+  }
 }
-

@@ -57,6 +57,57 @@ export interface ProductsState {
     home: number;
     filterOptions: number;
   };
+
+  // Actions
+  /**
+   * 获取商品列表
+   */
+  fetchProducts: (params?: ProductListParams) => Promise<any>;
+
+  /**
+   * 获取商品详情
+   */
+  fetchProductDetail: (productId: number) => Promise<ProductDetail | null>;
+
+  /**
+   * 获取相关商品
+   */
+  fetchRelatedProducts: (productId: number) => Promise<Product[]>;
+
+  /**
+   * 获取首页数据
+   */
+  fetchHomeData: (forceRefresh?: boolean) => Promise<HomeData | null>;
+
+  /**
+   * 搜索商品
+   */
+  searchProducts: (keyword: string, params?: any) => Promise<any>;
+
+  /**
+   * 获取搜索建议
+   */
+  fetchSearchSuggestions: (keyword: string) => Promise<string[]>;
+
+  /**
+   * 获取筛选选项
+   */
+  fetchFilterOptions: (forceRefresh?: boolean) => Promise<FilterOptions | null>;
+
+  /**
+   * 清空商品详情
+   */
+  clearProductDetail: () => void;
+
+  /**
+   * 清空搜索结果
+   */
+  clearSearchResults: () => void;
+
+  /**
+   * 重置分页
+   */
+  resetPagination: () => void;
 }
 
 // 创建store

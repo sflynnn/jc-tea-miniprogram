@@ -181,7 +181,7 @@ export interface ProductsByTeaType {
 // ==================== API 服务类 ====================
 
 class ProductsApi {
-  private readonly BASE_PATH = '/miniprogram/app/products';
+  private readonly BASE_PATH = '/products/miniprogram/products';
 
   /**
    * 1.1 获取商品列表

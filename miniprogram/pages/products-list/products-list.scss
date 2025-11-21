@@ -1,36 +1,49 @@
 /* pages/products-list/products-list.scss */
 
 // 主题色定义
-$primary-color: #E8E3D8;
-$secondary-color: #114C86;
-$accent-color: #D4AF37;
-$text-dark: #2C2C2C;
-$text-light: #666666;
-$shadow-light: rgba(17, 76, 134, 0.08);
+$primary-bg: #E8E3D8;
+$card-bg: #FFFFFF;
+$brand-primary: #114C86; // 深蓝
+$brand-secondary: #D4AF37; // 金色
+$text-main: #333333;
+$text-sub: #666666;
+$text-placeholder: #999999;
+$border-color: #EEEEEE;
+$price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金或保留红色
 
 .products-list {
   min-height: 100vh;
-  background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
+  background-color: $primary-bg;
+  display: flex;
+  flex-direction: column;
 }
 
 // 搜索栏
 .search-bar {
-  padding: 16rpx 24rpx;
-  background: white;
-  border-bottom: 1rpx solid #f0f0f0;
+  padding: 20rpx 30rpx;
+  background: $card-bg;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 .search-input {
   display: flex;
   align-items: center;
-  padding: 16rpx 24rpx;
-  background: #f5f5f5;
-  border-radius: 32rpx;
-  
+  height: 72rpx;
+  background: #F5F5F5;
+  border-radius: 36rpx;
+  padding: 0 24rpx;
+  transition: all 0.3s;
+
+  &:active {
+    background: #EAEAEA;
+  }
+
   .search-placeholder {
     margin-left: 16rpx;
     font-size: 28rpx;
-    color: #999;
+    color: $text-placeholder;
   }
 }
 
@@ -39,48 +52,54 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16rpx 24rpx;
-  background: white;
-  border-bottom: 1rpx solid #f0f0f0;
+  height: 88rpx;
+  background: $card-bg;
+  border-bottom: 1rpx solid $border-color;
+  padding: 0 30rpx;
+  position: sticky;
+  top: 112rpx; // search-bar height + padding
+  z-index: 99;
 }
 
 .toolbar-left {
   flex: 1;
+  
+  // TDesign Dropdown 样式覆盖
+  --td-dropdown-menu-active-color: #{$brand-primary};
 }
 
 .toolbar-right {
-  margin-left: 16rpx;
+  margin-left: 20rpx;
 }
 
 .filter-btn {
   display: flex;
   align-items: center;
-  padding: 12rpx 24rpx;
-  background: #f8f9fa;
-  border-radius: 32rpx;
-  font-size: 26rpx;
-  color: $text-dark;
+  justify-content: center;
+  font-size: 28rpx;
+  color: $text-main;
   
   text {
     margin-left: 8rpx;
   }
   
   &:active {
-    background: #e9ecef;
+    opacity: 0.7;
   }
 }
 
 // 商品容器
 .products-container {
-  padding: 24rpx;
+  flex: 1;
+  padding: 20rpx;
 }
 
 // 商品网格
 .products-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 24rpx;
-  padding-bottom: 32rpx;
+  gap: 20rpx;
+  padding-bottom: 30rpx;
 }
 
 // 加载容器
@@ -88,7 +107,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 80rpx 0;
+  padding: 40rpx 0;
 }
 
 // 加载更多
@@ -96,44 +115,55 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 32rpx 0;
+  padding: 30rpx 0;
 }
 
 .no-more-text {
   font-size: 24rpx;
-  color: #999;
+  color: $text-placeholder;
+  position: relative;
+  
+  &::before, &::after {
+    content: "";
+    display: inline-block;
+    width: 40rpx;
+    height: 1rpx;
+    background: #DDD;
+    vertical-align: middle;
+    margin: 0 16rpx;
+  }
 }
 
 // 筛选弹窗
 .filter-popup {
-  width: 560rpx;
+  width: 600rpx;
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: white;
+  background: $card-bg;
 }
 
 .filter-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 32rpx 24rpx;
-  border-bottom: 1rpx solid #f0f0f0;
+  padding: 30rpx;
+  border-bottom: 1rpx solid $border-color;
 }
 
 .filter-title {
   font-size: 32rpx;
   font-weight: 600;
-  color: $text-dark;
+  color: $text-main;
 }
 
 .filter-content {
   flex: 1;
-  padding: 24rpx;
+  padding: 30rpx;
 }
 
 .filter-section {
-  margin-bottom: 48rpx;
+  margin-bottom: 40rpx;
   
   &:last-child {
     margin-bottom: 0;
@@ -143,131 +173,60 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 .filter-section-title {
   font-size: 28rpx;
   font-weight: 600;
-  color: $text-dark;
-  margin-bottom: 24rpx;
+  color: $text-main;
+  margin-bottom: 20rpx;
 }
 
 .filter-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 16rpx;
+  gap: 20rpx;
 }
 
 .filter-tag {
-  padding: 12rpx 24rpx;
-  background: #f5f5f5;
-  border-radius: 32rpx;
+  padding: 12rpx 28rpx;
+  background: #F5F5F5;
+  border-radius: 8rpx;
   font-size: 26rpx;
-  color: $text-light;
-  transition: all 0.3s ease;
+  color: $text-sub;
+  border: 1rpx solid transparent;
+  transition: all 0.2s;
   
   &.active {
-    background: $secondary-color;
-    color: white;
-  }
-  
-  &:active {
-    transform: scale(0.95);
+    background: rgba($brand-primary, 0.05);
+    border-color: $brand-primary;
+    color: $brand-primary;
+    font-weight: 500;
   }
 }
 
 .filter-footer {
   display: flex;
-  gap: 16rpx;
-  padding: 24rpx;
-  border-top: 1rpx solid #f0f0f0;
+  gap: 20rpx;
+  padding: 20rpx 30rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 1rpx solid $border-color;
   
-  button {
+  t-button {
     flex: 1;
   }
 }
 
-// 响应式设计
-@media screen and (max-width: 375px) {
-  .products-grid {
-    gap: 16rpx;
-  }
-  
-  .filter-popup {
-    width: 520rpx;
-  }
-}
-
-// 深色模式适配
+// 响应式与暗黑模式
 @media (prefers-color-scheme: dark) {
   .products-list {
-    background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
+    background-color: #111;
   }
-  
-  .search-bar,
-  .toolbar {
-    background: #1a1a1a;
-    border-color: #333;
+  .search-bar, .toolbar, .filter-popup, .product-card {
+    background: #1E1E1E;
   }
-  
-  .search-input {
-    background: #2a2a2a;
-    
-    .search-placeholder {
-      color: #666;
-    }
+  .search-input, .filter-tag {
+    background: #2A2A2A;
   }
-  
-  .filter-btn {
-    background: #2a2a2a;
-    color: #fff;
-    
-    &:active {
-      background: #333;
-    }
+  .filter-title, .filter-section-title, .product-card__title {
+    color: #EEE;
   }
-  
-  .filter-popup {
-    background: #1a1a1a;
-  }
-  
-  .filter-header {
-    border-color: #333;
-  }
-  
-  .filter-title {
-    color: #fff;
-  }
-  
-  .filter-tag {
-    background: #2a2a2a;
-    color: #ccc;
-    
-    &.active {
-      background: $secondary-color;
-      color: white;
-    }
-  }
-  
-  .filter-footer {
-    border-color: #333;
+  .search-placeholder, .no-more-text {
+    color: #666;
   }
 }
-
-// 性能优化
-.products-grid,
-.filter-content {
-  contain: layout style paint;
-}
-
-// 加载动画
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20rpx);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.products-grid {
-  animation: fadeIn 0.3s ease-out;
-}
-
