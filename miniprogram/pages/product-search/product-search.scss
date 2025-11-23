@@ -12,8 +12,18 @@ $border-color: #EEEEEE;
 $shadow-light: rgba(0, 0, 0, 0.05);
 
 .product-search {
-  min-height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
   background-color: $primary-bg;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* 禁止页面本身滚动 */
+  box-sizing: border-box;
 }
 
 // 搜索头部
@@ -24,8 +34,7 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   padding: 20rpx 30rpx;
   padding-top: calc(20rpx + env(safe-area-inset-top)); // 适配刘海屏
   background: $card-bg;
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
   z-index: 100;
   box-shadow: 0 2rpx 10rpx $shadow-light;
 }
@@ -96,6 +105,10 @@ $shadow-light: rgba(0, 0, 0, 0.05);
 
 // 搜索内容区
 .search-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 30rpx;
 }
 
@@ -158,7 +171,14 @@ $shadow-light: rgba(0, 0, 0, 0.05);
 
 // 搜索结果
 .search-results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 20rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom)); /* 为底部安全区预留空间 */
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .result-info {
@@ -178,6 +198,15 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 20rpx;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 100rpx 0;
 }
 
 // 加载更多
@@ -201,6 +230,27 @@ $shadow-light: rgba(0, 0, 0, 0.05);
     vertical-align: middle;
     margin: 0 16rpx;
   }
+}
+
+// 空状态样式
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 120rpx 0;
+  gap: 24rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: $text-sub;
+  font-weight: 500;
+}
+
+.empty-tip {
+  font-size: 24rpx;
+  color: $text-placeholder;
 }
 
 // 暗黑模式

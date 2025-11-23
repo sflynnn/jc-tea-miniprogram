@@ -107,13 +107,11 @@
     </view>
 
     <!-- 空状态 -->
-    <t-empty 
-      wx:if="{{ !loading.search && searchResults.length === 0 }}"
-      icon="search"
-      description="未找到相关商品"
-    >
-      <view class="empty-tip">换个关键词试试吧</view>
-    </t-empty>
+    <view class="empty-state" wx:if="{{ !loading.search && searchResults.length === 0 }}">
+      <t-icon name="search" size="120rpx" color="#cccccc" />
+      <text class="empty-text">未找到相关商品</text>
+      <text class="empty-tip">换个关键词试试吧</text>
+    </view>
 
     <!-- 加载中 -->
     <view class="loading-container" wx:if="{{ loading.search && searchResults.length === 0 }}">

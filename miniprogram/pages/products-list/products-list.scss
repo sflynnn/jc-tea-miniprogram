@@ -12,18 +12,31 @@ $border-color: #EEEEEE;
 $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金或保留红色
 
 .products-list {
-  min-height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
   background-color: $primary-bg;
   display: flex;
   flex-direction: column;
+  overflow: hidden; /* 禁止页面本身滚动 */
+  box-sizing: border-box;
+}
+
+// 导航栏占位
+.products-list > navigation-bar {
+  flex-shrink: 0;
 }
 
 // 搜索栏
 .search-bar {
   padding: 20rpx 30rpx;
   background: $card-bg;
-  position: sticky;
-  top: 0;
+  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04);
+  flex-shrink: 0;
   z-index: 100;
 }
 
@@ -52,35 +65,52 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 88rpx;
   background: $card-bg;
   border-bottom: 1rpx solid $border-color;
-  padding: 0 30rpx;
-  position: sticky;
-  top: 112rpx; // search-bar height + padding
+  padding: 16rpx 20rpx;
+  flex-shrink: 0;
   z-index: 99;
+  box-sizing: border-box;
+  max-width: 100vw;
 }
 
-.toolbar-left {
+// 排序选项
+.sort-options {
   flex: 1;
-  
-  // TDesign Dropdown 样式覆盖
-  --td-dropdown-menu-active-color: #{$brand-primary};
-}
-
-.toolbar-right {
-  margin-left: 20rpx;
-}
-
-.filter-btn {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 28rpx;
-  color: $text-main;
+  gap: 24rpx;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
   
-  text {
-    margin-left: 8rpx;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.sort-item {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: $text-sub;
+  background: transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  
+  .sort-text {
+    line-height: 1;
+  }
+  
+  &.active {
+    color: $brand-primary;
+    background: rgba($brand-primary, 0.08);
+    font-weight: 500;
   }
   
   &:active {
@@ -88,10 +118,31 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   }
 }
 
-// 商品容器
+.filter-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: $text-main;
+  background: rgba($brand-primary, 0.05);
+  border: 1rpx solid rgba($brand-primary, 0.2);
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  
+  &:active {
+    opacity: 0.7;
+  }
+}
+
+// 商品容器（使用scroll-view）
 .products-container {
   flex: 1;
-  padding: 20rpx;
+  min-height: 0; /* 重要：允许flex子元素收缩 */
+  width: 100%;
+  box-sizing: border-box;
 }
 
 // 商品网格
@@ -99,7 +150,10 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 20rpx;
-  padding-bottom: 30rpx;
+  padding: 20rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom)); /* 为底部安全区预留空间 */
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 // 加载容器
@@ -107,7 +161,7 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 40rpx 0;
+  padding: 100rpx 0;
 }
 
 // 加载更多
@@ -137,10 +191,12 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
 // 筛选弹窗
 .filter-popup {
   width: 600rpx;
+  max-width: 80vw; /* 确保不超出屏幕宽度 */
   height: 100vh;
   display: flex;
   flex-direction: column;
   background: $card-bg;
+  box-sizing: border-box;
 }
 
 .filter-header {
@@ -210,6 +266,21 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   t-button {
     flex: 1;
   }
+}
+
+// 空状态样式
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 120rpx 0;
+  gap: 30rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: $text-placeholder;
 }
 
 // 响应式与暗黑模式

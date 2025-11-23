@@ -41,12 +41,12 @@ Page({
     
     // 图片资源映射
     resourceImages: {
-      headerBg: '/assets/images/公众号背景.png',
-      browseProductsBg: '/assets/images/茶壶.png',
-      bookTeahouseBg: '/assets/images/鹤.png',
-      activityNewBg: '/assets/images/茶壶.png',
-      activityFlashBg: '/assets/images/鹤.png',
-      activitySpecialBg: '/assets/images/茶壶.png'
+      headerBg: '',
+      browseProductsBg: '',
+      bookTeahouseBg: '',
+      activityNewBg: '',
+      activityFlashBg: '',
+      activitySpecialBg: ''
     } as { [key: string]: string },
     
     // 加载状态
@@ -174,6 +174,7 @@ Page({
   // 店铺查看事件
   onViewStore(e: any) {
     const storeId = e.currentTarget.dataset.id;
+    // 即使已登录，目前也只是提示功能开发中，但先做登录检查是好的实践
     if (!this.checkLoginRequired()) return;
     
     wx.showToast({
@@ -184,10 +185,12 @@ Page({
 
   // 会员充值点击事件（仅在已登录时调用）
   onMembershipRecharge() {
-    // 已登录状态下的会员充值功能
-    wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+    // 检查登录状态
+    if (!this.checkLoginRequired()) return;
+
+    // 跳转到充值页面
+    wx.navigateTo({
+      url: '/pages/recharge/recharge'
     });
   },
 
@@ -242,6 +245,17 @@ Page({
           ...product,
           uniqueId: `${i}-${index}` // 添加唯一标识符
         });
+      });
+    }
+    
+    // 调试：打印第一个商品的价格信息
+    if (displayProducts.length > 0) {
+      console.log('首页商品价格调试:', {
+        name: displayProducts[0].name,
+        minPrice: displayProducts[0].minPrice,
+        maxPrice: displayProducts[0].maxPrice,
+        hasMinPrice: displayProducts[0].minPrice !== undefined,
+        hasMaxPrice: displayProducts[0].maxPrice !== undefined
       });
     }
     
@@ -471,60 +485,72 @@ Page({
 
   /**
    * 加载首页相关资源（轮播图、背景等）
+   * 注意：现在统一使用 getResourceCategories 接口获取所有资源
    */
   async loadHomeResources() {
     try {
       //console.log('开始加载首页资源...');
       
-      // 并行加载多个资源
-      const batchRequests = [
-        { categoryCode: 'carousel', groupNumber: 1 }, // 首页轮播图
-        { categoryCode: 'background', groupNumber: 1 }, // 首页背景图
-        { categoryCode: 'icon', groupNumber: 1 }, // 图标
-        { categoryCode: 'decoration', groupNumber: 1 }, // 装饰图
-        { categoryCode: 'activity', groupNumber: 1 } // 活动背景图
-      ];
+      // 使用统一的资源分类接口
+      const response = await resourcesApi.getResourceCategories();
       
-      const batchResults = await resourcesApi.getBatchResources(batchRequests);
-      
-      //console.log('批量资源加载结果:', batchResults);
-      
-      // 处理轮播图
-      const carouselData = batchResults['carousel_1'];
-      if (carouselData && carouselData.resources) {
-        //console.log('首页轮播图数据:', carouselData.resources);
-        this.setData({
-          homeBanners: carouselData.resources
-        });
+      if (!response.success || !response.data || !response.data.list) {
+        throw new Error('获取资源分类失败');
       }
       
-      // 处理背景图
-      const backgroundData = batchResults['background_1'];
-      if (backgroundData && backgroundData.resources && backgroundData.resources.length > 0) {
-        //console.log('首页背景图数据:', backgroundData.resources[0]);
-        this.setData({
-          pageBackgrounds: {
-            ...this.data.pageBackgrounds,
-            home: backgroundData.resources[0]
+      const categories = response.data.list;
+      //console.log('资源分类数据:', categories);
+      
+      const resourceImages = { ...this.data.resourceImages };
+      let loadedCount = 0;
+      
+      // 遍历所有分类，提取需要的资源
+      categories.forEach(category => {
+        category.groups.forEach(group => {
+          // 处理轮播图 (carousel, group 1)
+          if (category.code === 'carousel' && group.groupNumber === 1) {
+            if (group.resources && group.resources.length > 0) {
+              const processedBanners = group.resources.map(resource => ({
+                ...resource,
+                fileUrl: this.getFullResourceUrl(resource.fileUrl)
+              }));
+              this.setData({ homeBanners: processedBanners });
+              loadedCount++;
+              //console.log('首页轮播图数据:', processedBanners);
+            }
+          }
+          
+          // 处理背景图 (background, group 1)
+          if (category.code === 'background' && group.groupNumber === 1) {
+            if (group.resources && group.resources.length > 0) {
+              this.setData({
+                pageBackgrounds: {
+                  ...this.data.pageBackgrounds,
+                  home: group.resources[0]
+                }
+              });
+              loadedCount++;
+              //console.log('首页背景图数据:', group.resources[0]);
+            }
+          }
+          
+          // 处理活动背景图 (activity, group 1)
+          if (category.code === 'activity' && group.groupNumber === 1) {
+            if (group.resources && group.resources.length > 0) {
+              group.resources.forEach((resource) => {
+                const fullUrl = this.getFullResourceUrl(resource.fileUrl);
+                if (resource.name.includes('new')) resourceImages.activityNewBg = fullUrl;
+                if (resource.name.includes('flash')) resourceImages.activityFlashBg = fullUrl;
+                if (resource.name.includes('special')) resourceImages.activitySpecialBg = fullUrl;
+              });
+              loadedCount++;
+            }
           }
         });
-      }
+      });
       
-      // 显示成功信息
-      const loadedCount = Object.keys(batchResults).filter(key => batchResults[key] !== null).length;
-      
-      // 处理活动背景图
-      const activityData = batchResults['activity_1'];
-      if (activityData && activityData.resources) {
-        const resourceImages = { ...this.data.resourceImages };
-        activityData.resources.forEach((resource) => {
-            const fullUrl = this.getFullResourceUrl(resource.fileUrl);
-            if (resource.name.includes('new')) resourceImages.activityNewBg = fullUrl;
-            if (resource.name.includes('flash')) resourceImages.activityFlashBg = fullUrl;
-            if (resource.name.includes('special')) resourceImages.activitySpecialBg = fullUrl;
-        });
-        this.setData({ resourceImages });
-      }
+      // 更新资源图片
+      this.setData({ resourceImages });
 
       if (loadedCount > 0) {
         wx.showToast({
@@ -568,7 +594,12 @@ Page({
    */
   checkLoginRequired(): boolean {
     const that = this as any;
-    if (!that.isLoggedIn) {
+    // 优先使用 store 中的实时状态，如果没有则回退到页面 data
+    const isLoggedIn = userStore.isLoggedIn || that.data.isLoggedIn;
+    
+    //console.log('检查登录状态:', { store: userStore.isLoggedIn, data: that.data.isLoggedIn, final: isLoggedIn });
+    
+    if (!isLoggedIn) {
       //console.log('用户未登录，显示登录引导');
       this.showLoginGuide();
       return false;
@@ -929,6 +960,9 @@ Page({
         icon: 'success',
         duration: 2000
       });
+
+      // 登录成功后刷新页面数据
+      this.loadPageData();
 
       //console.log('登录成功，用户信息已更新');
       //console.log('登录成功，服务器返回的手机号:', data?.user?.phone || '(空)');

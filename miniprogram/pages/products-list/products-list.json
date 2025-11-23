@@ -10,7 +10,8 @@
     "t-loading": "tdesign-miniprogram/loading/loading",
     "t-popup": "tdesign-miniprogram/popup/popup",
     "t-button": "tdesign-miniprogram/button/button",
-    "t-toast": "tdesign-miniprogram/toast/toast"
+    "t-toast": "tdesign-miniprogram/toast/toast",
+    "login-guide": "/components/login-guide/login-guide"
   },
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark"

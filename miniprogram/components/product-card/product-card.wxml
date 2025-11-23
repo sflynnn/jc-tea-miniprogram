@@ -1,4 +1,24 @@
 <!--components/product-card/product-card.wxml-->
+<wxs module="priceFilter">
+  var getPriceDisplay = function(product) {
+    if (!product) return "¥0.00";
+    
+    var minPrice = product.minPrice;
+    
+    // 检查价格是否有效
+    if (minPrice === undefined || minPrice === null || minPrice === 0) {
+      return "价格待定";
+    }
+    
+    // 只显示最低价格
+    return "¥" + minPrice.toFixed(2);
+  };
+  
+  module.exports = {
+    getPriceDisplay: getPriceDisplay
+  };
+</wxs>
+
 <view 
   class="product-card product-card--{{ layout }}" 
   bindtap="onCardTap"
@@ -52,7 +72,7 @@
     <!-- 价格和操作 -->
     <view class="product-card__footer">
       <view class="product-card__price-wrapper">
-        <text class="product-card__price">{{ getPriceDisplay() }}</text>
+        <text class="product-card__price">{{ priceFilter.getPriceDisplay(product) }}</text>
         <text class="product-card__price-unit">/起</text>
       </view>
       

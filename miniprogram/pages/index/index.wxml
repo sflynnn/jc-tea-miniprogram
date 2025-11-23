@@ -46,7 +46,7 @@
     <view class="membership-card" bindtap="{{isLoggedIn ? 'onMembershipRecharge' : 'showLoginGuide'}}">
       <view class="membership-left">
         <view class="membership-icon">
-          <text class="icon-crown">👑</text>
+          <t-icon name="user-vip" size="40rpx" color="#712702" />
         </view>
         <view class="membership-text">
           <view class="membership-title">{{isLoggedIn ? '会员充值' : '登录后充值'}}</view>
@@ -151,7 +151,10 @@
             data-id="{{item.id}}">
             <image class="product-image" src="{{item.image}}" mode="aspectFill" binderror="onProductImageError" data-index="{{index}}"></image>
             <view class="product-name">{{item.name}}</view>
-            <view class="product-price">¥ {{item.price}}</view>
+            <view class="product-price">
+              <text wx:if="{{item.minPrice !== undefined}}">¥{{item.minPrice}}</text>
+              <text wx:else>价格待定</text>
+            </view>
             <!-- 商品标签 -->
             <view class="product-tags">
               <text wx:if="{{item.isHot}}" class="tag hot-tag">热</text>
@@ -164,11 +167,12 @@
       
       <!-- 加载中状态 -->
       <view wx:if="{{isLoadingProducts}}" class="products-loading">
-        <text class="loading-text">正在加载热卖商品...</text>
+        <t-loading theme="circular" size="60rpx" text="正在加载热卖商品..." />
       </view>
       
       <!-- 空状态 -->
       <view wx:if="{{!isLoadingProducts && displayProducts.length === 0}}" class="products-empty">
+        <t-icon name="info-circle" size="80rpx" color="#cccccc" />
         <text class="empty-text">暂无热卖商品</text>
       </view>
     </view>
@@ -185,7 +189,7 @@
     
     <!-- 加载中状态 -->
     <view wx:if="{{isLoadingStores}}" class="stores-loading">
-      <text class="loading-text">正在加载附近店铺...</text>
+      <t-loading theme="circular" size="60rpx" text="正在加载附近店铺..." />
     </view>
     
     <!-- 店铺列表 -->
@@ -233,6 +237,7 @@
     
     <!-- 空状态 -->
     <view wx:if="{{!isLoadingStores && nearbyStores.length === 0}}" class="stores-empty">
+      <t-icon name="location" size="80rpx" color="#cccccc" />
       <text class="empty-text">附近暂无店铺</text>
       <text class="empty-subtitle">可能是定位失败或该地区暂无门店</text>
     </view>

@@ -111,6 +111,22 @@ Page({
         const defaultSpec = detail.specifications.find(spec => spec.isDefault === 1) 
           || detail.specifications[0];
         this.setData({ selectedSpec: defaultSpec });
+        
+        // 调试：打印价格信息
+        console.log('商品详情价格调试:', {
+          productName: detail.name,
+          minPrice: detail.minPrice,
+          maxPrice: detail.maxPrice,
+          selectedSpec: defaultSpec,
+          salePrice: defaultSpec?.salePrice,
+          marketPrice: defaultSpec?.marketPrice,
+        });
+      } else {
+        console.log('商品详情价格调试 - 无规格:', {
+          productName: detail?.name,
+          minPrice: detail?.minPrice,
+          maxPrice: detail?.maxPrice,
+        });
       }
       
       wx.hideLoading();

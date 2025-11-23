@@ -3,7 +3,8 @@
  */
 
 import { storeBindingsBehavior, createStoreBindings } from "../../store/index";
-import { productsStore } from "../../store/products";
+import { productsStore, userStore, uiStore } from "../../store/index";
+import { AuthApi } from "../../services/api/auth";
 import type { Product, TeaType } from "../../services/api/products";
 
 Page({
@@ -54,6 +55,9 @@ Page({
       message: "",
       type: "success" as "success" | "error" | "warning" | "info",
     },
+
+    // 登录引导弹窗
+    showLoginModal: false,
   },
 
   /**
@@ -65,6 +69,13 @@ Page({
       store: productsStore,
       fields: ["products", "pagination", "loading", "error", "filterOptions"],
       actions: ["fetchProducts", "fetchFilterOptions"],
+    });
+
+    // 绑定 user store
+    this.userStoreBindings = createStoreBindings(this, {
+      store: userStore,
+      fields: ["isLoggedIn", "user"],
+      actions: [],
     });
 
     // 处理页面参数
@@ -98,6 +109,9 @@ Page({
     // 清理 store 绑定
     if (this.storeBindings) {
       this.storeBindings.destroyStoreBindings();
+    }
+    if (this.userStoreBindings) {
+      this.userStoreBindings.destroyStoreBindings();
     }
   },
 
@@ -217,12 +231,17 @@ Page({
    * 切换排序
    */
   onOrderingChange(event: any) {
-    const { value } = event.detail;
-    const ordering = this.data.orderingOptions[value].value;
+    const { index } = event.currentTarget.dataset;
+    const ordering = this.data.orderingOptions[index].value;
+    
+    // 如果点击的是当前已选中的项，不做任何操作
+    if (this.data.activeOrderingIndex === index) {
+      return;
+    }
     
     this.setData({
       ordering,
-      activeOrderingIndex: value,
+      activeOrderingIndex: index,
     });
     
     // 重新加载数据
@@ -323,6 +342,9 @@ Page({
   onProductTap(event: any) {
     const { product } = event.detail as { product: Product };
     
+    // 检查登录状态
+    if (!this.checkLoginRequired()) return;
+    
     wx.navigateTo({
       url: `/pages/product-detail/product-detail?id=${product.id}`,
     });
@@ -334,10 +356,136 @@ Page({
   onProductButtonTap(event: any) {
     const { product } = event.detail as { product: Product };
     
+    // 检查登录状态
+    if (!this.checkLoginRequired()) return;
+    
     // 跳转到商品详情页
     wx.navigateTo({
       url: `/pages/product-detail/product-detail?id=${product.id}`,
     });
+  },
+
+  /**
+   * 检查登录状态
+   */
+  checkLoginRequired(): boolean {
+    const that = this as any;
+    if (!that.data.isLoggedIn) {
+      this.showLoginGuide();
+      return false;
+    }
+    return true;
+  },
+
+  /**
+   * 显示登录引导弹窗
+   */
+  showLoginGuide() {
+    this.setData({
+      showLoginModal: true
+    });
+  },
+
+  /**
+   * 隐藏登录引导弹窗
+   */
+  hideLoginGuide() {
+    this.setData({
+      showLoginModal: false
+    });
+  },
+
+  /**
+   * 处理登录引导弹窗的登录事件
+   */
+  handleLogin(e: any) {
+    // 隐藏弹窗
+    this.hideLoginGuide();
+    
+    // 检查事件数据
+    if (!e || !e.detail || !e.detail.phoneAuthData) {
+      console.error('登录事件数据格式错误:', e);
+      this.showToast('登录数据获取失败', 'error');
+      return;
+    }
+    
+    // 构造正确的事件对象格式给登录处理方法
+    const phoneAuthEvent = {
+      detail: e.detail.phoneAuthData
+    };
+    
+    // 处理登录逻辑
+    this.processLogin(phoneAuthEvent);
+  },
+
+  /**
+   * 处理登录逻辑
+   */
+  async processLogin(e: any) {
+    const that = this as any;
+    
+    if (!e || !e.detail) {
+      console.error('手机号授权事件格式错误:', e);
+      that.showToast?.('授权数据获取失败', 'error');
+      return;
+    }
+
+    if (e.detail.errMsg !== "getPhoneNumber:ok") {
+      that.showToast?.('需要手机号授权', 'warning');
+      return;
+    }
+    
+    // 显示加载状态
+    wx.showLoading({ title: '登录中...' });
+    
+    try {
+      // 获取登录凭证
+      const loginRes = await new Promise<any>((resolve, reject) => {
+        wx.login({
+          success: resolve,
+          fail: reject
+        });
+      });
+
+      if (!loginRes.code) {
+        throw new Error('登录凭证获取失败');
+      }
+
+      // 调用登录API
+      const response = await AuthApi.wechatLogin({
+        code: loginRes.code,
+        encryptedData: e.detail?.encryptedData,
+        iv: e.detail?.iv,
+        userInfo: e.detail?.userInfo
+          ? {
+              nickName: e.detail.userInfo.nickName,
+              avatarUrl: e.detail.userInfo.avatarUrl,
+              gender: e.detail.userInfo.gender,
+            }
+          : undefined,
+      });
+
+      if (!response.success || !response.data) {
+        throw new Error(response.message || '登录失败');
+      }
+
+      const data = response.data;
+      
+      // 设置用户数据
+      userStore.setUser(data.user as any);
+      userStore.setAuth({
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken,
+      });
+
+      wx.hideLoading();
+      that.showToast('登录成功', 'success');
+
+    } catch (error: any) {
+      console.error('登录失败:', error);
+      wx.hideLoading();
+      that.showToast(error?.message || '登录失败', 'error');
+    }
   },
 
   /**

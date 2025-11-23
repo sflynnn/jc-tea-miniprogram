@@ -17,73 +17,72 @@
 
   <!-- 排序和筛选栏 -->
   <view class="toolbar">
-    <!-- 排序选择 -->
-    <view class="toolbar-left">
-      <t-dropdown-menu>
-        <t-dropdown-item 
-          value="{{ activeOrderingIndex }}" 
-          options="{{ orderingOptions }}"
-          bind:change="onOrderingChange"
+    <!-- 排序选项 -->
+    <view class="sort-options">
+      <view 
+        wx:for="{{ orderingOptions }}" 
+        wx:key="value"
+        class="sort-item {{ activeOrderingIndex === index ? 'active' : '' }}"
+        data-index="{{ index }}"
+        bindtap="onOrderingChange"
+      >
+        <text class="sort-text">{{ item.label }}</text>
+        <t-icon 
+          wx:if="{{ activeOrderingIndex === index }}"
+          name="check" 
+          size="28rpx" 
+          color="#114C86" 
         />
-      </t-dropdown-menu>
+      </view>
     </view>
     
     <!-- 筛选按钮 -->
-    <view class="toolbar-right">
-      <view class="filter-btn" bindtap="showFilterDialog">
-        <t-icon name="filter" size="36rpx" />
-        <text>筛选</text>
-      </view>
+    <view class="filter-btn" bindtap="showFilterDialog">
+      <t-icon name="filter" size="32rpx" />
+      <text>筛选</text>
     </view>
   </view>
 
   <!-- 商品列表 -->
-  <view class="products-container">
-    <t-pull-down-refresh 
-      value="{{ refreshing }}"
-      bind:refresh="handleRefresh"
-      loading-props="{{ { text: '刷新中...' } }}"
-    >
-      <!-- 商品网格 -->
-      <view class="products-grid" wx:if="{{ products.length > 0 }}">
-        <product-card
-          wx:for="{{ products }}"
-          wx:key="id"
-          product="{{ item }}"
-          layout="default"
-          show-tags="{{ true }}"
-          show-button="{{ true }}"
-          bind:cardTap="onProductTap"
-          bind:buttonTap="onProductButtonTap"
-        />
-      </view>
-
-      <!-- 空状态 -->
-      <t-empty 
-        wx:if="{{ !loading.products && products.length === 0 }}"
-        icon="error-circle"
-        description="暂无商品"
+  <scroll-view class="products-container" scroll-y enhanced show-scrollbar="{{false}}" bindscrolltolower="onReachBottom">
+    <!-- 商品网格 -->
+    <view class="products-grid" wx:if="{{ products.length > 0 }}">
+      <product-card
+        wx:for="{{ products }}"
+        wx:key="id"
+        product="{{ item }}"
+        layout="default"
+        show-tags="{{ true }}"
+        show-button="{{ true }}"
+        bind:cardTap="onProductTap"
+        bind:buttonTap="onProductButtonTap"
       />
+    </view>
 
-      <!-- 加载中 -->
-      <view class="loading-container" wx:if="{{ loading.products && products.length === 0 }}">
-        <t-loading theme="circular" size="80rpx" text="加载中..." />
-      </view>
+    <!-- 空状态 -->
+    <view class="empty-state" wx:if="{{ !loading.products && products.length === 0 }}">
+      <t-icon name="info-circle" size="120rpx" color="#cccccc" />
+      <text class="empty-text">暂无商品</text>
+    </view>
 
-      <!-- 加载更多 -->
-      <view class="load-more" wx:if="{{ products.length > 0 }}">
-        <t-loading 
-          wx:if="{{ loadingMore }}"
-          theme="circular" 
-          size="60rpx"
-          text="加载更多..."
-        />
-        <view wx:elif="{{ !hasMore }}" class="no-more-text">
-          没有更多商品了
-        </view>
+    <!-- 加载中 -->
+    <view class="loading-container" wx:if="{{ loading.products && products.length === 0 }}">
+      <t-loading theme="circular" size="80rpx" text="加载中..." />
+    </view>
+
+    <!-- 加载更多 -->
+    <view class="load-more" wx:if="{{ products.length > 0 }}">
+      <t-loading 
+        wx:if="{{ loadingMore }}"
+        theme="circular" 
+        size="60rpx"
+        text="加载更多..."
+      />
+      <view wx:elif="{{ !hasMore }}" class="no-more-text">
+        没有更多商品了
       </view>
-    </t-pull-down-refresh>
-  </view>
+    </view>
+  </scroll-view>
 
   <!-- 筛选弹窗 -->
   <t-popup
@@ -166,5 +165,11 @@
     theme="{{ toastConfig.type }}"
     bind:close="onToastClose"
   />
+
+  <!-- 登录引导弹窗 -->
+  <login-guide 
+    visible="{{showLoginModal}}" 
+    bind:close="hideLoginGuide" 
+    bind:login="handleLogin" />
 </view>
 

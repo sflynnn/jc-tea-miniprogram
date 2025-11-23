@@ -67,8 +67,7 @@ Component({
     /**
      * 点击按钮
      */
-    onButtonTap(event: any) {
-      event.stopPropagation();
+    onButtonTap() {
       const product = this.properties.product as Product;
       if (!product) return;
       
@@ -82,10 +81,21 @@ Component({
       const product = this.properties.product as Product;
       if (!product) return "¥0.00";
       
-      if (product.minPrice === product.maxPrice) {
-        return `¥${product.minPrice.toFixed(2)}`;
+      // 检查价格是否有效
+      const minPrice = product.minPrice ?? 0;
+      const maxPrice = product.maxPrice ?? 0;
+      
+      // 如果两个价格都为0或无效，返回待定
+      if (minPrice === 0 && maxPrice === 0) {
+        return "价格待定";
+      }
+      
+      // 如果最小价格和最大价格相同，只显示一个价格
+      if (minPrice === maxPrice) {
+        return `¥${minPrice.toFixed(2)}`;
       } else {
-        return `¥${product.minPrice.toFixed(2)} - ¥${product.maxPrice.toFixed(2)}`;
+        // 显示价格区间
+        return `¥${minPrice.toFixed(2)} - ¥${maxPrice.toFixed(2)}`;
       }
     },
     

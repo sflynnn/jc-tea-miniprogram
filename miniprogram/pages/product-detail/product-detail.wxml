@@ -56,11 +56,11 @@
       <view class="product-price-section">
         <view class="price-main">
           <text class="price-symbol">¥</text>
-          <text class="price-value">{{ selectedSpec ? selectedSpec.salePrice.toFixed(2) : productDetail.minPrice.toFixed(2) }}</text>
+          <text class="price-value">{{ selectedSpec ? selectedSpec.salePrice : (productDetail.minPrice || 0) }}</text>
           <text class="price-unit">/{{ selectedSpec ? selectedSpec.weight : '起' }}</text>
         </view>
-        <view class="price-market" wx:if="{{ selectedSpec && selectedSpec.marketPrice > selectedSpec.salePrice }}">
-          市场价：¥{{ selectedSpec.marketPrice.toFixed(2) }}
+        <view class="price-market" wx:if="{{ selectedSpec && selectedSpec.marketPrice && selectedSpec.marketPrice > selectedSpec.salePrice }}">
+          市场价：¥{{ selectedSpec.marketPrice }}
         </view>
       </view>
 
@@ -79,20 +79,22 @@
         </view>
         <view class="meta-item">
           <text class="meta-label">年份</text>
-          <text class="meta-value">{{ productDetail.harvestYear }}年{{ productDetail.harvestSeasonDisplay }}</text>
+          <text class="meta-value">{{ productDetail.harvestYear }}</text>
+        </view>
+        <view class="meta-item">
+          <text class="meta-label">采摘季节</text>
+          <text class="meta-value">{{ productDetail.harvestSeasonDisplay }}</text>
         </view>
       </view>
     </view>
 
     <!-- 规格选择 -->
     <view class="spec-section" bindtap="showSpecDialog">
-      <view class="spec-header">
-        <text class="spec-title">规格</text>
-        <view class="spec-selected">
-          <text wx:if="{{ selectedSpec }}">{{ selectedSpec.specName }}</text>
-          <text wx:else class="spec-placeholder">请选择规格</text>
-          <t-icon name="chevron-right" size="32rpx" color="#999" />
-        </view>
+      <text class="spec-title">规格</text>
+      <view class="spec-selected">
+        <text wx:if="{{ selectedSpec }}">{{ selectedSpec.specName }}</text>
+        <text wx:else class="spec-placeholder">请选择规格</text>
+        <t-icon name="chevron-right" size="32rpx" color="#999" />
       </view>
     </view>
 
@@ -151,40 +153,39 @@
             <image class="related-image" src="{{ item.primaryImage }}" mode="aspectFill" />
             <view class="related-info">
               <text class="related-name">{{ item.name }}</text>
-              <text class="related-price">¥{{ item.minPrice.toFixed(2) }}</text>
+              <text class="related-price" wx:if="{{ item.minPrice }}">¥{{ item.minPrice.toFixed(2) }}</text>
+              <text class="related-price" wx:else>价格待定</text>
             </view>
           </view>
         </view>
       </scroll-view>
     </view>
 
-    <!-- 底部占位 -->
-    <view class="bottom-placeholder"></view>
   </scroll-view>
 
   <!-- 底部操作栏 -->
   <view class="bottom-bar">
     <view class="bar-left">
       <view class="bar-icon" bindtap="goToHome">
-        <t-icon name="home" size="48rpx" />
+        <t-icon name="home" size="40rpx" />
         <text>首页</text>
       </view>
       <view class="bar-icon" bindtap="contactService">
-        <t-icon name="service" size="48rpx" />
+        <t-icon name="service" size="40rpx" />
         <text>客服</text>
       </view>
     </view>
     <view class="bar-right">
       <t-button 
         theme="default" 
-        size="large"
+        size="medium"
         bindtap="addToCart"
       >
-        加入购物车
+        购物车
       </t-button>
       <t-button 
         theme="primary" 
-        size="large"
+        size="medium"
         bindtap="buyNow"
       >
         立即购买
@@ -207,12 +208,9 @@
             mode="aspectFill"
           />
           <view class="spec-popup-price">
-            <text class="spec-popup-price-value">
-              ¥{{ selectedSpec ? selectedSpec.salePrice.toFixed(2) : productDetail.minPrice.toFixed(2) }}
-            </text>
-            <text class="spec-popup-stock" wx:if="{{ selectedSpec }}">
-              库存：{{ selectedSpec.stock || '充足' }}
-            </text>
+            <text class="spec-popup-price-value">¥{{ selectedSpec ? selectedSpec.salePrice : (productDetail.minPrice || 0) }}</text>
+            <text class="spec-popup-stock" wx:if="{{ selectedSpec && selectedSpec.stock }}">库存：{{ selectedSpec.stock }}</text>
+            <text class="spec-popup-stock" wx:elif="{{ selectedSpec }}">库存：充足</text>
           </view>
         </view>
         <t-icon name="close" size="48rpx" bind:click="hideSpecDialog" />
@@ -230,8 +228,10 @@
                 data-spec="{{ item }}"
                 bindtap="onSpecSelect"
               >
-                <text class="spec-option-name">{{ item.specName }}</text>
-                <text class="spec-option-price">¥{{ item.salePrice.toFixed(2) }}</text>
+                <view class="spec-option-content">
+                  <text class="spec-option-name">{{ item.specName }}</text>
+                  <text class="spec-option-price">¥{{ item.salePrice }}</text>
+                </view>
                 <view class="spec-option-tag" wx:if="{{ item.stock === 0 }}">缺货</view>
               </view>
             </view>
