@@ -121,6 +121,25 @@ $shadow-color: rgba(0, 0, 0, 0.05);
     padding: 2rpx 8rpx;
     border-radius: 4rpx;
   }
+  
+  .product-card__info-item {
+    display: flex;
+    align-items: center;
+  }
+
+  .product-card__info-divider {
+    margin: 0 6rpx;
+    font-size: 20rpx;
+    color: #E0E0E0;
+  }
+
+  .product-card__info-text {
+    font-size: 22rpx;
+    color: $text-sub;
+    background: #F5F5F5;
+    padding: 2rpx 8rpx;
+    border-radius: 4rpx;
+  }
 }
 
 .product-card__footer {

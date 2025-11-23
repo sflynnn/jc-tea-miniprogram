@@ -87,7 +87,7 @@
   <!-- 筛选弹窗 -->
   <t-popup
     visible="{{ showFilterPopup }}"
-    placement="right"
+    placement="left"
     bind:visible-change="hideFilterDialog"
   >
     <view class="filter-popup" wx:if="{{ filterOptions }}">

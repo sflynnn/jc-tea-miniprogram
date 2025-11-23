@@ -204,6 +204,7 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   align-items: center;
   justify-content: space-between;
   padding: 30rpx;
+  padding-top: calc(100rpx + env(safe-area-inset-top));
   border-bottom: 1rpx solid $border-color;
 }
 

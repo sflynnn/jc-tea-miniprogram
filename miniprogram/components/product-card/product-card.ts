@@ -57,11 +57,6 @@ Component({
       if (!product) return;
       
       this.triggerEvent("cardTap", { product });
-      
-      // 默认跳转到商品详情页
-      wx.navigateTo({
-        url: `/pages/product-detail/product-detail?id=${product.id}`,
-      });
     },
     
     /**

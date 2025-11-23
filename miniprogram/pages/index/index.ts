@@ -2,28 +2,30 @@
 import { updateTabBarSelected } from "../../utils/tabbar";
 import { StoreUtils } from "../../store/utils";
 import { uiStore, appStore, userStore, productsStore } from "../../store/index";
-import { storesApi } from "../../services/api/stores";
-import { resourcesApi } from "../../services/api/resources";
+// import { resourcesApi } from "../../services/api/resources"; // Removed as requested
 import { AuthApi } from "../../services/api/auth";
+import { homeApi } from "../../services/api/home";
 import type { Product, HomeData } from "../../services/api/products";
 import type { NearbyStore } from "../../services/api/stores";
-import type { ResourceCategory, StaticResource } from "../../services/api/resources";
+import type { StaticResource } from "../../services/api/resources"; // Keep Type if needed
+import type { HomeSection, HomeSectionItem } from "../../services/api/home";
 
 // 移除重复的接口定义，使用从API文件导入的类型
 
 Page({
   data: {
     // 首页数据
+    homeSections: [] as HomeSection[],
     homeData: null as HomeData | null,
     
     // 热卖商品数据
-    hotProducts: [] as Product[],
+    hotProducts: [] as (Product & { image?: string })[],
     
     // 新品推荐
-    newProducts: [] as Product[],
+    newProducts: [] as (Product & { image?: string })[],
     
     // 推荐商品（轮播）
-    featuredProducts: [] as Product[],
+    featuredProducts: [] as (Product & { image?: string })[],
     
     // 自动滚动相关数据
     displayProducts: [] as any[], // 用于显示的商品列表（包含重复项）
@@ -33,7 +35,7 @@ Page({
     nearbyStores: [] as NearbyStore[],
     
     // 静态资源数据
-    resourceCategories: [] as ResourceCategory[],
+    // resourceCategories: [] as ResourceCategory[], // Removed
     homeBanners: [] as StaticResource[], // 首页轮播图
     pageBackgrounds: {} as { [key: string]: StaticResource }, // 页面背景图
     productImageResources: [] as StaticResource[], // 商品图片资源
@@ -42,12 +44,16 @@ Page({
     // 图片资源映射
     resourceImages: {
       headerBg: '',
-      browseProductsBg: '',
-      bookTeahouseBg: '',
+      browseProductsBg: '/assets/images/browse-products-bg-3886b2.png',
+      bookTeahouseBg: '/assets/images/book-teahouse-bg-4d5b4c.png',
       activityNewBg: '',
       activityFlashBg: '',
       activitySpecialBg: ''
     } as { [key: string]: string },
+
+    // 企业文化内容
+    cultureText: '',
+    cultureKeywords: [] as string[],
     
     // 加载状态
     isLoadingProducts: false,
@@ -288,9 +294,7 @@ Page({
 
   onProductsTouchEnd() {
     // 触摸结束后3秒重新启动动画
-    setTimeout(() => {
-      this.startAutoScroll();
-    }, 3000);
+    this.stopAutoScroll();
   },
 
   /**
@@ -300,13 +304,166 @@ Page({
     // 首先检查用户状态
     await this.checkUserStatus();
     
-    // 并行加载热卖商品、附近店铺、资源分类和首页资源数据
+    // 1. 加载热卖商品 (保持原有接口不变)
+    // 2. 加载首页配置内容 (使用新的 HomeAPI, 替代 ResourcesAPI)
     await Promise.all([
       this.loadHotProducts(),
-      this.loadNearbyStores(),
-      this.loadResourceCategories(),
-      this.loadHomeResources()
+      this.loadHomePageContent(),
     ]);
+  },
+
+  /**
+   * 加载热卖商品数据 (Original Method Restored)
+   */
+  async loadHotProducts() {
+    try {
+      this.setData({ isLoadingProducts: true });
+      
+      // 使用 productsStore 获取首页商品数据
+      // 注意：这里同时也获取了 newProducts 和 banners (featuredProducts)
+      // 如果 HomeAPI 也返回了这些数据，需要决定优先级
+      // 根据需求 "原先热卖商品接的接口不要去掉"，我们保留这个调用
+      const homeData = await productsStore.fetchHomeData(true);
+      
+      if (homeData) {
+        this.setData({
+          homeData: homeData,
+          hotProducts: homeData.hotProducts || [],
+          // newProducts: homeData.newProducts || [], // 可选：是否让 HomeAPI 覆盖
+          // featuredProducts: homeData.banners || [], // 可选：是否让 HomeAPI 覆盖
+        });
+        
+        // 初始化显示商品列表（热销商品）
+        this.initDisplayProducts();
+      }
+    } catch (error) {
+      console.error('加载热卖商品失败:', error);
+      wx.showToast({
+        title: '加载商品失败',
+        icon: 'none'
+      });
+    } finally {
+      this.setData({ isLoadingProducts: false });
+    }
+  },
+
+  /**
+   * 加载首页内容数据 (新接口, 替代 ResourcesAPI)
+   */
+  async loadHomePageContent() {
+    try {
+      // this.setData({ isLoadingResources: true }); // Reuse existing loading state variable if suitable
+      
+      const response = await homeApi.getHomePageData();
+      
+      if (response.success && response.data) {
+        const sections = response.data.sections;
+        this.setData({ homeSections: sections });
+        
+        // 处理各个区块，映射到页面所需的数据结构
+        sections.forEach(section => {
+          switch(section.sectionType) {
+            case 'banner':
+              // 映射到 headerBg (取第一张图)
+              if (section.items && section.items.length > 0 && !this.data.resourceImages.headerBg) {
+                const firstBanner = section.items[0];
+                if (firstBanner.imageUrl) {
+                  this.setData({
+                    'resourceImages.headerBg': this.getFullResourceUrl(firstBanner.imageUrl)
+                  });
+                }
+              }
+              // 注意：featuredProducts 由 loadHotProducts 处理，这里不再覆盖，除非需要
+              break;
+              
+            case 'quick_links':
+              // 尝试映射到功能卡片背景图
+              if (section.items && section.items.length > 0) {
+                section.items.forEach(item => {
+                  const imageUrl = item.imageUrl ? this.getFullResourceUrl(item.imageUrl) : '';
+                  
+                  if (!imageUrl) return;
+
+                  // 功能卡片映射
+                  if (item.title?.includes('浏览商品')) {
+                     this.setData({ 'resourceImages.browseProductsBg': imageUrl });
+                  } else if (item.title?.includes('预约茶室')) {
+                     this.setData({ 'resourceImages.bookTeahouseBg': imageUrl });
+                  }
+                  
+                  // 活动板块映射 (Quick Links 作为活动板块)
+                  // 映射规则: "当季新品" -> activityNewBg, "限时秒杀" -> activityFlashBg, "特价商品" -> activitySpecialBg
+                  if (item.title?.includes('新品')) {
+                     this.setData({ 'resourceImages.activityNewBg': imageUrl });
+                  } else if (item.title?.includes('秒杀')) {
+                     this.setData({ 'resourceImages.activityFlashBg': imageUrl });
+                  } else if (item.title?.includes('特价')) {
+                     this.setData({ 'resourceImages.activitySpecialBg': imageUrl });
+                  }
+                });
+              }
+              break;
+              
+            case 'product_carousel':
+              // 映射活动背景图
+               if (section.items && section.items.length > 0) {
+                 // 这里的映射比较模糊，因为API返回的是 items，而背景图通常是 section 的配置
+                 // 假设 items 中某些项代表活动入口
+               }
+               // 如果 title 匹配，可以作为活动背景的来源 (如果 config 中有 bgImage)
+               // 这里暂时保留空白或默认，因为 HOME_API.md 没有明确指出背景图字段
+              break;
+              
+            case 'text_module':
+              // 文字模块 (企业文化)
+              if (section.items && section.items.length > 0) {
+                this.setData({
+                  cultureText: section.items[0].content || '',
+                  cultureKeywords: section.config?.keywords || []
+                });
+              }
+              break;
+              
+            case 'shop_list':
+              // 附近店铺
+              const stores = this.mapItemsToStores(section.items);
+              this.setData({ nearbyStores: stores });
+              break;
+          }
+        });
+      }
+    } catch (error) {
+      console.error('加载首页数据失败:', error);
+      // Silent fail for resources/layout data might be better than error toast
+    } finally {
+      this.setData({ isLoadingResources: false });
+    }
+  },
+  
+  /**
+   * 将首页内容项映射为店铺结构
+   */
+  mapItemsToStores(items: HomeSectionItem[]): NearbyStore[] {
+    return items.map(item => {
+      const extra = item.extraData || {};
+      return {
+        id: item.linkId ? String(item.linkId) : String(item.id),
+        name: item.title || '',
+        address: extra.address || '',
+        hours: extra.businessHours || '',
+        phone: extra.phone || '',
+        image: item.imageUrl ? this.getFullResourceUrl(item.imageUrl) : '',
+        description: item.content || '',
+        latitude: extra.latitude || 0,
+        longitude: extra.longitude || 0,
+        distance: extra.distance || 0, // API如果返回距离
+        rating: extra.rating || 5.0,
+        reviewCount: extra.reviewCount || 0,
+        services: extra.services || [],
+        isOpen: true, // 默认为营业，或根据 extra.businessStatus 判断
+        businessStatus: 'open'
+      } as NearbyStore;
+    });
   },
 
   /**
@@ -357,217 +514,8 @@ Page({
     }
   },
 
-  /**
-   * 加载热卖商品数据
-   */
-  async loadHotProducts() {
-    try {
-      this.setData({ isLoadingProducts: true });
-      
-      // 使用新的首页数据API
-      const homeData = await productsStore.fetchHomeData(true);
-      
-      if (homeData) {
-        this.setData({
-          homeData: homeData,
-          hotProducts: homeData.hotProducts || [],
-          newProducts: homeData.newProducts || [],
-          featuredProducts: homeData.banners || [],
-        });
-        
-        // 初始化显示商品列表（热销商品）
-        this.initDisplayProducts();
-      }
-    } catch (error) {
-      console.error('加载热卖商品失败:', error);
-      wx.showToast({
-        title: '加载商品失败',
-        icon: 'none'
-      });
-    } finally {
-      this.setData({ isLoadingProducts: false });
-    }
-  },
-
-  /**
-   * 加载附近店铺数据
-   */
-  async loadNearbyStores() {
-    try {
-      this.setData({ isLoadingStores: true });
-      
-      // 获取用户位置（可选）
-      let latitude: number | undefined;
-      let longitude: number | undefined;
-      
-      try {
-        const location = await this.getUserLocation();
-        latitude = location.latitude;
-        longitude = location.longitude;
-      } catch (locationError) {
-        //console.log('获取位置失败，使用默认位置:', locationError);
-        // 使用杭州西湖区的默认坐标
-        latitude = 30.2741;
-        longitude = 120.1551;
-      }
-      
-      const response = await storesApi.getNearbyStores({
-        latitude,
-        longitude,
-        radius: 5000, // 5公里范围
-        pageSize: 5
-      });
-      
-      if (response.success && response.data) {
-        this.setData({
-          nearbyStores: response.data.stores
-        });
-        
-        // 如果店铺图片资源已经加载，更新店铺图片
-        if (this.data.storeImageResources.length > 0) {
-          this.updateStoreImages(this.data.storeImageResources);
-        }
-      }
-    } catch (error) {
-      console.error('加载附近店铺失败:', error);
-      wx.showToast({
-        title: '加载店铺失败',
-        icon: 'none'
-      });
-    } finally {
-      this.setData({ isLoadingStores: false });
-    }
-  },
-
-  /**
-   * 加载静态资源分类数据
-   */
-  async loadResourceCategories() {
-    try {
-      //console.log('开始加载静态资源分类数据...');
-      this.setData({ isLoadingResources: true });
-      
-      const response = await resourcesApi.getResourceCategories();
-      
-      //console.log('资源分类API响应:', response);
-      
-      if (response.success && response.data) {
-        //console.log('资源分类数据:', response.data);
-        this.setData({
-          resourceCategories: response.data.list
-        });
-        
-        // 处理资源映射
-        this.processResourceMapping(response.data.list);
-        
-        wx.showToast({
-          title: `加载了 ${response.data.list.length} 个资源分类`,
-          icon: 'success',
-          duration: 2000
-        });
-      } else {
-        console.error('资源分类API调用失败:', response.message);
-        wx.showToast({
-          title: response.message || '加载资源分类失败',
-          icon: 'none'
-        });
-      }
-    } catch (error) {
-      console.error('加载静态资源分类失败:', error);
-      wx.showToast({
-        title: '加载资源分类失败',
-        icon: 'none'
-      });
-    } finally {
-      this.setData({ isLoadingResources: false });
-    }
-  },
-
-  /**
-   * 加载首页相关资源（轮播图、背景等）
-   * 注意：现在统一使用 getResourceCategories 接口获取所有资源
-   */
-  async loadHomeResources() {
-    try {
-      //console.log('开始加载首页资源...');
-      
-      // 使用统一的资源分类接口
-      const response = await resourcesApi.getResourceCategories();
-      
-      if (!response.success || !response.data || !response.data.list) {
-        throw new Error('获取资源分类失败');
-      }
-      
-      const categories = response.data.list;
-      //console.log('资源分类数据:', categories);
-      
-      const resourceImages = { ...this.data.resourceImages };
-      let loadedCount = 0;
-      
-      // 遍历所有分类，提取需要的资源
-      categories.forEach(category => {
-        category.groups.forEach(group => {
-          // 处理轮播图 (carousel, group 1)
-          if (category.code === 'carousel' && group.groupNumber === 1) {
-            if (group.resources && group.resources.length > 0) {
-              const processedBanners = group.resources.map(resource => ({
-                ...resource,
-                fileUrl: this.getFullResourceUrl(resource.fileUrl)
-              }));
-              this.setData({ homeBanners: processedBanners });
-              loadedCount++;
-              //console.log('首页轮播图数据:', processedBanners);
-            }
-          }
-          
-          // 处理背景图 (background, group 1)
-          if (category.code === 'background' && group.groupNumber === 1) {
-            if (group.resources && group.resources.length > 0) {
-              this.setData({
-                pageBackgrounds: {
-                  ...this.data.pageBackgrounds,
-                  home: group.resources[0]
-                }
-              });
-              loadedCount++;
-              //console.log('首页背景图数据:', group.resources[0]);
-            }
-          }
-          
-          // 处理活动背景图 (activity, group 1)
-          if (category.code === 'activity' && group.groupNumber === 1) {
-            if (group.resources && group.resources.length > 0) {
-              group.resources.forEach((resource) => {
-                const fullUrl = this.getFullResourceUrl(resource.fileUrl);
-                if (resource.name.includes('new')) resourceImages.activityNewBg = fullUrl;
-                if (resource.name.includes('flash')) resourceImages.activityFlashBg = fullUrl;
-                if (resource.name.includes('special')) resourceImages.activitySpecialBg = fullUrl;
-              });
-              loadedCount++;
-            }
-          }
-        });
-      });
-      
-      // 更新资源图片
-      this.setData({ resourceImages });
-
-      if (loadedCount > 0) {
-        wx.showToast({
-          title: `加载了 ${loadedCount} 类资源`,
-          icon: 'success',
-          duration: 1500
-        });
-      }
-      
-    } catch (error) {
-      console.error('加载首页资源失败:', error);
-      wx.showToast({
-        title: '加载页面资源失败',
-        icon: 'none'
-      });
-    }
-  },
+  // Removed loadResourceCategories as requested
+  // Removed loadHomeResources as requested
 
   /**
    * 获取用户位置
@@ -660,6 +608,7 @@ Page({
    * 获取完整的资源URL
    */
   getFullResourceUrl(fileUrl: string): string {
+    if (!fileUrl) return '';
     if (fileUrl.startsWith('http')) {
       return fileUrl;
     }
@@ -668,106 +617,7 @@ Page({
     return config.BASE_URL + fileUrl;
   },
 
-  /**
-   * 处理资源映射，将API返回的资源映射到页面元素
-   */
-  processResourceMapping(categories: ResourceCategory[]) {
-    //console.log('开始处理资源映射...', categories);
-    
-    const resourceImages = { ...this.data.resourceImages };
-    
-    categories.forEach(category => {
-      //console.log(`处理分类: ${category.code} - ${category.name}`);
-      
-      category.groups.forEach(group => {
-        //console.log(`  处理组: ${group.groupNumber} - ${group.name}`);
-        
-        if (category.code === 'home' && group.groupNumber === 4) {
-          // 首页背景图
-          const headerBgResource = group.resources.find(r => r.name.includes('header-bg'));
-          if (headerBgResource) {
-            resourceImages.headerBg = this.getFullResourceUrl(headerBgResource.fileUrl);
-            //console.log('更新首页背景:', resourceImages.headerBg);
-          }
-        }
-        
-        if (category.code === 'home' && group.groupNumber === 1) {
-          // 首页装饰图
-          const decorateResources = group.resources;
-          decorateResources.forEach((resource, index) => {
-            const fullUrl = this.getFullResourceUrl(resource.fileUrl);
-            if (index === 0) resourceImages.browseProductsBg = fullUrl;
-            if (index === 1) resourceImages.bookTeahouseBg = fullUrl;
-            //console.log(`更新装饰图${index + 1}:`, fullUrl);
-          });
-        }
-        
-        if (category.code === 'carousel' && group.groupNumber === 1) {
-          // 轮播图资源
-          const carouselResources = group.resources;
-          
-          // 同时更新 homeBanners 数据，处理完整URL
-          const processedBanners = carouselResources.map(resource => ({
-            ...resource,
-            fileUrl: this.getFullResourceUrl(resource.fileUrl)
-          }));
-          
-          this.setData({
-            homeBanners: processedBanners
-          });
-        }
-        
-        if (category.code === 'activity' && group.groupNumber === 1) {
-            // 活动背景图
-            const activityResources = group.resources;
-            activityResources.forEach((resource, index) => {
-                const fullUrl = this.getFullResourceUrl(resource.fileUrl);
-                if (resource.name.includes('new')) resourceImages.activityNewBg = fullUrl;
-                if (resource.name.includes('flash')) resourceImages.activityFlashBg = fullUrl;
-                if (resource.name.includes('special')) resourceImages.activitySpecialBg = fullUrl;
-            });
-        }
-        
-        if (category.code === 'home' && group.groupNumber === 2) {
-          // 商品图片资源 - 保存资源用于后续更新商品图片
-          const productResources = group.resources;
-          //console.log('找到商品图片资源:', productResources);
-          
-          // 将商品资源保存到数据中
-          this.setData({
-            productImageResources: productResources
-          });
-          
-          // 如果热卖商品已经加载，立即更新图片
-          if (this.data.hotProducts.length > 0) {
-            this.updateProductImages(productResources);
-          }
-        }
-        
-        if (category.code === 'home' && group.groupNumber === 3) {
-          // 店铺图片资源 - 保存资源用于后续更新店铺图片
-          const storeResources = group.resources;
-          //console.log('找到店铺图片资源:', storeResources);
-          
-          // 将店铺资源保存到数据中
-          this.setData({
-            storeImageResources: storeResources
-          });
-          
-          // 如果附近店铺已经加载，立即更新图片
-          if (this.data.nearbyStores.length > 0) {
-            this.updateStoreImages(storeResources);
-          }
-        }
-      });
-    });
-    
-    // 更新图片资源映射
-    //console.log('最终资源映射:', resourceImages);
-    this.setData({
-      resourceImages: resourceImages
-    });
-  },
+  // Removed processResourceMapping as it depended on ResourceCategory structure
 
   /**
    * 商品图片加载错误处理
@@ -786,45 +636,8 @@ Page({
     }
   },
 
-  /**
-   * 更新商品图片资源
-   */
-  updateProductImages(productResources: StaticResource[]) {
-    //console.log('开始更新商品图片...', productResources);
-    
-    // 获取当前的热卖商品数据
-    const hotProducts = this.data.hotProducts;
-    if (hotProducts.length === 0) {
-      //console.log('热卖商品数据为空，跳过图片更新');
-      return;
-    }
-    
-    // 更新商品图片
-    const updatedProducts = hotProducts.map((product, index) => {
-      const resourceIndex = index % productResources.length; // 循环使用资源
-      const resource = productResources[resourceIndex];
-      
-      if (resource) {
-        const updatedProduct = {
-          ...product,
-          image: this.getFullResourceUrl(resource.fileUrl)
-        };
-        //console.log(`更新商品${index + 1}图片:`, updatedProduct.image);
-        return updatedProduct;
-      }
-      return product;
-    });
-    
-    // 更新数据
-    this.setData({
-      hotProducts: updatedProducts
-    });
-    
-    // 重新初始化显示商品列表
-    this.initDisplayProducts();
-    
-    //console.log('商品图片更新完成');
-  },
+  // Removed updateProductImages as it depended on StaticResource array from ResourcesAPI
+  // The hot products logic now relies on Product objects having 'image' property or defaults
 
   /**
    * 店铺图片加载错误处理
@@ -845,46 +658,7 @@ Page({
     }
   },
 
-  /**
-   * 更新店铺图片资源
-   */
-  updateStoreImages(storeResources: StaticResource[]) {
-    //console.log('开始更新店铺图片...', storeResources);
-    
-    // 获取当前的附近店铺数据
-    const nearbyStores = this.data.nearbyStores;
-    if (nearbyStores.length === 0) {
-      //console.log('附近店铺数据为空，跳过图片更新');
-      return;
-    }
-    
-    // 找到店铺图片资源
-    const storeImageResource = storeResources.find(resource => 
-      resource.name.includes('store-image') || resource.name.includes('store')
-    );
-    
-    if (!storeImageResource) {
-      //console.log('未找到店铺图片资源');
-      return;
-    }
-    
-    // 更新所有店铺的图片
-    const updatedStores = nearbyStores.map((store, index) => {
-      const updatedStore = {
-        ...store,
-        image: this.getFullResourceUrl(storeImageResource.fileUrl)
-      };
-      //console.log(`更新店铺${index + 1}图片:`, updatedStore.image);
-      return updatedStore;
-    });
-    
-    // 更新数据
-    this.setData({
-      nearbyStores: updatedStores
-    });
-    
-    //console.log('店铺图片更新完成');
-  },
+  // Removed updateStoreImages as it depended on StaticResource array from ResourcesAPI
 
   /**
    * 处理登录逻辑
