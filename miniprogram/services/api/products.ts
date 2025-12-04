@@ -83,7 +83,7 @@ export interface Product {
   origin: Origin;
   harvestYear: number;
   harvestSeason: HarvestSeason;
-  primaryImage: string;
+  primaryImage: string | null;
   minPrice: number;
   maxPrice: number;
   totalStock: number;
@@ -181,7 +181,7 @@ export interface ProductsByTeaType {
 // ==================== API 服务类 ====================
 
 class ProductsApi {
-  private readonly BASE_PATH = '/products/miniprogram/products';
+  private readonly BASE_PATH = '/products/app/products';
 
   /**
    * 1.1 获取商品列表
@@ -276,12 +276,13 @@ class ProductsApi {
   }
 
   /**
-   * 1.7 获取首页数据
-   * GET /api/miniprogram/products/home_data/
+   * 1.7 获取首页数据（热销商品）
+   * GET /api/miniprogram/products/hot_sales/
+   * 返回热销商品列表
    */
-  public async getHomeData(): Promise<ApiResponse<HomeData>> {
-    return request.get<HomeData>(
-      `${this.BASE_PATH}/home_data/`,
+  public async getHomeData(): Promise<ApiResponse<Product[]>> {
+    return request.get<Product[]>(
+      `${this.BASE_PATH}/hot_sales/`,
       undefined,
       {
         useCache: true,

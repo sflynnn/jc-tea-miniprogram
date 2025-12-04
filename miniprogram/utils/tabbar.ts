@@ -47,7 +47,12 @@ export function updateTabBarSelected(pageCtx: any, pagePath: string) {
  * @returns TabBar索引，如果不是TabBar页面返回-1
  */
 export function getTabBarIndex(pagePath: string): number {
-  const tabBarPages = ["/pages/index/index", "/pages/test/test", "/pages/userProfile/userProfile"];
+  const tabBarPages = [
+    "/pages/index/index",
+    "/pages/products-list/products-list",
+    "/pages/cart-list/cart-list",
+    "/pages/userProfile/userProfile",
+  ];
 
   return tabBarPages.findIndex((page) => page === pagePath);
 }

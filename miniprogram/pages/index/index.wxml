@@ -64,49 +64,81 @@
   <view class="activity-section">
     <scroll-view class="activity-scroll" scroll-x="true" show-scrollbar="false">
       <view class="activity-cards">
-        <!-- 当季新品卡片 -->
-        <view class="activity-card" bindtap="onNewProducts">
+        <!-- 动态渲染产品轮播卡片 -->
+        <view 
+          wx:for="{{productCarouselItems}}" 
+          wx:key="id"
+          class="activity-card" 
+          bindtap="onProductCarouselItemTap"
+          data-index="{{index}}">
           <view class="card-content-wrapper">
             <view class="card-text">
-              <view class="card-subtitle">当季新品</view>
-              <view class="card-title">新茶上市速尝鲜</view>
+              <view class="card-subtitle">{{item.title}}</view>
+              <view class="card-title">{{item.subtitle}}</view>
             </view>
-            <view class="card-badge new-badge">
+            <!-- 根据 extraData.tag 或 title 判断显示哪种 badge -->
+            <view wx:if="{{item.extraData && item.extraData.tag}}" class="card-badge {{item.extraData.tag === '新品' ? 'new-badge' : 'timer-badge'}}">
+              <t-icon wx:if="{{item.extraData.tag !== '新品'}}" name="time" size="20rpx" color="rgba(255, 255, 255, 0.85)" />
+              <text class="badge-text">{{item.extraData.tag}}</text>
+            </view>
+            <!-- 如果没有 extraData.tag，根据 title 判断 -->
+            <view wx:elif="{{item.title && item.title.includes('新品')}}" class="card-badge new-badge">
               <text class="badge-text">新</text>
             </view>
+            <view wx:elif="{{item.title && (item.title.includes('秒杀') || item.title.includes('特价'))}}" class="card-badge timer-badge">
+              <t-icon name="time" size="20rpx" color="rgba(255, 255, 255, 0.85)" />
+              <text class="badge-text">{{item.title.includes('秒杀') ? '秒杀' : '特价'}}</text>
+            </view>
           </view>
-          <image class="activity-bg-image" src="{{resourceImages.activityNewBg}}" mode="aspectFill"></image>
+          <image class="activity-bg-image" src="{{item.imageUrl}}" mode="aspectFill"></image>
         </view>
         
-        <!-- 限时秒杀卡片 -->
-        <view class="activity-card" bindtap="onFlashSale">
-          <view class="card-content-wrapper">
-            <view class="card-text">
-              <view class="card-subtitle">限时秒杀</view>
-              <view class="card-title">特价商品手慢无</view>
+        <!-- 向后兼容：如果没有 productCarouselItems，显示默认的三个卡片 -->
+        <block wx:if="{{productCarouselItems.length === 0}}">
+          <!-- 当季新品卡片 -->
+          <view class="activity-card" bindtap="onNewProducts">
+            <view class="card-content-wrapper">
+              <view class="card-text">
+                <view class="card-subtitle">当季新品</view>
+                <view class="card-title">新茶上市速尝鲜</view>
+              </view>
+              <view class="card-badge new-badge">
+                <text class="badge-text">新</text>
+              </view>
             </view>
-            <view class="card-badge timer-badge">
-              <t-icon name="time" size="20rpx" color="rgba(255, 255, 255, 0.85)" />
-              <text class="badge-text">00:15:33</text>
-            </view>
+            <image class="activity-bg-image" src="{{resourceImages.activityNewBg}}" mode="aspectFill"></image>
           </view>
-          <image class="activity-bg-image" src="{{resourceImages.activityFlashBg}}" mode="aspectFill"></image>
-        </view>
-        
-        <!-- 特价商品卡片 -->
-        <view class="activity-card" bindtap="onSpecialOffer">
-          <view class="card-content-wrapper">
-            <view class="card-text">
-              <view class="card-subtitle">特价商品手慢无</view>
-              <view class="card-title">限时秒杀</view>
+          
+          <!-- 限时秒杀卡片 -->
+          <view class="activity-card" bindtap="onFlashSale">
+            <view class="card-content-wrapper">
+              <view class="card-text">
+                <view class="card-subtitle">限时秒杀</view>
+                <view class="card-title">特价商品手慢无</view>
+              </view>
+              <view class="card-badge timer-badge">
+                <t-icon name="time" size="20rpx" color="rgba(255, 255, 255, 0.85)" />
+                <text class="badge-text">00:15:33</text>
+              </view>
             </view>
-            <view class="card-badge timer-badge">
-              <t-icon name="time" size="20rpx" color="rgba(255, 255, 255, 0.85)" />
-              <text class="badge-text">00:15:33</text>
-            </view>
+            <image class="activity-bg-image" src="{{resourceImages.activityFlashBg}}" mode="aspectFill"></image>
           </view>
-          <image class="activity-bg-image" src="{{resourceImages.activitySpecialBg}}" mode="aspectFill"></image>
-        </view>
+          
+          <!-- 特价商品卡片 -->
+          <view class="activity-card" bindtap="onSpecialOffer">
+            <view class="card-content-wrapper">
+              <view class="card-text">
+                <view class="card-subtitle">特价商品手慢无</view>
+                <view class="card-title">限时秒杀</view>
+              </view>
+              <view class="card-badge timer-badge">
+                <t-icon name="time" size="20rpx" color="rgba(255, 255, 255, 0.85)" />
+                <text class="badge-text">00:15:33</text>
+              </view>
+            </view>
+            <image class="activity-bg-image" src="{{resourceImages.activitySpecialBg}}" mode="aspectFill"></image>
+          </view>
+        </block>
       </view>
     </scroll-view>
   </view>

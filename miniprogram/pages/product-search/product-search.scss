@@ -26,17 +26,25 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   box-sizing: border-box;
 }
 
+.product-search > navigation-bar {
+  flex-shrink: 0;
+}
+
+.search-header-wrapper {
+  position: relative;
+  z-index: 100;
+  flex-shrink: 0;
+  background: $card-bg;
+  box-shadow: 0 2rpx 10rpx $shadow-light;
+}
+
 // 搜索头部
 .search-header {
   display: flex;
   align-items: center;
   gap: 20rpx;
   padding: 20rpx 30rpx;
-  padding-top: calc(20rpx + env(safe-area-inset-top)); // 适配刘海屏
-  background: $card-bg;
-  flex-shrink: 0;
-  z-index: 100;
-  box-shadow: 0 2rpx 10rpx $shadow-light;
+  background: transparent;
 }
 
 .search-bar {
@@ -78,10 +86,9 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   background: $card-bg;
   border-top: 1rpx solid $border-color;
   position: absolute;
-  top: 112rpx; // search-header height
+  top: 100%;
   left: 0;
   right: 0;
-  z-index: 99;
   box-shadow: 0 10rpx 20rpx rgba(0,0,0,0.05);
 }
 

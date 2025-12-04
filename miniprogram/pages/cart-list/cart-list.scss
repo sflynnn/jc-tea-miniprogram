@@ -1,0 +1,370 @@
+// 主题变量（与产品/搜索等页面保持一致）
+$primary-bg: #E8E3D8;
+$card-bg: #FFFFFF;
+$brand-primary: #114C86;
+$accent-color: #D12B34;
+$text-main: #2C2C2C;
+$text-sub: #666666;
+$border-color: #EEEEEE;
+$shadow-light: rgba(0, 0, 0, 0.05);
+
+.cart-page {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: $primary-bg;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.cart-page > navigation-bar {
+  flex-shrink: 0;
+}
+
+.cart-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 24rpx 24rpx;
+  box-sizing: border-box;
+}
+
+// 空状态
+.cart-empty {
+  margin-top: 200rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+  text-align: center;
+
+  .empty-title {
+    font-size: 30rpx;
+    color: $text-main;
+    font-weight: 500;
+  }
+
+  .empty-subtitle {
+    font-size: 26rpx;
+    color: $text-sub;
+  }
+
+  .empty-button {
+    margin-top: 16rpx;
+    width: 260rpx;
+  }
+}
+
+// 购物车内容
+.cart-content {
+  padding-top: 24rpx;
+  padding-bottom: 120rpx; // 为底部结算栏预留空间
+  box-sizing: border-box;
+}
+
+.cart-store {
+  background: $card-bg;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 16rpx $shadow-light;
+  padding: 20rpx 20rpx 8rpx;
+  margin-bottom: 20rpx;
+}
+
+.store-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+}
+
+.store-select {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.store-name {
+  font-size: 28rpx;
+  color: $text-main;
+  font-weight: 500;
+}
+
+.store-edit {
+  font-size: 24rpx;
+  color: $text-sub;
+
+  .store-edit-text {
+    padding: 6rpx 12rpx;
+  }
+}
+
+// 通用 checkbox
+.checkbox {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  border: 2rpx solid #cccccc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  box-sizing: border-box;
+}
+
+.checkbox.checked {
+  background-color: $brand-primary;
+  border-color: $brand-primary;
+}
+
+// 商品行
+.cart-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 16rpx 0;
+  border-top: 1rpx solid $border-color;
+
+  &.invalid {
+    opacity: 0.6;
+  }
+}
+
+.item-select {
+  padding-right: 16rpx;
+  padding-top: 32rpx;
+  flex-shrink: 0;
+}
+
+.item-image-wrapper {
+  position: relative;
+  width: 176rpx;
+  height: 176rpx;
+  border-radius: 16rpx;
+  overflow: hidden;
+  background: #f5f5f5;
+  flex-shrink: 0;
+}
+
+.item-image {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.item-tag-invalid {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4rpx 12rpx;
+  background: rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+  font-size: 20rpx;
+  border-bottom-right-radius: 12rpx;
+}
+
+.item-info {
+  flex: 1;
+  padding-left: 16rpx;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.item-title {
+  font-size: 28rpx;
+  color: $text-main;
+  font-weight: 500;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.item-spec {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: $text-sub;
+}
+
+.item-bottom-row {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.item-price-wrapper {
+  display: flex;
+  align-items: baseline;
+  gap: 4rpx;
+}
+
+.item-price-symbol {
+  font-size: 24rpx;
+  color: $accent-color;
+}
+
+.item-price {
+  font-size: 32rpx;
+  color: $accent-color;
+  font-weight: 600;
+}
+
+.item-original-price {
+  margin-left: 8rpx;
+  font-size: 22rpx;
+  color: #999999;
+  text-decoration: line-through;
+}
+
+.item-quantity {
+  flex-shrink: 0;
+}
+
+.item-actions {
+  margin-top: 8rpx;
+  display: flex;
+  justify-content: flex-end;
+
+  .item-action-delete {
+    font-size: 24rpx;
+    color: #d12b34;
+  }
+}
+
+// 失效商品区域（预留）
+.cart-invalid-section {
+  margin-top: 24rpx;
+  padding: 16rpx 20rpx;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 16rpx;
+
+  .invalid-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 24rpx;
+  }
+
+  .invalid-title {
+    color: $text-sub;
+  }
+
+  .invalid-clear {
+    color: $text-sub;
+  }
+}
+
+// 底部结算栏
+.cart-footer {
+  position: relative;
+  flex-shrink: 0;
+  padding: 16rpx 20rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
+  background: $card-bg;
+  box-shadow: 0 -4rpx 16rpx $shadow-light;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.footer-left {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.footer-select-all {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.footer-select-text {
+  font-size: 26rpx;
+  color: $text-main;
+}
+
+.footer-summary {
+  font-size: 26rpx;
+  color: $text-sub;
+
+  .footer-label {
+    margin-right: 4rpx;
+  }
+
+  .footer-price-symbol {
+    font-size: 26rpx;
+    color: $accent-color;
+  }
+
+  .footer-price {
+    font-size: 32rpx;
+    color: $accent-color;
+    font-weight: 600;
+  }
+}
+
+.footer-right {
+  flex-shrink: 0;
+  min-width: 200rpx;
+
+  .footer-button {
+    min-width: 220rpx;
+    border-radius: 40rpx;
+  }
+
+  .footer-button--danger {
+    color: #ffffff;
+    background: #d12b34;
+    border: none;
+  }
+}
+
+// 暗黑模式
+@media (prefers-color-scheme: dark) {
+  .cart-page {
+    background-color: #111;
+  }
+
+  .cart-store, .cart-footer {
+    background: #1E1E1E;
+  }
+
+  .cart-empty .empty-title,
+  .store-name,
+  .item-title,
+  .footer-select-text {
+    color: #EEEEEE;
+  }
+
+  .cart-empty .empty-subtitle,
+  .item-spec,
+  .footer-summary,
+  .invalid-title {
+    color: #AAAAAA;
+  }
+
+  .cart-store {
+    box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.6);
+  }
+
+  .checkbox {
+    border-color: #555555;
+    background-color: #2A2A2A;
+  }
+
+  .checkbox.checked {
+    background-color: $brand-primary;
+    border-color: $brand-primary;
+  }
+}

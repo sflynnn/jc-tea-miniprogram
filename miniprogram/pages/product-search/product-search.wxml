@@ -1,7 +1,15 @@
 <!--pages/product-search/product-search.wxml-->
 <view class="product-search">
-  <!-- 搜索栏 -->
-  <view class="search-header">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="商品搜索" 
+    background="#ffffff"
+    color="#000000"
+  />
+
+  <view class="search-header-wrapper">
+    <!-- 搜索栏 -->
+    <view class="search-header">
     <view class="search-bar">
       <t-icon name="search" size="40rpx" color="#999" />
       <input 
@@ -25,20 +33,21 @@
     <text class="search-cancel" bindtap="onBack">
       {{ showResults ? '返回' : '取消' }}
     </text>
-  </view>
+    </view>
 
-  <!-- 搜索建议 -->
-  <view class="suggestions-container" wx:if="{{ !showResults && searchKeyword.length > 0 && searchSuggestions.length > 0 }}">
-    <view 
-      wx:for="{{ searchSuggestions }}" 
-      wx:key="index"
-      class="suggestion-item"
-      data-keyword="{{ item }}"
-      bindtap="onSuggestionTap"
-    >
-      <t-icon name="search" size="32rpx" color="#999" />
-      <text class="suggestion-text">{{ item }}</text>
-      <t-icon name="arrow-right" size="32rpx" color="#ccc" />
+    <!-- 搜索建议 -->
+    <view class="suggestions-container" wx:if="{{ !showResults && searchKeyword.length > 0 && searchSuggestions.length > 0 }}">
+      <view 
+        wx:for="{{ searchSuggestions }}" 
+        wx:key="index"
+        class="suggestion-item"
+        data-keyword="{{ item }}"
+        bindtap="onSuggestionTap"
+      >
+        <t-icon name="search" size="32rpx" color="#999" />
+        <text class="suggestion-text">{{ item }}</text>
+        <t-icon name="arrow-right" size="32rpx" color="#ccc" />
+      </view>
     </view>
   </view>
 

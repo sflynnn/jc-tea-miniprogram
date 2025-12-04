@@ -1,0 +1,179 @@
+<view class="cart-page">
+  <!-- 自定义导航栏 -->
+  <navigation-bar 
+    title="购物车" 
+    background="#ffffff"
+    color="#000000"
+  />
+
+  <!-- 主体内容 -->
+  <scroll-view 
+    class="cart-scroll" 
+    scroll-y 
+    enhanced 
+    show-scrollbar="{{false}}"
+  >
+    <!-- 空状态 -->
+    <view class="cart-empty" wx:if="{{ !isLoading && cartGroups.length === 0 }}">
+      <t-icon name="cart" size="120rpx" color="#cccccc" />
+      <text class="empty-title">购物车还是空的</text>
+      <text class="empty-subtitle">去逛逛，挑几款心仪好茶吧</text>
+      <t-button 
+        theme="primary" 
+        size="large" 
+        class="empty-button"
+        bind:tap="goToProducts"
+      >
+        去逛逛
+      </t-button>
+    </view>
+
+    <!-- 购物车列表 -->
+    <view wx:if="{{ cartGroups.length > 0 }}" class="cart-content">
+      <view 
+        wx:for="{{ cartGroups }}" 
+        wx:key="storeId"
+        class="cart-store"
+      >
+        <!-- 店铺头部 -->
+        <view class="store-header">
+          <view class="store-select" bindtap="onToggleStore" data-store-id="{{ item.storeId }}">
+            <view class="checkbox {{ item.checked ? 'checked' : '' }}">
+              <t-icon wx:if="{{ item.checked }}" name="check" size="24rpx" color="#ffffff" />
+            </view>
+            <text class="store-name">{{ item.storeName }}</text>
+          </view>
+
+          <view class="store-edit" bindtap="toggleEditMode">
+            <text class="store-edit-text">{{ editMode ? '完成' : '管理' }}</text>
+          </view>
+        </view>
+
+        <!-- 店铺下的商品 -->
+        <view 
+          wx:for="{{ item.items }}" 
+          wx:key="id"
+          wx:for-item="cartItem"
+          class="cart-item {{ cartItem.invalid ? 'invalid' : '' }}"
+        >
+          <!-- 选择框 -->
+          <view class="item-select" bindtap="onToggleItem" data-store-id="{{ item.storeId }}" data-id="{{ cartItem.id }}">
+            <view class="checkbox {{ cartItem.checked ? 'checked' : '' }}">
+              <t-icon wx:if="{{ cartItem.checked }}" name="check" size="24rpx" color="#ffffff" />
+            </view>
+          </view>
+
+          <!-- 商品图片 -->
+          <view class="item-image-wrapper">
+            <image 
+              class="item-image" 
+              src="{{ cartItem.primaryImage }}" 
+              mode="aspectFill"
+              lazy-load
+            />
+            <view wx:if="{{ cartItem.invalid }}" class="item-tag-invalid">失效</view>
+          </view>
+
+          <!-- 商品信息 -->
+          <view class="item-info">
+            <view class="item-title">{{ cartItem.name }}</view>
+            <view class="item-spec" wx:if="{{ cartItem.specName }}">
+              规格：{{ cartItem.specName }}
+            </view>
+
+            <view class="item-bottom-row">
+              <view class="item-price-wrapper">
+                <text class="item-price-symbol">¥</text>
+                <text class="item-price">{{ cartItem.price }}</text>
+                <text wx:if="{{ cartItem.originalPrice && cartItem.originalPrice > cartItem.price }}" class="item-original-price">
+                  ¥{{ cartItem.originalPrice }}
+                </text>
+              </view>
+
+              <view class="item-quantity">
+                <t-stepper 
+                  value="{{ cartItem.quantity }}"
+                  min="1"
+                  max="{{ cartItem.maxQuantity || 99 }}"
+                  disabled="{{ cartItem.invalid }}"
+                  theme="filled"
+                  size="small"
+                  data-store-id="{{ item.storeId }}"
+                  data-id="{{ cartItem.id }}"
+                  bind:change="onQuantityChange"
+                />
+              </view>
+            </view>
+
+            <!-- 编辑模式下的操作 -->
+            <view class="item-actions" wx:if="{{ editMode }}">
+              <text class="item-action-delete" bindtap="onDeleteItem" data-store-id="{{ item.storeId }}" data-id="{{ cartItem.id }}">删除</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 失效商品区域（可选，预留结构） -->
+      <view class="cart-invalid-section" wx:if="{{ invalidCount > 0 }}">
+        <view class="invalid-header">
+          <text class="invalid-title">失效商品（{{ invalidCount }}）</text>
+          <text class="invalid-clear" bindtap="onClearInvalid">清空</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部结算栏 -->
+  <view class="cart-footer" wx:if="{{ cartGroups.length > 0 }}">
+    <view class="footer-left">
+      <view class="footer-select-all" bindtap="onToggleAll">
+        <view class="checkbox {{ allChecked ? 'checked' : '' }}">
+          <t-icon wx:if="{{ allChecked }}" name="check" size="24rpx" color="#ffffff" />
+        </view>
+        <text class="footer-select-text">全选</text>
+      </view>
+
+      <view class="footer-summary" wx:if="{{ !editMode }}">
+        <text class="footer-label">合计：</text>
+        <text class="footer-price-symbol">¥</text>
+        <text class="footer-price">{{ totalPrice }}</text>
+      </view>
+
+      <view class="footer-summary" wx:if="{{ editMode }}">
+        <text class="footer-label">已选 {{ selectedCount }} 件</text>
+      </view>
+    </view>
+
+    <view class="footer-right">
+      <t-button 
+        wx:if="{{ !editMode }}"
+        theme="primary" 
+        size="large"
+        class="footer-button"
+        disabled="{{ selectedCount === 0 || isSubmitting }}"
+        bind:tap="onCheckout"
+      >
+        去结算{{ selectedCount > 0 ? '（' + selectedCount + '）' : '' }}
+      </t-button>
+
+      <t-button 
+        wx:else
+        theme="default" 
+        size="large"
+        class="footer-button footer-button--danger"
+        disabled="{{ selectedCount === 0 }}"
+        bind:tap="onDeleteSelected"
+      >
+        删除
+      </t-button>
+    </view>
+  </view>
+
+  <!-- 全局 Toast -->
+  <t-toast
+    visible="{{ toastConfig.visible }}"
+    message="{{ toastConfig.message }}"
+    theme="{{ toastConfig.type }}"
+    bind:close="onToastClose"
+  />
+</view>

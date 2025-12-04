@@ -1,4 +1,24 @@
 <!--pages/product-detail/product-detail.wxml-->
+<wxs module="priceFilter">
+  var getPriceDisplay = function(product) {
+    if (!product) return "¥0.00";
+    
+    var minPrice = product.minPrice;
+    
+    // 检查价格是否有效
+    if (minPrice === undefined || minPrice === null || minPrice === 0) {
+      return "价格待定";
+    }
+    
+    // 只显示最低价格
+    return "¥" + minPrice.toFixed(2);
+  };
+  
+  module.exports = {
+    getPriceDisplay: getPriceDisplay
+  };
+</wxs>
+
 <view class="product-detail" wx:if="{{ productDetail }}">
   <!-- 自定义导航栏 -->
   <navigation-bar 
@@ -141,24 +161,40 @@
     <!-- 相关商品 -->
     <view class="related-section" wx:if="{{ relatedProducts.length > 0 }}">
       <view class="section-title">相关推荐</view>
-      <scroll-view class="related-scroll" scroll-x>
-        <view class="related-list">
+      <view class="related-scroll-wrapper" bindtouchstart="onRelatedTouchStart" bindtouchend="onRelatedTouchEnd">
+        <view class="related-list {{isRelatedScrollPaused ? 'paused' : ''}}">
           <view 
-            wx:for="{{ relatedProducts }}" 
-            wx:key="id"
+            wx:for="{{ displayRelatedProducts }}" 
+            wx:key="uniqueId"
             class="related-item"
             data-id="{{ item.id }}"
             bindtap="onRelatedProductTap"
           >
-            <image class="related-image" src="{{ item.primaryImage }}" mode="aspectFill" />
+            <image 
+              class="related-image" 
+              src="{{ item.primaryImage }}" 
+              mode="aspectFill"
+              lazy-load
+            />
             <view class="related-info">
               <text class="related-name">{{ item.name }}</text>
-              <text class="related-price" wx:if="{{ item.minPrice }}">¥{{ item.minPrice.toFixed(2) }}</text>
-              <text class="related-price" wx:else>价格待定</text>
+              <view class="related-price-wrapper">
+                <text 
+                  class="related-price {{ priceFilter.getPriceDisplay(item) === '价格待定' ? 'price-placeholder' : '' }}"
+                >
+                  {{ priceFilter.getPriceDisplay(item) }}
+                </text>
+                <text 
+                  class="related-price-unit"
+                  wx:if="{{ priceFilter.getPriceDisplay(item) !== '价格待定' }}"
+                >
+                  /起
+                </text>
+              </view>
             </view>
           </view>
         </view>
-      </scroll-view>
+      </view>
     </view>
 
   </scroll-view>

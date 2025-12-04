@@ -34,6 +34,10 @@ Page({
       message: "",
       type: "success" as "success" | "error" | "warning" | "info",
     },
+    
+    // 自动滚动相关数据
+    displayRelatedProducts: [] as any[], // 用于显示的相关商品列表（包含重复项）
+    isRelatedScrollPaused: false, // 是否暂停滚动
   },
 
   /**
@@ -67,9 +71,30 @@ Page({
   },
 
   /**
+   * 生命周期函数--监听页面显示
+   */
+  onShow() {
+    // 页面显示时启动自动滚动
+    setTimeout(() => {
+      this.startRelatedAutoScroll();
+    }, 500);
+  },
+
+  /**
+   * 生命周期函数--监听页面隐藏
+   */
+  onHide() {
+    // 页面隐藏时停止自动滚动
+    this.stopRelatedAutoScroll();
+  },
+
+  /**
    * 生命周期函数--监听页面卸载
    */
   onUnload() {
+    // 页面卸载时停止自动滚动
+    this.stopRelatedAutoScroll();
+    
     // 清理数据
     this.clearProductDetail();
     
@@ -102,7 +127,17 @@ Page({
       const detail = await this.fetchProductDetail(productId);
       
       // 获取相关商品
-      this.fetchRelatedProducts(productId).catch(err => {
+      this.fetchRelatedProducts(productId).then(() => {
+        // 等待 store 绑定同步数据
+        setTimeout(() => {
+          // 初始化显示商品列表（相关商品）
+          this.initDisplayRelatedProducts();
+          // 延迟启动自动滚动，确保DOM完全渲染
+          setTimeout(() => {
+            this.startRelatedAutoScroll();
+          }, 1000);
+        }, 100);
+      }).catch(err => {
         console.error("获取相关商品失败:", err);
       });
       
@@ -304,6 +339,66 @@ Page({
     this.setData({
       "toastConfig.visible": false,
     });
+  },
+
+  /**
+   * 初始化显示相关商品列表
+   */
+  initDisplayRelatedProducts() {
+    // 使用 store 中的数据（store 绑定会自动同步到页面 data）
+    const products = (this.data as any).relatedProducts || productsStore.relatedProducts || [];
+    if (products.length === 0) return;
+    
+    // 动态重复商品列表2次以支持无限滚动
+    const displayProducts: any[] = [];
+    for (let i = 0; i < 2; i++) {
+      products.forEach((product: any, index: number) => {
+        displayProducts.push({
+          ...product,
+          uniqueId: `${i}-${index}` // 添加唯一标识符
+        });
+      });
+    }
+    
+    this.setData({
+      displayRelatedProducts: displayProducts
+    });
+  },
+
+  /**
+   * 启动相关商品自动滚动
+   */
+  startRelatedAutoScroll() {
+    this.setData({
+      isRelatedScrollPaused: false
+    });
+  },
+
+  /**
+   * 停止相关商品自动滚动
+   */
+  stopRelatedAutoScroll() {
+    this.setData({
+      isRelatedScrollPaused: true
+    });
+  },
+
+  /**
+   * 处理相关商品手动触摸开始事件
+   */
+  onRelatedTouchStart() {
+    // 用户触摸时暂停动画
+    this.stopRelatedAutoScroll();
+  },
+
+  /**
+   * 处理相关商品手动触摸结束事件
+   */
+  onRelatedTouchEnd() {
+    // 触摸结束后3秒重新启动动画
+    setTimeout(() => {
+      this.startRelatedAutoScroll();
+    }, 3000);
   },
 });
 

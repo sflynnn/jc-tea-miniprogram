@@ -18,7 +18,8 @@
     "pages/coupon-detail/coupon-detail",
     "pages/products-list/products-list",
     "pages/product-detail/product-detail",
-    "pages/product-search/product-search"
+    "pages/product-search/product-search",
+    "pages/cart-list/cart-list"
   ],
   "window": {
     "navigationBarTextStyle": "black",
@@ -61,6 +62,10 @@
       {
       "pagePath": "pages/products-list/products-list",
       "text": "商品"
+      },
+      {
+        "pagePath": "pages/cart-list/cart-list",
+        "text": "购物车"
       },
       {
         "pagePath": "pages/userProfile/userProfile",

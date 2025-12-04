@@ -244,7 +244,8 @@ export const productsStore = observable<ProductsState>({
   }),
   
   /**
-   * 获取首页数据
+   * 获取首页数据（热销商品）
+   * 返回热销商品列表，并转换为 HomeData 格式以保持向后兼容
    */
   fetchHomeData: action(async function (this: ProductsState, forceRefresh = false) {
     // 检查缓存（5分钟内不重复请求）
@@ -261,13 +262,20 @@ export const productsStore = observable<ProductsState>({
       
       runInAction(() => {
         if (response.success && response.data) {
-          this.homeData = response.data;
+          // 将 Product[] 转换为 HomeData 格式以保持向后兼容
+          const hotProducts = response.data || [];
+          this.homeData = {
+            banners: [],
+            newProducts: [],
+            hotProducts: hotProducts,
+            teaTypeProducts: {}
+          };
           this.cacheTimestamp.home = Date.now();
         }
         this.loading.home = false;
       });
       
-      return response.data;
+      return this.homeData;
     } catch (error: any) {
       runInAction(() => {
         this.error.home = error.message || "获取首页数据失败";

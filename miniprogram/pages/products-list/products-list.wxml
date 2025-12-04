@@ -53,7 +53,7 @@
         product="{{ item }}"
         layout="default"
         show-tags="{{ true }}"
-        show-button="{{ true }}"
+        show-button="{{ false }}"
         bind:cardTap="onProductTap"
         bind:buttonTap="onProductButtonTap"
       />

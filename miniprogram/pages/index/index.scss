@@ -407,11 +407,12 @@
 .activity-bg-image {
   position: absolute;
   bottom: 0;
+  left: 0;
   right: 0;
-  width: 250rpx; /* 与卡片同宽，确保图片能正确定位到右下角 */
+  width: 100%; /* 与卡片宽度一致 */
   height: 168rpx; /* 92px * 2 */
   z-index: 1;
-  border-radius: 0 0 16rpx 0;
+  border-radius: 0 0 16rpx 16rpx; /* 与卡片底部圆角一致 */
   overflow: hidden; /* 在图片上应用overflow hidden */
 }
 

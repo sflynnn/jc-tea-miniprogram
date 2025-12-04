@@ -5,6 +5,7 @@ import { uiStore, appStore, userStore, productsStore } from "../../store/index";
 // import { resourcesApi } from "../../services/api/resources"; // Removed as requested
 import { AuthApi } from "../../services/api/auth";
 import { homeApi } from "../../services/api/home";
+import { productsApi } from "../../services/api/products";
 import type { Product, HomeData } from "../../services/api/products";
 import type { NearbyStore } from "../../services/api/stores";
 import type { StaticResource } from "../../services/api/resources"; // Keep Type if needed
@@ -54,6 +55,9 @@ Page({
     // 企业文化内容
     cultureText: '',
     cultureKeywords: [] as string[],
+    
+    // 产品轮播卡片数据
+    productCarouselItems: [] as HomeSectionItem[],
     
     // 加载状态
     isLoadingProducts: false,
@@ -142,7 +146,7 @@ Page({
     });
   },
 
-  // 活动卡片点击事件
+  // 活动卡片点击事件（保留向后兼容）
   onNewProducts() {
     wx.navigateTo({
       url: '/pages/products-list/products-list?isNew=1'
@@ -158,6 +162,47 @@ Page({
   onSpecialOffer() {
     wx.navigateTo({
       url: '/pages/products-list/products-list?isFeatured=1'
+    });
+  },
+
+  // 产品轮播卡片点击事件（根据 linkUrl 跳转）
+  onProductCarouselItemTap(e: any) {
+    const index = e.currentTarget.dataset.index;
+    const item = this.data.productCarouselItems[index];
+    
+    if (!item || !item.linkUrl) {
+      wx.showToast({
+        title: '链接不存在',
+        icon: 'none'
+      });
+      return;
+    }
+
+    // 处理 linkUrl，支持相对路径和绝对路径
+    let url = item.linkUrl;
+    
+    // 如果 linkUrl 以 / 开头，说明是相对路径，直接使用
+    // 如果包含 http:// 或 https://，说明是外部链接，需要特殊处理
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      // 外部链接，可以打开 web-view 或复制链接
+      wx.showToast({
+        title: '外部链接暂不支持',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    // 相对路径，使用 navigateTo 跳转
+    // 如果 linkUrl 已经包含查询参数，直接使用
+    wx.navigateTo({
+      url: url,
+      fail: (err) => {
+        console.error('页面跳转失败:', err);
+        wx.showToast({
+          title: '页面跳转失败',
+          icon: 'none'
+        });
+      }
     });
   },
 
@@ -313,24 +358,37 @@ Page({
   },
 
   /**
-   * 加载热卖商品数据 (Original Method Restored)
+   * 加载热卖商品数据
+   * 使用 hot_sales 接口获取热销商品列表
    */
   async loadHotProducts() {
     try {
       this.setData({ isLoadingProducts: true });
       
-      // 使用 productsStore 获取首页商品数据
-      // 注意：这里同时也获取了 newProducts 和 banners (featuredProducts)
-      // 如果 HomeAPI 也返回了这些数据，需要决定优先级
-      // 根据需求 "原先热卖商品接的接口不要去掉"，我们保留这个调用
-      const homeData = await productsStore.fetchHomeData(true);
+      // 直接调用 hot_sales 接口获取热销商品
+      const response = await productsApi.getHotSales(20); // 获取20个热销商品
       
-      if (homeData) {
+      if (response.success && response.data) {
+        // 处理商品数据，确保图片URL正确，并映射字段以适配模板
+        const hotProducts = response.data.map((product: Product) => {
+          // 处理图片URL
+          let image = '';
+          if (product.primaryImage) {
+            image = this.getFullResourceUrl(product.primaryImage);
+          }
+          
+          return {
+            ...product,
+            image: image || '/assets/images/default-product.png',
+            // 映射字段以适配模板显示
+            isHot: product.isFeatured === 1, // 推荐商品显示"热"标签
+            isNew: product.isNew === 1, // 新品显示"新"标签
+            isOnSale: false // 暂时不显示促销标签，可根据业务需求调整
+          };
+        });
+        
         this.setData({
-          homeData: homeData,
-          hotProducts: homeData.hotProducts || [],
-          // newProducts: homeData.newProducts || [], // 可选：是否让 HomeAPI 覆盖
-          // featuredProducts: homeData.banners || [], // 可选：是否让 HomeAPI 覆盖
+          hotProducts: hotProducts
         });
         
         // 初始化显示商品列表（热销商品）
@@ -376,21 +434,22 @@ Page({
               // 注意：featuredProducts 由 loadHotProducts 处理，这里不再覆盖，除非需要
               break;
               
-            case 'quick_links':
-              // 尝试映射到功能卡片背景图
+            case 'product_carousel':
+              // 保存产品轮播卡片数据
               if (section.items && section.items.length > 0) {
+                // 处理图片URL，添加完整路径
+                const processedItems = section.items.map(item => ({
+                  ...item,
+                  imageUrl: item.imageUrl ? this.getFullResourceUrl(item.imageUrl) : ''
+                }));
+                
+                this.setData({ productCarouselItems: processedItems });
+                
+                // 同时映射到背景图（保持向后兼容）
                 section.items.forEach(item => {
                   const imageUrl = item.imageUrl ? this.getFullResourceUrl(item.imageUrl) : '';
                   
                   if (!imageUrl) return;
-
-                  // 功能卡片映射
-                  if (item.title?.includes('浏览商品')) {
-                     this.setData({ 'resourceImages.browseProductsBg': imageUrl });
-                  } else if (item.title?.includes('预约茶室')) {
-                     this.setData({ 'resourceImages.bookTeahouseBg': imageUrl });
-                  }
-                  
                   // 活动板块映射 (Quick Links 作为活动板块)
                   // 映射规则: "当季新品" -> activityNewBg, "限时秒杀" -> activityFlashBg, "特价商品" -> activitySpecialBg
                   if (item.title?.includes('新品')) {
@@ -403,17 +462,6 @@ Page({
                 });
               }
               break;
-              
-            case 'product_carousel':
-              // 映射活动背景图
-               if (section.items && section.items.length > 0) {
-                 // 这里的映射比较模糊，因为API返回的是 items，而背景图通常是 section 的配置
-                 // 假设 items 中某些项代表活动入口
-               }
-               // 如果 title 匹配，可以作为活动背景的来源 (如果 config 中有 bgImage)
-               // 这里暂时保留空白或默认，因为 HOME_API.md 没有明确指出背景图字段
-              break;
-              
             case 'text_module':
               // 文字模块 (企业文化)
               if (section.items && section.items.length > 0) {
