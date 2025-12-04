@@ -47,7 +47,7 @@ Page({
    */
   onLoad() {
     // 创建 store 绑定
-    this.storeBindings = createStoreBindings(this, {
+    (this as any).storeBindings = createStoreBindings(this, {
       store: productsStore,
       fields: ["searchResults", "searchSuggestions", "pagination", "loading", "error"],
       actions: ["searchProducts", "fetchSearchSuggestions", "clearSearchResults"],
@@ -70,11 +70,11 @@ Page({
    */
   onUnload() {
     // 清理搜索结果
-    this.clearSearchResults();
+    (this as any).clearSearchResults();
     
     // 清理 store 绑定
-    if (this.storeBindings) {
-      this.storeBindings.destroyStoreBindings();
+    if ((this as any).storeBindings) {
+      (this as any).storeBindings.destroyStoreBindings();
     }
   },
 
@@ -106,7 +106,7 @@ Page({
     
     // 获取搜索建议
     if (value.trim().length > 0) {
-      this.fetchSearchSuggestions(value);
+      (this as any).fetchSearchSuggestions(value);
     }
   },
 
@@ -138,7 +138,7 @@ Page({
     });
     
     try {
-      const result = await this.searchProducts(keyword, {
+      const result = await (this as any).searchProducts(keyword, {
         page: 1,
         pageSize: 20,
       });
@@ -168,7 +168,7 @@ Page({
     
     try {
       const currentPage = productsStore.pagination.page;
-      const result = await this.searchProducts(searchKeyword, {
+      const result = await (this as any).searchProducts(searchKeyword, {
         page: currentPage + 1,
         pageSize: 20,
       });
@@ -234,10 +234,21 @@ Page({
   onBack() {
     if (this.data.showResults) {
       this.setData({ showResults: false });
-      this.clearSearchResults();
+      // 通过 storeBindings 注入的 action，在运行时存在，但 TS 类型上不可见
+      (this as any).clearSearchResults();
     } else {
       wx.navigateBack();
     }
+  },
+
+  /**
+   * 顶部导航栏返回：统一返回商品列表页
+   */
+  onNavBack() {
+    // 商品列表是 TabBar 页面，这里使用 switchTab 返回
+    wx.switchTab({
+      url: "/pages/products-list/products-list",
+    });
   },
 
   /**
@@ -248,7 +259,7 @@ Page({
       searchKeyword: "",
       showResults: false,
     });
-    this.clearSearchResults();
+    (this as any).clearSearchResults();
   },
 
   /**

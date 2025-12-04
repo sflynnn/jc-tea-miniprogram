@@ -377,14 +377,16 @@ Page({
             image = this.getFullResourceUrl(product.primaryImage);
           }
           
-          return {
+          const mapped = {
             ...product,
             image: image || '/assets/images/default-product.png',
             // 映射字段以适配模板显示
             isHot: product.isFeatured === 1, // 推荐商品显示"热"标签
             isNew: product.isNew === 1, // 新品显示"新"标签
             isOnSale: false // 暂时不显示促销标签，可根据业务需求调整
-          };
+          } as unknown as Product & { image?: string };
+
+          return mapped;
         });
         
         this.setData({
@@ -607,6 +609,17 @@ Page({
    * 显示登录引导弹窗
    */
   showLoginGuide() {
+    // 隐藏自定义 TabBar，避免弹窗被挡住
+    try {
+      // @ts-ignore
+      const tabbar = this.getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: true });
+      }
+    } catch (e) {
+      console.warn("隐藏 TabBar 失败：", e);
+    }
+
     this.setData({
       showLoginModal: true
     });
@@ -616,6 +629,17 @@ Page({
    * 隐藏登录引导弹窗
    */
   hideLoginGuide() {
+    // 恢复显示自定义 TabBar
+    try {
+      // @ts-ignore
+      const tabbar = this.getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: false });
+      }
+    } catch (e) {
+      console.warn("显示 TabBar 失败：", e);
+    }
+
     this.setData({
       showLoginModal: false
     });

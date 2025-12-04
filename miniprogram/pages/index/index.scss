@@ -371,27 +371,18 @@
   position: absolute;
   background-color: #D12B34;
   border-radius: 12rpx 12rpx 12rpx 0; /* 6px * 2 */
-  padding: 2rpx 8rpx; /* 1px 4px * 2 */
+  padding: 4rpx 10rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4rpx; /* 2px * 2 */
+  gap: 6rpx; /* 图标与文字之间的间距 */
 }
 
-/* 新品标签 */
-.new-badge {
-  top: -12rpx; /* -6px * 2 */
-  right: 18rpx; /* 计算后的位置 */
-}
-
-/* 计时器标签 */
-.timer-badge {
-  top: -46rpx; /* -16rpx(标签高度一半) - 30rpx(卡片padding-top) = -46rpx，让标签跨越卡片实际顶部边界 */
-  right: -8rpx; /* 计算后的位置 */
-  padding: 6rpx 12rpx; /* 增加上下内边距以显示完整高度 */
-  min-width: 120rpx; /* 确保有足够空间显示倒计时 */
-  min-height: 32rpx; /* 确保有足够高度显示文字 */
-  z-index: 10; /* 确保标签在最上层显示 */
+/* 统一的活动标签位置：与新品保持一致 */
+.unified-badge {
+  top: -12rpx; /* 轻微浮在卡片上方 */
+  right: 18rpx;
+  z-index: 10;
 }
 
 /* 标签文本 */

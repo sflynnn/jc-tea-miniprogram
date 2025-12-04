@@ -76,18 +76,43 @@
               <view class="card-subtitle">{{item.title}}</view>
               <view class="card-title">{{item.subtitle}}</view>
             </view>
-            <!-- 根据 extraData.tag 或 title 判断显示哪种 badge -->
-            <view wx:if="{{item.extraData && item.extraData.tag}}" class="card-badge {{item.extraData.tag === '新品' ? 'new-badge' : 'timer-badge'}}">
-              <t-icon wx:if="{{item.extraData.tag !== '新品'}}" name="time" size="20rpx" color="rgba(255, 255, 255, 0.85)" />
+            <!-- 统一展示形式，但支持图标：新品 / 秒杀 / 特价 -->
+            <view wx:if="{{item.extraData && item.extraData.tag}}" class="card-badge unified-badge">
+              <!-- 新品：星标图标 -->
+              <t-icon 
+                wx:if="{{item.extraData.tag === '新品'}}" 
+                name="star-filled" 
+                size="20rpx" 
+                color="rgba(255, 255, 255, 0.9)" 
+              />
+              <!-- 秒杀：时间图标 -->
+              <t-icon 
+                wx:elif="{{item.extraData.tag === '秒杀'}}" 
+                name="time" 
+                size="20rpx" 
+                color="rgba(255, 255, 255, 0.85)" 
+              />
+              <!-- 特价：优惠/折扣图标 -->
+              <t-icon 
+                wx:elif="{{item.extraData.tag === '特价'}}" 
+                name="discount" 
+                size="20rpx" 
+                color="rgba(255, 255, 255, 0.9)" 
+              />
               <text class="badge-text">{{item.extraData.tag}}</text>
             </view>
             <!-- 如果没有 extraData.tag，根据 title 判断 -->
-            <view wx:elif="{{item.title && item.title.includes('新品')}}" class="card-badge new-badge">
-              <text class="badge-text">新</text>
+            <view wx:elif="{{item.title && item.title.includes('新品')}}" class="card-badge unified-badge">
+              <t-icon name="star-filled" size="20rpx" color="rgba(255, 255, 255, 0.9)" />
+              <text class="badge-text">新品</text>
             </view>
-            <view wx:elif="{{item.title && (item.title.includes('秒杀') || item.title.includes('特价'))}}" class="card-badge timer-badge">
+            <view wx:elif="{{item.title && item.title.includes('秒杀')}}" class="card-badge unified-badge">
               <t-icon name="time" size="20rpx" color="rgba(255, 255, 255, 0.85)" />
-              <text class="badge-text">{{item.title.includes('秒杀') ? '秒杀' : '特价'}}</text>
+              <text class="badge-text">秒杀</text>
+            </view>
+            <view wx:elif="{{item.title && item.title.includes('特价')}}" class="card-badge unified-badge">
+              <t-icon name="discount" size="20rpx" color="rgba(255, 255, 255, 0.9)" />
+              <text class="badge-text">特价</text>
             </view>
           </view>
           <image class="activity-bg-image" src="{{item.imageUrl}}" mode="aspectFill"></image>
@@ -248,7 +273,7 @@
                 <text class="hours-text">{{item.hours}}</text>
               </view>
               <view class="store-distance">
-                <text class="distance-text">{{item.distance}}m</text>
+                <text class="distance-text">{{item.distance}}</text>
               </view>
             </view>
           </view>

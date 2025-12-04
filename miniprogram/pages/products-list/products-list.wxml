@@ -5,6 +5,7 @@
     title="商品列表" 
     background="#ffffff"
     color="#000000"
+    back="{{false}}"
   />
 
   <!-- 搜索栏 -->
@@ -148,12 +149,8 @@
       </scroll-view>
 
       <view class="filter-footer">
-        <t-button theme="default" size="large" bind:tap="resetFilters">
-          重置
-        </t-button>
-        <t-button theme="primary" size="large" bind:tap="applyFilters">
-          确定
-        </t-button>
+        <t-button theme="default" size="medium" variant="outline" bind:tap="resetFilters">重置</t-button>
+        <t-button theme="primary" size="medium" bind:tap="applyFilters">确定</t-button>
       </view>
     </view>
   </t-popup>

@@ -1,5 +1,5 @@
 <!-- custom-tab-bar/index.wxml -->
-<view class="tab-bar-container">
+<view class="tab-bar-container" wx:if="{{!hidden}}">
   <view class="tab-bar">
     <view
       wx:for="{{list}}"

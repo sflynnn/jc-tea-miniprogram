@@ -23,6 +23,11 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   box-sizing: border-box;
 }
 
+/* 底部安全留白，参考 userProfile 页面的做法，避免被自定义 Tab-Bar 遮挡 */
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 40rpx);
+}
+
 .cart-page > navigation-bar {
   flex-shrink: 0;
 }

@@ -5,6 +5,8 @@
     title="商品搜索" 
     background="#ffffff"
     color="#000000"
+    delta="{{0}}"
+    bind:back="onNavBack"
   />
 
   <view class="search-header-wrapper">
@@ -30,9 +32,7 @@
         bindtap="onCancel"
       />
     </view>
-    <text class="search-cancel" bindtap="onBack">
-      {{ showResults ? '返回' : '取消' }}
-    </text>
+    <text class="search-cancel" bindtap="onBack">{{ showResults ? '返回' : '取消' }}</text>
     </view>
 
     <!-- 搜索建议 -->
@@ -57,10 +57,7 @@
     <view class="history-section" wx:if="{{ searchHistory.length > 0 }}">
       <view class="section-header">
         <text class="section-title">搜索历史</text>
-        <text class="section-action" bindtap="clearHistory">
-          <t-icon name="delete" size="32rpx" />
-          清空
-        </text>
+        <text class="section-action" bindtap="clearHistory"><t-icon name="delete" size="32rpx" />清空</text>
       </view>
       <view class="tags-container">
         <view 

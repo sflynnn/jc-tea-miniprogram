@@ -65,14 +65,14 @@ Page({
    */
   onLoad(options: any) {
     // 创建 store 绑定
-    this.storeBindings = createStoreBindings(this, {
+    (this as any).storeBindings = createStoreBindings(this, {
       store: productsStore,
       fields: ["products", "pagination", "loading", "error", "filterOptions"],
       actions: ["fetchProducts", "fetchFilterOptions"],
     });
 
     // 绑定 user store
-    this.userStoreBindings = createStoreBindings(this, {
+    (this as any).userStoreBindings = createStoreBindings(this, {
       store: userStore,
       fields: ["isLoggedIn", "user"],
       actions: [],
@@ -107,11 +107,11 @@ Page({
    */
   onUnload() {
     // 清理 store 绑定
-    if (this.storeBindings) {
-      this.storeBindings.destroyStoreBindings();
+    if ((this as any).storeBindings) {
+      (this as any).storeBindings.destroyStoreBindings();
     }
-    if (this.userStoreBindings) {
-      this.userStoreBindings.destroyStoreBindings();
+    if ((this as any).userStoreBindings) {
+      (this as any).userStoreBindings.destroyStoreBindings();
     }
   },
 
@@ -145,7 +145,7 @@ Page({
   async initData() {
     try {
       // 获取筛选选项
-      await this.fetchFilterOptions();
+      await (this as any).fetchFilterOptions();
       
       // 获取商品列表
       await this.loadProducts();
@@ -172,7 +172,7 @@ Page({
         ),
       };
       
-      const result = await this.fetchProducts(params);
+      const result = await (this as any).fetchProducts(params);
       
       // 更新是否还有更多数据
       const hasMore = result && result.list.length === result.pageSize;
@@ -252,6 +252,15 @@ Page({
    * 显示筛选弹窗
    */
   showFilterDialog() {
+    // 隐藏自定义 TabBar，避免弹窗被挡住
+    try {
+      const tabbar = (this as any).getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: true });
+      }
+    } catch (e) {
+      console.warn("getTabBar 隐藏失败：", e);
+    }
     this.setData({ showFilterPopup: true });
   },
 
@@ -260,6 +269,15 @@ Page({
    */
   hideFilterDialog() {
     this.setData({ showFilterPopup: false });
+    // 恢复显示自定义 TabBar
+    try {
+      const tabbar = (this as any).getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: false });
+      }
+    } catch (e) {
+      console.warn("getTabBar 显示失败：", e);
+    }
   },
 
   /**
@@ -381,6 +399,17 @@ Page({
    * 显示登录引导弹窗
    */
   showLoginGuide() {
+    // 隐藏自定义 TabBar，避免弹窗被挡住
+    try {
+      // @ts-ignore
+      const tabbar = this.getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: true });
+      }
+    } catch (e) {
+      console.warn("隐藏 TabBar 失败：", e);
+    }
+
     this.setData({
       showLoginModal: true
     });
@@ -390,6 +419,17 @@ Page({
    * 隐藏登录引导弹窗
    */
   hideLoginGuide() {
+    // 恢复显示自定义 TabBar
+    try {
+      // @ts-ignore
+      const tabbar = this.getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: false });
+      }
+    } catch (e) {
+      console.warn("显示 TabBar 失败：", e);
+    }
+
     this.setData({
       showLoginModal: false
     });
@@ -492,6 +532,9 @@ Page({
    * 跳转到搜索页面
    */
   goToSearch() {
+    // 未登录先弹出登录引导
+    if (!this.checkLoginRequired()) return;
+
     wx.navigateTo({
       url: "/pages/product-search/product-search",
     });

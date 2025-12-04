@@ -452,6 +452,17 @@ Page({
 
   // 显示登录引导弹窗
   showLoginGuide() {
+    // 隐藏自定义 TabBar，避免弹窗被挡住
+    try {
+      // @ts-ignore
+      const tabbar = this.getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: true });
+      }
+    } catch (e) {
+      console.warn("隐藏 TabBar 失败：", e);
+    }
+
     this.setData({
       showLoginModal: true,
     });
@@ -459,6 +470,17 @@ Page({
 
   // 隐藏登录引导弹窗
   hideLoginGuide() {
+    // 恢复显示自定义 TabBar
+    try {
+      // @ts-ignore
+      const tabbar = this.getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: false });
+      }
+    } catch (e) {
+      console.warn("显示 TabBar 失败：", e);
+    }
+
     this.setData({
       showLoginModal: false,
     });

@@ -259,13 +259,17 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
 
 .filter-footer {
   display: flex;
-  gap: 20rpx;
-  padding: 20rpx 30rpx;
-  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  gap: 16rpx;
+  padding: 16rpx 24rpx;
+  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   border-top: 1rpx solid $border-color;
   
   t-button {
     flex: 1;
+    height: 72rpx; // 比默认大按钮更矮一些
+    line-height: 72rpx;
+    font-size: 26rpx;
+    border-radius: 12rpx;
   }
 }
 

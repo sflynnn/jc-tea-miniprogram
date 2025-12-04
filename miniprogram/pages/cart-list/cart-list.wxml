@@ -169,6 +169,9 @@
     </view>
   </view>
 
+  <!-- 为底部 Tab-Bar 预留安全距离，避免遮挡内容 -->
+  <view class="safe-bottom" />
+
   <!-- 全局 Toast -->
   <t-toast
     visible="{{ toastConfig.visible }}"

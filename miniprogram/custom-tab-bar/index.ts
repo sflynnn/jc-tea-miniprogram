@@ -1,8 +1,10 @@
 // custom-tab-bar/index.ts
+// 为了避免在自定义 TabBar 中直接引用 Store 导致编译问题，这里使用 require 动态获取 userStore
 Component({
   data: {
     selected: 0,
     list: [] as any[],
+    hidden: false,
   },
   lifetimes: {
     attached() {
@@ -24,6 +26,37 @@ Component({
         index?: number;
       };
       if (!path) return;
+
+      // 如果点击的是购物车 tab，先检查登录状态
+      if (path === "/pages/cart-list/cart-list") {
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-var-requires
+          const { userStore } = require("../store/index");
+          const isLoggedIn = userStore && userStore.isLoggedIn;
+
+          if (!isLoggedIn) {
+            // 未登录：优先调用当前页的登录引导弹窗
+            const pages = getCurrentPages();
+            if (pages && pages.length > 0) {
+              const currentPage: any = pages[pages.length - 1];
+              if (typeof currentPage.showLoginGuide === "function") {
+                currentPage.showLoginGuide();
+              } else {
+                // 若当前页未实现登录引导，则退化为 Toast 提示
+                wx.showToast({
+                  title: "请先登录后再查看购物车",
+                  icon: "none",
+                  duration: 2000,
+                });
+              }
+            }
+            // 阻止跳转到购物车列表
+            return;
+          }
+        } catch (err) {
+          console.warn("检查购物车登录状态失败：", err);
+        }
+      }
 
       try {
         wx.vibrateShort({ type: "light" });
