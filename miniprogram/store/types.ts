@@ -61,7 +61,7 @@ export interface SystemInfo {
 
 // 应用配置类型
 export interface AppConfig {
-  theme: "light" | "dark";
+  theme: "light";
   language: string;
   enableDebug: boolean;
   autoLogin: boolean;
@@ -149,7 +149,7 @@ export interface AppStore {
   };
   initSystemInfo: () => void;
   updateConfig: (config: Partial<AppConfig>) => void;
-  setTheme: (theme: "light" | "dark") => void;
+  setTheme: () => void;
   setLanguage: (language: string) => void;
   updateStatus: (status: Partial<AppStore['status']>) => void;
   onAppLaunch: () => void;

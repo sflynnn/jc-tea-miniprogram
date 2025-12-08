@@ -260,17 +260,3 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   color: $text-placeholder;
 }
 
-// 暗黑模式
-@media (prefers-color-scheme: dark) {
-  .product-search { background-color: #111; }
-  .search-header, .suggestions-container, .tag { background: #1E1E1E; }
-  .search-bar, .suggestion-item:active { background: #2A2A2A; }
-  .search-input, .suggestion-text, .section-title, .search-cancel, .tag { color: #EEE; }
-  .section-action, .result-info { color: #888; }
-  .tag.tag-hot { 
-    background: rgba($brand-primary, 0.2); 
-    color: #EEE;
-    border-color: transparent;
-  }
-  .suggestion-item { border-color: #333; }
-}

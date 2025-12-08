@@ -8,11 +8,10 @@
   width: 100vw;
   height: 100vh;
   background-color: #e8e3d8;
-  overflow-x: hidden; /* 防止横向溢出 */
-  overflow-y: auto; /* 首页内容可以滚动 */
+  overflow-x: hidden;
+  overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding-top: env(safe-area-inset-top); /* 为顶部状态栏预留空间 */
-  padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); /* 为底部Tab和安全区预留空间 */
+  padding-bottom: 200rpx;
   box-sizing: border-box;
 }
 
@@ -50,9 +49,9 @@
 /* 提醒标志 */
 .notification-icon {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 80rpx); /* 调整顶部距离以对齐胶囊按钮 */
+  top: 80rpx;
   left: 32rpx;
-  width: 64rpx; /* 32px * 2 */
+  width: 64rpx;
   height: 64rpx;
   background-color: rgba(255, 255, 255, 0.25);
   border-radius: 32rpx;
@@ -627,10 +626,11 @@
 /* 商品价格 */
 .product-price {
   font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 26rpx; /* 13px * 2 */
-  font-weight: 400;
-  color: #F95320;
-  line-height: 1.4;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #D12B34;
+  line-height: 1.2;
+  margin-top: 8rpx;
   text-align: center;
 }
 

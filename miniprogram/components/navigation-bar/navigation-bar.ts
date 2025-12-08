@@ -64,19 +64,13 @@ Component({
       wx.getSystemInfo({
         success: (res) => {
           const isAndroid = res.platform === "android";
-          const isDevtools = res.platform === "devtools";
+          const safeTop = res.safeArea?.top || 0;
           this.setData({
             ios: !isAndroid,
             innerPaddingRight: `padding-right: ${res.windowWidth - rect.left}px`,
             leftWidth: `width: ${res.windowWidth - rect.left}px`,
-            safeAreaTop:
-              isDevtools || isAndroid
-                ? `height: calc(var(--height) + ${res.safeArea.top}px); padding-top: ${res.safeArea.top}px`
-                : ``,
-            placeholderHeight:
-              isDevtools || isAndroid
-                ? `height: calc(var(--height) + ${res.safeArea.top}px);`
-                : ``,
+            safeAreaTop: `height: calc(var(--height) + ${safeTop}px); padding-top: ${safeTop}px`,
+            placeholderHeight: `height: calc(var(--height) + ${safeTop}px);`,
           });
         },
       });

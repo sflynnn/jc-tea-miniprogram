@@ -657,26 +657,3 @@ $price-color: #D4AF37; // 价格金
   z-index: 1001;
 }
 
-// 暗黑模式
-@media (prefers-color-scheme: dark) {
-  .product-detail, .card-section, .spec-section, .bottom-bar, .spec-popup, .loading-container {
-    background: #1E1E1E;
-  }
-  .product-title, .spec-label, .section-title, .quantity-title {
-    color: #EEE;
-  }
-  .product-subtitle, .detail-content, .bar-icon {
-    color: #888;
-  }
-  .attributes-list {
-    background: #2A2A2A;
-    .attribute-item { border-color: #333; }
-  }
-  .spec-popup-header, .spec-popup-footer, .quantity-group {
-    border-color: #333;
-  }
-  .spec-option {
-    background: #2A2A2A;
-    color: #EEE;
-  }
-}

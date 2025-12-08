@@ -190,10 +190,10 @@ uiStore.setHasMore(false);
 appStore.initSystemInfo();
 
 // 更新配置
-appStore.updateConfig({ theme: "dark" });
+appStore.updateConfig({ theme: "light" });
 
 // 设置主题
-appStore.setTheme("dark");
+appStore.setTheme();
 
 // 权限管理
 const hasLocation = await appStore.checkPermission("location");

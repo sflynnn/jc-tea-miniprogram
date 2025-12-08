@@ -195,13 +195,3 @@ $shadow-color: rgba(0, 0, 0, 0.05);
   }
 }
 
-// 暗黑模式适配
-@media (prefers-color-scheme: dark) {
-  .product-card {
-    background: #1E1E1E;
-    box-shadow: none;
-  }
-  .product-card__title { color: #EEE; }
-  .product-card__subtitle { color: #888; }
-  .product-card__image-wrapper { background: #2A2A2A; }
-}

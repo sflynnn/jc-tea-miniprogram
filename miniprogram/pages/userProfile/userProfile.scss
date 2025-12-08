@@ -7,11 +7,12 @@
   flex-direction: column;
   align-items: center;
   position: relative;
+  overflow-x: hidden;
 }
 
 /* 顶部安全区 + 额外偏移，避免刘海遮挡 */
 .safe-top {
-  padding-top: calc(env(safe-area-inset-top) + 20rpx);
+  padding-top: 20rpx; /* 统一采用安卓预留方式 */
 }
 
 /* 上方蓝色区域 */
@@ -586,8 +587,9 @@
 
 /* 未登录时的权益预览样式 */
 .member-benefits-preview {
-  width: calc(100% - 35rpx);
+  width: 100%;
   padding-left: 35rpx;
+  box-sizing: border-box;
   transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 

@@ -439,59 +439,6 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     padding-bottom: calc(14rpx + env(safe-area-inset-bottom));
   }
 }
-
-// 深色模式适配
-@media (prefers-color-scheme: dark) {
-  .coupon-select {
-    background: #1a1a1a;
-  }
-
-  .order-info,
-  .no-coupon-option,
-  .available-coupons .coupon-items .coupon-item {
-    background: #2a2a2a;
-    border-color: #444;
-
-    .option-content .option-info .option-title,
-    .coupon-content .coupon-right .coupon-info .coupon-name {
-      color: #fff;
-    }
-
-    .option-content .option-info .option-desc,
-    .coupon-content .coupon-right .coupon-info .coupon-meta .expire-info {
-      color: #999;
-    }
-  }
-
-  .order-info .order-amount .label {
-    color: #fff;
-  }
-
-  .available-coupons .section-title .title-text {
-    color: #fff;
-  }
-
-  .coupon-divider {
-    .circle-top,
-    .circle-bottom {
-      background: #1a1a1a;
-    }
-
-    .dashed-line {
-      border-color: #444;
-    }
-  }
-
-  .bottom-actions {
-    background: #2a2a2a;
-    border-color: #444;
-
-    .selected-info .selected-text {
-      color: #fff;
-    }
-  }
-}
-
 // 动画效果
 @keyframes fadeInUp {
   from {

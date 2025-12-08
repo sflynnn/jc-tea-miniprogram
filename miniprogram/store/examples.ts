@@ -119,10 +119,8 @@ export const SettingsPageExample = {
   // 切换主题
   handleThemeChange() {
     const that = this as any;
-    const newTheme = that.config.theme === "light" ? "dark" : "light";
-    
-    that.setTheme(newTheme);
-    that.showToast(`已切换到${newTheme === "light" ? "浅色" : "深色"}主题`, "success");
+    that.setTheme();
+    that.showToast("当前仅支持浅色主题，深色模式已关闭", "info");
   },
 
   // 更新昵称

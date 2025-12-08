@@ -9,6 +9,6 @@
     "t-toast": "tdesign-miniprogram/toast/toast"
   },
   "navigationBarTitleText": "商品详情",
-  "backgroundTextStyle": "dark"
+  "backgroundTextStyle": "light"
 }
 

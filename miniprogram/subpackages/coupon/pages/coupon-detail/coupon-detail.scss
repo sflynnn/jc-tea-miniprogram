@@ -616,61 +616,6 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   }
 }
 
-// 深色模式适配
-@media (prefers-color-scheme: dark) {
-  .coupon-detail {
-    background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
-  }
-
-  .detail-sections .section {
-    background: #2a2a2a;
-    border-color: #444;
-
-    .section-title {
-      border-color: #444;
-
-      .title-text {
-        color: #fff;
-      }
-    }
-
-    .info-list .info-item {
-      border-color: #333;
-
-      .label {
-        color: #999;
-      }
-
-      .value {
-        color: #fff;
-      }
-    }
-
-    .usage-rules .rule-item {
-      .rule-index,
-      .rule-text {
-        color: #999;
-      }
-    }
-
-    .special-note .note-text {
-      color: #fff;
-    }
-  }
-
-  .coupon-divider {
-    .circle-top,
-    .circle-bottom {
-      background: #1a1a1a;
-    }
-  }
-
-  .bottom-actions {
-    background: #2a2a2a;
-    border-color: #444;
-  }
-}
-
 // 动画效果
 @keyframes slideInUp {
   from {
@@ -751,14 +696,3 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   }
 }
 
-// 深色模式下的优惠券卡片适配
-@media (prefers-color-scheme: dark) {
-  .coupon-card {
-    .coupon-divider {
-      .circle-top,
-      .circle-bottom {
-        background: linear-gradient(180deg, #2a2a2a 0%, #1a1a1a 100%);
-      }
-    }
-  }
-}

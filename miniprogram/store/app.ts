@@ -56,7 +56,7 @@ export const appStore = observable({
   
   // 应用配置
   config: {
-    theme: initialConfig.theme || "light" as "light" | "dark",
+    theme: "light" as const,
     language: initialConfig.language || "zh-CN",
     enableDebug: initialConfig.enableDebug || false,
     autoLogin: initialConfig.autoLogin !== false,
@@ -120,7 +120,7 @@ export const appStore = observable({
   updateConfig: action(function (
     this: any,
     config: Partial<{
-      theme: "light" | "dark";
+      theme: "light";
       language: string;
       enableDebug: boolean;
       autoLogin: boolean;
@@ -132,8 +132,9 @@ export const appStore = observable({
   }),
 
   // 设置主题
-  setTheme: action(function (this: any, theme: "light" | "dark") {
-    this.config.theme = theme;
+  setTheme: action(function (this: any) {
+    // 暂时仅支持浅色主题，预留接口方便未来扩展
+    this.config.theme = "light";
     saveAppConfig(this.config);
   }),
 

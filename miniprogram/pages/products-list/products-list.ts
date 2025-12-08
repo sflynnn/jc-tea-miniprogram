@@ -223,7 +223,6 @@ Page({
     try {
       await this.loadProducts(true);
     } catch (error) {
-      console.error("加载更多失败:", error);
       this.showToast("加载更多失败", "error");
     } finally {
       this.setData({ loadingMore: false });

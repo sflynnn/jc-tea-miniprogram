@@ -165,63 +165,6 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   }
 }
 
-// 深色模式适配
-@media (prefers-color-scheme: dark) {
-  .coupon-center {
-    background: linear-gradient(180deg, #1a1a1a 0%, #000000 100%);
-  }
-
-  .center-header {
-    background: #1a1a1a;
-    border-color: #333;
-
-    .header-content {
-      border-color: #333;
-
-      .header-title {
-        .title-main {
-          color: #fff;
-        }
-
-        .title-sub {
-          color: #999;
-        }
-      }
-
-      .header-actions .action-item {
-        background: #2a2a2a;
-
-        .action-text {
-          color: #ccc;
-        }
-
-        .action-icon {
-          color: #666;
-        }
-
-        &:active {
-          background: #333;
-        }
-      }
-    }
-
-    .stats-row {
-      .stat-item .stat-label {
-        color: #666;
-      }
-
-      .stat-divider {
-        background: #333;
-      }
-    }
-  }
-
-  .bottom-actions {
-    background: #1a1a1a;
-    border-color: #333;
-  }
-}
-
 // 优化滚动性能
 .tabs-container,
 .tab-content {
