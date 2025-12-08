@@ -1,4 +1,5 @@
 // pages/cart-list/cart-list.ts
+import { updateTabBarSelected } from "../../utils/tabbar";
 
 interface CartItem {
   id: number;
@@ -40,6 +41,11 @@ Page({
 
   onLoad() {
     this.loadMockCartData();
+  },
+
+  onShow() {
+    // 页面显示时同步TabBar状态
+    updateTabBarSelected(this, "/pages/cart-list/cart-list");
   },
 
   // TODO: 后续接入真实接口 / 本地存储

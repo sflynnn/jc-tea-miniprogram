@@ -24,13 +24,16 @@
   border: 1rpx solid #F6E1AB;
   border-radius: 8rpx;
   padding: 2rpx 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .current-text {
   color: #F6E1AB;
   font-size: 24rpx;
   font-weight: 300;
-  line-height: 1.4;
+  line-height: 1;
 }
 
 /* 会员卡片swiper */

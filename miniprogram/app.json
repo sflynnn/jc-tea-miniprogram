@@ -2,25 +2,65 @@
   "pages": [
     "pages/index/index",
     "pages/userProfile/userProfile",
-    "pages/editProfile/editProfile",
-    "pages/recharge/recharge",
-    "pages/recharge-history/recharge-history",
-    "pages/address-list/address-list",
-    "pages/address-edit/address-edit",
-    "pages/map-location/map-location",
-    "pages/logs/logs",
-    "pages/test/test",
-    "pages/policy-detail/policy-detail",
-    "pages/policy-list/policy-list",
-    "pages/coupon-center/coupon-center",
-    "pages/my-coupons/my-coupons",
-    "pages/coupon-select/coupon-select",
-    "pages/coupon-detail/coupon-detail",
     "pages/products-list/products-list",
-    "pages/product-detail/product-detail",
-    "pages/product-search/product-search",
     "pages/cart-list/cart-list"
   ],
+  "subpackages": [
+    {
+      "root": "subpackages/user",
+      "name": "user",
+      "pages": [
+        "pages/editProfile/editProfile",
+        "pages/recharge/recharge",
+        "pages/recharge-history/recharge-history"
+      ]
+    },
+    {
+      "root": "subpackages/address",
+      "name": "address",
+      "pages": [
+        "pages/address-list/address-list",
+        "pages/address-edit/address-edit",
+        "pages/map-location/map-location"
+      ]
+    },
+    {
+      "root": "subpackages/coupon",
+      "name": "coupon",
+      "pages": [
+        "pages/coupon-center/coupon-center",
+        "pages/my-coupons/my-coupons",
+        "pages/coupon-select/coupon-select",
+        "pages/coupon-detail/coupon-detail"
+      ]
+    },
+    {
+      "root": "subpackages/product",
+      "name": "product",
+      "pages": [
+        "pages/product-detail/product-detail",
+        "pages/product-search/product-search"
+      ]
+    },
+    {
+      "root": "subpackages/policy",
+      "name": "policy",
+      "pages": [
+        "pages/policy-detail/policy-detail",
+        "pages/policy-list/policy-list"
+      ]
+    }
+  ],
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["product"]
+    },
+    "pages/products-list/products-list": {
+      "network": "all",
+      "packages": ["product"]
+    }
+  },
   "window": {
     "navigationBarTextStyle": "black",
     "navigationStyle": "custom"
@@ -30,7 +70,6 @@
     "skyline": {
       "defaultDisplayBlock": true,
       "defaultContentBox": true,
-      "tagNameStyleIsolation": "legacy",
       "disableABTest": true,
       "sdkVersionBegin": "3.0.0",
       "sdkVersionEnd": "15.255.255"
@@ -45,9 +84,6 @@
     "chooseLocation"
   ],
   "permission": {
-    "scope.address": {
-      "desc": "你的地址信息将用于快速填写收货地址"
-    },
     "scope.userLocation": {
       "desc": "你的位置信息将用于选择收货地址"
     }
@@ -61,7 +97,7 @@
       },
       {
       "pagePath": "pages/products-list/products-list",
-      "text": "商品"
+      "text": "商城"
       },
       {
         "pagePath": "pages/cart-list/cart-list",

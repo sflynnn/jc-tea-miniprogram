@@ -46,14 +46,9 @@
   justify-content: center;
 }
 
-/* 首页激活状态的图标样式 */
-.tab-item.active .tab-icon {
-  color: #114c86;
-}
-
-/* 非激活状态的图标样式 */
-.tab-item:not(.active) .tab-icon {
-  color: #1a1a1c;
+.icon-image {
+  width: 100%;
+  height: 100%;
 }
 
 .tab-text {

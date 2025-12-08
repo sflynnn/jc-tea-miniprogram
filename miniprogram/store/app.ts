@@ -87,24 +87,28 @@ export const appStore = observable({
   // 初始化系统信息
   initSystemInfo: action(function (this: any) {
     try {
-      const systemInfo = wx.getSystemInfoSync();
+      // 使用新的 API 替代已废弃的 wx.getSystemInfoSync
+      const deviceInfo = wx.getDeviceInfo();
+      const windowInfo = wx.getWindowInfo();
+      const appBaseInfo = wx.getAppBaseInfo();
+      
       this.systemInfo = {
-        platform: systemInfo.platform,
-        system: systemInfo.system,
-        version: systemInfo.version,
-        SDKVersion: systemInfo.SDKVersion,
-        screenWidth: systemInfo.screenWidth,
-        screenHeight: systemInfo.screenHeight,
-        windowWidth: systemInfo.windowWidth,
-        windowHeight: systemInfo.windowHeight,
-        statusBarHeight: systemInfo.statusBarHeight || 0,
-        safeArea: systemInfo.safeArea || {
+        platform: deviceInfo.platform,
+        system: deviceInfo.system,
+        version: appBaseInfo.version,
+        SDKVersion: appBaseInfo.SDKVersion,
+        screenWidth: windowInfo.screenWidth,
+        screenHeight: windowInfo.screenHeight,
+        windowWidth: windowInfo.windowWidth,
+        windowHeight: windowInfo.windowHeight,
+        statusBarHeight: windowInfo.statusBarHeight || 0,
+        safeArea: windowInfo.safeArea || {
           top: 0,
-          bottom: systemInfo.screenHeight,
+          bottom: windowInfo.screenHeight,
           left: 0,
-          right: systemInfo.screenWidth,
-          width: systemInfo.screenWidth,
-          height: systemInfo.screenHeight,
+          right: windowInfo.screenWidth,
+          width: windowInfo.screenWidth,
+          height: windowInfo.screenHeight,
         },
       };
     } catch (error) {

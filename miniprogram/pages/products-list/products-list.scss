@@ -279,30 +279,40 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 120rpx 0;
-  gap: 30rpx;
+  gap: 24rpx;
+  min-height: 600rpx;
+  width: 100%;
+  
+  .empty-icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 160rpx;
+    height: 160rpx;
+  }
 }
 
 .empty-text {
   font-size: 28rpx;
-  color: $text-placeholder;
+  color: $text-sub;
+  font-weight: 500;
 }
 
-// 响应式与暗黑模式
-@media (prefers-color-scheme: dark) {
-  .products-list {
-    background-color: #111;
-  }
-  .search-bar, .toolbar, .filter-popup, .product-card {
-    background: #1E1E1E;
-  }
-  .search-input, .filter-tag {
-    background: #2A2A2A;
-  }
-  .filter-title, .filter-section-title, .product-card__title {
-    color: #EEE;
-  }
-  .search-placeholder, .no-more-text {
-    color: #666;
-  }
-}
+// 响应式与暗黑模式（已禁用，保持浅色主题）
+// @media (prefers-color-scheme: dark) {
+//   .products-list {
+//     background-color: #111;
+//   }
+//   .search-bar, .toolbar, .filter-popup, .product-card {
+//     background: #1E1E1E;
+//   }
+//   .search-input, .filter-tag {
+//     background: #2A2A2A;
+//   }
+//   .filter-title, .filter-section-title, .product-card__title {
+//     color: #EEE;
+//   }
+//   .search-placeholder, .no-more-text {
+//     color: #666;
+//   }
+// }

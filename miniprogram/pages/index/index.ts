@@ -10,6 +10,7 @@ import type { Product, HomeData } from "../../services/api/products";
 import type { NearbyStore } from "../../services/api/stores";
 import type { StaticResource } from "../../services/api/resources"; // Keep Type if needed
 import type { HomeSection, HomeSectionItem } from "../../services/api/home";
+import { TENCENT_MAP_CONFIG } from "../../config/api";
 
 // 移除重复的接口定义，使用从API文件导入的类型
 
@@ -83,6 +84,9 @@ Page({
     // 设置当前页面
     uiStore.setCurrentPage('/pages/index/index');
     
+    // 检查并获取位置信息
+    this.checkAndGetLocation();
+    
     // 加载页面数据
     this.loadPageData();
   },
@@ -132,7 +136,8 @@ Page({
 
   // 功能卡片点击事件
   onBrowseProducts() {
-    wx.navigateTo({
+    // 使用 switchTab 跳转到商城页面（tabBar 页面）
+    wx.switchTab({
       url: '/pages/products-list/products-list'
     });
   },
@@ -197,7 +202,6 @@ Page({
     wx.navigateTo({
       url: url,
       fail: (err) => {
-        console.error('页面跳转失败:', err);
         wx.showToast({
           title: '页面跳转失败',
           icon: 'none'
@@ -211,7 +215,7 @@ Page({
     const productId = e.currentTarget.dataset.id;
     
     wx.navigateTo({
-      url: `/pages/product-detail/product-detail?id=${productId}`
+      url: `/subpackages/product/pages/product-detail/product-detail?id=${productId}`
     });
   },
   
@@ -241,14 +245,14 @@ Page({
 
     // 跳转到充值页面
     wx.navigateTo({
-      url: '/pages/recharge/recharge'
+      url: '/subpackages/user/pages/recharge/recharge'
     });
   },
 
   // 搜索点击事件
   onSearchTap() {
     wx.navigateTo({
-      url: '/pages/product-search/product-search'
+      url: '/subpackages/product/pages/product-search/product-search'
     });
   },
 
@@ -264,19 +268,16 @@ Page({
 
   // 扫码点击事件
   onScanTap() {
-    //console.log('扫码');
     if (!this.checkLoginRequired()) return;
     
     wx.scanCode({
       success: (res) => {
-        //console.log('扫码结果:', res);
         wx.showToast({
           title: '扫码成功',
           icon: 'success'
         });
       },
       fail: (err) => {
-        //console.log('扫码失败:', err);
         wx.showToast({
           title: '扫码失败',
           icon: 'none'
@@ -568,6 +569,171 @@ Page({
   // Removed loadHomeResources as requested
 
   /**
+   * 检查并获取位置信息
+   * 如果用户已同意位置权限，则获取位置信息并存储到缓存
+   */
+  async checkAndGetLocation() {
+    try {
+      // 检查位置权限状态
+      const hasPermission = await appStore.checkPermission('location');
+      
+      if (hasPermission) {
+        // 用户已同意，获取位置信息
+        await this.getAndCacheLocation();
+      } else {
+        // 用户未同意，尝试请求权限
+        const granted = await appStore.requestPermission('location');
+        if (granted) {
+          // 用户同意后，获取位置信息
+          await this.getAndCacheLocation();
+        }
+      }
+    } catch (error) {
+      console.error('检查位置权限失败:', error);
+      // 静默失败，不影响页面正常使用
+    }
+  },
+
+  /**
+   * 获取用户位置并存储到缓存
+   */
+  async getAndCacheLocation() {
+    try {
+      const location = await this.getUserLocation();
+      
+      // 获取城市信息
+      const cityInfo = await this.getCityByLocation(location.latitude, location.longitude);
+      
+      // 存储位置信息到缓存
+      const locationData = {
+        latitude: location.latitude,
+        longitude: location.longitude,
+        timestamp: Date.now(), // 记录获取时间
+        city: cityInfo?.city || '', // 城市名称
+        province: cityInfo?.province || '', // 省份名称
+        district: cityInfo?.district || '', // 区县名称
+      };
+      
+      wx.setStorageSync('userLocation', locationData);
+      
+      console.log('位置信息已保存到缓存:', locationData);
+    } catch (error: any) {
+      console.error('获取位置信息失败:', error);
+      // 如果获取失败，可能是用户拒绝了授权或定位服务未开启
+      // 静默处理，不影响页面正常使用
+    }
+  },
+
+  /**
+   * 从缓存中获取位置信息
+   * @returns 位置信息，如果不存在则返回 null
+   */
+  getCachedLocation(): { 
+    latitude: number; 
+    longitude: number; 
+    timestamp: number;
+    city?: string;
+    province?: string;
+    district?: string;
+  } | null {
+    try {
+      const locationData = wx.getStorageSync('userLocation');
+      if (locationData && locationData.latitude && locationData.longitude) {
+        return locationData;
+      }
+      return null;
+    } catch (error) {
+      console.error('读取缓存位置信息失败:', error);
+      return null;
+    }
+  },
+
+  /**
+   * 根据经纬度获取城市信息（逆地理编码）
+   * 使用腾讯位置服务API
+   */
+  async getCityByLocation(latitude: number, longitude: number): Promise<{
+    province: string;
+    city: string;
+    district: string;
+  } | null> {
+    return new Promise((resolve) => {
+      // 使用腾讯位置服务逆地理编码API
+      // 注意：需要在小程序管理后台配置腾讯位置服务的key
+      wx.request({
+        url: TENCENT_MAP_CONFIG.GEOCODER_URL,
+        method: 'GET',
+        data: {
+          location: `${latitude},${longitude}`,
+          key: TENCENT_MAP_CONFIG.KEY,
+          get_poi: 0, // 不返回周边POI
+        },
+        success: (res: any) => {
+          if (res.statusCode === 200 && res.data && res.data.status === 0) {
+            const result = res.data.result;
+            const addressComponent = result.address_component;
+            resolve({
+              province: addressComponent.province || '',
+              city: addressComponent.city || '',
+              district: addressComponent.district || '',
+            });
+          } else {
+            console.warn('逆地理编码失败:', res.data);
+            resolve(null);
+          }
+        },
+        fail: (error) => {
+          console.error('逆地理编码请求失败:', error);
+          resolve(null);
+        },
+      });
+    });
+  },
+
+  /**
+   * 获取当前城市（从缓存或实时获取）
+   */
+  async getCurrentCity(): Promise<string> {
+    try {
+      // 先从缓存读取
+      const cachedLocation = this.getCachedLocation();
+      if (cachedLocation && cachedLocation.city) {
+        return cachedLocation.city;
+      }
+
+      // 如果缓存中没有城市信息，尝试获取位置并解析城市
+      const hasPermission = await appStore.checkPermission('location');
+      if (hasPermission) {
+        try {
+          const location = await this.getUserLocation();
+          const cityInfo = await this.getCityByLocation(location.latitude, location.longitude);
+          if (cityInfo && cityInfo.city) {
+            // 更新缓存
+            const locationData = {
+              ...cachedLocation,
+              latitude: location.latitude,
+              longitude: location.longitude,
+              city: cityInfo.city,
+              province: cityInfo.province,
+              district: cityInfo.district,
+              timestamp: Date.now(),
+            };
+            wx.setStorageSync('userLocation', locationData);
+            return cityInfo.city;
+          }
+        } catch (error) {
+          console.error('获取当前城市失败:', error);
+        }
+      }
+
+      return '';
+    } catch (error) {
+      console.error('获取当前城市失败:', error);
+      return '';
+    }
+  },
+
+  /**
    * 获取用户位置
    */
   getUserLocation(): Promise<{ latitude: number; longitude: number }> {
@@ -800,7 +966,6 @@ Page({
         refreshToken: data.refreshToken,
       });
 
-      that.hideLoading?.();
       wx.showToast({
         title: '登录成功',
         icon: 'success',
@@ -815,12 +980,14 @@ Page({
 
     } catch (error: any) {
       console.error('登录失败:', error);
-      that.hideLoading?.();
       wx.showToast({
         title: error?.message || '登录失败',
         icon: 'none',
         duration: 2000
       });
+    } finally {
+      // 确保在所有情况下都隐藏加载状态
+      that.hideLoading?.();
     }
   },
 

@@ -66,7 +66,15 @@ Component({
       if (!Number.isNaN(tabIndex)) {
         this.setData({ selected: tabIndex });
       }
-      wx.switchTab({ url: path });
+      wx.switchTab({ 
+        url: path,
+        success: () => {
+          // 切换成功后再次确认状态
+          setTimeout(() => {
+            this.setSelected();
+          }, 100);
+        }
+      });
     },
     setSelected() {
       const pages = getCurrentPages();
@@ -74,7 +82,8 @@ Component({
       const current = pages[pages.length - 1];
       const currentPath = `/${current.route}`;
       const index = (this.data.list || []).findIndex((it: any) => it.pagePath === currentPath);
-      if (index !== -1 && index !== this.data.selected) {
+      if (index !== -1) {
+        // 无论是否与当前 selected 相同，都更新一次，确保状态同步
         this.setData({ selected: index });
       }
     },

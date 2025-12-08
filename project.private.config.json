@@ -1,8 +1,8 @@
 {
-  "libVersion": "3.9.3",
+  "libVersion": "3.11.3",
   "projectname": "jc-tea-miniprogram",
   "setting": {
-    "urlCheck": false,
+    "urlCheck": true,
     "coverView": false,
     "lazyloadPlaceholderEnable": false,
     "skylineRenderEnable": true,

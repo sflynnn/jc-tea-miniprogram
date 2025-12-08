@@ -7,6 +7,7 @@ import { AuthApi } from "../../services/api/auth";
 import type { ApiResponse } from "../../types/api";
 import type { LoginResponse, UserProfileResponse } from "../../services/api/auth";
 import { formatMoney } from "../../utils/formatters";
+import { updateTabBarSelected } from "../../utils/tabbar";
 
 Page({
   data: {
@@ -41,6 +42,9 @@ Page({
   },
 
   onShow() {
+    // 页面显示时同步TabBar状态
+    updateTabBarSelected(this, "/pages/userProfile/userProfile");
+    
     // 如果用户已登录，调用profile接口获取最新用户信息
     if (userStore.isLoggedIn && userStore.accessToken) {
       this.fetchUserProfile();
@@ -309,7 +313,7 @@ Page({
     }
     
     wx.navigateTo({
-      url: "/pages/editProfile/editProfile",
+      url: "/subpackages/user/pages/editProfile/editProfile",
     });
   },
 
@@ -323,14 +327,14 @@ Page({
       return;
     }
     wx.navigateTo({
-      url: "/pages/address-list/address-list",
+      url: "/subpackages/address/pages/address-list/address-list",
     });
   },
 
   // 导航到协议说明页面
   navigateToPrivacy() {
     wx.navigateTo({
-      url: "/pages/policy-list/policy-list",
+      url: "/subpackages/policy/pages/policy-list/policy-list",
     });
   },
 
@@ -667,7 +671,7 @@ Page({
     }
     
     wx.navigateTo({
-      url: '/pages/editProfile/editProfile'
+      url: '/subpackages/user/pages/editProfile/editProfile'
     });
   },
 
@@ -681,7 +685,7 @@ Page({
     }
     
     wx.navigateTo({
-      url: '/pages/recharge/recharge'
+      url: '/subpackages/user/pages/recharge/recharge'
     });
   },
 
@@ -695,14 +699,14 @@ Page({
     }
     
     wx.navigateTo({
-      url: '/pages/my-coupons/my-coupons'
+      url: '/subpackages/coupon/pages/my-coupons/my-coupons'
     });
   },
 
   // 跳转到优惠券中心
   navigateToCouponCenter() {
     wx.navigateTo({
-      url: '/pages/coupon-center/coupon-center'
+      url: '/subpackages/coupon/pages/coupon-center/coupon-center'
     });
   },
 

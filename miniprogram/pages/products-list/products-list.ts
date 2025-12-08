@@ -6,6 +6,7 @@ import { storeBindingsBehavior, createStoreBindings } from "../../store/index";
 import { productsStore, userStore, uiStore } from "../../store/index";
 import { AuthApi } from "../../services/api/auth";
 import type { Product, TeaType } from "../../services/api/products";
+import { updateTabBarSelected } from "../../utils/tabbar";
 
 Page({
   behaviors: [storeBindingsBehavior],
@@ -99,6 +100,8 @@ Page({
    * 生命周期函数--监听页面显示
    */
   onShow() {
+    // 页面显示时同步TabBar状态
+    updateTabBarSelected(this, "/pages/products-list/products-list");
     // 页面显示时可以刷新数据
   },
 
@@ -364,7 +367,7 @@ Page({
     if (!this.checkLoginRequired()) return;
     
     wx.navigateTo({
-      url: `/pages/product-detail/product-detail?id=${product.id}`,
+      url: `/subpackages/product/pages/product-detail/product-detail?id=${product.id}`,
     });
   },
 
@@ -379,7 +382,7 @@ Page({
     
     // 跳转到商品详情页
     wx.navigateTo({
-      url: `/pages/product-detail/product-detail?id=${product.id}`,
+      url: `/subpackages/product/pages/product-detail/product-detail?id=${product.id}`,
     });
   },
 
@@ -536,7 +539,7 @@ Page({
     if (!this.checkLoginRequired()) return;
 
     wx.navigateTo({
-      url: "/pages/product-search/product-search",
+      url: "/subpackages/product/pages/product-search/product-search",
     });
   },
 

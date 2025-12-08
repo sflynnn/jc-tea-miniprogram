@@ -10,7 +10,11 @@
       bindtap="switchTab"
     >
       <view class="tab-icon">
-        <t-icon name="{{item.iconName}}" size="44rpx" />
+        <image 
+          class="icon-image" 
+          src="{{selected === index ? item.selectedIconPath : item.iconPath}}"
+          mode="aspectFit"
+        />
       </view>
       <view class="tab-text">{{item.text}}</view>
     </view>

@@ -19,7 +19,7 @@ export const API_CONFIG = {
     TIMEOUT: 10000, // 10秒超时
   },
   [ENV.PRODUCTION]: {
-    BASE_URL: "https://jingchang.net.cn", // 生产环境域名
+    BASE_URL: "https://www.jingchang.net.cn", // 生产环境域名
     TIMEOUT: 15000, // 15秒超时
   },
 };
@@ -47,4 +47,12 @@ export const TOKEN_CONFIG = {
   TOKEN_PREFIX: "Bearer ",
   STORAGE_KEY: "accessToken",
   REFRESH_STORAGE_KEY: "refreshToken",
+} as const;
+
+// 腾讯位置服务配置
+export const TENCENT_MAP_CONFIG = {
+  // 腾讯位置服务key，需要在小程序管理后台配置
+  KEY: "YYGBZ-IL3KZ-DEZX7-74QIH-H2RJQ-B4BRB",
+  // 逆地理编码API地址
+  GEOCODER_URL: "https://apis.map.qq.com/ws/geocoder/v1/",
 } as const;

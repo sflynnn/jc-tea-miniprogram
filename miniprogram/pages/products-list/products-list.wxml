@@ -61,8 +61,10 @@
     </view>
 
     <!-- 空状态 -->
-    <view class="empty-state" wx:if="{{ !loading.products && products.length === 0 }}">
-      <t-icon name="info-circle" size="120rpx" color="#cccccc" />
+    <view class="empty-state" wx:if="{{ products.length === 0 && !loading.products }}">
+      <view class="empty-icon-container">
+        <t-icon name="info-circle" size="160rpx" color="#D4AF37" />
+      </view>
       <text class="empty-text">暂无商品</text>
     </view>
 

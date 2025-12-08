@@ -6,7 +6,8 @@ export { default as AuthApi } from "./auth.js";
 export { default as ProductsApi, productsApi } from "./products.js";
 export { default as StoresApi, storesApi } from "./stores.js";
 export { PolicyApi } from "./policies.js";
-export { AddressApi } from "./address.js";
+// AddressApi 只在子包中使用，不在此导出以避免主包包含未使用的代码
+// export { AddressApi } from "./address.js";
 export { default as ResourcesApi, resourcesApi } from "./resources.js";
 
 // 导出核心请求服务
