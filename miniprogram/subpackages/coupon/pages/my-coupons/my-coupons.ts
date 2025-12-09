@@ -112,13 +112,6 @@ Page({
   },
 
   /**
-   * 页面相关事件处理函数--监听用户下拉动作
-   */
-  onPullDownRefresh() {
-    this.handleRefresh();
-  },
-
-  /**
    * 用户点击右上角分享
    */
   onShareAppMessage() {
@@ -204,6 +197,9 @@ Page({
    * @param event 事件对象，可能包含回调函数（t-pull-down-refresh组件）
    */
   async handleRefresh(event?: any) {
+    // 控制 t-pull-down-refresh 的受控状态
+    this.setData({ refreshing: true });
+
     // 提取回调函数（TDesign 组件可能通过 event.detail 传递回调）
     const refreshCallback = event?.detail && typeof event.detail === 'function' 
       ? event.detail 
@@ -234,6 +230,9 @@ Page({
     } catch (error) {
       this.showToast('刷新失败，请重试', 'error');
     } finally {
+      // 结束组件下拉刷新动画
+      this.setData({ refreshing: false });
+
       // 先调用组件回调，告诉组件刷新已完成（必须在 wx.stopPullDownRefresh 之前）
       if (refreshCallback) {
         try {

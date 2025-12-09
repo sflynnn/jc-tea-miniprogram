@@ -110,12 +110,21 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
 // 标签页容器
 .tabs-container {
-  .tab-content {
+  background: white;
+
+  .tab-content-container {
     background: transparent;
-    height: calc(100vh - 450rpx);
+    height: calc(100vh - 450rpx); // 与我的优惠券页保持一致的可视高度
     min-height: 500rpx;
     display: flex;
     flex-direction: column;
+  }
+
+  .tab-content {
+    padding: 16rpx 0 0;
+    height: 100%;
+    flex: 1;
+    overflow: hidden;
   }
 }
 

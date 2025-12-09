@@ -21,7 +21,7 @@
 
   <!-- 下方浅色区域内容 -->
   <view class="bottom-section {{isExpanded ? 'expanded' : ''}}" 
-        style="transform: translateY({{isExpanded ? translateY : 0}}px); min-height: {{bottomSectionHeight}}px;">
+        style="transform: translateY({{isExpanded ? translateY : 105}}px); min-height: {{bottomSectionHeight}}px;">
     <!-- 跨越边界的圆形头像（点击进入编辑页面） -->
     <view class="center-avatar">
       <view wx:if="{{isLoggedIn}}" class="avatar-container" bindtap="onEditProfile">
@@ -186,6 +186,15 @@
             </view>
             <t-icon name="chevron-right" size="18" color="#999999" />
           </view>
+          <view class="menu-item" bindtap="navigateToCouponCenter">
+            <view class="menu-item-content">
+              <view class="menu-icon">
+                <t-icon name="coupon" size="16" color="#333333" />
+              </view>
+              <text class="menu-text">优惠券中心</text>
+            </view>
+            <t-icon name="chevron-right" size="18" color="#999999" />
+          </view>
           <view class="menu-item" bindtap="navigateToMyCoupons">
             <view class="menu-item-content">
               <view class="menu-icon">
@@ -206,15 +215,6 @@
                 <t-icon name="mobile" size="16" color="#333333" />
               </view>
               <text class="menu-text">登录</text>
-            </view>
-            <t-icon name="chevron-right" size="18" color="#999999" />
-          </view>
-          <view class="menu-item" bindtap="navigateToCouponCenter">
-            <view class="menu-item-content">
-              <view class="menu-icon">
-                <t-icon name="coupon" size="16" color="#333333" />
-              </view>
-              <text class="menu-text">优惠券中心</text>
             </view>
             <t-icon name="chevron-right" size="18" color="#999999" />
           </view>
@@ -264,8 +264,6 @@
       <text class="version-text" bindlongpress="toggleDebugMode">版本：v1.0{{debugMode ? ' (调试模式)' : ''}}</text>
     </view>
   </view>
-
-  <view class="safe-bottom" />
 
   <!-- 登录引导弹窗 -->
   <login-guide 

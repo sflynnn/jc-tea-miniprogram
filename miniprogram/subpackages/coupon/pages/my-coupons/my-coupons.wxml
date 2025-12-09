@@ -76,6 +76,7 @@
     <view class="tab-content-container">
       <!-- 下拉刷新容器 -->
       <t-pull-down-refresh 
+        value="{{ refreshing }}"
         bind:refresh="handleRefresh"
         loading-props="{{ { text: '刷新中...' } }}"
       >

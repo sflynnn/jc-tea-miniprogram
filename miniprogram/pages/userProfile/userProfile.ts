@@ -274,11 +274,10 @@ Page({
       query.select(".blue-section").boundingClientRect((rect) => {
         if (rect) {
           const blueSectionHeight = rect.height;
-          // 计算会员卡(160rpx)到蓝色区域底部的距离
           const windowInfo = wx.getWindowInfo();
-          const cardHalfHeight = (windowInfo.windowHeight * 160) / 750; // 将rpx转换为px
+          const cardHalfHeight = (windowInfo.windowHeight * 105) / 750;
           const translateY = blueSectionHeight - cardHalfHeight;
-          const cardtopHalfHeight = (windowInfo.windowHeight * 160) / 750; // 将rpx转换为px
+          const cardtopHalfHeight = (windowInfo.windowHeight * 105) / 750; // 将rpx转换为px
           const bottomSectionHeight = windowInfo.windowHeight - cardtopHalfHeight;
           this.setData({
             bottomSectionHeight: bottomSectionHeight,

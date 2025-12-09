@@ -563,8 +563,14 @@
   align-items: center;
   justify-content: center;
   width: 252rpx; /* 126px * 2 = 252rpx */
-  margin: 32rpx auto 160rpx auto; /* 增加200rpx底部间距避免被tabbar遮盖 */
+  margin: 32rpx auto calc(160rpx + constant(safe-area-inset-bottom)) auto; 
+  margin: 32rpx auto calc(160rpx + env(safe-area-inset-bottom)) auto; 
   gap: 8rpx;
+
+  @media screen and (max-height: 700px) {
+    margin-bottom: calc(200rpx + constant(safe-area-inset-bottom));
+    margin-bottom: calc(200rpx + env(safe-area-inset-bottom));
+  }
 }
 
 .copyright-text {
@@ -683,9 +689,3 @@
   font-weight: 500;
   line-height: 1.4;
 }
-
-/* 底部安全留白，避免内容被底部手势/条遮挡 */
-.safe-bottom {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 40rpx);
-}
-

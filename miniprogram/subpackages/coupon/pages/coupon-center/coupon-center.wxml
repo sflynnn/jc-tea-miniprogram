@@ -32,24 +32,26 @@
         label="{{ item.label }}" 
         value="{{ item.value }}"
       >
-        <!-- 下拉刷新容器 -->
-        <t-pull-down-refresh 
-          value="{{ refreshing }}"
-          bind:refresh="handleRefresh"
-          loading-props="{{ { text: '刷新中...' } }}"
-        >
-          <!-- 优惠券列表 -->
-          <view class="tab-content">
-            <coupon-list
-              coupons="{{ currentCoupons }}"
-              type="template"
-              loading="{{ loading.templates }}"
-              empty-text="{{ activeTab === 'available' ? '暂无可领取的优惠券' : '暂无优惠券' }}"
-              bind:couponTap="onCouponTap"
-              bind:couponReceive="onCouponReceive"
-            />
-          </view>
-        </t-pull-down-refresh>
+        <view class="tab-content-container">
+          <!-- 下拉刷新容器 -->
+          <t-pull-down-refresh 
+            value="{{ refreshing }}"
+            bind:refresh="handleRefresh"
+            loading-props="{{ { text: '刷新中...' } }}"
+          >
+            <!-- 优惠券列表 -->
+            <view class="tab-content">
+              <coupon-list
+                coupons="{{ currentCoupons }}"
+                type="template"
+                loading="{{ loading.templates }}"
+                empty-text="{{ activeTab === 'available' ? '暂无可领取的优惠券' : '暂无优惠券' }}"
+                bind:couponTap="onCouponTap"
+                bind:couponReceive="onCouponReceive"
+              />
+            </view>
+          </t-pull-down-refresh>
+        </view>
       </t-tab-panel>
     </t-tabs>
   </view>

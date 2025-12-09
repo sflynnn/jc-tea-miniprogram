@@ -142,7 +142,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     color: white;
 
     .currency {
-      font-size: 64rpx;
+      font-size: 58rpx;
       font-weight: 700;
       margin-right: 4rpx;
       opacity: 0.95;
@@ -151,7 +151,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     }
 
     .amount {
-      font-size: 64rpx;
+      font-size: 58rpx;
       font-weight: 700;
       line-height: 1;
       letter-spacing: -2rpx;
@@ -314,14 +314,17 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
   .template-stats {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column; // 避免同一行挤压导致折行
+    align-items: flex-start;
+    gap: 8rpx;
     font-size: 22rpx;
 
     .stats-text,
     .valid-days {
       color: $text-light;
       font-weight: 500;
+      white-space: nowrap; // 保持单行显示
+      line-height: 1.4;
     }
   }
 }
@@ -484,6 +487,13 @@ $shadow-light: rgba(17, 76, 134, 0.08);
         .select-btn {
           padding: 10rpx 20rpx;
           font-size: 22rpx;
+        }
+      }
+
+      .coupon-info {
+        .template-stats {
+          gap: 6rpx;
+          font-size: 20rpx;
         }
       }
     }

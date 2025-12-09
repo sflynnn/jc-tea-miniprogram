@@ -168,7 +168,14 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   display: flex;
   justify-content: center;
   align-items: center;
-  padding-bottom: 160rpx;
+  /* 为底部安全区预留空间，随屏幕高度自适应 */
+  padding-bottom: calc(160rpx + constant(safe-area-inset-bottom));
+  padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
+
+  @media screen and (max-height: 700px) {
+    padding-bottom: calc(200rpx + constant(safe-area-inset-bottom));
+    padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
+  }
 }
 
 .no-more-text {

@@ -67,6 +67,53 @@ Component({
    */
   methods: {
     /**
+     * 兼容 iOS 的日期解析（iOS 不支持 'YYYY-MM-DD HH:mm:ss'）
+     */
+    parseDateSafe(dateInput: string | number | Date): Date | null {
+      if (!dateInput) return null;
+
+      // 已是 Date
+      if (dateInput instanceof Date) {
+        return isNaN(dateInput.getTime()) ? null : dateInput;
+      }
+
+      // 数字或数字字符串：按时间戳处理
+      if (typeof dateInput === "number" || /^\d+$/.test(String(dateInput))) {
+        const ts = typeof dateInput === "number" ? dateInput : parseInt(String(dateInput), 10);
+        const fromTs = new Date(ts);
+        return isNaN(fromTs.getTime()) ? null : fromTs;
+      }
+
+      // 字符串处理
+      const raw = String(dateInput).trim();
+      if (!raw) return null;
+
+      // 原始尝试
+      let date = new Date(raw);
+
+      if (isNaN(date.getTime())) {
+        // iOS 友好格式标准化
+        let normalized = raw;
+
+        // 如果是 "YYYY-MM-DD HH:mm:ss" 形式，替换日期分隔符为 /
+        normalized = normalized.replace(
+          /^(\d{4})-(\d{2})-(\d{2})(\s+|T)?/,
+          (_m, y, m, d, sep) => {
+            const connector = sep && sep.trim() ? " " : "";
+            return `${y}/${m}/${d}${connector}`;
+          }
+        );
+
+        // 如果还包含 T，则保留 T 以符合 "YYYY-MM-DDTHH:mm:ss"
+        // 否则保持空格分隔，iOS 也支持 "YYYY/MM/DD HH:mm:ss"
+
+        date = new Date(normalized);
+      }
+
+      return isNaN(date.getTime()) ? null : date;
+    },
+
+    /**
      * 格式化优惠券显示文案
      */
     formatDiscountText(coupon: UserCoupon | CouponTemplate): string {
@@ -140,7 +187,8 @@ Component({
      * 计算剩余天数
      */
     calculateDaysRemaining(expireAt: string): number {
-      const expireDate = new Date(expireAt);
+      const expireDate = this.parseDateSafe(expireAt);
+      if (!expireDate) return 0;
       const now = new Date();
       const diffTime = expireDate.getTime() - now.getTime();
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -161,7 +209,8 @@ Component({
     formatDate(dateString: string): string {
       if (!dateString) return '';
       try {
-        const date = new Date(dateString);
+        const date = this.parseDateSafe(dateString);
+        if (!date) return dateString;
         const year = date.getFullYear();
         const month = String(date.getMonth() + 1).padStart(2, '0');
         const day = String(date.getDate()).padStart(2, '0');
