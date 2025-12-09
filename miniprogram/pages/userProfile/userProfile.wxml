@@ -21,7 +21,7 @@
 
   <!-- 下方浅色区域内容 -->
   <view class="bottom-section {{isExpanded ? 'expanded' : ''}}" 
-        style="transform: translateY({{isExpanded ? translateY : 105}}px); min-height: {{bottomSectionHeight}}px;">
+        style="transform: translateY({{isExpanded ? translateY : 105}}px); min-height: {{isExpanded ? bottomSectionHeight + 105: bottomSectionHeight }}px;">
     <!-- 跨越边界的圆形头像（点击进入编辑页面） -->
     <view class="center-avatar">
       <view wx:if="{{isLoggedIn}}" class="avatar-container" bindtap="onEditProfile">

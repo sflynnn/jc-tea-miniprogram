@@ -441,11 +441,19 @@ Page({
       return;
     }
 
-    const current = user.currentPoints || 0;
-    const total = user.totalPoints || 0;
+    // 和前端展示保持一致：缺省时用 0 / 500 作为默认区间
+    const current = Number(user.currentPoints ?? 0);
+    const total = Number(
+      user.totalPoints === 0 || user.totalPoints === undefined
+        ? 500
+        : user.totalPoints
+    );
 
     // 计算进度百分比
-    const percent = total > 0 ? Math.max(0, Math.min(100, (current / total) * 100)) : 0;
+    const percent =
+      total > 0
+        ? Math.max(0, Math.min(100, (current / total) * 100))
+        : 0;
 
     this.setData({
       progressPercent: Number(percent.toFixed(2)),
