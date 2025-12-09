@@ -14,11 +14,6 @@
         <text class="title-main">领券中心</text>
         <text class="title-sub">精选优惠券，专享好价格</text>
       </view>
-      <view class="header-actions">
-        <view class="action-item" bindtap="goToMyCoupons">
-          <text class="action-text">我的优惠券</text>
-        </view>
-      </view>
     </view>
   </view>
 
@@ -35,7 +30,7 @@
         wx:for="{{ tabs }}" 
         wx:key="value"
         label="{{ item.label }}" 
-        value="{{ index }}"
+        value="{{ item.value }}"
       >
         <!-- 下拉刷新容器 -->
         <t-pull-down-refresh 
@@ -49,7 +44,7 @@
               coupons="{{ currentCoupons }}"
               type="template"
               loading="{{ loading.templates }}"
-              empty-text="{{ activeTab === 0 ? '暂无可领取的优惠券' : '暂无优惠券' }}"
+              empty-text="{{ activeTab === 'available' ? '暂无可领取的优惠券' : '暂无优惠券' }}"
               bind:couponTap="onCouponTap"
               bind:couponReceive="onCouponReceive"
             />
@@ -57,17 +52,6 @@
         </t-pull-down-refresh>
       </t-tab-panel>
     </t-tabs>
-  </view>
-
-  <!-- 底部操作栏 -->
-  <view class="bottom-actions">
-    <t-button 
-      theme="primary" 
-      block
-      bindtap="goToMyCoupons"
-    >
-      查看我的优惠券
-    </t-button>
   </view>
 
   <!-- Toast 提示 -->

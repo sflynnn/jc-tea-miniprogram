@@ -3,7 +3,7 @@
  */
 
 import { storeBindingsBehavior, createStoreBindings } from "../../store/index";
-import { productsStore, userStore, uiStore } from "../../store/index";
+import { productsStore, userStore } from "../../store/index";
 import { AuthApi } from "../../services/api/auth";
 import type { Product, TeaType } from "../../services/api/products";
 import { updateTabBarSelected } from "../../utils/tabbar";
@@ -175,11 +175,23 @@ Page({
         ),
       };
       
+      // 如果是加载更多，先保存当前列表
+      const currentProducts = isLoadMore ? [...productsStore.products] : [];
+      
       const result = await (this as any).fetchProducts(params);
       
-      // 更新是否还有更多数据
-      const hasMore = result && result.list.length === result.pageSize;
+      if (result) {
+        // 如果是加载更多，需要追加到现有列表
+        if (isLoadMore) {
+          productsStore.products = [...currentProducts, ...result.list];
+        }
+        
+        // 根据已获取的商品数量和total对比，判断是否还有更多数据
+        const currentCount = productsStore.products.length;
+        const total = productsStore.pagination.total;
+        const hasMore = currentCount < total;
       this.setData({ hasMore });
+      }
       
       return result;
     } catch (error: any) {

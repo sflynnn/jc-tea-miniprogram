@@ -82,7 +82,7 @@
         text="加载更多..."
       />
       <view wx:elif="{{ !hasMore }}" class="no-more-text">
-        没有更多商品了
+        没有更多啦~
       </view>
     </view>
   </scroll-view>

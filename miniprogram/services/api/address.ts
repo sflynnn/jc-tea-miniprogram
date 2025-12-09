@@ -32,13 +32,6 @@ export interface AddressListResponse {
   maxCount: number;
 }
 
-// 地址数量统计
-export interface AddressCountInfo {
-  currentCount: number;
-  maxCount: number;
-  canAddMore: boolean;
-}
-
 // 新建地址请求数据
 export interface CreateAddressRequest {
   contactName: string;
@@ -106,12 +99,12 @@ export class AddressApi {
   }
 
   /**
-   * 4. 更新地址
+   * 4. 更新地址（部分更新，包括设置默认地址）
    * PATCH /api/miniprogram/app/addresses/{id}/
    */
   static async updateAddress(data: UpdateAddressRequest): Promise<ApiResponse<AddressInfo>> {
     const { id, ...updateData } = data;
-    return request.put<AddressInfo>(`${this.BASE_PATH}/${id}/`, updateData);
+    return request.patch<AddressInfo>(`${this.BASE_PATH}/${id}/`, updateData);
   }
 
   /**
@@ -128,22 +121,6 @@ export class AddressApi {
    */
   static async getDefaultAddress(): Promise<ApiResponse<AddressInfo>> {
     return request.get<AddressInfo>(`${this.BASE_PATH}/default/`);
-  }
-
-  /**
-   * 7. 设置默认地址
-   * POST /api/miniprogram/app/addresses/{id}/set-default/
-   */
-  static async setDefaultAddress(id: number): Promise<ApiResponse<AddressInfo>> {
-    return request.post<AddressInfo>(`${this.BASE_PATH}/${id}/set-default/`);
-  }
-
-  /**
-   * 8. 获取地址数量统计
-   * GET /api/miniprogram/app/addresses/count/
-   */
-  static async getAddressCount(): Promise<ApiResponse<AddressCountInfo>> {
-    return request.get<AddressCountInfo>(`${this.BASE_PATH}/count/`);
   }
 
   /**

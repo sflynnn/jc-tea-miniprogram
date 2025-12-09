@@ -111,8 +111,11 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 // 标签页容器
 .tabs-container {
   .tab-content {
-    min-height: 400rpx;
-    padding: 16rpx 0 120rpx;
+    background: transparent;
+    height: calc(100vh - 450rpx);
+    min-height: 500rpx;
+    display: flex;
+    flex-direction: column;
   }
 }
 

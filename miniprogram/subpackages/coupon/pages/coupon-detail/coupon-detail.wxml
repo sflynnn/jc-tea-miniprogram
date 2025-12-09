@@ -62,7 +62,7 @@
         <!-- 状态信息 -->
           <view class="status-info">
             <text wx:if="{{ type === 'user' }}" class="status-text {{ getStatusClass(couponDetail) }}">{{ couponDetail.statusDisplay }}</text>
-            <text wx:elif="{{ type === 'template' }}" class="template-status">{{ couponDetail.canIssue ? '可领取' : '已领完' }}</text>
+            <text wx:elif="{{ type === 'template' }}" class="template-status">{{ couponDetail.canReceive === 1 ? '可领取' : '不可领取' }}</text>
           </view>
       </view>
 
@@ -98,9 +98,13 @@
               <text class="label">有效期</text>
               <text class="value">领取后{{ couponDetail.validDays }}天内有效</text>
             </view>
-            <view class="info-item">
-              <text class="label">发放情况</text>
-              <text class="value">已发放{{ couponDetail.issuedCount }}张</text>
+            <view wx:if="{{ couponDetail.pointsRequired }}" class="info-item">
+              <text class="label">兑换积分</text>
+              <text class="value">{{ couponDetail.pointsRequired }} 积分</text>
+            </view>
+            <view wx:if="{{ couponDetail.maxDiscount }}" class="info-item">
+              <text class="label">最大优惠</text>
+              <text class="value">¥{{ couponDetail.maxDiscount }}</text>
             </view>
           </view>
           
@@ -161,7 +165,7 @@
         <!-- 模板优惠券：领取操作 -->
         <view wx:if="{{ type === 'template' }}" class="template-actions">
           <t-button 
-            wx:if="{{ couponDetail.canIssue }}"
+            wx:if="{{ couponDetail.canReceive === 1 }}"
             theme="primary" 
             size="large" 
             block
@@ -178,7 +182,7 @@
             block
             disabled
           >
-            已领完
+            不可领取
           </t-button>
           <t-button 
             theme="light" 

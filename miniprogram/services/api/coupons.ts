@@ -12,17 +12,20 @@ export interface CouponTemplate {
   description: string;
   couponType: number; // 1=满减券，2=折扣券，3=新人券
   couponTypeDisplay: string;
-  issueModeDisplay: string;
   minAmount: number | string; // API可能返回number或string
   discountAmount: number | string; // API可能返回number或string
   discountRate: number | string; // API可能返回number或string
+  /** 后端返回的可发放标记（兼容旧字段） */
+  canIssue?: number;
+  /** 折扣券最大优惠金额，可为null */
+  maxDiscount?: number | string | null;
+  /** 积分兑换所需积分 */
+  pointsRequired?: number | null;
+  /** 优惠文案，如“满100减10”“8折” */
+  discountText?: string;
+  /** 是否可领取（0/1），替代 canIssue */
+  canReceive?: number;
   validDays: number;
-  isPublished: number;
-  issuedCount: number;
-  usedCount: number;
-  canIssue: number;
-  isActive: number;
-  createdAt: string;
 }
 
 // 用户优惠券接口类型定义
@@ -148,10 +151,14 @@ class CouponsApi {
   /**
    * 获取可领取优惠券列表
    */
-  public async getTemplates(): Promise<ApiResponse<CouponTemplatesResponse>> {
+  public async getTemplates(
+    options?: { skipDuplicateCheck?: boolean; skipCache?: boolean; useCache?: boolean; cacheTime?: number }
+  ): Promise<ApiResponse<CouponTemplatesResponse>> {
     return request.get<CouponTemplatesResponse>(`${this.baseUrl}/templates/`, undefined, {
-      useCache: true,
-      cacheTime: 2 * 60 * 1000 // 2分钟缓存
+      useCache: options?.useCache ?? true,
+      cacheTime: options?.cacheTime ?? 2 * 60 * 1000, // 2分钟缓存
+      skipDuplicateCheck: options?.skipDuplicateCheck,
+      skipCache: options?.skipCache
     });
   }
 

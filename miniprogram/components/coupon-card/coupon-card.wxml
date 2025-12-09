@@ -47,7 +47,8 @@
 
         <!-- 模板优惠券统计信息 -->
         <view wx:if="{{ type === 'template' }}" class="template-stats">
-          <text class="stats-text">已领{{ coupon.issuedCount }}张</text>
+          <text class="stats-text" wx:if="{{ coupon.pointsRequired }}">需积分{{ coupon.pointsRequired }}</text>
+          <text class="stats-text" wx:elif="{{ coupon.discountText }}">{{ coupon.discountText }}</text>
           <text class="valid-days">{{ coupon.validDays }}天有效</text>
         </view>
         <!-- 操作按钮区域（右下角） -->
@@ -57,10 +58,10 @@
         wx:if="{{ type === 'template' }}"
         size="small"
         theme="primary"
-        disabled="{{ !coupon.canIssue }}"
+        disabled="{{ coupon.canReceive === 0 }}"
         bind:tap="onActionTap"
       >
-        {{ coupon.canIssue ? '立即领取' : '已领完' }}
+        {{ coupon.canReceive === 0 ? '不可领取' : '立即领取' }}
       </t-button>
 
       <!-- 用户优惠券显示详情按钮 -->

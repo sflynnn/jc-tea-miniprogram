@@ -101,14 +101,22 @@ export const couponsStore = observable({
   /**
    * 获取可领取优惠券模板列表
    */
-  fetchTemplates: action(async function() {
+  fetchTemplates: action(async function(options?: { force?: boolean }) {
     couponsStore.setLoading('templates', true);
     couponsStore.setError('templates', null);
     
     try {
-      const response = await couponsApi.getTemplates();
+      const response = await couponsApi.getTemplates({
+        skipCache: options?.force,
+        useCache: options?.force ? false : undefined,
+        skipDuplicateCheck: options?.force
+      });
       if (response.success) {
-        couponsStore.templates = response.data.templates;
+        // 兼容后端字段：canIssue -> canReceive
+        couponsStore.templates = (response.data.templates || []).map((item) => ({
+          ...item,
+          canReceive: item.canReceive ?? item.canIssue ?? 0
+        }));
         couponsStore.updateCache();
       } else {
         couponsStore.setError('templates', response.message);
@@ -181,11 +189,11 @@ export const couponsStore = observable({
           couponsStore.myCoupons = [];
         }
         couponsStore.myCoupons.unshift(response.data);
-        // 更新模板的已发放数量
+        // 更新模板的可领取标记
         const templates = couponsStore.templates || [];
         const template = templates.find(t => t && t.id === templateId);
         if (template) {
-          template.issuedCount += 1;
+          template.canReceive = 0;
         }
         couponsStore.updateCache();
         

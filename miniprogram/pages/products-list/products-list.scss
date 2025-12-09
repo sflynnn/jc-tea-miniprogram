@@ -151,7 +151,6 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   grid-template-columns: repeat(2, 1fr);
   gap: 20rpx;
   padding: 20rpx;
-  padding-bottom: calc(20rpx + env(safe-area-inset-bottom)); /* 为底部安全区预留空间 */
   max-width: 100%;
   box-sizing: border-box;
 }
@@ -169,7 +168,7 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 30rpx 0;
+  padding-bottom: 160rpx;
 }
 
 .no-more-text {

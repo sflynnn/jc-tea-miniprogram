@@ -20,12 +20,8 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  padding-bottom: 160rpx;
   box-sizing: border-box;
-}
-
-/* 底部安全留白，参考 userProfile 页面的做法，避免被自定义 Tab-Bar 遮挡 */
-.safe-bottom {
-  padding-bottom: calc(env(safe-area-inset-bottom) + 40rpx);
 }
 
 .cart-page > navigation-bar {
@@ -273,7 +269,6 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   position: relative;
   flex-shrink: 0;
   padding: 16rpx 20rpx;
-  padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   background: $card-bg;
   box-shadow: 0 -4rpx 16rpx $shadow-light;
   display: flex;

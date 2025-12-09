@@ -13,7 +13,7 @@ Page({
    */
   data: {
     // 当前选中的标签页
-    activeTab: 0,
+    activeTab: "available" as "available" | "all",
 
     // 标签页配置
     tabs: [
@@ -105,7 +105,7 @@ Page({
     try {
       // 检查缓存是否过期
       if (couponsStore.isCacheExpired()) {
-        await couponsStore.fetchTemplates();
+        await couponsStore.fetchTemplates({ force: true });
       }
       // 更新当前优惠券列表
       this.updateCurrentCoupons();
@@ -120,7 +120,7 @@ Page({
    */
   async refreshData() {
     try {
-      await couponsStore.fetchTemplates();
+      await couponsStore.fetchTemplates({ force: true });
       // 更新当前优惠券列表
       this.updateCurrentCoupons();
     } catch (error) {
@@ -135,7 +135,7 @@ Page({
     this.setData({ refreshing: true });
 
     try {
-      await couponsStore.fetchTemplates();
+      await couponsStore.fetchTemplates({ force: true });
       // 更新当前优惠券列表
       this.updateCurrentCoupons();
       this.showToast("刷新成功", "success");
@@ -241,12 +241,9 @@ Page({
 
     let currentCoupons: CouponTemplate[];
 
-    if (activeTab === 0) {
+    if (activeTab === "available") {
       // 可领取：过滤出可以领取的优惠券
-      currentCoupons = allTemplates.filter(
-        (template) =>
-          template.isPublished === 1 && template.isActive === 1 && template.canIssue === 1
-      );
+      currentCoupons = allTemplates.filter((template) => template.canReceive === 1);
     } else {
       // 全部优惠券
       currentCoupons = allTemplates;
@@ -262,12 +259,9 @@ Page({
     const { activeTab } = this.data;
     const allTemplates = couponsStore.templates || [];
 
-    if (activeTab === 0) {
+    if (activeTab === "available") {
       // 可领取：过滤出可以领取的优惠券
-      return allTemplates.filter(
-        (template) =>
-          template.isPublished === 1 && template.isActive === 1 && template.canIssue === 1
-      );
+      return allTemplates.filter((template) => template.canReceive === 1);
     } else {
       // 全部优惠券
       return allTemplates;

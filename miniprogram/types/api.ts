@@ -23,7 +23,7 @@ export interface PaginationData<T = any> {
 // 请求配置接口
 export interface RequestConfig {
   url: string;
-  method?: "GET" | "POST" | "PUT" | "DELETE";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   data?: any;
   header?: Record<string, string>;
   timeout?: number;

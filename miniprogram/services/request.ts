@@ -400,6 +400,22 @@ class RequestService {
   }
 
   /**
+   * PATCH请求
+   */
+  public patch<T = any>(
+    url: string,
+    data?: any,
+    options?: Partial<RequestConfig>
+  ): Promise<ApiResponse<T>> {
+    return this.request<T>({
+      url,
+      method: "PATCH",
+      data,
+      ...options,
+    });
+  }
+
+  /**
    * DELETE请求
    */
   public delete<T = any>(url: string, options?: Partial<RequestConfig>): Promise<ApiResponse<T>> {
