@@ -99,8 +99,9 @@ Page({
       
       // 检查文件大小（5MB限制）
       try {
+        const fileSystem = wx.getFileSystemManager();
         const fileInfo = await new Promise<any>((resolve, reject) => {
-          wx.getFileInfo({
+          fileSystem.getFileInfo({
             filePath: avatarUrl,
             success: resolve,
             fail: reject
@@ -157,12 +158,11 @@ Page({
     const quality = Math.max(60, Math.min(100, options.quality || 85));
     const autoUpdate = options.autoUpdate !== undefined ? options.autoUpdate : false;
 
-
     return new Promise((resolve, reject) => {
       wx.uploadFile({
         url: `${baseUrl}/api/miniprogram/app/user/avatar/upload/`,
         filePath: avatarUrl,
-        name: "avatar",
+        name: "file",
         timeout: 30000,
         formData: {
           quality: quality.toString(),
@@ -341,6 +341,15 @@ Page({
         updateData.birthday = userInfo.birthday; // 使用birthday字段名
       }
 
+      // 省市信息（接口字段：province/city）
+      if (userInfo.regionArray && userInfo.regionArray.length > 0) {
+        updateData.province = userInfo.regionArray[0] || '';
+        updateData.city = userInfo.city || '';
+      } else if (userInfo.city) {
+        // 兼容手动输入/已有城市字符串
+        updateData.city = userInfo.city;
+      }
+
 
       // 调用更新个人信息接口
       const response = await AuthApi.updateProfile(updateData);
@@ -351,6 +360,8 @@ Page({
           nickname: updateData.nickname,
           gender: updateData.gender,
           birthday: updateData.birthday, // store中统一使用birthday
+          province: updateData.province,
+          city: updateData.city,
         };
         
         userStore.updateUser(storeUpdateData);

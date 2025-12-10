@@ -423,8 +423,16 @@ Page({
     let availableCouponsCount = 0;
     
     if (isLoggedIn) {
-      // 获取可用优惠券数量（状态为1的优惠券）
-      availableCouponsCount = couponsStore.getAvailableCount();
+      // 优先使用后端返回的汇总数量，避免前端状态过滤导致与接口不一致
+      const summary = couponsStore.summary;
+      if (summary && typeof summary.totalCount === "number") {
+        availableCouponsCount = summary.totalCount;
+      } else if (summary && typeof summary.availableCount === "number") {
+        availableCouponsCount = summary.availableCount;
+      } else {
+        // 兜底使用本地已加载的优惠券列表数量
+        availableCouponsCount = couponsStore.myCoupons?.length || 0;
+      }
     }
     
     this.setData({
@@ -443,17 +451,26 @@ Page({
 
     // 和前端展示保持一致：缺省时用 0 / 500 作为默认区间
     const current = Number(user.currentPoints ?? 0);
-    const total = Number(
-      user.totalPoints === 0 || user.totalPoints === undefined
+    const totalRaw = user.totalPoints;
+    const total =
+      totalRaw === 0 ||
+      totalRaw === undefined ||
+      totalRaw === null ||
+      Number(totalRaw) <= 0
         ? 500
-        : user.totalPoints
-    );
+        : Number(totalRaw);
 
     // 计算进度百分比
-    const percent =
+    const rawPercent =
       total > 0
         ? Math.max(0, Math.min(100, (current / total) * 100))
         : 0;
+
+    // 进度条可视化优化：存在积分但占比极小时至少显示1%
+    const percent =
+      rawPercent > 0 && rawPercent < 1
+        ? 1
+        : rawPercent;
 
     this.setData({
       progressPercent: Number(percent.toFixed(2)),

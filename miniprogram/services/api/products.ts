@@ -87,12 +87,17 @@ export interface Product {
   minPrice: number;
   maxPrice: number;
   totalStock: number;
+  currentStock?: number;
+  availableStock?: number;
   isFeatured: number; // 0或1
   isNew: number; // 0或1
   productCode: string;
   subtitle?: string;
   saleCount?: number;
   viewCount?: number;
+  // 扩展字段：库存与可售规格数（后端新增）
+  hasStock?: number; // 0/1 是否有可售规格
+  availableSpecsCount?: number; // 可售规格数量
 }
 
 // 商品详情

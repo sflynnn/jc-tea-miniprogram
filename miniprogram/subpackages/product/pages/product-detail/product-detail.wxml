@@ -105,6 +105,14 @@
           <text class="meta-label">采摘季节</text>
           <text class="meta-value">{{ productDetail.harvestSeasonDisplay }}</text>
         </view>
+        <view class="meta-item" wx:if="{{ productDetail.currentStock !== undefined }}">
+          <text class="meta-label">总库存</text>
+          <text class="meta-value">{{ productDetail.currentStock }}</text>
+        </view>
+        <view class="meta-item" wx:if="{{ productDetail.availableStock !== undefined }}">
+          <text class="meta-label">可用库存</text>
+          <text class="meta-value">{{ productDetail.availableStock }}</text>
+        </view>
       </view>
     </view>
 
