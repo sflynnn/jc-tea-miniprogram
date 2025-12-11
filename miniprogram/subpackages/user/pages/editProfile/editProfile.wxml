@@ -89,7 +89,7 @@
           <view class="birth-inline-icon-wrapper" wx:if="{{!canEditBirthDate}}">
             <t-icon
               name="info-circle"
-              size="18"
+              size="20"
               class="birth-inline-icon"
               catch:tap="onBirthTipTap"
             />

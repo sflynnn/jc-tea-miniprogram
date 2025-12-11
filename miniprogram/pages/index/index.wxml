@@ -265,7 +265,15 @@
         <view class="store-card" bindtap="onViewStore" data-id="{{item.id}}">
           <image class="store-image" src="{{item.image}}" mode="aspectFill" binderror="onStoreImageError" data-id="{{item.id}}"></image>
           <view class="store-info">
-            <view class="store-name">{{item.name}}</view>
+            <view class="store-name-wrapper">
+              <!-- 超长名称开启循环滚动 -->
+              <view wx:if="{{item.name && item.name.length > 8}}" class="store-name-marquee">
+                <text class="store-name-text">{{item.name}}</text>
+                <text class="store-name-text duplicate">{{item.name}}</text>
+              </view>
+              <!-- 短名称正常单行显示 -->
+              <text wx:else class="store-name-text">{{item.name}}</text>
+            </view>
             <view class="store-address">
               <t-icon name="location" size="24rpx" color="#676767" />
               <text class="address-text">{{item.address}}</text>

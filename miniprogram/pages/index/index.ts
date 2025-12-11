@@ -496,23 +496,44 @@ Page({
    */
   mapItemsToStores(items: HomeSectionItem[]): NearbyStore[] {
     return items.map(item => {
+      // 部分后台返回的店铺信息字段位于根节点而非 extraData，这里做兜底
       const extra = item.extraData || {};
+
+      // 兼容字段：title/name、content/description、imageUrl/images[0]
+      const name = item.title || (item as any).name || '';
+      const address = extra.address || (item as any).address || '';
+      const hours = extra.businessHours || (item as any).businessHours || '';
+      const phone = extra.phone || (item as any).phone || '';
+      const description = item.content || (item as any).description || '';
+      const latitude = extra.latitude || (item as any).latitude || 0;
+      const longitude = extra.longitude || (item as any).longitude || 0;
+      const distance = extra.distance || (item as any).distance || 0;
+      const isOpen = typeof (item as any).isOpen === 'number'
+        ? (item as any).isOpen === 1
+        : (extra.isOpen ?? true);
+
+      const imageUrl =
+        item.imageUrl ||
+        (item as any).image ||
+        ((item as any).images && (item as any).images[0]) ||
+        '';
+
       return {
         id: item.linkId ? String(item.linkId) : String(item.id),
-        name: item.title || '',
-        address: extra.address || '',
-        hours: extra.businessHours || '',
-        phone: extra.phone || '',
-        image: item.imageUrl ? this.getFullResourceUrl(item.imageUrl) : '',
-        description: item.content || '',
-        latitude: extra.latitude || 0,
-        longitude: extra.longitude || 0,
-        distance: extra.distance || 0, // API如果返回距离
-        rating: extra.rating || 5.0,
-        reviewCount: extra.reviewCount || 0,
-        services: extra.services || [],
-        isOpen: true, // 默认为营业，或根据 extra.businessStatus 判断
-        businessStatus: 'open'
+        name,
+        address,
+        hours,
+        phone,
+        image: imageUrl ? this.getFullResourceUrl(imageUrl) : '',
+        description,
+        latitude,
+        longitude,
+        distance, // API如果返回距离
+        rating: extra.rating || (item as any).rating || 5.0,
+        reviewCount: extra.reviewCount || (item as any).reviewCount || 0,
+        services: extra.services || (item as any).services || [],
+        isOpen,
+        businessStatus: isOpen ? 'open' : 'closed',
       } as NearbyStore;
     });
   },

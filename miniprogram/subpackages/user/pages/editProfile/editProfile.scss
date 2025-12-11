@@ -198,10 +198,14 @@
   justify-content: flex-end;
   gap: 12rpx;
   padding: 0 20rpx;
+  min-height: 60rpx; // 统一高度便于垂直居中
 }
 
 .date-text {
   font-size: 30rpx;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
 }
 
 .birth-inline-icon-wrapper {

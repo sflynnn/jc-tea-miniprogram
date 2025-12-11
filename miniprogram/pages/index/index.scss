@@ -723,13 +723,44 @@
   gap: 8rpx; /* 4px * 2 */
 }
 
-/* 商铺名称 */
-.store-name {
+/* 商铺名称容器，防止折行 */
+.store-name-wrapper {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* 商铺名称文字 */
+.store-name-text {
+  display: inline-block;
   font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 28rpx; /* 14px * 2 */
-  font-weight: 500;
-  color: #1A1A1C;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
   line-height: 1.4;
+  margin-bottom: 8rpx;
+  white-space: nowrap;
+}
+
+/* 循环滚动容器，包含两段相同文本以实现无缝衔接 */
+.store-name-marquee {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: store-name-marquee 10s linear infinite;
+}
+
+.store-name-text.duplicate {
+  margin-left: 120rpx; /* 间距，避免文本紧贴 */
+}
+
+@keyframes store-name-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 /* 商铺地址 */
@@ -943,16 +974,6 @@
 }
 
 /* ========== 店铺增强样式 ========== */
-
-/* 店铺名称 */
-.store-name {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 32rpx;
-  font-weight: 600;
-  color: #333333;
-  line-height: 1.4;
-  margin-bottom: 8rpx;
-}
 
 /* 营业状态标识 */
 .status-badge {

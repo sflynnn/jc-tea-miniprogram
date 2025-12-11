@@ -34,6 +34,15 @@ Page({
     // 检查登录状态并调整页面高度
     this.checkLoginStatusAndAdjustLayout();
 
+    // 初次进入“我的”页强制拉取优惠券数量，避免使用旧缓存
+    if (userStore.isLoggedIn && userStore.accessToken) {
+      couponsStore.fetchMyCoupons(undefined, { skipCache: true, skipDuplicateCheck: true })
+        .then(() => this.updateCouponsCount())
+        .catch((error) => {
+          console.error('初次进入获取优惠券失败:', error);
+        });
+    }
+
   },
 
   onReady() {
