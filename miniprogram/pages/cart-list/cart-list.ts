@@ -1,18 +1,22 @@
 // pages/cart-list/cart-list.ts
 import { updateTabBarSelected } from "../../utils/tabbar";
+import { cartApi } from "../../services/api/index";
+import type { CartItemDetail } from "../../services/api/cart";
 
 interface CartItem {
   id: number;
+  specificationId: number;
   productId: number;
   name: string;
   primaryImage: string;
-  specName?: string;
+  specName: string;
   price: number;
   originalPrice?: number;
   quantity: number;
-  maxQuantity?: number;
+  maxQuantity: number;
   checked: boolean;
-  invalid?: boolean;
+  invalid: boolean;
+  status: 'normal' | 'out_of_stock' | 'off_shelf' | 'spec_inactive';
 }
 
 interface CartStoreGroup {
@@ -39,76 +43,97 @@ Page({
     },
   },
 
+  // 防抖定时器映射：key 为 cartItemId，value 为定时器ID
+  quantityDebounceTimers: {} as Record<number, NodeJS.Timeout>,
+
   onLoad() {
-    this.loadMockCartData();
+    this.loadCartData();
   },
 
   onShow() {
     // 页面显示时同步TabBar状态
     updateTabBarSelected(this, "/pages/cart-list/cart-list");
+    // 每次显示时刷新购物车数据
+    this.loadCartData();
   },
 
-  // TODO: 后续接入真实接口 / 本地存储
-  loadMockCartData() {
-    const cartGroups: CartStoreGroup[] = [
-      {
-        storeId: 1,
-        storeName: '敬昌号官方旗舰店',
-        checked: true,
-        items: [
-          {
-            id: 101,
-            productId: 1,
-            name: '2023 年易武古树生茶 357g',
-            primaryImage: '/assets/images/default-product.png',
-            specName: '357g 饼装',
-            price: 368,
-            originalPrice: 428,
-            quantity: 1,
-            maxQuantity: 5,
-            checked: true,
-          },
-          {
-            id: 102,
-            productId: 2,
-            name: '陈年普洱熟茶砖 250g',
-            primaryImage: '/assets/images/default-product.png',
-            specName: '250g 砖装',
-            price: 198,
-            quantity: 2,
-            maxQuantity: 10,
-            checked: true,
-          },
-        ],
-      },
-      {
-        storeId: 2,
-        storeName: '敬昌号线下体验店',
-        checked: false,
-        items: [
-          {
-            id: 201,
-            productId: 3,
-            name: '普洱品鉴小样套装',
-            primaryImage: '/assets/images/default-product.png',
-            specName: '5 款口味',
-            price: 128,
-            quantity: 1,
-            maxQuantity: 3,
-            checked: false,
-          },
-        ],
-      },
-    ];
+  onUnload() {
+    // 清理所有防抖定时器
+    Object.values(this.quantityDebounceTimers).forEach((timer) => {
+      clearTimeout(timer);
+    });
+    this.quantityDebounceTimers = {};
+  },
 
-    this.setData(
-      {
-        cartGroups,
-      },
-      () => {
-        this.recalculateSummary();
-      },
-    );
+  /**
+   * 加载购物车数据
+   */
+  async loadCartData() {
+    this.setData({ isLoading: true });
+
+    try {
+      const response = await cartApi.getCartItems();
+      
+      if (response.code === '0000' && response.data) {
+        const { list, invalidCount } = response.data;
+        
+        // 将接口返回的数据转换为页面需要的格式
+        // 由于接口没有店铺信息，将所有商品归到一个默认店铺
+        const cartItems: CartItem[] = list.map((item: CartItemDetail) => {
+          const invalid = item.status !== 'normal';
+          return {
+            id: item.id,
+            specificationId: item.specificationId,
+            productId: item.product.id,
+            name: item.product.name,
+            primaryImage: item.product.primaryImage || '/assets/images/default-product.png',
+            specName: item.specification.specName,
+            price: item.specification.salePrice,
+            originalPrice: item.specification.marketPrice > item.specification.salePrice 
+              ? item.specification.marketPrice 
+              : undefined,
+            quantity: item.quantity,
+            maxQuantity: Math.min(item.specification.availableStock, 99),
+            checked: !invalid, // 默认选中正常商品
+            invalid,
+            status: item.status,
+          };
+        });
+
+        // 构建店铺分组（目前只有一个默认店铺）
+        const cartGroups: CartStoreGroup[] = [
+          {
+            storeId: 1,
+            storeName: '敬昌号官方旗舰店',
+            checked: cartItems.every(item => item.invalid || item.checked),
+            items: cartItems,
+          },
+        ];
+
+        this.setData(
+          {
+            cartGroups,
+            invalidCount,
+            isLoading: false,
+          },
+          () => {
+            this.recalculateSummary();
+          },
+        );
+      } else {
+        throw new Error(response.message || '获取购物车失败');
+      }
+    } catch (error: any) {
+      console.error('[Cart] 加载购物车失败:', error);
+      this.setData({ isLoading: false });
+      this.showToast(error.message || '加载购物车失败', 'error');
+      
+      // 失败时显示空状态
+      this.setData({
+        cartGroups: [],
+        invalidCount: 0,
+      });
+    }
   },
 
   toggleEditMode() {
@@ -195,13 +220,21 @@ Page({
   onQuantityChange(e: any) {
     const { storeId, id } = e.currentTarget.dataset;
     const { value } = e.detail;
+    const cartItemId = parseInt(id);
 
+    // 验证数量范围
+    if (value < 0 || value > 99) {
+      this.showToast('数量必须在0-99之间', 'warning');
+      return;
+    }
+
+    // 立即更新UI（乐观更新）
     const cartGroups = this.data.cartGroups.map((group) => {
       if (group.storeId === storeId) {
         return {
           ...group,
           items: group.items.map((item) => {
-            if (item.id === id) {
+            if (item.id === cartItemId) {
               return {
                 ...item,
                 quantity: value,
@@ -220,51 +253,198 @@ Page({
       },
       () => this.recalculateSummary(),
     );
+
+    // 如果数量为0，立即删除（不防抖）
+    if (value === 0) {
+      this.updateCartItemQuantity(cartItemId, 0);
+      return;
+    }
+
+    // 防抖处理：清除之前的定时器
+    if (this.quantityDebounceTimers[cartItemId]) {
+      clearTimeout(this.quantityDebounceTimers[cartItemId]);
+    }
+
+    // 设置新的定时器，500ms后调用API
+    this.quantityDebounceTimers[cartItemId] = setTimeout(() => {
+      this.updateCartItemQuantity(cartItemId, value);
+      // 清除定时器记录
+      delete this.quantityDebounceTimers[cartItemId];
+    }, 500);
   },
 
-  onDeleteItem(e: any) {
-    const { storeId, id } = e.currentTarget.dataset;
-    const cartGroups = this.data.cartGroups
-      .map((group) => {
-        if (group.storeId === storeId) {
-          const items = group.items.filter((item) => item.id !== id);
+  /**
+   * 更新购物车商品数量（调用API）
+   */
+  async updateCartItemQuantity(cartItemId: number, quantity: number) {
+    try {
+      const response = await cartApi.updateCartItem(cartItemId, { quantity });
+
+      if (response.code === '0000' && response.data) {
+        // 更新成功，同步服务器返回的数据
+        const updatedItem = response.data;
+        const cartGroups = this.data.cartGroups.map((group) => {
           return {
             ...group,
-            items,
+            items: group.items.map((item) => {
+              if (item.id === cartItemId) {
+                // 更新为服务器返回的数据
+                return {
+                  ...item,
+                  quantity: updatedItem.quantity,
+                  price: updatedItem.specification.salePrice,
+                  originalPrice: updatedItem.specification.marketPrice > updatedItem.specification.salePrice
+                    ? updatedItem.specification.marketPrice
+                    : undefined,
+                  maxQuantity: Math.min(updatedItem.specification.availableStock, 99),
+                  invalid: updatedItem.status !== 'normal',
+                  status: updatedItem.status,
+                };
+              }
+              return item;
+            }),
           };
-        }
-        return group;
-      })
-      .filter((group) => group.items.length > 0);
+        });
 
-    this.setData(
-      {
-        cartGroups,
-      },
-      () => {
-        this.recalculateSummary();
-        this.showToast('已删除商品', 'success');
-      },
-    );
+        this.setData(
+          {
+            cartGroups,
+          },
+          () => {
+            this.recalculateSummary();
+            // 如果数量为0，商品已被删除，刷新购物车列表
+            if (quantity === 0) {
+              this.loadCartData();
+            }
+          },
+        );
+      } else {
+        // 更新失败，回滚UI并显示错误
+        this.showToast(response.message || '更新失败', 'error');
+        // 重新加载购物车数据以恢复正确状态
+        this.loadCartData();
+      }
+    } catch (error: any) {
+      console.error('[Cart] 更新购物车数量失败:', error);
+      // 更新失败，回滚UI并显示错误
+      this.showToast(error.message || '更新失败，请重试', 'error');
+      // 重新加载购物车数据以恢复正确状态
+      this.loadCartData();
+    }
   },
 
-  onDeleteSelected() {
-    const cartGroups = this.data.cartGroups
-      .map((group) => ({
-        ...group,
-        items: group.items.filter((item) => !item.checked),
-      }))
-      .filter((group) => group.items.length > 0);
+  async onDeleteItem(e: any) {
+    const { storeId, id } = e.currentTarget.dataset;
+    const cartItemId = parseInt(id);
 
-    this.setData(
-      {
-        cartGroups,
+    // 确认删除
+    wx.showModal({
+      title: '确认删除',
+      content: '确定要删除这个商品吗？',
+      success: async (res) => {
+        if (res.confirm) {
+          try {
+            const response = await cartApi.deleteCartItem(cartItemId);
+
+            if (response.code === '0000') {
+              // 删除成功，更新UI
+              const cartGroups = this.data.cartGroups
+                .map((group) => {
+                  if (group.storeId === storeId) {
+                    const items = group.items.filter((item) => item.id !== cartItemId);
+                    return {
+                      ...group,
+                      items,
+                    };
+                  }
+                  return group;
+                })
+                .filter((group) => group.items.length > 0);
+
+              this.setData(
+                {
+                  cartGroups,
+                },
+                () => {
+                  this.recalculateSummary();
+                  this.showToast('已删除商品', 'success');
+                },
+              );
+            } else {
+              // 删除失败
+              this.showToast(response.message || '删除失败', 'error');
+              // 重新加载购物车数据
+              this.loadCartData();
+            }
+          } catch (error: any) {
+            console.error('[Cart] 删除购物车商品失败:', error);
+            this.showToast(error.message || '删除失败，请重试', 'error');
+            // 重新加载购物车数据
+            this.loadCartData();
+          }
+        }
       },
-      () => {
-        this.recalculateSummary();
-        this.showToast('已删除选中商品', 'success');
+    });
+  },
+
+  async onDeleteSelected() {
+    // 收集所有选中的商品ID
+    const selectedItemIds: number[] = [];
+    this.data.cartGroups.forEach((group) => {
+      group.items.forEach((item) => {
+        if (item.checked && !item.invalid) {
+          selectedItemIds.push(item.id);
+        }
+      });
+    });
+
+    if (selectedItemIds.length === 0) {
+      this.showToast('请选择要删除的商品', 'warning');
+      return;
+    }
+
+    // 确认删除
+    wx.showModal({
+      title: '确认删除',
+      content: `确定要删除选中的 ${selectedItemIds.length} 件商品吗？`,
+      success: async (res) => {
+        if (res.confirm) {
+          try {
+            // 批量删除：并发调用删除接口
+            const deletePromises = selectedItemIds.map((id) => cartApi.deleteCartItem(id));
+            const results = await Promise.allSettled(deletePromises);
+
+            // 统计成功和失败的数量
+            let successCount = 0;
+            let failCount = 0;
+
+            results.forEach((result, index) => {
+              if (result.status === 'fulfilled' && result.value.code === '0000') {
+                successCount++;
+              } else {
+                failCount++;
+                console.error(`[Cart] 删除商品 ${selectedItemIds[index]} 失败:`, result);
+              }
+            });
+
+            // 重新加载购物车数据
+            await this.loadCartData();
+
+            // 显示结果提示
+            if (failCount === 0) {
+              this.showToast(`已删除 ${successCount} 件商品`, 'success');
+            } else {
+              this.showToast(`成功删除 ${successCount} 件，${failCount} 件失败`, 'warning');
+            }
+          } catch (error: any) {
+            console.error('[Cart] 批量删除购物车商品失败:', error);
+            this.showToast('删除失败，请重试', 'error');
+            // 重新加载购物车数据
+            this.loadCartData();
+          }
+        }
       },
-    );
+    });
   },
 
   onClearInvalid() {
@@ -281,6 +461,57 @@ Page({
       },
       () => this.recalculateSummary(),
     );
+  },
+
+  /**
+   * 清空购物车
+   */
+  async onClearCart() {
+    // 检查购物车是否为空
+    const totalItems = this.data.cartGroups.reduce((sum, group) => sum + group.items.length, 0);
+    if (totalItems === 0) {
+      this.showToast('购物车已经是空的', 'info');
+      return;
+    }
+
+    // 确认清空
+    wx.showModal({
+      title: '确认清空',
+      content: `确定要清空购物车中的所有商品吗？共 ${totalItems} 件商品`,
+      success: async (res) => {
+        if (res.confirm) {
+          try {
+            const response = await cartApi.clearCart();
+
+            if (response.code === '0000') {
+              // 清空成功，更新UI
+              this.setData(
+                {
+                  cartGroups: [],
+                  totalPrice: '0.00',
+                  selectedCount: 0,
+                  invalidCount: 0,
+                  allChecked: false,
+                },
+                () => {
+                  this.showToast('购物车已清空', 'success');
+                },
+              );
+            } else {
+              // 清空失败
+              this.showToast(response.message || '清空失败', 'error');
+              // 重新加载购物车数据
+              this.loadCartData();
+            }
+          } catch (error: any) {
+            console.error('[Cart] 清空购物车失败:', error);
+            this.showToast(error.message || '清空失败，请重试', 'error');
+            // 重新加载购物车数据
+            this.loadCartData();
+          }
+        }
+      },
+    });
   },
 
   onCheckout() {
@@ -309,16 +540,13 @@ Page({
   },
 
   recalculateSummary() {
-    const { cartGroups } = this.data;
+    const { cartGroups, invalidCount: dataInvalidCount } = this.data;
     let totalPrice = 0;
     let selectedCount = 0;
-    let invalidCount = 0;
 
     cartGroups.forEach((group) => {
       group.items.forEach((item) => {
-        if (item.invalid) {
-          invalidCount += 1;
-        } else if (item.checked) {
+        if (!item.invalid && item.checked) {
           selectedCount += item.quantity;
           totalPrice += item.price * item.quantity;
         }
@@ -336,7 +564,7 @@ Page({
     this.setData({
       totalPrice: totalPrice.toFixed(2),
       selectedCount,
-      invalidCount,
+      invalidCount: dataInvalidCount, // 使用接口返回的失效商品数
       allChecked,
     });
   },

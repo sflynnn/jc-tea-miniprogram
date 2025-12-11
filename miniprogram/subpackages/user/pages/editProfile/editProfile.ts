@@ -15,13 +15,16 @@ Page({
       gender: 0,
       phone: '',
       birthday: '',
+      province: '',
       city: '',
+      district: '',
       regionArray: [] as string[] // 原生级联选择器的值数组 [省, 市, 区]
     },
     formattedPhone: '',
     canEditBirthDate: true,
     saving: false,
-    customItem: '全部' // 原生picker的自定义选项文本
+    customItem: '全部', // 原生picker的自定义选项文本
+    showBirthTip: false
   },
 
   onLoad() {
@@ -49,13 +52,31 @@ Page({
     return parts;
   },
 
+  // 根据用户数据构建地区数组（优先使用分省市区字段）
+  buildRegionArray(user: any): string[] {
+    const regionParts = [user?.province, user?.city, user?.district].filter(Boolean) as string[];
+    if (regionParts.length > 0) {
+      return regionParts;
+    }
+    return this.parseCityStringToArray(user?.city || '');
+  },
+
+  // 将地区数组格式化为展示文本
+  formatRegionToText(regionArray: string[], fallback?: string): string {
+    if (regionArray && regionArray.length > 0) {
+      return regionArray.filter(Boolean).join(' ');
+    }
+    return fallback || '';
+  },
+
   // 初始化用户信息
   initUserInfo() {
     const user = userStore.user;
     if (user) {
       const formattedPhone = this.formatPhone(user.phone);
       const canEditBirthDate = !user.birthday; // 如果已有生日则不可修改
-      const regionArray = this.parseCityStringToArray(user.city || '');
+      const regionArray = this.buildRegionArray(user);
+      const cityText = this.formatRegionToText(regionArray, user.city || '');
       
       this.setData({
         userInfo: {
@@ -64,7 +85,9 @@ Page({
           gender: user.gender || 0,
           phone: user.phone || '',
           birthday: user.birthday || '',
-          city: user.city || '',
+          province: user.province || '',
+          city: cityText,
+          district: user.district || '',
           regionArray: regionArray
         },
         formattedPhone,
@@ -303,15 +326,21 @@ Page({
     const value = e.detail.value;
     
     // 构建城市显示文本（省市区）
-    let cityText = '';
-    if (value && value.length > 0) {
-      cityText = value.join(' ');
-    }
+    const cityText = this.formatRegionToText(value);
     
     this.setData({
       'userInfo.regionArray': value,
       'userInfo.city': cityText
     });
+  },
+
+  // 生日提示点击
+  onBirthTipTap() {
+    // 显示左上角提示
+    this.setData({ showBirthTip: true });
+    setTimeout(() => {
+      this.setData({ showBirthTip: false });
+    }, 2000);
   },
 
   // 保存个人信息
@@ -341,12 +370,21 @@ Page({
         updateData.birthday = userInfo.birthday; // 使用birthday字段名
       }
 
-      // 省市信息（接口字段：province/city）
-      if (userInfo.regionArray && userInfo.regionArray.length > 0) {
-        updateData.province = userInfo.regionArray[0] || '';
-        updateData.city = userInfo.city || '';
+      // 省市区信息（接口字段：province/city/district）
+      const regionArray = userInfo.regionArray || [];
+      if (regionArray.length > 0) {
+        const [province, city, district] = regionArray;
+        if (province) {
+          updateData.province = province;
+        }
+        if (city) {
+          updateData.city = city;
+        }
+        if (district) {
+          updateData.district = district;
+        }
       } else if (userInfo.city) {
-        // 兼容手动输入/已有城市字符串
+        // 兼容已有城市字符串（仅城市）
         updateData.city = userInfo.city;
       }
 
@@ -355,16 +393,21 @@ Page({
       const response = await AuthApi.updateProfile(updateData);
       
       if (response.success || response.code === '0000') {
-        // 更新本地store（使用原来的字段名）
-        const storeUpdateData = {
-          nickname: updateData.nickname,
-          gender: updateData.gender,
-          birthday: updateData.birthday, // store中统一使用birthday
-          province: updateData.province,
-          city: updateData.city,
-        };
-        
-        userStore.updateUser(storeUpdateData);
+        // 优先使用服务端返回的数据更新本地store，确保与后端一致
+        if (response.data) {
+          userStore.setUser(response.data);
+        } else {
+          const storeUpdateData = {
+            nickname: updateData.nickname,
+            gender: updateData.gender,
+            birthday: updateData.birthday, // store中统一使用birthday
+            province: updateData.province,
+            city: updateData.city,
+            district: updateData.district,
+          };
+          
+          userStore.updateUser(storeUpdateData);
+        }
         
         uiStore.showToast("保存成功", "success");
         

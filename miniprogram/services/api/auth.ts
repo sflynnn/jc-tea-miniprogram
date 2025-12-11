@@ -54,6 +54,10 @@ export interface UserProfileResponse {
   gender: number;
   phone: string;
   email: string;
+  birthday?: string;
+  province?: string;
+  city?: string;
+  district?: string;
   status: number;
   currentPoints: number;
   totalPoints: number;
@@ -66,8 +70,6 @@ export interface UserProfileResponse {
   continuousCheckinDays: number;
   hasPhone: number;
   hasEmail: number;
-  birthday?: string;
-  city?: string;
   
   // 金额字段（支持字符串和数字类型）
   accountBalance: string | number;        // 账户余额
@@ -166,14 +168,16 @@ export class AuthApi {
    * 更新用户资料
    */
   static async updateProfile(params: {
-    nickname?: string;   // 可选 - 昵称，最大50字符
-    realName?: string;   // 可选 - 真实姓名，最大50字符
-    gender?: number;     // 可选 - 性别：0-未知，1-男，2-女
-    email?: string;      // 可选 - 邮箱地址
-    birthDate?: string;  // 可选 - 生日，格式：YYYY-MM-DD
-    city?: string;       // 可选 - 所在城市
+    nickname?: string;    // 可选 - 昵称
+    realName?: string;    // 可选 - 真实姓名
+    gender?: number;      // 可选 - 性别：0-未知，1-男，2-女
+    email?: string;       // 可选 - 邮箱地址
+    birthday?: string;    // 可选 - 生日，格式：YYYY-MM-DD
+    province?: string;    // 可选 - 所在省份
+    city?: string;        // 可选 - 所在城市
+    district?: string;    // 可选 - 所在区县
   }): Promise<ApiResponse<UserProfileResponse>> {
-    return request.put<UserProfileResponse>("/miniprogram/app/user/profile/", params, {
+    return request.patch<UserProfileResponse>("/miniprogram/app/user/profile/", params, {
       showLoading: false,
       showError: false,
     });

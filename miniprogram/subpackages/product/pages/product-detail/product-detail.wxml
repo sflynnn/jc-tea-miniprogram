@@ -225,7 +225,7 @@
         size="medium"
         bindtap="addToCart"
       >
-        购物车
+        加入购物车
       </t-button>
       <t-button 
         theme="primary" 

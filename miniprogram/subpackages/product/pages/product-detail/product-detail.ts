@@ -4,10 +4,14 @@
 
 import { storeBindingsBehavior, createStoreBindings } from "../../../../store/index";
 import { productsStore } from "../../../../store/products";
-import type { ProductDetail, ProductSpecification } from "../../../../services/api/products";
+import type { ProductSpecification } from "../../../../services/api/products";
+import { cartApi } from "../../../../services/api/index";
 
 Page({
   behaviors: [storeBindingsBehavior],
+
+  // Store 绑定（在 onLoad 中初始化）
+  storeBindings: null as any,
 
   /**
    * 页面的初始数据
@@ -96,7 +100,7 @@ Page({
     this.stopRelatedAutoScroll();
     
     // 清理数据
-    this.clearProductDetail();
+    (this as any).clearProductDetail();
     
     // 清理 store 绑定
     if (this.storeBindings) {
@@ -107,7 +111,7 @@ Page({
   /**
    * 用户点击右上角分享
    */
-  onShareAppMessage() {
+  onShareAppMessage(): any {
     const product = productsStore.productDetail;
     return {
       title: product ? `${product.name} - ${product.teaTypeDisplay}` : "商品详情",
@@ -124,10 +128,10 @@ Page({
       wx.showLoading({ title: "加载中..." });
       
       // 获取商品详情
-      const detail = await this.fetchProductDetail(productId);
+      const detail = await (this as any).fetchProductDetail(productId);
       
       // 获取相关商品
-      this.fetchRelatedProducts(productId).then(() => {
+      (this as any).fetchRelatedProducts(productId).then(() => {
         // 等待 store 绑定同步数据
         setTimeout(() => {
           // 初始化显示商品列表（相关商品）
@@ -137,13 +141,13 @@ Page({
             this.startRelatedAutoScroll();
           }, 1000);
         }, 100);
-      }).catch(err => {
+      }).catch((err: any) => {
         console.error("获取相关商品失败:", err);
       });
       
       // 选择默认规格
       if (detail && detail.specifications && detail.specifications.length > 0) {
-        const defaultSpec = detail.specifications.find(spec => spec.isDefault === 1) 
+        const defaultSpec = detail.specifications.find((spec: ProductSpecification) => spec.isDefault === 1) 
           || detail.specifications[0];
         this.setData({ selectedSpec: defaultSpec });
         
@@ -238,7 +242,7 @@ Page({
    * 立即购买
    */
   buyNow() {
-    const { selectedSpec, quantity } = this.data;
+    const { selectedSpec } = this.data;
     const product = productsStore.productDetail;
     
     if (!product) {
@@ -262,7 +266,7 @@ Page({
   /**
    * 加入购物车
    */
-  addToCart() {
+  async addToCart() {
     const { selectedSpec, quantity } = this.data;
     const product = productsStore.productDetail;
     
@@ -276,9 +280,53 @@ Page({
       this.showSpecDialog();
       return;
     }
-    
-    // TODO: 添加到购物车
-    this.showToast("已添加到购物车", "success");
+
+    // 验证数量
+    if (quantity < 1 || quantity > 99) {
+      this.showToast("购买数量必须在1-99之间", "warning");
+      return;
+    }
+
+    // 验证库存（如果规格有库存信息则验证，否则由后端验证）
+    if (selectedSpec.stock !== undefined && quantity > selectedSpec.stock) {
+      this.showToast(`库存不足，最多可购买 ${selectedSpec.stock} 件`, "warning");
+      return;
+    }
+
+    try {
+      // 调用添加购物车接口
+      const response = await cartApi.addToCart({
+        specificationId: selectedSpec.id,
+        quantity: quantity,
+      });
+
+      if (response.code === '0000') {
+        // 添加成功
+        this.showToast("已添加到购物车", "success");
+        // 关闭规格弹窗
+        this.hideSpecDialog();
+        // 重置数量为1
+        this.setData({ quantity: 1 });
+      } else {
+        // 处理业务错误
+        this.showToast(response.message || "添加失败", "error");
+      }
+    } catch (error: any) {
+      console.error("[Cart] 添加购物车失败:", error);
+      // 处理错误信息
+      let errorMessage = "添加失败，请重试";
+      if (error.message) {
+        errorMessage = error.message;
+      } else if (error.errMsg) {
+        // 网络错误
+        if (error.errMsg.includes("timeout")) {
+          errorMessage = "请求超时，请重试";
+        } else if (error.errMsg.includes("fail")) {
+          errorMessage = "网络连接失败，请检查网络";
+        }
+      }
+      this.showToast(errorMessage, "error");
+    }
   },
 
   /**

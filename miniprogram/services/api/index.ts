@@ -9,6 +9,7 @@ export { PolicyApi } from "./policies.js";
 // AddressApi 只在子包中使用，不在此导出以避免主包包含未使用的代码
 // export { AddressApi } from "./address.js";
 export { default as ResourcesApi, resourcesApi } from "./resources.js";
+export { default as CartApi, cartApi } from "./cart.js";
 
 // 导出核心请求服务
 export { default as request } from "../request.js";

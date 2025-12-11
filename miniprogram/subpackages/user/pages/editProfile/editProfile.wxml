@@ -77,7 +77,7 @@
 
       <!-- 生日 -->
       <view class="form-item">
-        <view class="label">生日</view>
+      <view class="label">生日</view>
         <view class="phone-section">
         <picker 
           mode="date" 
@@ -86,8 +86,16 @@
           disabled="{{!canEditBirthDate}}"
         >
           <view class="date-picker">
-            {{userInfo.birthday || '请选择生日'}}
-            <text class="birth-note" wx:if="{{!canEditBirthDate}}">填写完不可修改</text>
+          <view class="birth-inline-icon-wrapper" wx:if="{{!canEditBirthDate}}">
+            <t-icon
+              name="info-circle"
+              size="18"
+              class="birth-inline-icon"
+              catch:tap="onBirthTipTap"
+            />
+            <view class="birth-tip-badge" wx:if="{{showBirthTip}}">填写完不可修改</view>
+          </view>
+          <text class="date-text">{{userInfo.birthday || '请选择生日'}}</text>
           </view>
         </picker>
         </view>

@@ -81,7 +81,9 @@ export const userStore = observable({
     hasPhone: number;
     hasEmail: number;
     birthday?: string;
+    province?: string;
     city?: string;
+    district?: string;
     
     // 金额字段（支持字符串和数字类型）
     accountBalance: string | number;
@@ -126,7 +128,9 @@ export const userStore = observable({
       hasPhone: number;
       hasEmail: number;
       birthday?: string;
+      province?: string;
       city?: string;
+      district?: string;
       
       // 金额字段（支持字符串和数字类型）
       accountBalance: string | number;
@@ -186,7 +190,9 @@ export const userStore = observable({
       hasPhone: number;
       hasEmail: number;
       birthday?: string;
+      province?: string;
       city?: string;
+      district?: string;
       
       // 金额字段（支持字符串和数字类型）
       accountBalance: string | number;

@@ -1,11 +1,11 @@
 // 主题变量（与产品/搜索等页面保持一致）
-$primary-bg: #E8E3D8;
-$card-bg: #FFFFFF;
-$brand-primary: #114C86;
-$accent-color: #D12B34;
-$text-main: #2C2C2C;
+$primary-bg: #e8e3d8;
+$card-bg: #ffffff;
+$brand-primary: #114c86;
+$accent-color: #d12b34;
+$text-main: #2c2c2c;
 $text-sub: #666666;
-$border-color: #EEEEEE;
+$border-color: #eeeeee;
 $shadow-light: rgba(0, 0, 0, 0.05);
 
 .cart-page {
@@ -134,10 +134,23 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   align-items: flex-start;
   padding: 16rpx 0;
   border-top: 1rpx solid $border-color;
+  position: relative;
 
   &.invalid {
     opacity: 0.6;
   }
+}
+
+.item-delete {
+  position: absolute;
+  right: 8rpx;
+  top: 8rpx;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
 }
 
 .item-select {
@@ -176,6 +189,7 @@ $shadow-light: rgba(0, 0, 0, 0.05);
 .item-info {
   flex: 1;
   padding-left: 16rpx;
+  padding-right: 28rpx; // 给右上角删除按钮留出空间
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -199,7 +213,7 @@ $shadow-light: rgba(0, 0, 0, 0.05);
 }
 
 .item-bottom-row {
-  margin-top: 16rpx;
+  margin-top: 48rpx;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -234,17 +248,6 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   flex-shrink: 0;
 }
 
-.item-actions {
-  margin-top: 8rpx;
-  display: flex;
-  justify-content: flex-end;
-
-  .item-action-delete {
-    font-size: 24rpx;
-    color: #d12b34;
-  }
-}
-
 // 失效商品区域（预留）
 .cart-invalid-section {
   margin-top: 24rpx;
@@ -272,7 +275,7 @@ $shadow-light: rgba(0, 0, 0, 0.05);
 .cart-footer {
   position: relative;
   flex-shrink: 0;
-  padding: 16rpx 20rpx;
+  padding: 16rpx 24rpx;
   padding-bottom: calc(160rpx + constant(safe-area-inset-bottom));
   padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
   background: $card-bg;
@@ -280,6 +283,8 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8rpx;
   box-sizing: border-box;
 
   @media screen and (max-height: 700px) {
@@ -291,7 +296,14 @@ $shadow-light: rgba(0, 0, 0, 0.05);
 .footer-left {
   display: flex;
   align-items: center;
-  gap: 20rpx;
+  gap: 12rpx;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+
+  .footer-summary {
+    white-space: nowrap;
+  }
 }
 
 .footer-select-all {
@@ -326,18 +338,54 @@ $shadow-light: rgba(0, 0, 0, 0.05);
 }
 
 .footer-right {
-  flex-shrink: 0;
-  min-width: 200rpx;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8rpx;
 
-  .footer-button {
-    min-width: 220rpx;
-    border-radius: 40rpx;
+
+  .footer-button-icon {
+    display: inline-block;
+    vertical-align: middle;
   }
 
-  .footer-button--danger {
+  .footer-button {
+    min-width: 140rpx;
+    border-radius: 24rpx;
+    font-size: 26rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8rpx;
+    white-space: nowrap;
+  }
+
+  .footer-button--danger-fill {
     color: #ffffff;
     background: #d12b34;
     border: none;
   }
+
+  .footer-button--outline {
+    background-color: #f7f7f7;
+    color: $text-main;
+    border: 1rpx solid $border-color;
+  }
 }
 
+.footer-edit-actions {
+  display: flex;
+  gap: 12rpx;
+  align-items: center;
+  width: 100%;
+
+  .footer-button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .footer-button-icon {
+    margin-right: 8rpx;
+  }
+}
