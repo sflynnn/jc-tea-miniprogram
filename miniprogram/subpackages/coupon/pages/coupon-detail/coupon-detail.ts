@@ -369,12 +369,39 @@ Page({
   },
 
   /**
+   * 安全地将值转换为数字
+   */
+  toNumber(value: number | string | undefined | null): number {
+    if (typeof value === 'number') return value;
+    if (typeof value === 'string') {
+      const num = parseFloat(value);
+      return isNaN(num) ? 0 : num;
+    }
+    return 0;
+  },
+
+  /**
    * 转换优惠券详情数据，补充格式化字段
    */
   transformCouponDetail(detail: CouponTemplate | UserCoupon, type: 'template' | 'user') {
     if (!detail) return detail;
 
     const result: any = { ...detail };
+
+    // 标准化 discountRate，确保它是数字类型
+    if (result.discountRate !== undefined && result.discountRate !== null) {
+      result.discountRate = this.toNumber(result.discountRate);
+    }
+
+    // 标准化 discountAmount，确保它是数字类型
+    if (result.discountAmount !== undefined && result.discountAmount !== null) {
+      result.discountAmount = this.toNumber(result.discountAmount);
+    }
+
+    // 标准化 minAmount，确保它是数字类型
+    if (result.minAmount !== undefined && result.minAmount !== null) {
+      result.minAmount = this.toNumber(result.minAmount);
+    }
 
     if (type === 'user') {
       const userDetail = detail as UserCoupon;

@@ -1,4 +1,36 @@
 <!--pages/coupon-detail/coupon-detail.wxml-->
+<wxs module="couponUtils">
+  /**
+   * 安全地将值转换为数字
+   * @param {number|string} value - 要转换的值
+   * @return {number} 转换后的数字
+   */
+  function toNumber(value) {
+    if (typeof value === 'number') {
+      return value;
+    }
+    if (typeof value === 'string') {
+      var num = parseFloat(value);
+      return isNaN(num) ? 0 : num;
+    }
+    return 0;
+  }
+
+  /**
+   * 计算折扣（将折扣率转换为整数，如 0.8 -> 8折）
+   * @param {number|string} discountRate - 折扣率
+   * @return {number} 折扣整数
+   */
+  function getDiscount(discountRate) {
+    return Math.floor(toNumber(discountRate) * 10);
+  }
+
+  module.exports = {
+    toNumber: toNumber,
+    getDiscount: getDiscount
+  };
+</wxs>
+
 <view class="coupon-detail">
   <!-- 自定义导航栏 -->
   <navigation-bar 
@@ -36,7 +68,7 @@
       <view class="coupon-left">
         <view class="discount-amount">
           <text wx:if="{{ couponDetail.couponType === 1 || couponDetail.couponType === 3 }}" class="currency">¥</text>
-          <text class="amount">{{ couponDetail.couponType === 2 ? Math.floor(couponDetail.discountRate * 10) : couponDetail.discountAmount }}</text>
+          <text class="amount">{{ couponDetail.couponType === 2 ? couponUtils.getDiscount(couponDetail.discountRate) : couponDetail.discountAmount }}</text>
           <text wx:if="{{ couponDetail.couponType === 2 }}" class="unit">折</text>
         </view>
         <view class="discount-condition">
@@ -89,7 +121,7 @@
           </view>
           <view class="info-item">
             <text class="label">优惠金额</text>
-            <text class="value">{{ couponDetail.couponType === 2 ? Math.floor(couponDetail.discountRate * 10) + '折' : '¥' + couponDetail.discountAmount }}</text>
+            <text class="value">{{ couponDetail.couponType === 2 ? couponUtils.getDiscount(couponDetail.discountRate) + '折' : '¥' + couponDetail.discountAmount }}</text>
           </view>
           
           <!-- 模板优惠券信息 -->
