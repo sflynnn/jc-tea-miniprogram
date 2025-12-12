@@ -11,21 +11,39 @@ $border-color: rgba(17, 76, 134, 0.1);
 $shadow-light: rgba(17, 76, 134, 0.08);
 
 .my-coupons {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
+  position: relative;
+  width: 100%;
+}
+
+// 导航栏固定
+.navigation-bar-fixed {
+  flex-shrink: 0;
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
 }
 
 // 头部统计信息
 .header-stats {
   background: white;
+  padding: 0 24rpx 32rpx;
   margin-bottom: 24rpx;
   border-radius: 0 0 32rpx 32rpx;
   box-shadow: 0 4rpx 20rpx $shadow-light;
+  flex-shrink: 0;
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
 
   .stats-container {
     display: flex;
     align-items: center;
-    padding: 32rpx 24rpx;
+    padding: 24rpx 0;
 
     .stats-main {
       flex: 1;
@@ -125,6 +143,13 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 // 标签页容器
 .tabs-container {
   background: white;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
   
   .tabs-header {
     display: flex;
@@ -133,6 +158,8 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     background: white;
     border-bottom: 1rpx solid #f0f0f0;
     padding: 0 24rpx;
+    flex-shrink: 0;
+    overflow: visible;
     
     .tab-item {
       position: relative;
@@ -142,12 +169,19 @@ $shadow-light: rgba(17, 76, 134, 0.08);
       flex: 1;
       height: 88rpx;
       transition: all 0.3s ease;
+      overflow: visible;
       
       .tab-content {
         display: flex;
         align-items: center;
         justify-content: center;
+        position: relative;
         width: 100%;
+      }
+      
+      .tab-text-wrapper {
+        position: relative;
+        display: inline-block;
       }
       
       .tab-text {
@@ -157,14 +191,23 @@ $shadow-light: rgba(17, 76, 134, 0.08);
         transition: color 0.3s ease;
         position: relative;
         z-index: 1;
+        white-space: nowrap;
+        line-height: 1;
+        display: inline-block;
       }
       
       .tab-badge {
         position: absolute;
         top: -8rpx;
-        right: 36rpx;
-        z-index: 2;
+        left: 100%;
+        margin-left: 8rpx;
+        z-index: 10;
         transition: all 0.3s ease;
+        flex-shrink: 0;
+        pointer-events: none;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
         
         .t-badge {
           --td-badge-color: #fff;
@@ -173,6 +216,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
           --td-badge-border-radius: 12rpx;
           --td-badge-font-weight: 600;
           box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.2);
+          display: block !important;
         }
       }
       
@@ -211,25 +255,37 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
   .tab-content-container {
     background: transparent;
-    height: calc(100vh - 450rpx); // 减去头部统计和tab高度，降低列表高度
-    min-height: 500rpx;
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    /* 禁用iOS弹性滚动 */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
   }
 
   .tab-content {
     padding: 16rpx 0 0;
     height: 100%;
     flex: 1;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* 禁用iOS弹性滚动 */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
   }
 }
 
 
 // 响应式设计
 @media screen and (max-width: 375px) {
-  .header-stats .stats-container {
-    padding: 28rpx 20rpx;
+  .header-stats {
+    padding: 0 20rpx 20rpx;
+
+    .stats-container {
+      padding: 20rpx 0;
+    }
 
     .stats-main {
       .total-saved {
@@ -276,20 +332,23 @@ $shadow-light: rgba(17, 76, 134, 0.08);
         font-size: 26rpx;
       }
 
-      .tab-badge {
-        top: 8rpx;
-        right: 6rpx;
-        
-        .t-badge {
-          --td-badge-font-size: 18rpx;
+      .tab-text-wrapper {
+        .tab-badge {
+          top: -6rpx;
+          margin-left: 6rpx;
+          
+          .t-badge {
+            --td-badge-font-size: 18rpx;
+          }
         }
       }
     }
   }
 }
 
-// 标签页样式优化
-.tabs-container {
+// 优化滚动性能
+.tabs-container,
+.tab-content {
   contain: layout style paint;
 }
 
@@ -315,7 +374,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 }
 
 .tab-content {
-  animation: slideInUp 0.3s ease-out;
+  animation: fadeIn 0.3s ease-out;
 }
 
 .tab-item {
@@ -324,10 +383,6 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   }
 }
 
-// 滚动优化
-.my-coupons {
-  contain: layout style paint;
-}
 
 
 // Badge 样式调整

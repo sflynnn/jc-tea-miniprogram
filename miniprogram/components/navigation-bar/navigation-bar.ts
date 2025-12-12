@@ -66,7 +66,12 @@ Component({
       const windowInfo = wx.getWindowInfo();
       
       const isAndroid = deviceInfo.platform === "android";
-      const safeTop = windowInfo.safeArea?.top || 0;
+      // Android 设备使用 statusBarHeight，iOS 使用 safeArea.top 或 statusBarHeight 的较大值
+      const statusBarHeight = windowInfo.statusBarHeight || 0;
+      const safeAreaTop = windowInfo.safeArea?.top || 0;
+      // 取较大值以确保在所有设备上都能正确显示
+      const safeTop = isAndroid ? statusBarHeight : Math.max(safeAreaTop, statusBarHeight);
+      
       this.setData({
         ios: !isAndroid,
         innerPaddingRight: `padding-right: ${windowInfo.windowWidth - rect.left}px`,

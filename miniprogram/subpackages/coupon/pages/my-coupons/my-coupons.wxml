@@ -1,10 +1,13 @@
 <!--pages/my-coupons/my-coupons.wxml-->
+<!-- 禁用iOS弹性滚动 -->
+<page-meta page-style="overflow: hidden; height: 100vh;" />
 <view class="my-coupons">
   <!-- 自定义导航栏 -->
   <navigation-bar 
     title="我的优惠券" 
     background="#ffffff"
     color="#000000"
+    class="navigation-bar-fixed"
   />
 
   <!-- 页面头部统计信息 -->
@@ -61,13 +64,15 @@
         data-index="{{ index }}"
       >
         <view class="tab-content">
-          <text class="tab-text">{{ item.label }}</text>
-        </view>
-        <view class="tab-badge" wx:if="{{ statusCounts[item.key] > 0 }}">
-          <t-badge 
-            count="{{ statusCounts[item.key] }}" 
-            size="small"
-          />
+          <view class="tab-text-wrapper">
+            <text class="tab-text">{{ item.label }}</text>
+            <view class="tab-badge" wx:if="{{ statusCounts[item.key] > 0 }}">
+              <t-badge 
+                count="{{ statusCounts[item.key] }}" 
+                size="small"
+              />
+            </view>
+          </view>
         </view>
       </view>
     </view>

@@ -13,7 +13,7 @@
     "t-toast": "tdesign-miniprogram/toast/toast",
     "login-guide": "/components/login-guide/login-guide"
   },
-  "enablePullDownRefresh": true,
+  "enablePullDownRefresh": false,
   "backgroundTextStyle": "light"
 }
 

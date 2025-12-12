@@ -4,7 +4,7 @@
   "navigationBarTextStyle": "black",
   "backgroundColor": "#f5f5f5",
   "disableScroll": false,
-  "enablePullDownRefresh": true,
+  "enablePullDownRefresh": false,
   "usingComponents": {
     "coupon-list": "/components/coupon-list/coupon-list",
     "navigation-bar": "/components/navigation-bar/navigation-bar",

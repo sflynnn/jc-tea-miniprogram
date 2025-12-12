@@ -1,6 +1,8 @@
 {
   "usingComponents": {},
   "navigationStyle": "custom",
-  "disableScroll": true
+  "disableScroll": true,
+  "enablePullDownRefresh": false,
+  "backgroundColor": "#f5f5f5"
 }
 
