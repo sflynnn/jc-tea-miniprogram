@@ -14,63 +14,78 @@ import { TENCENT_MAP_CONFIG } from "../../config/api";
 
 // 移除重复的接口定义，使用从API文件导入的类型
 
+// 首页商品展示类型（兼容 Product API 和 Section Item）
+interface DisplayProduct {
+  id: number;
+  name: string;
+  subtitle?: string;
+  teaTypeDisplay?: string;
+  image: string;
+  primaryImage?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  isHot?: boolean;
+  isNew?: boolean;
+  isOnSale?: boolean;
+  uniqueId?: string; // 用于列表渲染的唯一标识
+}
+
 Page({
   data: {
     // 首页数据
     homeSections: [] as HomeSection[],
     homeData: null as HomeData | null,
-    
-    // 热卖商品数据
-    hotProducts: [] as (Product & { image?: string })[],
-    
+
+    // 热卖商品数据（统一使用 DisplayProduct 类型）
+    hotProducts: [] as DisplayProduct[],
+
     // 新品推荐
-    newProducts: [] as (Product & { image?: string })[],
-    
+    newProducts: [] as DisplayProduct[],
+
     // 推荐商品（轮播）
-    featuredProducts: [] as (Product & { image?: string })[],
-    
+    featuredProducts: [] as DisplayProduct[],
+
     // 自动滚动相关数据
-    displayProducts: [] as any[], // 用于显示的商品列表（包含重复项）
+    displayProducts: [] as DisplayProduct[], // 用于显示的商品列表（包含重复项）
     isScrollPaused: false, // 是否暂停滚动
-    
+
     // 附近的店铺数据
     nearbyStores: [] as NearbyStore[],
-    
+
     // 静态资源数据
     // resourceCategories: [] as ResourceCategory[], // Removed
     homeBanners: [] as StaticResource[], // 首页轮播图
     pageBackgrounds: {} as { [key: string]: StaticResource }, // 页面背景图
     productImageResources: [] as StaticResource[], // 商品图片资源
     storeImageResources: [] as StaticResource[], // 店铺图片资源
-    
+
     // 图片资源映射
     resourceImages: {
-      headerBg: '',
-      browseProductsBg: '/assets/images/browse-products-bg-3886b2.png',
-      bookTeahouseBg: '/assets/images/book-teahouse-bg-4d5b4c.png',
-      activityNewBg: '',
-      activityFlashBg: '',
-      activitySpecialBg: ''
+      headerBg: "",
+      browseProductsBg: "/assets/images/browse-products-bg-3886b2.png",
+      bookTeahouseBg: "/assets/images/book-teahouse-bg-4d5b4c.png",
+      activityNewBg: "",
+      activityFlashBg: "",
+      activitySpecialBg: "",
     } as { [key: string]: string },
 
     // 企业文化内容
-    cultureText: '',
+    cultureText: "",
     cultureKeywords: [] as string[],
-    
+
     // 产品轮播卡片数据
     productCarouselItems: [] as HomeSectionItem[],
-    
+
     // 加载状态
     isLoadingProducts: false,
     isLoadingStores: false,
     isLoadingResources: false,
-    
+
     // 登录引导弹窗
     showLoginModal: false,
   },
 
   onLoad() {
-    
     // 绑定Store
     (this as any).storeBindings = StoreUtils.createPageStoreBindings(this, {
       user: ["user", "isLoggedIn"],
@@ -82,11 +97,11 @@ Page({
     });
 
     // 设置当前页面
-    uiStore.setCurrentPage('/pages/index/index');
-    
+    uiStore.setCurrentPage("/pages/index/index");
+
     // 检查并获取位置信息
     this.checkAndGetLocation();
-    
+
     // 加载页面数据
     this.loadPageData();
   },
@@ -95,12 +110,12 @@ Page({
     // 页面渲染完成时同步TabBar状态
     // @ts-ignore
     updateTabBarSelected(this, "/pages/index/index");
-    
+
     // 检查是否首次启动
     if (appStore.status.isFirstLaunch) {
       (this as any).showToast("欢迎使用敬昌号茶叶小程序！", "success");
     }
-    
+
     // 延迟启动自动滚动，确保DOM完全渲染
     setTimeout(() => {
       this.startAutoScroll();
@@ -111,13 +126,13 @@ Page({
     // 页面显示时同步TabBar状态
     // @ts-ignore
     updateTabBarSelected(this, "/pages/index/index");
-    
+
     // 更新页面状态
-    uiStore.setCurrentPage('/pages/index/index');
-    
+    uiStore.setCurrentPage("/pages/index/index");
+
     // 每次切换到首页都查询用户状态
     this.checkUserStatus();
-    
+
     // 重新启动自动滚动
     this.startAutoScroll();
   },
@@ -138,35 +153,35 @@ Page({
   onBrowseProducts() {
     // 使用 switchTab 跳转到商城页面（tabBar 页面）
     wx.switchTab({
-      url: '/pages/products-list/products-list'
+      url: "/pages/products-list/products-list",
     });
   },
 
   onBookTeahouse() {
     if (!this.checkLoginRequired()) return;
-    
+
     wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+      title: "功能开发中",
+      icon: "none",
     });
   },
 
   // 活动卡片点击事件（保留向后兼容）
   onNewProducts() {
     wx.navigateTo({
-      url: '/pages/products-list/products-list?isNew=1'
+      url: "/pages/products-list/products-list?isNew=1",
     });
   },
 
   onFlashSale() {
     wx.navigateTo({
-      url: '/pages/products-list/products-list?ordering=-sale_count'
+      url: "/pages/products-list/products-list?ordering=-sale_count",
     });
   },
 
   onSpecialOffer() {
     wx.navigateTo({
-      url: '/pages/products-list/products-list?isFeatured=1'
+      url: "/pages/products-list/products-list?isFeatured=1",
     });
   },
 
@@ -174,55 +189,55 @@ Page({
   onProductCarouselItemTap(e: any) {
     const index = e.currentTarget.dataset.index;
     const item = this.data.productCarouselItems[index];
-    
+
     if (!item || !item.linkUrl) {
       wx.showToast({
-        title: '链接不存在',
-        icon: 'none'
+        title: "链接不存在",
+        icon: "none",
       });
       return;
     }
 
     // 处理 linkUrl，支持相对路径和绝对路径
     let url = item.linkUrl;
-    
+
     // 如果 linkUrl 以 / 开头，说明是相对路径，直接使用
     // 如果包含 http:// 或 https://，说明是外部链接，需要特殊处理
-    if (url.startsWith('http://') || url.startsWith('https://')) {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
       // 外部链接，可以打开 web-view 或复制链接
       wx.showToast({
-        title: '外部链接暂不支持',
-        icon: 'none'
+        title: "外部链接暂不支持",
+        icon: "none",
       });
       return;
     }
-    
+
     // 相对路径，使用 navigateTo 跳转
     // 如果 linkUrl 已经包含查询参数，直接使用
     wx.navigateTo({
       url: url,
       fail: (err) => {
         wx.showToast({
-          title: '页面跳转失败',
-          icon: 'none'
+          title: "页面跳转失败",
+          icon: "none",
         });
-      }
+      },
     });
   },
 
   // 商品点击事件
   onProductTap(e: any) {
     const productId = e.currentTarget.dataset.id;
-    
+
     wx.navigateTo({
-      url: `/subpackages/product/pages/product-detail/product-detail?id=${productId}`
+      url: `/subpackages/product/pages/product-detail/product-detail?id=${productId}`,
     });
   },
-  
+
   // 查看更多商品
   onViewMoreProducts() {
     wx.navigateTo({
-      url: '/pages/products-list/products-list'
+      url: "/pages/products-list/products-list",
     });
   },
 
@@ -231,10 +246,10 @@ Page({
     const storeId = e.currentTarget.dataset.id;
     // 即使已登录，目前也只是提示功能开发中，但先做登录检查是好的实践
     if (!this.checkLoginRequired()) return;
-    
+
     wx.showToast({
-      title: '功能开发中',
-      icon: 'none'
+      title: "功能开发中",
+      icon: "none",
     });
   },
 
@@ -245,44 +260,44 @@ Page({
 
     // 跳转到充值页面
     wx.navigateTo({
-      url: '/subpackages/user/pages/recharge/recharge'
+      url: "/subpackages/user/pages/recharge/recharge",
     });
   },
 
   // 搜索点击事件
   onSearchTap() {
     wx.navigateTo({
-      url: '/subpackages/product/pages/product-search/product-search'
+      url: "/subpackages/product/pages/product-search/product-search",
     });
   },
 
   // 通知点击事件
   onNotificationTap() {
     if (!this.checkLoginRequired()) return;
-    
+
     wx.showToast({
-      title: '暂无新通知',
-      icon: 'none'
+      title: "暂无新通知",
+      icon: "none",
     });
   },
 
   // 扫码点击事件
   onScanTap() {
     if (!this.checkLoginRequired()) return;
-    
+
     wx.scanCode({
       success: (res) => {
         wx.showToast({
-          title: '扫码成功',
-          icon: 'success'
+          title: "扫码成功",
+          icon: "success",
         });
       },
       fail: (err) => {
         wx.showToast({
-          title: '扫码失败',
-          icon: 'none'
+          title: "扫码失败",
+          icon: "none",
         });
-      }
+      },
     });
   },
 
@@ -295,24 +310,24 @@ Page({
       products.forEach((product, index) => {
         displayProducts.push({
           ...product,
-          uniqueId: `${i}-${index}` // 添加唯一标识符
+          uniqueId: `${i}-${index}`, // 添加唯一标识符
         });
       });
     }
-    
+
     // 调试：打印第一个商品的价格信息
     if (displayProducts.length > 0) {
-      console.log('首页商品价格调试:', {
+      console.log("首页商品价格调试:", {
         name: displayProducts[0].name,
         minPrice: displayProducts[0].minPrice,
         maxPrice: displayProducts[0].maxPrice,
         hasMinPrice: displayProducts[0].minPrice !== undefined,
-        hasMaxPrice: displayProducts[0].maxPrice !== undefined
+        hasMaxPrice: displayProducts[0].maxPrice !== undefined,
       });
     }
-    
+
     this.setData({
-      displayProducts: displayProducts
+      displayProducts: displayProducts,
     });
   },
 
@@ -320,7 +335,7 @@ Page({
   startAutoScroll() {
     //console.log('启动自动滚动');
     this.setData({
-      isScrollPaused: false
+      isScrollPaused: false,
     });
   },
 
@@ -328,7 +343,7 @@ Page({
   stopAutoScroll() {
     //console.log('停止自动滚动');
     this.setData({
-      isScrollPaused: true
+      isScrollPaused: true,
     });
   },
 
@@ -349,59 +364,60 @@ Page({
   async loadPageData() {
     // 首先检查用户状态
     await this.checkUserStatus();
-    
-    // 1. 加载热卖商品 (保持原有接口不变)
-    // 2. 加载首页配置内容 (使用新的 HomeAPI, 替代 ResourcesAPI)
-    await Promise.all([
-      this.loadHotProducts(),
-      this.loadHomePageContent(),
-    ]);
+
+    // 加载首页配置内容 (使用新的 HomeAPI)
+    // 热销商品数据已从 product_carousel section 中获取，不再单独调用接口
+    await this.loadHomePageContent();
   },
 
   /**
-   * 加载热卖商品数据
+   * 加载热卖商品数据（备用方法，已改为从 section 获取）
    * 使用 hot_sales 接口获取热销商品列表
    */
   async loadHotProducts() {
     try {
       this.setData({ isLoadingProducts: true });
-      
+
       // 直接调用 hot_sales 接口获取热销商品
       const response = await productsApi.getHotSales(20); // 获取20个热销商品
-      
+
       if (response.success && response.data) {
-        // 处理商品数据，确保图片URL正确，并映射字段以适配模板
-        const hotProducts = response.data.map((product: Product) => {
+        // 处理商品数据，映射为 DisplayProduct 类型
+        const hotProducts: DisplayProduct[] = response.data.map((product: Product) => {
           // 处理图片URL
-          let image = '';
+          let image = "";
           if (product.primaryImage) {
             image = this.getFullResourceUrl(product.primaryImage);
           }
-          
-          const mapped = {
-            ...product,
-            image: image || '/assets/images/default-product.png',
-            // 映射字段以适配模板显示
-            isHot: product.isFeatured === 1, // 推荐商品显示"热"标签
-            isNew: product.isNew === 1, // 新品显示"新"标签
-            isOnSale: false // 暂时不显示促销标签，可根据业务需求调整
-          } as unknown as Product & { image?: string };
 
-          return mapped;
+          // 构造 DisplayProduct 对象
+          const displayProduct: DisplayProduct = {
+            id: product.id,
+            name: product.name,
+            subtitle: product.subtitle,
+            teaTypeDisplay: product.teaTypeDisplay,
+            image: image || "/assets/images/default-product.png",
+            primaryImage: product.primaryImage || undefined,
+            minPrice: product.minPrice,
+            maxPrice: product.maxPrice,
+            isHot: product.isFeatured === 1,
+            isNew: product.isNew === 1,
+            isOnSale: false,
+          };
+
+          return displayProduct;
         });
-        
-        this.setData({
-          hotProducts: hotProducts
-        });
-        
+
+        this.setData({ hotProducts });
+
         // 初始化显示商品列表（热销商品）
         this.initDisplayProducts();
       }
     } catch (error) {
-      console.error('加载热卖商品失败:', error);
+      console.error("加载热卖商品失败:", error);
       wx.showToast({
-        title: '加载商品失败',
-        icon: 'none'
+        title: "加载商品失败",
+        icon: "none",
       });
     } finally {
       this.setData({ isLoadingProducts: false });
@@ -414,68 +430,111 @@ Page({
   async loadHomePageContent() {
     try {
       // this.setData({ isLoadingResources: true }); // Reuse existing loading state variable if suitable
-      
+
       const response = await homeApi.getHomePageData();
-      
+
       if (response.success && response.data) {
         const sections = response.data.sections;
         this.setData({ homeSections: sections });
-        
+
         // 处理各个区块，映射到页面所需的数据结构
-        sections.forEach(section => {
-          switch(section.sectionType) {
-            case 'banner':
+        sections.forEach((section) => {
+          switch (section.sectionType) {
+            case "banner":
               // 映射到 headerBg (取第一张图)
               if (section.items && section.items.length > 0 && !this.data.resourceImages.headerBg) {
                 const firstBanner = section.items[0];
                 if (firstBanner.imageUrl) {
                   this.setData({
-                    'resourceImages.headerBg': this.getFullResourceUrl(firstBanner.imageUrl)
+                    "resourceImages.headerBg": this.getFullResourceUrl(firstBanner.imageUrl),
                   });
                 }
               }
               // 注意：featuredProducts 由 loadHotProducts 处理，这里不再覆盖，除非需要
               break;
-              
-            case 'product_carousel':
-              // 保存产品轮播卡片数据
+
+            case "quick_links":
+              // 保存快捷链接卡片数据（活动板块）
               if (section.items && section.items.length > 0) {
                 // 处理图片URL，添加完整路径
-                const processedItems = section.items.map(item => ({
+                const processedItems = section.items.map((item) => ({
                   ...item,
-                  imageUrl: item.imageUrl ? this.getFullResourceUrl(item.imageUrl) : ''
+                  imageUrl: item.imageUrl ? this.getFullResourceUrl(item.imageUrl) : "",
                 }));
-                
+
                 this.setData({ productCarouselItems: processedItems });
-                
+
                 // 同时映射到背景图（保持向后兼容）
-                section.items.forEach(item => {
-                  const imageUrl = item.imageUrl ? this.getFullResourceUrl(item.imageUrl) : '';
-                  
+                section.items.forEach((item) => {
+                  const imageUrl = item.imageUrl ? this.getFullResourceUrl(item.imageUrl) : "";
+
                   if (!imageUrl) return;
                   // 活动板块映射 (Quick Links 作为活动板块)
                   // 映射规则: "当季新品" -> activityNewBg, "限时秒杀" -> activityFlashBg, "特价商品" -> activitySpecialBg
-                  if (item.title?.includes('新品')) {
-                     this.setData({ 'resourceImages.activityNewBg': imageUrl });
-                  } else if (item.title?.includes('秒杀')) {
-                     this.setData({ 'resourceImages.activityFlashBg': imageUrl });
-                  } else if (item.title?.includes('特价')) {
-                     this.setData({ 'resourceImages.activitySpecialBg': imageUrl });
+                  if (item.title?.includes("新品")) {
+                    this.setData({ "resourceImages.activityNewBg": imageUrl });
+                  } else if (item.title?.includes("秒杀")) {
+                    this.setData({ "resourceImages.activityFlashBg": imageUrl });
+                  } else if (item.title?.includes("特价")) {
+                    this.setData({ "resourceImages.activitySpecialBg": imageUrl });
                   }
                 });
               }
               break;
-            case 'text_module':
+
+            case "product_carousel":
+              // 商品轮播（热销商品）
+              if (section.items && section.items.length > 0) {
+                // 将 section items 映射为 DisplayProduct 类型
+                const hotProducts: DisplayProduct[] = section.items.map((item) => {
+                  // 处理图片URL - 优先使用 imageUrl，其次 primaryImage
+                  const imageUrl = item.imageUrl || (item as any).primaryImage || "";
+                  const image = imageUrl
+                    ? this.getFullResourceUrl(imageUrl)
+                    : "/assets/images/default-product.png";
+
+                  // 构造 DisplayProduct 对象
+                  const displayProduct: DisplayProduct = {
+                    // 使用 linkId 作为商品ID（如果 itemType 是 product）
+                    id: (item.itemType === "product" ? item.linkId : item.id) || 0,
+                    // 商品名称：优先 title，其次 name
+                    name: item.title || (item as any).name || "",
+                    // 副标题
+                    subtitle: item.subtitle,
+                    // 茶叶类型
+                    teaTypeDisplay: (item as any).teaTypeDisplay,
+                    // 图片
+                    image: image,
+                    primaryImage: imageUrl,
+                    // 价格相关（从 extraData 或根节点获取）
+                    minPrice: (item as any).minPrice || item.extraData?.minPrice,
+                    maxPrice: (item as any).maxPrice || item.extraData?.maxPrice,
+                    // 标签映射
+                    isHot: (item as any).isFeatured === 1 || item.extraData?.isFeatured === 1,
+                    isNew: (item as any).isNew === 1 || item.extraData?.isNew === 1,
+                    isOnSale: false, // 暂不支持
+                  };
+
+                  return displayProduct;
+                });
+
+                this.setData({ hotProducts });
+
+                // 初始化显示商品列表（用于滚动展示）
+                this.initDisplayProducts();
+              }
+              break;
+            case "text_module":
               // 文字模块 (企业文化)
               if (section.items && section.items.length > 0) {
                 this.setData({
-                  cultureText: section.items[0].content || '',
-                  cultureKeywords: section.config?.keywords || []
+                  cultureText: section.items[0].content || "",
+                  cultureKeywords: section.config?.keywords || [],
                 });
               }
               break;
-              
-            case 'shop_list':
+
+            case "shop_list":
               // 附近店铺
               const stores = this.mapItemsToStores(section.items);
               this.setData({ nearbyStores: stores });
@@ -484,39 +543,46 @@ Page({
         });
       }
     } catch (error) {
-      console.error('加载首页数据失败:', error);
+      console.error("加载首页数据失败:", error);
       // Silent fail for resources/layout data might be better than error toast
     } finally {
       this.setData({ isLoadingResources: false });
     }
   },
-  
+
   /**
    * 将首页内容项映射为店铺结构
+   * 根据新的数据结构进行映射
    */
   mapItemsToStores(items: HomeSectionItem[]): NearbyStore[] {
-    return items.map(item => {
-      // 部分后台返回的店铺信息字段位于根节点而非 extraData，这里做兜底
-      const extra = item.extraData || {};
+    return items.map((item) => {
+      // 新的数据结构：字段直接在根节点，不再依赖 extraData
+      const itemData = item as any;
 
-      // 兼容字段：title/name、content/description、imageUrl/images[0]
-      const name = item.title || (item as any).name || '';
-      const address = extra.address || (item as any).address || '';
-      const hours = extra.businessHours || (item as any).businessHours || '';
-      const phone = extra.phone || (item as any).phone || '';
-      const description = item.content || (item as any).description || '';
-      const latitude = extra.latitude || (item as any).latitude || 0;
-      const longitude = extra.longitude || (item as any).longitude || 0;
-      const distance = extra.distance || (item as any).distance || 0;
-      const isOpen = typeof (item as any).isOpen === 'number'
-        ? (item as any).isOpen === 1
-        : (extra.isOpen ?? true);
+      // 店铺名称：优先 title → name
+      const name = item.title || itemData.name || "";
 
-      const imageUrl =
-        item.imageUrl ||
-        (item as any).image ||
-        ((item as any).images && (item as any).images[0]) ||
-        '';
+      // 地址：优先使用短地址 address，或使用 fullAddress
+      const address = itemData.address || itemData.fullAddress || item.subtitle || "";
+
+      // 营业时间：直接从 businessHours 获取
+      const hours = itemData.businessHours || "";
+
+      // 电话
+      const phone = itemData.phone || "";
+
+      // 描述
+      const description = itemData.description || item.content || "";
+
+      // 图片：优先 imageUrl → images[0]
+      const imageUrl = item.imageUrl || (itemData.images && itemData.images[0]) || "";
+
+      // 位置信息
+      const latitude = itemData.latitude || 0;
+      const longitude = itemData.longitude || 0;
+
+      // 营业状态：isOpen 为 1 表示营业中
+      const isOpen = itemData.isOpen === 1;
 
       return {
         id: item.linkId ? String(item.linkId) : String(item.id),
@@ -524,16 +590,16 @@ Page({
         address,
         hours,
         phone,
-        image: imageUrl ? this.getFullResourceUrl(imageUrl) : '',
+        image: imageUrl ? this.getFullResourceUrl(imageUrl) : "",
         description,
         latitude,
         longitude,
-        distance, // API如果返回距离
-        rating: extra.rating || (item as any).rating || 5.0,
-        reviewCount: extra.reviewCount || (item as any).reviewCount || 0,
-        services: extra.services || (item as any).services || [],
+        distance: 0, // 距离需要根据用户位置计算，暂设为0
+        rating: itemData.rating || 5.0,
+        reviewCount: itemData.reviewCount || 0,
+        services: itemData.services || [],
         isOpen,
-        businessStatus: isOpen ? 'open' : 'closed',
+        businessStatus: isOpen ? "open" : "closed",
       } as NearbyStore;
     });
   },
@@ -544,16 +610,17 @@ Page({
   async checkUserStatus() {
     try {
       // 严格检查登录状态：用户信息存在且token有效
-      const hasValidLoginState = userStore.isLoggedIn && 
-                                userStore.user && 
-                                userStore.accessToken && 
-                                userStore.accessToken.trim() !== '';
-      
+      const hasValidLoginState =
+        userStore.isLoggedIn &&
+        userStore.user &&
+        userStore.accessToken &&
+        userStore.accessToken.trim() !== "";
+
       if (hasValidLoginState) {
         //console.log('检查用户登录状态，携带token调用profile接口...');
-        
+
         const response = await AuthApi.getUserProfile();
-        
+
         if (response.success && response.data) {
           // API调用成功，更新用户信息
           //console.log('用户状态查询成功，更新用户信息');
@@ -563,8 +630,8 @@ Page({
           //console.log('用户状态查询失败，清除登录状态');
           userStore.clearUser();
           wx.showToast({
-            title: '登录状态已过期',
-            icon: 'none'
+            title: "登录状态已过期",
+            icon: "none",
           });
         }
       } else {
@@ -576,10 +643,10 @@ Page({
         }
       }
     } catch (error) {
-      console.error('检查用户状态失败:', error);
+      console.error("检查用户状态失败:", error);
       // 网络错误或其他错误，暂时保持当前状态
       // 只在明确的身份验证错误时才清除用户状态
-      if ((error as any)?.message?.includes('登录') || (error as any)?.message?.includes('授权')) {
+      if ((error as any)?.message?.includes("登录") || (error as any)?.message?.includes("授权")) {
         //console.log('身份验证错误，清除登录状态');
         userStore.clearUser();
       }
@@ -596,21 +663,21 @@ Page({
   async checkAndGetLocation() {
     try {
       // 检查位置权限状态
-      const hasPermission = await appStore.checkPermission('location');
-      
+      const hasPermission = await appStore.checkPermission("location");
+
       if (hasPermission) {
         // 用户已同意，获取位置信息
         await this.getAndCacheLocation();
       } else {
         // 用户未同意，尝试请求权限
-        const granted = await appStore.requestPermission('location');
+        const granted = await appStore.requestPermission("location");
         if (granted) {
           // 用户同意后，获取位置信息
           await this.getAndCacheLocation();
         }
       }
     } catch (error) {
-      console.error('检查位置权限失败:', error);
+      console.error("检查位置权限失败:", error);
       // 静默失败，不影响页面正常使用
     }
   },
@@ -621,25 +688,25 @@ Page({
   async getAndCacheLocation() {
     try {
       const location = await this.getUserLocation();
-      
+
       // 获取城市信息
       const cityInfo = await this.getCityByLocation(location.latitude, location.longitude);
-      
+
       // 存储位置信息到缓存
       const locationData = {
         latitude: location.latitude,
         longitude: location.longitude,
         timestamp: Date.now(), // 记录获取时间
-        city: cityInfo?.city || '', // 城市名称
-        province: cityInfo?.province || '', // 省份名称
-        district: cityInfo?.district || '', // 区县名称
+        city: cityInfo?.city || "", // 城市名称
+        province: cityInfo?.province || "", // 省份名称
+        district: cityInfo?.district || "", // 区县名称
       };
-      
-      wx.setStorageSync('userLocation', locationData);
-      
-      console.log('位置信息已保存到缓存:', locationData);
+
+      wx.setStorageSync("userLocation", locationData);
+
+      console.log("位置信息已保存到缓存:", locationData);
     } catch (error: any) {
-      console.error('获取位置信息失败:', error);
+      console.error("获取位置信息失败:", error);
       // 如果获取失败，可能是用户拒绝了授权或定位服务未开启
       // 静默处理，不影响页面正常使用
     }
@@ -649,22 +716,22 @@ Page({
    * 从缓存中获取位置信息
    * @returns 位置信息，如果不存在则返回 null
    */
-  getCachedLocation(): { 
-    latitude: number; 
-    longitude: number; 
+  getCachedLocation(): {
+    latitude: number;
+    longitude: number;
     timestamp: number;
     city?: string;
     province?: string;
     district?: string;
   } | null {
     try {
-      const locationData = wx.getStorageSync('userLocation');
+      const locationData = wx.getStorageSync("userLocation");
       if (locationData && locationData.latitude && locationData.longitude) {
         return locationData;
       }
       return null;
     } catch (error) {
-      console.error('读取缓存位置信息失败:', error);
+      console.error("读取缓存位置信息失败:", error);
       return null;
     }
   },
@@ -673,7 +740,10 @@ Page({
    * 根据经纬度获取城市信息（逆地理编码）
    * 使用腾讯位置服务API
    */
-  async getCityByLocation(latitude: number, longitude: number): Promise<{
+  async getCityByLocation(
+    latitude: number,
+    longitude: number
+  ): Promise<{
     province: string;
     city: string;
     district: string;
@@ -683,7 +753,7 @@ Page({
       // 注意：需要在小程序管理后台配置腾讯位置服务的key
       wx.request({
         url: TENCENT_MAP_CONFIG.GEOCODER_URL,
-        method: 'GET',
+        method: "GET",
         data: {
           location: `${latitude},${longitude}`,
           key: TENCENT_MAP_CONFIG.KEY,
@@ -694,17 +764,17 @@ Page({
             const result = res.data.result;
             const addressComponent = result.address_component;
             resolve({
-              province: addressComponent.province || '',
-              city: addressComponent.city || '',
-              district: addressComponent.district || '',
+              province: addressComponent.province || "",
+              city: addressComponent.city || "",
+              district: addressComponent.district || "",
             });
           } else {
-            console.warn('逆地理编码失败:', res.data);
+            console.warn("逆地理编码失败:", res.data);
             resolve(null);
           }
         },
         fail: (error) => {
-          console.error('逆地理编码请求失败:', error);
+          console.error("逆地理编码请求失败:", error);
           resolve(null);
         },
       });
@@ -723,7 +793,7 @@ Page({
       }
 
       // 如果缓存中没有城市信息，尝试获取位置并解析城市
-      const hasPermission = await appStore.checkPermission('location');
+      const hasPermission = await appStore.checkPermission("location");
       if (hasPermission) {
         try {
           const location = await this.getUserLocation();
@@ -739,18 +809,18 @@ Page({
               district: cityInfo.district,
               timestamp: Date.now(),
             };
-            wx.setStorageSync('userLocation', locationData);
+            wx.setStorageSync("userLocation", locationData);
             return cityInfo.city;
           }
         } catch (error) {
-          console.error('获取当前城市失败:', error);
+          console.error("获取当前城市失败:", error);
         }
       }
 
-      return '';
+      return "";
     } catch (error) {
-      console.error('获取当前城市失败:', error);
-      return '';
+      console.error("获取当前城市失败:", error);
+      return "";
     }
   },
 
@@ -760,16 +830,16 @@ Page({
   getUserLocation(): Promise<{ latitude: number; longitude: number }> {
     return new Promise((resolve, reject) => {
       wx.getLocation({
-        type: 'gcj02',
+        type: "gcj02",
         success: (res) => {
           resolve({
             latitude: res.latitude,
-            longitude: res.longitude
+            longitude: res.longitude,
           });
         },
         fail: (error) => {
           reject(error);
-        }
+        },
       });
     });
   },
@@ -781,9 +851,9 @@ Page({
     const that = this as any;
     // 优先使用 store 中的实时状态，如果没有则回退到页面 data
     const isLoggedIn = userStore.isLoggedIn || that.data.isLoggedIn;
-    
+
     //console.log('检查登录状态:', { store: userStore.isLoggedIn, data: that.data.isLoggedIn, final: isLoggedIn });
-    
+
     if (!isLoggedIn) {
       //console.log('用户未登录，显示登录引导');
       this.showLoginGuide();
@@ -808,7 +878,7 @@ Page({
     }
 
     this.setData({
-      showLoginModal: true
+      showLoginModal: true,
     });
   },
 
@@ -828,7 +898,7 @@ Page({
     }
 
     this.setData({
-      showLoginModal: false
+      showLoginModal: false,
     });
   },
 
@@ -837,42 +907,41 @@ Page({
    */
   handleLogin(e: any) {
     //console.log('首页收到登录引导组件的登录事件:', e);
-    
+
     // 隐藏弹窗
     this.hideLoginGuide();
-    
+
     // 检查事件数据
     if (!e || !e.detail || !e.detail.phoneAuthData) {
-      console.error('登录事件数据格式错误:', e);
+      console.error("登录事件数据格式错误:", e);
       wx.showToast({
-        title: '登录数据获取失败',
-        icon: 'none'
+        title: "登录数据获取失败",
+        icon: "none",
       });
       return;
     }
-    
+
     // 构造正确的事件对象格式给登录处理方法
     const phoneAuthEvent = {
-      detail: e.detail.phoneAuthData
+      detail: e.detail.phoneAuthData,
     };
-    
+
     //console.log('构造的手机号授权事件:', phoneAuthEvent);
-    
+
     // 处理登录逻辑（复用用户资料页面的逻辑）
     this.processLogin(phoneAuthEvent);
   },
-
 
   /**
    * 获取完整的资源URL
    */
   getFullResourceUrl(fileUrl: string): string {
-    if (!fileUrl) return '';
-    if (fileUrl.startsWith('http')) {
+    if (!fileUrl) return "";
+    if (fileUrl.startsWith("http")) {
       return fileUrl;
     }
     // 从配置中获取基础URL，去掉API前缀
-    const config = require('../../config/api.js').getCurrentApiConfig();
+    const config = require("../../config/api.js").getCurrentApiConfig();
     return config.BASE_URL + fileUrl;
   },
 
@@ -884,13 +953,13 @@ Page({
   onProductImageError(e: any) {
     const index = e.currentTarget.dataset.index;
     //console.log(`商品图片加载失败，索引: ${index}`);
-    
+
     // 使用默认图片
     const displayProducts = [...this.data.displayProducts];
     if (displayProducts[index]) {
-      displayProducts[index].image = '/assets/images/default-product.png'; // 默认商品图片
+      displayProducts[index].image = "/assets/images/default-product.png"; // 默认商品图片
       this.setData({
-        displayProducts: displayProducts
+        displayProducts: displayProducts,
       });
     }
   },
@@ -904,15 +973,15 @@ Page({
   onStoreImageError(e: any) {
     const storeId = e.currentTarget.dataset.id;
     //console.log(`店铺图片加载失败，店铺ID: ${storeId}`);
-    
+
     // 使用默认图片
     const nearbyStores = [...this.data.nearbyStores];
-    const storeIndex = nearbyStores.findIndex(store => store.id === storeId);
-    
+    const storeIndex = nearbyStores.findIndex((store) => store.id === storeId);
+
     if (storeIndex !== -1) {
-      nearbyStores[storeIndex].image = '/assets/images/default-store.png'; // 默认店铺图片
+      nearbyStores[storeIndex].image = "/assets/images/default-store.png"; // 默认店铺图片
       this.setData({
-        nearbyStores: nearbyStores
+        nearbyStores: nearbyStores,
       });
     }
   },
@@ -924,35 +993,35 @@ Page({
    */
   async processLogin(e: any) {
     const that = this as any;
-    
+
     if (!e || !e.detail) {
-      console.error('手机号授权事件格式错误:', e);
-      that.showToast?.('授权数据获取失败', 'error');
+      console.error("手机号授权事件格式错误:", e);
+      that.showToast?.("授权数据获取失败", "error");
       return;
     }
 
     if (e.detail.errMsg !== "getPhoneNumber:ok") {
       //console.log('手机号授权失败:', e.detail.errMsg);
-      that.showToast?.('需要手机号授权', 'warning');
+      that.showToast?.("需要手机号授权", "warning");
       return;
     }
 
     //console.log('手机号授权成功，开始登录流程');
-    
+
     // 显示加载状态
-    that.showLoading?.('登录中...');
-    
+    that.showLoading?.("登录中...");
+
     try {
       // 获取登录凭证
       const loginRes = await new Promise<any>((resolve, reject) => {
         wx.login({
           success: resolve,
-          fail: reject
+          fail: reject,
         });
       });
 
       if (!loginRes.code) {
-        throw new Error('登录凭证获取失败');
+        throw new Error("登录凭证获取失败");
       }
 
       // 打印登录code、手机号加密数据与初始向量
@@ -975,11 +1044,11 @@ Page({
       });
 
       if (!response.success || !response.data) {
-        throw new Error(response.message || '登录失败');
+        throw new Error(response.message || "登录失败");
       }
 
       const data = response.data;
-      
+
       // 设置用户数据
       userStore.setUser(data.user as any);
       userStore.setAuth({
@@ -988,9 +1057,9 @@ Page({
       });
 
       wx.showToast({
-        title: '登录成功',
-        icon: 'success',
-        duration: 2000
+        title: "登录成功",
+        icon: "success",
+        duration: 2000,
       });
 
       // 登录成功后刷新页面数据
@@ -998,18 +1067,16 @@ Page({
 
       //console.log('登录成功，用户信息已更新');
       //console.log('登录成功，服务器返回的手机号:', data?.user?.phone || '(空)');
-
     } catch (error: any) {
-      console.error('登录失败:', error);
+      console.error("登录失败:", error);
       wx.showToast({
-        title: error?.message || '登录失败',
-        icon: 'none',
-        duration: 2000
+        title: error?.message || "登录失败",
+        icon: "none",
+        duration: 2000,
       });
     } finally {
       // 确保在所有情况下都隐藏加载状态
       that.hideLoading?.();
     }
   },
-
 });

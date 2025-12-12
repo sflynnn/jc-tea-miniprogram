@@ -76,43 +76,16 @@
               <view class="card-subtitle">{{item.title}}</view>
               <view class="card-title">{{item.subtitle}}</view>
             </view>
-            <!-- 统一展示形式，但支持图标：新品 / 秒杀 / 特价 -->
-            <view wx:if="{{item.extraData && item.extraData.tag}}" class="card-badge unified-badge">
-              <!-- 新品：星标图标 -->
+            <!-- 数据驱动的角标渲染：使用后端配置的 badge 文字和 icon 图标 -->
+            <view wx:if="{{item.extraData && item.extraData.badge && item.extraData.icon}}" class="card-badge unified-badge">
+              <!-- 动态渲染 TDesign 图标 -->
               <t-icon 
-                wx:if="{{item.extraData.tag === '新品'}}" 
-                name="star-filled" 
+                name="{{item.extraData.icon}}" 
                 size="20rpx" 
                 color="rgba(255, 255, 255, 0.9)" 
               />
-              <!-- 秒杀：时间图标 -->
-              <t-icon 
-                wx:elif="{{item.extraData.tag === '秒杀'}}" 
-                name="time" 
-                size="20rpx" 
-                color="rgba(255, 255, 255, 0.85)" 
-              />
-              <!-- 特价：优惠/折扣图标 -->
-              <t-icon 
-                wx:elif="{{item.extraData.tag === '特价'}}" 
-                name="discount" 
-                size="20rpx" 
-                color="rgba(255, 255, 255, 0.9)" 
-              />
-              <text class="badge-text">{{item.extraData.tag}}</text>
-            </view>
-            <!-- 如果没有 extraData.tag，根据 title 判断 -->
-            <view wx:elif="{{item.title && item.title.includes('新品')}}" class="card-badge unified-badge">
-              <t-icon name="star-filled" size="20rpx" color="rgba(255, 255, 255, 0.9)" />
-              <text class="badge-text">新品</text>
-            </view>
-            <view wx:elif="{{item.title && item.title.includes('秒杀')}}" class="card-badge unified-badge">
-              <t-icon name="time" size="20rpx" color="rgba(255, 255, 255, 0.85)" />
-              <text class="badge-text">秒杀</text>
-            </view>
-            <view wx:elif="{{item.title && item.title.includes('特价')}}" class="card-badge unified-badge">
-              <t-icon name="discount" size="20rpx" color="rgba(255, 255, 255, 0.9)" />
-              <text class="badge-text">特价</text>
+              <!-- 动态渲染角标文字 -->
+              <text class="badge-text">{{item.extraData.badge}}</text>
             </view>
           </view>
           <image class="activity-bg-image" src="{{item.imageUrl}}" mode="aspectFill"></image>
@@ -266,13 +239,8 @@
           <image class="store-image" src="{{item.image}}" mode="aspectFill" binderror="onStoreImageError" data-id="{{item.id}}"></image>
           <view class="store-info">
             <view class="store-name-wrapper">
-              <!-- 超长名称开启循环滚动 -->
-              <view wx:if="{{item.name && item.name.length > 8}}" class="store-name-marquee">
-                <text class="store-name-text">{{item.name}}</text>
-                <text class="store-name-text duplicate">{{item.name}}</text>
-              </view>
-              <!-- 短名称正常单行显示 -->
-              <text wx:else class="store-name-text">{{item.name}}</text>
+              <!-- 名称单行显示，超长截断 -->
+              <text class="store-name-text">{{item.name}}</text>
             </view>
             <view class="store-address">
               <t-icon name="location" size="24rpx" color="#676767" />
@@ -284,7 +252,8 @@
                 <text class="hours-text">{{item.hours}}</text>
               </view>
               <view class="store-distance">
-                <text class="distance-text">{{item.distance}}</text>
+                <text wx:if="{{item.distance > 0}}" class="distance-text">{{item.distance}}m</text>
+                <text wx:else class="distance-text">距离未知</text>
               </view>
             </view>
           </view>
