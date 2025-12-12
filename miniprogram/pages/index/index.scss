@@ -77,7 +77,7 @@
   right: 4rpx;
   width: 14rpx; /* 7px * 2 */
   height: 14rpx;
-  background-color: #D12B34;
+  background-color: #d12b34;
   border-radius: 50%;
 }
 
@@ -117,7 +117,11 @@
 
 /* 消息文本 */
 .message-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 26rpx; /* 13px * 2 */
   font-weight: 300;
   color: #ffffff;
@@ -142,11 +146,7 @@
   height: 244rpx; /* 122px * 2 */
   border-radius: 32rpx; /* 16px * 2，调整圆角 */
   overflow: hidden;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.8) 0%,
-    rgba(255, 255, 255, 0.5) 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.5) 100%);
   backdrop-filter: blur(20rpx);
   -webkit-backdrop-filter: blur(20rpx);
 }
@@ -184,16 +184,24 @@
 
 /* 卡片标题 */
 .card-title {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 30rpx; /* 15px * 2 */
   font-weight: 500;
-  color: #114C86;
+  color: #114c86;
   line-height: 1.4;
 }
 
 /* 卡片副标题 */
 .card-subtitle {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 26rpx; /* 13px * 2 */
   font-weight: 300;
   color: #787878;
@@ -214,7 +222,7 @@
 .membership-card {
   width: 690rpx; /* 345px * 2，固定宽度居中显示 */
   max-width: calc(100vw - 64rpx); /* 确保在小屏幕上不超出边界 */
-  background-color: #114C86;
+  background-color: #114c86;
   border-radius: 16rpx; /* 8px * 2 */
   padding: 24rpx 32rpx; /* 调整内边距避免内容过于拥挤 */
   display: flex;
@@ -235,7 +243,7 @@
 .membership-icon {
   width: 48rpx; /* 24px * 2 */
   height: 48rpx;
-  background-color: #F6E1AB;
+  background-color: #f6e1ab;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -258,16 +266,24 @@
 
 /* 会员标题 */
 .membership-title {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 30rpx; /* 15px * 2 */
   font-weight: 500;
-  color: #F6E1AB;
+  color: #f6e1ab;
   line-height: 1.4;
 }
 
 /* 会员副标题 */
 .membership-subtitle {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 24rpx; /* 调整字体大小 */
   font-weight: 300;
   color: rgba(246, 225, 171, 0.65);
@@ -279,7 +295,7 @@
 
 /* 会员按钮 */
 .membership-button {
-  background-color: #F6E1AB;
+  background-color: #f6e1ab;
   border-radius: 8rpx; /* 4px * 2 */
   padding: 8rpx 16rpx; /* 4px 8px * 2 */
   display: flex;
@@ -291,7 +307,11 @@
 
 /* 按钮文本 */
 .button-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 24rpx; /* 12px * 2 */
   font-weight: 400;
   color: #712702;
@@ -324,11 +344,7 @@
   position: relative;
   width: 288rpx; /* 144px * 2 */
   height: 288rpx; /* 164px * 2 */
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.85) 0%,
-    rgba(255, 255, 255, 0.45) 100%
-  );
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.45) 100%);
   border-radius: 16rpx; /* 8px * 2 */
   overflow: visible; /* 改为visible让标签能够显示在卡片外 */
   flex-shrink: 0; /* 防止在滚动视图中被压缩 */
@@ -354,7 +370,11 @@
 
 /* 活动卡片副标题 */
 .activity-card .card-subtitle {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 26rpx; /* 13px * 2 */
   font-weight: 300;
   color: #787878;
@@ -365,17 +385,21 @@
 
 /* 活动卡片标题 */
 .activity-card .card-title {
-  font-family: "Alimama FangYuanTi VF", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "Alimama FangYuanTi VF",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 30rpx; /* 15px * 2 */
   font-weight: 600;
-  color: #1A1A1C;
+  color: #1a1a1c;
   line-height: 1.2;
 }
 
 /* 卡片标签 */
 .card-badge {
   position: absolute;
-  background-color: #D12B34;
+  background-color: #d12b34;
   border-radius: 12rpx 12rpx 12rpx 0; /* 6px * 2 */
   padding: 4rpx 10rpx;
   display: flex;
@@ -393,7 +417,11 @@
 
 /* 标签文本 */
 .badge-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 22rpx; /* 11px * 2 */
   font-weight: 400;
   color: rgba(255, 255, 255, 0.85);
@@ -459,7 +487,11 @@
 
 /* 企业文化标题 */
 .culture-title {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 32rpx; /* 16px * 2 */
   font-weight: 400;
   color: #000000;
@@ -479,7 +511,7 @@
 .divider-line {
   flex: 1;
   height: 1rpx; /* 0.5px * 2 */
-  background-color: #114C86;
+  background-color: #114c86;
   opacity: 0.8;
 }
 
@@ -487,7 +519,7 @@
 .divider-icon {
   width: 28rpx; /* 14px * 2 */
   height: 28rpx;
-  background-color: #FFFFFF;
+  background-color: #ffffff;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -501,7 +533,11 @@
 
 /* 企业文化文本 */
 .culture-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 28rpx; /* 14px * 2 */
   font-weight: 300;
   color: #454545;
@@ -540,7 +576,7 @@
   left: 0;
   width: 172rpx; /* 86px * 2 */
   height: 48rpx; /* 24px * 2 */
-  background-color: #114C86;
+  background-color: #114c86;
   border-radius: 24rpx 0 0 0; /* 12px圆角，只有左上角 */
   display: flex;
   align-items: center;
@@ -550,7 +586,7 @@
 
 /* 热卖商品标签右侧小三角 */
 .hot-products-label::after {
-  content: '';
+  content: "";
   position: absolute;
   right: -10rpx; /* -5px * 2 */
   top: 0;
@@ -558,15 +594,19 @@
   height: 0;
   border-top: 12rpx solid transparent; /* 6px * 2 */
   border-bottom: 12rpx solid transparent;
-  border-left: 10rpx solid #83B1DE;
+  border-left: 10rpx solid #83b1de;
 }
 
 /* 标签文本 */
 .label-text {
-  font-family: "Alibaba PuHuiTi 2.0", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "Alibaba PuHuiTi 2.0",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 26rpx; /* 13px * 2 */
   font-weight: 500;
-  color: #FFFFFF;
+  color: #ffffff;
   line-height: 1.4;
 }
 
@@ -601,7 +641,6 @@
   }
 }
 
-
 /* 商品项 */
 .product-item {
   display: flex;
@@ -622,7 +661,11 @@
 
 /* 商品名称 */
 .product-name {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 26rpx; /* 13px * 2 */
   font-weight: 400;
   color: #000000;
@@ -632,10 +675,14 @@
 
 /* 商品价格 */
 .product-price {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 32rpx;
   font-weight: 600;
-  color: #D12B34;
+  color: #d12b34;
   line-height: 1.2;
   margin-top: 8rpx;
   text-align: center;
@@ -660,10 +707,14 @@
   display: flex;
   align-items: center;
   gap: 12rpx;
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 30rpx; /* 与卡片标题保持一致 */
   font-weight: 600;
-  color: #114C86;
+  color: #114c86;
   line-height: 1.4;
 
   /* 左侧色条，保持和其他卡片视觉统一 */
@@ -673,7 +724,7 @@
     width: 8rpx;
     height: 32rpx;
     border-radius: 4rpx;
-    background: linear-gradient(180deg, #114C86 0%, #0c2f56 100%);
+    background: linear-gradient(180deg, #114c86 0%, #0c2f56 100%);
   }
 }
 
@@ -732,14 +783,21 @@
 
 /* 商铺名称文字 */
 .store-name-text {
-  display: inline-block;
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  display: block;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 32rpx;
   font-weight: 600;
   color: #333333;
   line-height: 1.4;
   margin-bottom: 8rpx;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 /* 循环滚动容器，包含两段相同文本以实现无缝衔接 */
@@ -772,7 +830,11 @@
 
 /* 地址文本 */
 .address-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 24rpx; /* 12px * 2 */
   font-weight: 300;
   color: #676767;
@@ -788,7 +850,11 @@
 
 /* 营业时间文本 */
 .hours-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 24rpx; /* 12px * 2 */
   font-weight: 300;
   color: #676767;
@@ -800,7 +866,7 @@
   position: absolute;
   right: 16rpx; /* 8px * 2 */
   top: 0;
-  height: calc( 100% - 48rpx);
+  height: calc(100% - 48rpx);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -828,7 +894,7 @@
 
 /* 查看按钮 */
 .view-button {
-  background-color: #114C86;
+  background-color: #114c86;
   border-radius: 8rpx; /* 4px * 2 */
   padding: 8rpx 16rpx; /* 4px 8px * 2 */
   display: flex;
@@ -839,7 +905,11 @@
 
 /* 查看按钮文字 */
 .view-button .button-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 24rpx; /* 12px * 2 */
   font-weight: 300;
   color: rgba(255, 255, 255, 0.85);
@@ -858,7 +928,11 @@
 
 /* 加载文本 */
 .loading-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 24rpx;
   font-weight: 300;
   color: #666666;
@@ -887,7 +961,11 @@
 }
 
 .empty-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 28rpx;
   font-weight: 300;
   color: #999999;
@@ -915,7 +993,11 @@
 }
 
 .empty-subtitle {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 24rpx;
   font-weight: 300;
   color: #cccccc;
@@ -927,10 +1009,14 @@
 
 /* 商品价格 */
 .product-price {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 32rpx;
   font-weight: 600;
-  color: #D12B34;
+  color: #d12b34;
   line-height: 1.2;
   margin-top: 8rpx;
   text-align: center;
@@ -948,7 +1034,11 @@
 
 /* 标签通用样式 */
 .tag {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 18rpx;
   font-weight: 500;
   color: #ffffff;
@@ -977,7 +1067,11 @@
 
 /* 营业状态标识 */
 .status-badge {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 20rpx;
   font-weight: 500;
   color: #ffffff;
@@ -1005,10 +1099,14 @@
 
 /* 距离文本 */
 .distance-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 22rpx;
   font-weight: 500;
-  color: #114C86;
+  color: #114c86;
   line-height: 1.4;
 }
 
@@ -1021,7 +1119,11 @@
 }
 
 .rating-text {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 22rpx;
   font-weight: 500;
   color: #ffa502;
@@ -1029,7 +1131,11 @@
 }
 
 .review-count {
-  font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    "PingFang SC",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
   font-size: 20rpx;
   font-weight: 300;
   color: #999999;
