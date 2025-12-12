@@ -23,10 +23,10 @@ Page({
       priceMin: null as number | null,
       priceMax: null as number | null,
     },
-    
+
     // 排序方式
     ordering: "-created_at",
-    
+
     // 排序选项
     orderingOptions: [
       { label: "最新", value: "-created_at" },
@@ -34,22 +34,22 @@ Page({
       { label: "价格升序", value: "minPrice" },
       { label: "价格降序", value: "-maxPrice" },
     ],
-    
+
     // 当前选中的排序索引
     activeOrderingIndex: 0,
-    
+
     // 下拉刷新状态
     refreshing: false,
-    
+
     // 是否正在加载更多
     loadingMore: false,
-    
+
     // 是否还有更多数据
     hasMore: true,
-    
+
     // 是否显示筛选弹窗
     showFilterPopup: false,
-    
+
     // Toast 配置
     toastConfig: {
       visible: false,
@@ -59,10 +59,10 @@ Page({
 
     // 登录引导弹窗
     showLoginModal: false,
-    
+
     // 回到顶部按钮显示状态
     showBackToTop: false,
-    
+
     // 滚动位置（用于控制scroll-view回到顶部）
     scrollTop: 0,
   },
@@ -91,7 +91,7 @@ Page({
         "filters.teaType": options.teaType,
       });
     }
-    
+
     if (options.brandId) {
       this.setData({
         "filters.brandId": parseInt(options.brandId),
@@ -155,7 +155,7 @@ Page({
     try {
       // 获取筛选选项
       await (this as any).fetchFilterOptions();
-      
+
       // 获取商品列表
       await this.loadProducts();
     } catch (error) {
@@ -170,35 +170,49 @@ Page({
   async loadProducts(isLoadMore = false) {
     const { filters, ordering } = this.data;
     const currentPage = isLoadMore ? productsStore.pagination.page + 1 : 1;
-    
+
     try {
       const params = {
         page: currentPage,
         pageSize: 20,
         ordering,
-        ...Object.fromEntries(
-          Object.entries(filters).filter(([_, v]) => v !== null && v !== "")
-        ),
+        ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== null && v !== "")),
       };
-      
+
       // 如果是加载更多，先保存当前列表
       const currentProducts = isLoadMore ? [...productsStore.products] : [];
-      
+
       const result = await (this as any).fetchProducts(params);
-      
+
       if (result) {
         // 如果是加载更多，需要追加到现有列表
-        if (isLoadMore) {
+        if (isLoadMore && result.list && result.list.length > 0) {
           productsStore.products = [...currentProducts, ...result.list];
         }
-        
-        // 根据已获取的商品数量和total对比，判断是否还有更多数据
+
+        // 根据 total 判断是否还有更多数据
+        // 计算方式：当前已加载数量 vs 总数量
         const currentCount = productsStore.products.length;
-        const total = productsStore.pagination.total;
-        const hasMore = currentCount < total;
-      this.setData({ hasMore });
+        const total = result.total || productsStore.pagination.total || 0;
+
+        // 如果返回的列表为空，或者已加载数量 >= 总数量，说明没有更多了
+        const hasMore = result.list && result.list.length > 0 && currentCount < total;
+
+        this.setData({ hasMore });
+
+        // 调试日志
+        console.log("分页状态:", {
+          currentPage,
+          currentCount,
+          total,
+          returnedCount: result.list?.length || 0,
+          hasMore,
+        });
+      } else {
+        // API 返回 null 或 undefined，没有更多数据
+        this.setData({ hasMore: false });
       }
-      
+
       return result;
     } catch (error: any) {
       console.error("加载商品列表失败:", error);
@@ -211,7 +225,7 @@ Page({
    */
   async handleRefresh() {
     this.setData({ refreshing: true });
-    
+
     try {
       await this.loadProducts(false);
       this.showToast("刷新成功", "success");
@@ -230,14 +244,14 @@ Page({
   async loadMore() {
     const { loadingMore, hasMore } = this.data;
     const { loading } = productsStore;
-    
+
     // 如果正在加载或没有更多数据，则不处理
     if (loadingMore || !hasMore || loading.products) {
       return;
     }
-    
+
     this.setData({ loadingMore: true });
-    
+
     try {
       await this.loadProducts(true);
     } catch (error) {
@@ -253,17 +267,17 @@ Page({
   onOrderingChange(event: any) {
     const { index } = event.currentTarget.dataset;
     const ordering = this.data.orderingOptions[index].value;
-    
+
     // 如果点击的是当前已选中的项，不做任何操作
     if (this.data.activeOrderingIndex === index) {
       return;
     }
-    
+
     this.setData({
       ordering,
       activeOrderingIndex: index,
     });
-    
+
     // 重新加载数据
     this.loadProducts(false);
   },
@@ -305,7 +319,7 @@ Page({
    */
   applyFilters() {
     this.hideFilterDialog();
-    
+
     // 重新加载数据
     this.loadProducts(false);
   },
@@ -323,35 +337,35 @@ Page({
         priceMax: null,
       },
     });
-    
+
     this.hideFilterDialog();
     this.loadProducts(false);
   },
-  
+
   /**
    * 选择茶叶类型
    */
   onTeaTypeSelect(event: any) {
     const { type } = event.currentTarget.dataset;
     const currentType = this.data.filters.teaType;
-    
+
     this.setData({
       "filters.teaType": currentType === type ? "" : type,
     });
   },
-  
+
   /**
    * 选择品牌
    */
   onBrandSelect(event: any) {
     const { id } = event.currentTarget.dataset;
     const currentBrandId = this.data.filters.brandId;
-    
+
     this.setData({
       "filters.brandId": currentBrandId === id ? null : id,
     });
   },
-  
+
   /**
    * 选择价格区间
    */
@@ -359,7 +373,7 @@ Page({
     const { min, max } = event.currentTarget.dataset;
     const currentMin = this.data.filters.priceMin;
     const currentMax = this.data.filters.priceMax;
-    
+
     // 如果当前已选择相同区间，则取消选择
     if (currentMin === min && currentMax === max) {
       this.setData({
@@ -379,10 +393,10 @@ Page({
    */
   onProductTap(event: any) {
     const { product } = event.detail as { product: Product };
-    
+
     // 检查登录状态
     if (!this.checkLoginRequired()) return;
-    
+
     wx.navigateTo({
       url: `/subpackages/product/pages/product-detail/product-detail?id=${product.id}`,
     });
@@ -393,10 +407,10 @@ Page({
    */
   onProductButtonTap(event: any) {
     const { product } = event.detail as { product: Product };
-    
+
     // 检查登录状态
     if (!this.checkLoginRequired()) return;
-    
+
     // 跳转到商品详情页
     wx.navigateTo({
       url: `/subpackages/product/pages/product-detail/product-detail?id=${product.id}`,
@@ -431,7 +445,7 @@ Page({
     }
 
     this.setData({
-      showLoginModal: true
+      showLoginModal: true,
     });
   },
 
@@ -451,7 +465,7 @@ Page({
     }
 
     this.setData({
-      showLoginModal: false
+      showLoginModal: false,
     });
   },
 
@@ -461,19 +475,19 @@ Page({
   handleLogin(e: any) {
     // 隐藏弹窗
     this.hideLoginGuide();
-    
+
     // 检查事件数据
     if (!e || !e.detail || !e.detail.phoneAuthData) {
-      console.error('登录事件数据格式错误:', e);
-      this.showToast('登录数据获取失败', 'error');
+      console.error("登录事件数据格式错误:", e);
+      this.showToast("登录数据获取失败", "error");
       return;
     }
-    
+
     // 构造正确的事件对象格式给登录处理方法
     const phoneAuthEvent = {
-      detail: e.detail.phoneAuthData
+      detail: e.detail.phoneAuthData,
     };
-    
+
     // 处理登录逻辑
     this.processLogin(phoneAuthEvent);
   },
@@ -483,32 +497,32 @@ Page({
    */
   async processLogin(e: any) {
     const that = this as any;
-    
+
     if (!e || !e.detail) {
-      console.error('手机号授权事件格式错误:', e);
-      that.showToast?.('授权数据获取失败', 'error');
+      console.error("手机号授权事件格式错误:", e);
+      that.showToast?.("授权数据获取失败", "error");
       return;
     }
 
     if (e.detail.errMsg !== "getPhoneNumber:ok") {
-      that.showToast?.('需要手机号授权', 'warning');
+      that.showToast?.("需要手机号授权", "warning");
       return;
     }
-    
+
     // 显示加载状态
-    wx.showLoading({ title: '登录中...' });
-    
+    wx.showLoading({ title: "登录中..." });
+
     try {
       // 获取登录凭证
       const loginRes = await new Promise<any>((resolve, reject) => {
         wx.login({
           success: resolve,
-          fail: reject
+          fail: reject,
         });
       });
 
       if (!loginRes.code) {
-        throw new Error('登录凭证获取失败');
+        throw new Error("登录凭证获取失败");
       }
 
       // 调用登录API
@@ -526,11 +540,11 @@ Page({
       });
 
       if (!response.success || !response.data) {
-        throw new Error(response.message || '登录失败');
+        throw new Error(response.message || "登录失败");
       }
 
       const data = response.data;
-      
+
       // 设置用户数据
       userStore.setUser(data.user as any);
       userStore.setAuth({
@@ -539,12 +553,11 @@ Page({
       });
 
       wx.hideLoading();
-      that.showToast('登录成功', 'success');
-
+      that.showToast("登录成功", "success");
     } catch (error: any) {
-      console.error('登录失败:', error);
+      console.error("登录失败:", error);
       wx.hideLoading();
-      that.showToast(error?.message || '登录失败', 'error');
+      that.showToast(error?.message || "登录失败", "error");
     }
   },
 
@@ -605,10 +618,9 @@ Page({
    */
   scrollToTop() {
     // 直接设置 scrollTop 为 0 回到顶部
-    this.setData({ 
+    this.setData({
       scrollTop: 0,
-      showBackToTop: false 
+      showBackToTop: false,
     });
   },
 });
-
