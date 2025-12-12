@@ -539,6 +539,20 @@ Page({
     });
   },
 
+  /**
+   * 点击商品跳转到商品详情页
+   */
+  onProductTap(e: any) {
+    const productId = e.currentTarget.dataset.productId;
+    if (!productId) {
+      return;
+    }
+    
+    wx.navigateTo({
+      url: `/subpackages/product/pages/product-detail/product-detail?id=${productId}`,
+    });
+  },
+
   recalculateSummary() {
     const { cartGroups, invalidCount: dataInvalidCount } = this.data;
     let totalPrice = 0;

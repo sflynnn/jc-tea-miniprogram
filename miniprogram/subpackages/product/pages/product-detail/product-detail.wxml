@@ -27,7 +27,14 @@
     color="#000000"
   />
 
-  <scroll-view class="detail-scroll" scroll-y enhanced show-scrollbar="{{false}}">
+  <scroll-view 
+    class="detail-scroll" 
+    scroll-y 
+    enhanced 
+    show-scrollbar="{{false}}"
+    bindscroll="onPageScroll"
+    scroll-top="{{scrollTop}}"
+  >
     <!-- 商品轮播图 -->
     <view class="product-swiper-container">
       <swiper 
@@ -169,36 +176,35 @@
     <!-- 相关商品 -->
     <view class="related-section" wx:if="{{ relatedProducts.length > 0 }}">
       <view class="section-title">相关推荐</view>
-      <view class="related-scroll-wrapper" bindtouchstart="onRelatedTouchStart" bindtouchend="onRelatedTouchEnd">
-        <view class="related-list {{isRelatedScrollPaused ? 'paused' : ''}}">
-          <view 
-            wx:for="{{ displayRelatedProducts }}" 
-            wx:key="uniqueId"
-            class="related-item"
-            data-id="{{ item.id }}"
-            bindtap="onRelatedProductTap"
-          >
+      <view class="related-list">
+        <view 
+          wx:for="{{ relatedProducts }}" 
+          wx:key="id"
+          class="related-item"
+          data-id="{{ item.id }}"
+          bindtap="onRelatedProductTap"
+        >
+          <view class="related-image">
             <image 
-              class="related-image" 
               src="{{ item.primaryImage }}" 
               mode="aspectFill"
               lazy-load
             />
-            <view class="related-info">
-              <text class="related-name">{{ item.name }}</text>
-              <view class="related-price-wrapper">
-                <text 
-                  class="related-price {{ priceFilter.getPriceDisplay(item) === '价格待定' ? 'price-placeholder' : '' }}"
-                >
-                  {{ priceFilter.getPriceDisplay(item) }}
-                </text>
-                <text 
-                  class="related-price-unit"
-                  wx:if="{{ priceFilter.getPriceDisplay(item) !== '价格待定' }}"
-                >
-                  /起
-                </text>
-              </view>
+          </view>
+          <view class="related-info">
+            <text class="related-name">{{ item.name }}</text>
+            <view class="related-price-wrapper">
+              <text 
+                class="related-price {{ priceFilter.getPriceDisplay(item) === '价格待定' ? 'price-placeholder' : '' }}"
+              >
+                {{ priceFilter.getPriceDisplay(item) }}
+              </text>
+              <text 
+                class="related-price-unit"
+                wx:if="{{ priceFilter.getPriceDisplay(item) !== '价格待定' }}"
+              >
+                /起
+              </text>
             </view>
           </view>
         </view>
@@ -295,12 +301,22 @@
 
       <view class="spec-popup-footer">
         <t-button 
+          wx:if="{{ actionType === 'cart' }}"
           theme="primary" 
           size="large" 
           block
-          bindtap="buyNow"
+          bindtap="confirmAddToCart"
         >
-          确定
+          加入购物车
+        </t-button>
+        <t-button 
+          wx:if="{{ actionType === 'buy' }}"
+          theme="primary" 
+          size="large" 
+          block
+          bindtap="confirmBuy"
+        >
+          立即购买
         </t-button>
       </view>
     </view>
@@ -313,6 +329,14 @@
     theme="{{ toastConfig.type }}"
     bind:close="onToastClose"
   />
+
+  <!-- 回到顶部按钮 -->
+  <view 
+    class="back-to-top {{ showBackToTop ? 'show' : '' }}"
+    bindtap="scrollToTop"
+  >
+    <t-icon name="arrow-up" size="40rpx" color="#fff" />
+  </view>
 </view>
 
 <!-- 加载中 -->

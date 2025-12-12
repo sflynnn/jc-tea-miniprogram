@@ -303,3 +303,34 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   color: $text-sub;
   font-weight: 500;
 }
+
+// 回到顶部按钮
+.back-to-top {
+  position: fixed;
+  right: 30rpx;
+  bottom: calc(130rpx + env(safe-area-inset-bottom)); /* 底部安全区域 */
+  width: 80rpx;
+  height: 80rpx;
+  background: $brand-primary;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(17, 76, 134, 0.3);
+  z-index: 998;
+  opacity: 0;
+  transform: translateY(20rpx);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  
+  &.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  
+  &:active {
+    transform: scale(0.95);
+    box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.4);
+  }
+}

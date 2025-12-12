@@ -168,7 +168,7 @@ Page({
   },
 
   // 上传头像到服务器
-  async uploadAvatarToServer(avatarUrl: string, options: { quality?: number; autoUpdate?: boolean } = {}): Promise<any> {
+  async uploadAvatarToServer(avatarUrl: string, options: { quality?: number } = {}): Promise<any> {
     const apiConfig = getCurrentApiConfig();
     const baseUrl = apiConfig.BASE_URL;
 
@@ -179,7 +179,6 @@ Page({
     }
 
     const quality = Math.max(60, Math.min(100, options.quality || 85));
-    const autoUpdate = options.autoUpdate !== undefined ? options.autoUpdate : false;
 
     return new Promise((resolve, reject) => {
       wx.uploadFile({
@@ -189,7 +188,6 @@ Page({
         timeout: 30000,
         formData: {
           quality: quality.toString(),
-          autoUpdate: autoUpdate.toString(),
         },
         header: {
           Authorization: `Bearer ${accessToken}`,

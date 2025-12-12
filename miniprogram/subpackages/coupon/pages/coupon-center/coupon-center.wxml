@@ -1,10 +1,13 @@
 <!--pages/coupon-center/coupon-center.wxml-->
+<!-- 禁用iOS弹性滚动 -->
+<page-meta page-style="overflow: hidden; height: 100vh;" />
 <view class="coupon-center">
   <!-- 自定义导航栏 -->
   <navigation-bar 
     title="优惠券中心" 
     background="#ffffff"
     color="#000000"
+    class="navigation-bar-fixed"
   />
 
   <!-- 页面头部信息 -->

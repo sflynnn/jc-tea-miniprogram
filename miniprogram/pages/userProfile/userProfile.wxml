@@ -1,11 +1,18 @@
 <!--pages/userProfile/userProfile.wxml-->
-<view class="user-profile">
-  <view class="safe-top" />
-  
-  <view class="bottom-background"></view>
-  
-  <!-- 上方蓝色区域内容 -->
-  <view class="blue-section">
+<scroll-view 
+  class="user-profile-scroll" 
+  scroll-y="{{true}}" 
+  enable-back-to-top="{{true}}"
+  enhanced="{{true}}"
+  show-scrollbar="{{false}}"
+>
+  <view class="user-profile">
+    <view class="safe-top" />
+    
+    <view class="bottom-background"></view>
+    
+    <!-- 上方蓝色区域内容 -->
+    <view class="blue-section">
     <!-- 会员卡组件 -->
     <member-card 
       id="member-card"
@@ -17,6 +24,11 @@
       bind:loginprompt="showLoginGuide"
       bind:swiperUpdate="onSwiperUpdate"
     />
+    
+    <!-- 展开/收起提示图标（仅登录时显示） -->
+    <view wx:if="{{isLoggedIn}}" class="expand-hint" bindtap="onExpandHintTap">
+      <t-icon name="{{isExpanded ? 'chevron-up' : 'chevron-down'}}" size="24" color="#F6E1AB" />
+    </view>
   </view>
 
   <!-- 下方浅色区域内容 -->
@@ -271,4 +283,5 @@
     bind:close="hideLoginGuide" 
     bind:login="handleLogin" />
 
-</view>
+  </view>
+</scroll-view>

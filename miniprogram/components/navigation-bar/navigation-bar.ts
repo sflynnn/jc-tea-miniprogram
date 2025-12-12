@@ -61,18 +61,18 @@ Component({
   lifetimes: {
     attached() {
       const rect = wx.getMenuButtonBoundingClientRect();
-      wx.getSystemInfo({
-        success: (res) => {
-          const isAndroid = res.platform === "android";
-          const safeTop = res.safeArea?.top || 0;
-          this.setData({
-            ios: !isAndroid,
-            innerPaddingRight: `padding-right: ${res.windowWidth - rect.left}px`,
-            leftWidth: `width: ${res.windowWidth - rect.left}px`,
-            safeAreaTop: `height: calc(var(--height) + ${safeTop}px); padding-top: ${safeTop}px`,
-            placeholderHeight: `height: calc(var(--height) + ${safeTop}px);`,
-          });
-        },
+      // 使用新的 API 替代已废弃的 wx.getSystemInfo
+      const deviceInfo = wx.getDeviceInfo();
+      const windowInfo = wx.getWindowInfo();
+      
+      const isAndroid = deviceInfo.platform === "android";
+      const safeTop = windowInfo.safeArea?.top || 0;
+      this.setData({
+        ios: !isAndroid,
+        innerPaddingRight: `padding-right: ${windowInfo.windowWidth - rect.left}px`,
+        leftWidth: `width: ${windowInfo.windowWidth - rect.left}px`,
+        safeAreaTop: `height: calc(var(--height) + ${safeTop}px); padding-top: ${safeTop}px`,
+        placeholderHeight: `height: calc(var(--height) + ${safeTop}px);`,
       });
     },
   },

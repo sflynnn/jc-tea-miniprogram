@@ -4,6 +4,7 @@
     title="购物车" 
     background="#ffffff"
     color="#000000"
+    back="{{false}}"
   />
 
   <!-- 主体内容 -->
@@ -64,7 +65,7 @@
           </view>
 
           <!-- 商品图片 -->
-          <view class="item-image-wrapper">
+          <view class="item-image-wrapper" bindtap="onProductTap" data-product-id="{{ cartItem.productId }}">
             <image 
               class="item-image" 
               src="{{ cartItem.primaryImage }}" 
@@ -80,7 +81,7 @@
           </view>
 
           <!-- 商品信息 -->
-          <view class="item-info">
+          <view class="item-info" bindtap="onProductTap" data-product-id="{{ cartItem.productId }}">
             <view class="item-title">{{ cartItem.name }}</view>
             <view class="item-spec" wx:if="{{ cartItem.specName }}">
               规格：{{ cartItem.specName }}

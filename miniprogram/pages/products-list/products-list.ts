@@ -59,6 +59,12 @@ Page({
 
     // 登录引导弹窗
     showLoginModal: false,
+    
+    // 回到顶部按钮显示状态
+    showBackToTop: false,
+    
+    // 滚动位置（用于控制scroll-view回到顶部）
+    scrollTop: 0,
   },
 
   /**
@@ -580,6 +586,28 @@ Page({
   onToastClose() {
     this.setData({
       "toastConfig.visible": false,
+    });
+  },
+
+  /**
+   * 页面滚动事件
+   */
+  onPageScroll(event: any) {
+    const scrollTop = event.detail.scrollTop || 0;
+    // 当滚动超过 500rpx 时显示回到顶部按钮
+    this.setData({
+      showBackToTop: scrollTop > 250, // 250px 约等于 500rpx
+    });
+  },
+
+  /**
+   * 回到顶部
+   */
+  scrollToTop() {
+    // 直接设置 scrollTop 为 0 回到顶部
+    this.setData({ 
+      scrollTop: 0,
+      showBackToTop: false 
     });
   },
 });

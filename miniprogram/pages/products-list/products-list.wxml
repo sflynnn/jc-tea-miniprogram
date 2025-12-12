@@ -45,7 +45,15 @@
   </view>
 
   <!-- 商品列表 -->
-  <scroll-view class="products-container" scroll-y enhanced show-scrollbar="{{false}}" bindscrolltolower="onReachBottom">
+  <scroll-view 
+    class="products-container" 
+    scroll-y 
+    enhanced 
+    show-scrollbar="{{false}}" 
+    bindscrolltolower="onReachBottom"
+    bindscroll="onPageScroll"
+    scroll-top="{{scrollTop}}"
+  >
     <!-- 商品网格 -->
     <view class="products-grid" wx:if="{{ products.length > 0 }}">
       <product-card
@@ -170,5 +178,13 @@
     visible="{{showLoginModal}}" 
     bind:close="hideLoginGuide" 
     bind:login="handleLogin" />
+
+  <!-- 回到顶部按钮 -->
+  <view 
+    class="back-to-top {{ showBackToTop ? 'show' : '' }}"
+    bindtap="scrollToTop"
+  >
+    <t-icon name="arrow-up" size="40rpx" color="#fff" />
+  </view>
 </view>
 

@@ -28,6 +28,11 @@ Page({
     // 设置当前页面
     uiStore.setCurrentPage("/pages/userProfile/userProfile");
 
+    // 确保进入页面时默认收起状态
+    this.setData({
+      isExpanded: false,
+    });
+
     // 初始化页面数据
     this.initPageData();
 
@@ -46,6 +51,11 @@ Page({
   },
 
   onReady() {
+    // 确保页面渲染完成后默认收起状态
+    this.setData({
+      isExpanded: false,
+    });
+    
     // 页面渲染完成后计算蓝色区域高度
     this.measureBlueSectionHeight();
   },
@@ -53,6 +63,11 @@ Page({
   onShow() {
     // 页面显示时同步TabBar状态
     updateTabBarSelected(this, "/pages/userProfile/userProfile");
+    
+    // 确保每次进入页面时会员卡都处于收起状态
+    this.setData({
+      isExpanded: false,
+    });
     
     // 如果用户已登录，调用profile接口获取最新用户信息
     if (userStore.isLoggedIn && userStore.accessToken) {
@@ -271,8 +286,6 @@ Page({
   // 测量蓝色区域的实际高度
   measureBlueSectionHeight() {
     // 临时显示权益内容来测量完整高度
-    const wasExpanded = this.data.isExpanded;
-
     this.setData({
       isExpanded: true, // 临时展开，确保能测量到权益内容高度
     });
@@ -291,7 +304,7 @@ Page({
           this.setData({
             bottomSectionHeight: bottomSectionHeight,
             blueSectionHeight: blueSectionHeight,
-            isExpanded: wasExpanded, // 恢复原始状态
+            isExpanded: false, // 测量完成后强制收起
             translateY: translateY,
           });
         }
@@ -306,6 +319,14 @@ Page({
 
     this.setData({
       isExpanded: isExpanded,
+    });
+  },
+
+  // 处理展开/收起提示图标的点击事件
+  onExpandHintTap() {
+    // 点击提示图标时切换卡片展开/收起状态
+    this.setData({
+      isExpanded: !this.data.isExpanded,
     });
   },
 

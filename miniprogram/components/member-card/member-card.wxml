@@ -98,14 +98,4 @@
     </view>
   </view>
   
-  <!-- 未登录时的权益预览 -->
-  <view class="member-benefits-preview {{isExpanded ? 'visible' : 'hidden'}}" wx:if="{{!isLoggedIn && isExpanded}}">
-    <view class="benefits-header">
-      <text class="benefits-title">登录查看会员权益</text>
-      <view class="login-prompt-btn" bindtap="onLoginPrompt">
-        <text class="prompt-text">立即登录</text>
-        <t-icon name="chevron-right-s" size="18" color="#F6E1AB" />
-      </view>
-    </view>
-  </view>
 </view>

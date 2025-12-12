@@ -9,8 +9,24 @@ $text-light: #666666;
 $shadow-light: rgba(17, 76, 134, 0.08);
 
 .coupon-center {
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+  position: relative;
+  width: 100%;
+}
+
+// 导航栏固定
+.navigation-bar-fixed {
+  flex-shrink: 0;
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
 }
 
 // 页面头部
@@ -20,6 +36,10 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   margin-bottom: 24rpx;
   border-radius: 0 0 32rpx 32rpx;
   box-shadow: 0 4rpx 20rpx $shadow-light;
+  flex-shrink: 0;
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
 
   .header-content {
     display: flex;
@@ -111,20 +131,35 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 // 标签页容器
 .tabs-container {
   background: white;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
 
   .tab-content-container {
     background: transparent;
-    height: calc(100vh - 450rpx); // 与我的优惠券页保持一致的可视高度
-    min-height: 500rpx;
+    flex: 1;
+    min-height: 0;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
+    /* 禁用iOS弹性滚动 */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
   }
 
   .tab-content {
     padding: 16rpx 0 0;
     height: 100%;
     flex: 1;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* 禁用iOS弹性滚动 */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: none;
   }
 }
 

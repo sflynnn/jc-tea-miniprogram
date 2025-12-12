@@ -1,5 +1,15 @@
 /* pages/userProfile/userProfile.wxss */
 
+/* scroll-view 容器样式 - 防止iOS回弹 */
+.user-profile-scroll {
+  width: 100%;
+  height: 100vh;
+  /* 防止iOS下拉/上拉回弹 */
+  -webkit-overflow-scrolling: touch;
+  /* 注意：微信小程序中 scroll-view 的 enhanced 属性可以禁用回弹效果 */
+  box-sizing: border-box;
+}
+
 .user-profile {
   background: #114C86;
   min-height: 100vh;
@@ -8,6 +18,12 @@
   align-items: center;
   position: relative;
   overflow-x: hidden;
+  /* 防止iOS回弹 */
+  overscroll-behavior: none;
+  overscroll-behavior-y: none;
+  /* 确保内容可以正常显示 */
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* 顶部安全区 + 额外偏移，避免刘海遮挡 */
@@ -26,6 +42,38 @@
 }
 
 /* 会员卡相关样式已移至 member-card 组件 */
+
+/* 展开/收起提示图标 */
+.expand-hint {
+  position: absolute;
+  bottom: 120rpx; /* 调整位置，使其与卡片对齐 */
+  right: 20rpx; /* 向右移动一点 */
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56rpx;
+  height: 56rpx;
+  background: rgba(246, 225, 171, 0.3);
+  border-radius: 50%;
+  backdrop-filter: blur(4rpx);
+  animation: bounce-hint 2s infinite;
+  transition: all 0.3s ease;
+}
+
+.expand-hint:active {
+  transform: scale(0.9);
+  background: rgba(246, 225, 171, 0.4);
+}
+
+@keyframes bounce-hint {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(8rpx);
+  }
+}
 
 /* 下方浅色区域内容容器 */
 .bottom-section {
