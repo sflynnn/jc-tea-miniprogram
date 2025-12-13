@@ -48,7 +48,7 @@
     "tabIndent": "insertSpaces",
     "tabSize": 2
   },
-  "libVersion": "3.9.3",
+  "libVersion": "3.11.3",
   "packOptions": {
     "ignore": [],
     "include": []

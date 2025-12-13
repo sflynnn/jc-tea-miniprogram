@@ -37,18 +37,12 @@
     {
       "root": "subpackages/product",
       "name": "product",
-      "pages": [
-        "pages/product-detail/product-detail",
-        "pages/product-search/product-search"
-      ]
+      "pages": ["pages/product-detail/product-detail", "pages/product-search/product-search"]
     },
     {
       "root": "subpackages/policy",
       "name": "policy",
-      "pages": [
-        "pages/policy-detail/policy-detail",
-        "pages/policy-list/policy-list"
-      ]
+      "pages": ["pages/policy-detail/policy-detail", "pages/policy-list/policy-list"]
     }
   ],
   "preloadRule": {
@@ -78,11 +72,7 @@
   "componentFramework": "glass-easel",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",
-  "requiredPrivateInfos": [
-    "chooseAddress",
-    "getLocation",
-    "chooseLocation"
-  ],
+  "requiredPrivateInfos": ["chooseAddress", "getLocation", "chooseLocation"],
   "permission": {
     "scope.userLocation": {
       "desc": "你的位置信息将用于选择收货地址"
@@ -96,8 +86,8 @@
         "text": "首页"
       },
       {
-      "pagePath": "pages/products-list/products-list",
-      "text": "商城"
+        "pagePath": "pages/products-list/products-list",
+        "text": "商城"
       },
       {
         "pagePath": "pages/cart-list/cart-list",

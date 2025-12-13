@@ -8,47 +8,48 @@ import { getCurrentApiConfig } from "../../../../config/api";
 
 Page({
   data: {
-    defaultAvatar: "https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0",
+    defaultAvatar:
+      "https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0",
     userInfo: {
-      nickname: '',
-      avatarUrl: '',
+      nickname: "",
+      avatarUrl: "",
       gender: 0,
-      phone: '',
-      birthday: '',
-      province: '',
-      city: '',
-      district: '',
-      regionArray: [] as string[] // 原生级联选择器的值数组 [省, 市, 区]
+      phone: "",
+      birthday: "",
+      province: "",
+      city: "",
+      district: "",
+      areaCode: "", // 新增：6位行政区划码
+      regionArray: [] as string[], // 原生级联选择器的值数组 [省, 市, 区]
     },
-    formattedPhone: '',
+    formattedPhone: "",
     canEditBirthDate: true,
     saving: false,
-    customItem: '全部', // 原生picker的自定义选项文本
-    showBirthTip: false
+    customItem: "全部", // 原生picker的自定义选项文本
+    showBirthTip: false,
   },
 
   onLoad() {
     // 设置当前页面
-    uiStore.setCurrentPage('/pages/editProfile/editProfile');
-    
+    uiStore.setCurrentPage("/pages/editProfile/editProfile");
+
     // 初始化用户信息
     this.initUserInfo();
   },
 
-  onReady() {
-  },
+  onReady() {},
 
   onUnload() {
     // 设置需要刷新用户页面的标记
-    appStore.setPageRefreshFlag('userProfile', true);
+    appStore.setPageRefreshFlag("userProfile", true);
   },
 
   // 解析城市字符串为地区数组
   parseCityStringToArray(cityString: string): string[] {
     if (!cityString) return [];
-    
+
     // 简单的解析逻辑：假设城市字符串格式为 "省 市 区"
-    const parts = cityString.split(' ').filter(part => part.trim());
+    const parts = cityString.split(" ").filter((part) => part.trim());
     return parts;
   },
 
@@ -58,15 +59,15 @@ Page({
     if (regionParts.length > 0) {
       return regionParts;
     }
-    return this.parseCityStringToArray(user?.city || '');
+    return this.parseCityStringToArray(user?.city || "");
   },
 
   // 将地区数组格式化为展示文本
   formatRegionToText(regionArray: string[], fallback?: string): string {
     if (regionArray && regionArray.length > 0) {
-      return regionArray.filter(Boolean).join(' ');
+      return regionArray.filter(Boolean).join(" ");
     }
-    return fallback || '';
+    return fallback || "";
   },
 
   // 初始化用户信息
@@ -76,31 +77,32 @@ Page({
       const formattedPhone = this.formatPhone(user.phone);
       const canEditBirthDate = !user.birthday; // 如果已有生日则不可修改
       const regionArray = this.buildRegionArray(user);
-      const cityText = this.formatRegionToText(regionArray, user.city || '');
-      
+      const cityText = this.formatRegionToText(regionArray, user.city || "");
+
       this.setData({
         userInfo: {
-          nickname: user.nickname || '',
-          avatarUrl: user.avatarUrl || '',
+          nickname: user.nickname || "",
+          avatarUrl: user.avatarUrl || "",
           gender: user.gender || 0,
-          phone: user.phone || '',
-          birthday: user.birthday || '',
-          province: user.province || '',
+          phone: user.phone || "",
+          birthday: user.birthday || "",
+          province: user.province || "",
           city: cityText,
-          district: user.district || '',
-          regionArray: regionArray
+          district: user.district || "",
+          areaCode: user.areaCode || "", // 新增：初始化areaCode
+          regionArray: regionArray,
         },
         formattedPhone,
-        canEditBirthDate
+        canEditBirthDate,
       });
     }
   },
 
   // 格式化手机号显示
   formatPhone(phone: string) {
-    if (!phone) return '';
+    if (!phone) return "";
     if (phone.length === 11) {
-      return phone.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2');
+      return phone.replace(/(\d{3})\d{4}(\d{4})/, "$1****$2");
     }
     return phone;
   },
@@ -116,10 +118,10 @@ Page({
 
     try {
       wx.showLoading({
-        title: '正在上传头像...',
-        mask: true
+        title: "正在上传头像...",
+        mask: true,
       });
-      
+
       // 检查文件大小（5MB限制）
       try {
         const fileSystem = wx.getFileSystemManager();
@@ -127,32 +129,31 @@ Page({
           fileSystem.getFileInfo({
             filePath: avatarUrl,
             success: resolve,
-            fail: reject
+            fail: reject,
           });
         });
-        
+
         if (fileInfo.size > 5 * 1024 * 1024) {
-          throw new Error('头像文件过大，请选择小于5MB的图片');
+          throw new Error("头像文件过大，请选择小于5MB的图片");
         }
       } catch (error) {
-        console.warn('文件大小检查跳过:', error);
+        console.warn("文件大小检查跳过:", error);
       }
 
       // 上传头像到服务器
       const uploadRes = await this.uploadAvatarToServer(avatarUrl);
 
-      if (uploadRes.success || uploadRes.code === '0000') {
+      if (uploadRes.success || uploadRes.code === "0000") {
         // 使用接口返回的fileUrl更新用户头像
         if (uploadRes.data && uploadRes.data.fileInfo && uploadRes.data.fileInfo.fileUrl) {
           userStore.updateUser({ avatarUrl: uploadRes.data.fileInfo.fileUrl });
-          
+
           // 更新页面数据
           this.setData({
-            'userInfo.avatarUrl': uploadRes.data.fileInfo.fileUrl
+            "userInfo.avatarUrl": uploadRes.data.fileInfo.fileUrl,
           });
-          
         }
-        
+
         wx.hideLoading();
         uiStore.showToast("头像更新成功", "success");
       } else {
@@ -161,8 +162,8 @@ Page({
     } catch (error: any) {
       wx.hideLoading();
       console.error("头像更新失败:", error);
-      
-      const errorMessage = error.message || '头像更新失败';
+
+      const errorMessage = error.message || "头像更新失败";
       uiStore.showToast(errorMessage, "error");
     }
   },
@@ -175,7 +176,7 @@ Page({
     // 检查用户登录状态
     const accessToken = userStore.accessToken;
     if (!accessToken) {
-      throw new Error('用户未登录，请先登录');
+      throw new Error("用户未登录，请先登录");
     }
 
     const quality = Math.max(60, Math.min(100, options.quality || 85));
@@ -228,7 +229,7 @@ Page({
   // 昵称输入
   onNicknameInput(e: any) {
     this.setData({
-      'userInfo.nickname': e.detail.value
+      "userInfo.nickname": e.detail.value,
     });
   },
 
@@ -236,34 +237,33 @@ Page({
   onGenderSelect(e: any) {
     const gender = parseInt(e.currentTarget.dataset.gender);
     this.setData({
-      'userInfo.gender': gender
+      "userInfo.gender": gender,
     });
   },
 
   // 微信授权获取手机号
   async onGetPhoneNumber(e: any) {
-    
-    if (e.detail.errMsg !== 'getPhoneNumber:ok') {
+    if (e.detail.errMsg !== "getPhoneNumber:ok") {
       wx.showToast({
-        title: '授权失败，请重试',
-        icon: 'error'
+        title: "授权失败，请重试",
+        icon: "error",
       });
       return;
     }
 
     try {
-      wx.showLoading({ title: '绑定中...' });
-      
+      wx.showLoading({ title: "绑定中..." });
+
       // 获取微信登录code（用于获取sessionKey）
       const loginRes = await new Promise<any>((resolve, reject) => {
         wx.login({
           success: resolve,
-          fail: reject
+          fail: reject,
         });
       });
 
       if (!loginRes.code) {
-        throw new Error('获取登录凭证失败');
+        throw new Error("获取登录凭证失败");
       }
 
       // 调用后端接口绑定手机号
@@ -272,29 +272,29 @@ Page({
       const result = await AuthApi.bindPhone({
         sessionKey: loginRes.code,
         encryptedData: e.detail.encryptedData,
-        iv: e.detail.iv
+        iv: e.detail.iv,
       });
 
-      if (result.success || result.code === '0000') {
+      if (result.success || result.code === "0000") {
         wx.hideLoading();
         wx.showToast({
-          title: '手机号绑定成功',
-          icon: 'success'
+          title: "手机号绑定成功",
+          icon: "success",
         });
-        
+
         // 重新获取用户信息以更新手机号显示
         setTimeout(() => {
           (this as any).refreshUserData();
         }, 1000);
       } else {
-        throw new Error(result.message || '绑定失败');
+        throw new Error(result.message || "绑定失败");
       }
     } catch (error: any) {
       wx.hideLoading();
-      console.error('绑定手机号失败:', error);
+      console.error("绑定手机号失败:", error);
       wx.showToast({
-        title: error.message || '绑定失败，请重试',
-        icon: 'error'
+        title: error.message || "绑定失败，请重试",
+        icon: "error",
       });
     }
   },
@@ -303,32 +303,43 @@ Page({
   async refreshUserData() {
     try {
       const response = await AuthApi.getUserProfile();
-      if (response.success || response.code === '0000') {
+      if (response.success || response.code === "0000") {
         userStore.setUser(response.data);
         (this as any).initUserInfo();
       }
     } catch (error) {
-      console.error('刷新用户数据失败:', error);
+      console.error("刷新用户数据失败:", error);
     }
   },
 
   // 生日选择
   onBirthDateChange(e: any) {
     this.setData({
-      'userInfo.birthday': e.detail.value
+      "userInfo.birthday": e.detail.value,
     });
   },
 
   // 地区选择器变化事件（原生picker）
   onRegionChange(e: any) {
-    const value = e.detail.value;
-    
+    const value = e.detail.value; // 地区名称数组：["省", "市", "区"]
+    const code = e.detail.code; // 地区代码数组：["省code", "市code", "匾code"]
+
+    // 提取6位区域码（取区级代码的前6位）
+    let areaCode = "";
+    if (code && code.length >= 3 && code[2]) {
+      // 区级代码通常是完整的行政区划码，取前6位
+      areaCode = code[2].substring(0, 6);
+    }
+
     // 构建城市显示文本（省市区）
     const cityText = this.formatRegionToText(value);
-    
+
     this.setData({
-      'userInfo.regionArray': value,
-      'userInfo.city': cityText
+      "userInfo.regionArray": value,
+      "userInfo.city": cityText,
+      "userInfo.province": value[0] || "",
+      "userInfo.district": value[2] || "",
+      "userInfo.areaCode": areaCode, // 新增：保存区域码
     });
   },
 
@@ -344,7 +355,7 @@ Page({
   // 保存个人信息
   async onSave() {
     const userInfo = this.data.userInfo;
-    
+
     // 基本验证
     if (!userInfo.nickname.trim()) {
       uiStore.showToast("请输入姓名", "error");
@@ -353,7 +364,7 @@ Page({
 
     try {
       this.setData({ saving: true });
-      
+
       // 准备更新个人信息的数据
       const updateData: any = {
         nickname: userInfo.nickname.trim(),
@@ -363,12 +374,12 @@ Page({
       if (userInfo.gender > 0) {
         updateData.gender = userInfo.gender;
       }
-      
+
       if (userInfo.birthday) {
         updateData.birthday = userInfo.birthday; // 使用birthday字段名
       }
 
-      // 省市区信息（接口字段：province/city/district）
+      // 省市区信息（接口字段：province/city/district/areaCode）
       const regionArray = userInfo.regionArray || [];
       if (regionArray.length > 0) {
         const [province, city, district] = regionArray;
@@ -381,16 +392,24 @@ Page({
         if (district) {
           updateData.district = district;
         }
+        // 新增：传递areaCode（如果有的话）
+        if (userInfo.areaCode) {
+          // 使用AuthApi的验证方法校验areaCode格式
+          if (AuthApi.validateAreaCode(userInfo.areaCode)) {
+            updateData.areaCode = userInfo.areaCode;
+          } else {
+            console.warn("areaCode格式不正确，跳过传递:", userInfo.areaCode);
+          }
+        }
       } else if (userInfo.city) {
         // 兼容已有城市字符串（仅城市）
         updateData.city = userInfo.city;
       }
 
-
       // 调用更新个人信息接口
       const response = await AuthApi.updateProfile(updateData);
-      
-      if (response.success || response.code === '0000') {
+
+      if (response.success || response.code === "0000") {
         // 优先使用服务端返回的数据更新本地store，确保与后端一致
         if (response.data) {
           userStore.setUser(response.data);
@@ -403,25 +422,24 @@ Page({
             city: updateData.city,
             district: updateData.district,
           };
-          
+
           userStore.updateUser(storeUpdateData);
         }
-        
+
         uiStore.showToast("保存成功", "success");
-        
+
         // 延迟返回上一页
         setTimeout(() => {
           wx.navigateBack();
         }, 1000);
       } else {
-        throw new Error(response.message || '保存失败');
+        throw new Error(response.message || "保存失败");
       }
     } catch (error: any) {
-      console.error('保存个人信息失败:', error);
+      console.error("保存个人信息失败:", error);
       uiStore.showToast(error.message || "保存失败", "error");
     } finally {
       this.setData({ saving: false });
     }
-  }
-
+  },
 });

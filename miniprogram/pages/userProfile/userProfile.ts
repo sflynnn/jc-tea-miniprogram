@@ -20,7 +20,7 @@ Page({
     memberDiscountText: "八", // 会员折扣文本
     showLoginModal: false, // 控制登录引导弹窗显示
     progressPercent: 0, // 经验条百分比（0-100）
-    formattedBalance: '¥0.00', // 格式化的账户余额
+    formattedBalance: "¥0.00", // 格式化的账户余额
     availableCouponsCount: 0, // 可用优惠券数量
   },
 
@@ -41,13 +41,13 @@ Page({
 
     // 初次进入“我的”页强制拉取优惠券数量，避免使用旧缓存
     if (userStore.isLoggedIn && userStore.accessToken) {
-      couponsStore.fetchMyCoupons(undefined, { skipCache: true, skipDuplicateCheck: true })
+      couponsStore
+        .fetchMyCoupons(undefined, { skipCache: true, skipDuplicateCheck: true })
         .then(() => this.updateCouponsCount())
         .catch((error) => {
-          console.error('初次进入获取优惠券失败:', error);
+          console.error("初次进入获取优惠券失败:", error);
         });
     }
-
   },
 
   onReady() {
@@ -55,7 +55,7 @@ Page({
     this.setData({
       isExpanded: false,
     });
-    
+
     // 页面渲染完成后计算蓝色区域高度
     this.measureBlueSectionHeight();
   },
@@ -63,22 +63,25 @@ Page({
   onShow() {
     // 页面显示时同步TabBar状态
     updateTabBarSelected(this, "/pages/userProfile/userProfile");
-    
+
     // 确保每次进入页面时会员卡都处于收起状态
     this.setData({
       isExpanded: false,
     });
-    
+
     // 如果用户已登录，调用profile接口获取最新用户信息
     if (userStore.isLoggedIn && userStore.accessToken) {
       this.fetchUserProfile();
       // 获取优惠券数据（如果缓存过期）
       if (couponsStore.isCacheExpired()) {
-        couponsStore.fetchMyCoupons().then(() => {
-          this.updateCouponsCount();
-        }).catch((error) => {
-          console.error('获取优惠券数据失败:', error);
-        });
+        couponsStore
+          .fetchMyCoupons()
+          .then(() => {
+            this.updateCouponsCount();
+          })
+          .catch((error) => {
+            console.error("获取优惠券数据失败:", error);
+          });
       } else {
         this.updateCouponsCount();
       }
@@ -86,7 +89,7 @@ Page({
       // 未登录时只更新页面数据
       this.updatePageData();
     }
-    
+
     // 检查是否需要刷新页面数据
     if (appStore.getPageRefreshFlag("userProfile")) {
       // 清除刷新标记
@@ -114,19 +117,18 @@ Page({
       isLoggedIn: userStore.isLoggedIn,
       loading: uiStore.loading,
     });
-    
+
     // 更新计算数据
     this.updateProgressPercent();
     this.updateMemberDiscountText();
     this.updateBalanceDisplay();
     this.updateCouponsCount();
-    
+
     // 检查登录状态并调整布局
     this.checkLoginStatusAndAdjustLayout();
   },
 
   async onGetPhoneNumber(e: any) {
-
     // 处理来自登录引导组件的事件数据
     const detail = e.detail || e;
 
@@ -140,7 +142,6 @@ Page({
       uiStore.showToast("需要手机号授权", "warning");
       return;
     }
-
 
     // 使用更可靠的网络状态检查
     const isConnected = await this.checkNetworkStatus();
@@ -334,13 +335,13 @@ Page({
   navigateToPersonalInfo() {
     // 直接从userStore获取登录状态，避免Store绑定问题
     const isLoggedIn = userStore.isLoggedIn;
-    
+
     // 使用直接从Store获取的登录状态
     if (!isLoggedIn) {
       this.showLoginGuide();
       return;
     }
-    
+
     wx.navigateTo({
       url: "/subpackages/user/pages/editProfile/editProfile",
     });
@@ -350,7 +351,7 @@ Page({
   navigateToAddress() {
     // 直接从userStore获取登录状态
     const isLoggedIn = userStore.isLoggedIn;
-    
+
     if (!isLoggedIn) {
       this.showLoginGuide();
       return;
@@ -433,10 +434,10 @@ Page({
   // 获取格式化的余额
   getFormattedBalance() {
     const user = userStore.user;
-    if (user && (user.accountBalance !== undefined && user.accountBalance !== null)) {
+    if (user && user.accountBalance !== undefined && user.accountBalance !== null) {
       return formatMoney(user.accountBalance);
     }
-    return '¥0.00';
+    return "¥0.00";
   },
 
   // 更新余额显示
@@ -451,7 +452,7 @@ Page({
   updateCouponsCount() {
     const isLoggedIn = userStore.isLoggedIn;
     let availableCouponsCount = 0;
-    
+
     if (isLoggedIn) {
       // 优先使用后端返回的汇总数量，避免前端状态过滤导致与接口不一致
       const summary = couponsStore.summary;
@@ -464,7 +465,7 @@ Page({
         availableCouponsCount = couponsStore.myCoupons?.length || 0;
       }
     }
-    
+
     this.setData({
       availableCouponsCount: availableCouponsCount,
     });
@@ -483,29 +484,19 @@ Page({
     const current = Number(user.currentPoints ?? 0);
     const totalRaw = user.totalPoints;
     const total =
-      totalRaw === 0 ||
-      totalRaw === undefined ||
-      totalRaw === null ||
-      Number(totalRaw) <= 0
+      totalRaw === 0 || totalRaw === undefined || totalRaw === null || Number(totalRaw) <= 0
         ? 500
         : Number(totalRaw);
 
     // 计算进度百分比
-    const rawPercent =
-      total > 0
-        ? Math.max(0, Math.min(100, (current / total) * 100))
-        : 0;
+    const rawPercent = total > 0 ? Math.max(0, Math.min(100, (current / total) * 100)) : 0;
 
     // 进度条可视化优化：存在积分但占比极小时至少显示1%
-    const percent =
-      rawPercent > 0 && rawPercent < 1
-        ? 1
-        : rawPercent;
+    const percent = rawPercent > 0 && rawPercent < 1 ? 1 : rawPercent;
 
     this.setData({
       progressPercent: Number(percent.toFixed(2)),
     });
-
   },
 
   // 显示登录引导弹窗
@@ -546,7 +537,6 @@ Page({
 
   // 处理登录引导弹窗的登录事件
   handleLogin(e: any) {
-
     // 隐藏弹窗
     this.hideLoginGuide();
 
@@ -562,7 +552,6 @@ Page({
       detail: e.detail.phoneAuthData,
     };
 
-
     // 使用原有的登录逻辑
     this.onGetPhoneNumber(phoneAuthEvent);
   },
@@ -576,21 +565,20 @@ Page({
         throw new Error(profileRes.message || "获取用户信息失败");
       }
 
-
       // 设置用户数据
       userStore.setUser(profileRes.data);
-      
+
       // 更新页面数据
       this.updatePageData();
-      
+
       // 立刻基于最新profile数据计算进度
       this.updateProgressPercent(profileRes.data);
     } catch (err: any) {
       console.error("获取用户信息失败:", err);
-      
+
       // 获取失败时仍然更新页面数据（使用缓存数据）
       this.updatePageData();
-      
+
       // 这里不显示错误toast，因为登录已经成功了，只是获取详细信息失败
       // 可以使用登录接口返回的基础用户信息
       console.warn("profile接口调用失败，使用缓存的用户信息");
@@ -599,7 +587,6 @@ Page({
 
   // 刷新用户数据
   async refreshUserData() {
-
     try {
       const that = this as any;
 
@@ -639,7 +626,6 @@ Page({
       }
 
       if (!currentUser || !currentUser.id) {
-
         // 尝试直接从userStore获取
         if (userStore.user && userStore.user.id) {
           this.updateProgressPercent(userStore.user);
@@ -664,7 +650,6 @@ Page({
       const profileRes = await AuthApi.getUserProfile();
 
       if (profileRes && profileRes.success && profileRes.data) {
-
         // 更新用户数据
         userStore.setUser(profileRes.data);
 
@@ -718,52 +703,51 @@ Page({
   // 跳转到编辑个人资料页面
   onEditProfile() {
     const isLoggedIn = userStore.isLoggedIn;
-    
+
     if (!isLoggedIn) {
       this.showLoginGuide();
       return;
     }
-    
+
     wx.navigateTo({
-      url: '/subpackages/user/pages/editProfile/editProfile'
+      url: "/subpackages/user/pages/editProfile/editProfile",
     });
   },
 
   // 跳转到充值页面
   navigateToRecharge() {
     const isLoggedIn = userStore.isLoggedIn;
-    
+
     if (!isLoggedIn) {
       this.showLoginGuide();
       return;
     }
-    
+
     wx.navigateTo({
-      url: '/subpackages/user/pages/recharge/recharge'
+      url: "/subpackages/user/pages/recharge/recharge",
     });
   },
 
   // 跳转到我的优惠券页面
   navigateToMyCoupons() {
     const isLoggedIn = userStore.isLoggedIn;
-    
+
     if (!isLoggedIn) {
       this.showLoginGuide();
       return;
     }
-    
+
     wx.navigateTo({
-      url: '/subpackages/coupon/pages/my-coupons/my-coupons'
+      url: "/subpackages/coupon/pages/my-coupons/my-coupons",
     });
   },
 
   // 跳转到优惠券中心
   navigateToCouponCenter() {
     wx.navigateTo({
-      url: '/subpackages/coupon/pages/coupon-center/coupon-center'
+      url: "/subpackages/coupon/pages/coupon-center/coupon-center",
     });
   },
-
 
   // 防止弹窗背景滚动
   preventMove() {
@@ -782,9 +766,9 @@ Page({
 
   // 调试：检查会员卡状态
   checkMemberCardStatus() {
-    
     // 获取会员卡组件实例
-    const memberCardComponent = this.selectComponent("#member-card") || this.selectComponent("member-card");
+    const memberCardComponent =
+      this.selectComponent("#member-card") || this.selectComponent("member-card");
     if (memberCardComponent) {
       memberCardComponent.getSwiperState();
     }
@@ -801,15 +785,14 @@ Page({
       } else {
         userData.currentLevel.name = level;
       }
-      
+
       userStore.setUser(userData);
       this.updatePageData();
-      
+
       // 延迟检查状态
       setTimeout(() => {
         this.checkMemberCardStatus();
       }, 200);
     }
   },
-
 });

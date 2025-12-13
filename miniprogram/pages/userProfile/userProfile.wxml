@@ -24,16 +24,17 @@
       bind:loginprompt="showLoginGuide"
       bind:swiperUpdate="onSwiperUpdate"
     />
-    
-    <!-- 展开/收起提示图标（仅登录时显示） -->
-    <view wx:if="{{isLoggedIn}}" class="expand-hint" bindtap="onExpandHintTap">
-      <t-icon name="{{isExpanded ? 'chevron-up' : 'chevron-down'}}" size="24" color="#F6E1AB" />
-    </view>
   </view>
 
   <!-- 下方浅色区域内容 -->
   <view class="bottom-section {{isExpanded ? 'expanded' : ''}}" 
         style="transform: translateY({{isExpanded ? translateY : 105}}px); min-height: {{isExpanded ? bottomSectionHeight + 105: bottomSectionHeight }}px;">
+    
+    <!-- 展开/收起按钮（仅登录时显示）- 放在用户资料卡顶部 -->
+    <view wx:if="{{isLoggedIn}}" class="expand-toggle-btn" bindtap="onExpandHintTap">
+      <t-icon name="{{isExpanded ? 'chevron-up' : 'chevron-down'}}" size="20" color="#999999" />
+    </view>
+    
     <!-- 跨越边界的圆形头像（点击进入编辑页面） -->
     <view class="center-avatar">
       <view wx:if="{{isLoggedIn}}" class="avatar-container" bindtap="onEditProfile">

@@ -11,7 +11,7 @@
 }
 
 .user-profile {
-  background: #114C86;
+  background: #114c86;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -35,44 +35,32 @@
 .blue-section {
   position: relative;
   z-index: 2; /* 提高层级确保在背景上方 */
-  padding: 80rpx 50rpx;
+  padding: 80rpx 50rpx 100rpx 50rpx; /* 增加底部内边距确保与下方区域间距 */
   width: 100%;
   box-sizing: border-box;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); /* 添加过渡动画 */
+  transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1); /* 使用更丝滑的ease-out曲线 */
 }
-
 /* 会员卡相关样式已移至 member-card 组件 */
 
-/* 展开/收起提示图标 */
-.expand-hint {
+/* 展开/收起切换按钮 - 固定在白色区域右上角像标签 */
+.expand-toggle-btn {
   position: absolute;
-  bottom: 120rpx; /* 调整位置，使其与卡片对齐 */
-  right: 20rpx; /* 向右移动一点 */
-  z-index: 10;
+  top: 16rpx; /* 与顶部边缘接近 */
+  right: 24rpx; /* 固定在右侧 */
+  z-index: 15; /* 提高层级确保可见 */
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56rpx;
-  height: 56rpx;
-  background: rgba(246, 225, 171, 0.3);
+  width: 48rpx;
+  height: 48rpx;
+  background: rgba(17, 76, 134, 0.08);
   border-radius: 50%;
-  backdrop-filter: blur(4rpx);
-  animation: bounce-hint 2s infinite;
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
 }
 
-.expand-hint:active {
-  transform: scale(0.9);
-  background: rgba(246, 225, 171, 0.4);
-}
-
-@keyframes bounce-hint {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(8rpx);
-  }
+.expand-toggle-btn:active {
+  background: rgba(17, 76, 134, 0.15);
+  transform: scale(0.92);
 }
 
 /* 下方浅色区域内容容器 */
@@ -81,14 +69,18 @@
   left: 0;
   bottom: -340rpx;
   width: 100%;
-  background: #E8E3D8;
-  border-radius: 8px 8px 0px 0px;
+  background: #e8e3d8;
+  border-radius: 16rpx 16rpx 0px 0px;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); /* 添加平滑动画 */
+  /* 使用弹性过渡曲线，提供丝滑的展开/收起体验 */
+  transition:
+    transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    min-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
 }
 
 /* 跨越边界的圆形头像 */
@@ -101,7 +93,8 @@
 }
 
 /* 头像按钮样式 */
-.avatar-btn, .avatar-container {
+.avatar-btn,
+.avatar-container {
   position: relative;
   padding: 0;
   margin: 0;
@@ -126,9 +119,9 @@
   width: 120rpx;
   height: 120rpx;
   border-radius: 50%;
-  border: 6rpx solid #FFFFFF; /* 白色边框 */
+  border: 6rpx solid #ffffff; /* 白色边框 */
   box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15); /* 阴影效果 */
-  background: #F5F5F5; /* 默认背景色 */
+  background: #f5f5f5; /* 默认背景色 */
 }
 
 /* 头像编辑图标 - 小巧不突兀 */
@@ -138,12 +131,12 @@
   right: 6rpx;
   width: 28rpx; /* 合适的尺寸 */
   height: 28rpx;
-  background: #114C86;
+  background: #114c86;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2rpx solid #FFFFFF;
+  border: 2rpx solid #ffffff;
   box-shadow: 0 1rpx 4rpx rgba(0, 0, 0, 0.1);
   opacity: 0.9;
 }
@@ -217,17 +210,17 @@
 .nickname-input {
   width: 360rpx; /* 稍微缩小宽度 */
   padding: 12rpx 16rpx; /* 减小padding */
-  border: 2rpx solid #E0E0E0;
+  border: 2rpx solid #e0e0e0;
   border-radius: 10rpx; /* 稍微减小圆角 */
   font-size: 30rpx; /* 稍微减小字体 */
   text-align: center;
-  background: #FFFFFF;
+  background: #ffffff;
   color: #121212;
   transition: border-color 0.3s ease;
 }
 
 .nickname-input:focus {
-  border-color: #114C86;
+  border-color: #114c86;
 }
 
 /* 昵称操作按钮 - 紧凑布局 */
@@ -245,19 +238,19 @@
 }
 
 .cancel-btn {
-  background: #F5F5F5;
+  background: #f5f5f5;
   color: #666666;
-  border: 1rpx solid #E0E0E0;
+  border: 1rpx solid #e0e0e0;
 }
 
 .cancel-btn:active {
   transform: scale(0.95);
-  background: #E8E8E8;
+  background: #e8e8e8;
 }
 
 .confirm-btn {
-  background: #114C86;
-  color: #FFFFFF;
+  background: #114c86;
+  color: #ffffff;
 }
 
 .confirm-btn:active {
@@ -289,7 +282,7 @@
 
 .progress-bar-fill {
   height: 100%;
-  background: #114C86;
+  background: #114c86;
   border-radius: 4rpx; /* 2px * 2 = 4rpx */
   transition: width 0.3s ease; /* 动画效果 */
 }
@@ -305,7 +298,7 @@
 }
 
 .progress-current {
-  color: #114C86;
+  color: #114c86;
 }
 
 .progress-separator,
@@ -345,7 +338,7 @@
 
 /* 投票箱底层蓝色背景 - 30°角立体效果 */
 .stats-background::before {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 0;
   left: 0;
@@ -353,7 +346,7 @@
   height: 36rpx; /* 18px * 2 = 36rpx */
   background: rgba(17, 76, 134, 0.6);
   z-index: 1;
-  
+
   /* 30°角度的梯形立体效果 - 左右向内倾斜 */
   clip-path: polygon(3% 0%, 97% 0%, 100% 100%, 0% 100%);
 }
@@ -390,15 +383,15 @@
   align-items: center;
   gap: 8rpx;
   flex: 1;
-  background: #F7F5F1;
+  background: #f7f5f1;
   border-radius: 16rpx 16rpx 0 0;
   padding: 20rpx 26rpx;
   position: relative;
   z-index: 3;
-  
+
   /* 轻微阴影，模拟悬浮在槽上方的效果 */
   box-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.15);
-  
+
   /* 添加轻微的动画效果，增强"即将投入"的感觉 */
   transition: transform 0.3s ease;
 }
@@ -429,7 +422,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #114C86;
+  background: #114c86;
   border-radius: 0 0 16rpx 16rpx;
   padding: 24rpx 40rpx;
   gap: 130rpx;
@@ -444,7 +437,7 @@
 .recharge-icon {
   width: 48rpx;
   height: 48rpx;
-  background: #F6E1AB;
+  background: #f6e1ab;
   border-radius: 70rpx;
   display: flex;
   align-items: center;
@@ -459,7 +452,7 @@
 }
 
 .recharge-title {
-  color: #F6E1AB;
+  color: #f6e1ab;
   font-size: 30rpx;
   font-weight: 500;
   line-height: 1.4;
@@ -476,7 +469,7 @@
   display: flex;
   align-items: center;
   gap: 8rpx;
-  background: #F6E1AB;
+  background: #f6e1ab;
   border-radius: 8rpx;
   padding: 8rpx 16rpx;
 }
@@ -611,8 +604,8 @@
   align-items: center;
   justify-content: center;
   width: 252rpx; /* 126px * 2 = 252rpx */
-  margin: 32rpx auto calc(160rpx + constant(safe-area-inset-bottom)) auto; 
-  margin: 32rpx auto calc(160rpx + env(safe-area-inset-bottom)) auto; 
+  margin: 32rpx auto calc(160rpx + constant(safe-area-inset-bottom)) auto;
+  margin: 32rpx auto calc(160rpx + env(safe-area-inset-bottom)) auto;
   gap: 8rpx;
 
   @media screen and (max-height: 700px) {
@@ -627,7 +620,13 @@
   font-weight: 400;
   line-height: 1.4;
   text-align: left;
-  font-family: PingFang SC, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
+  font-family:
+    PingFang SC,
+    -apple-system,
+    BlinkMacSystemFont,
+    Segoe UI,
+    Roboto,
+    sans-serif;
 }
 
 .version-text {
@@ -636,7 +635,13 @@
   font-weight: 400;
   line-height: 1.4;
   text-align: center;
-  font-family: PingFang SC, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif;
+  font-family:
+    PingFang SC,
+    -apple-system,
+    BlinkMacSystemFont,
+    Segoe UI,
+    Roboto,
+    sans-serif;
 }
 
 /* 未登录时的权益预览样式 */
@@ -665,7 +670,7 @@
 }
 
 .prompt-text {
-  color: #F6E1AB;
+  color: #f6e1ab;
   font-size: 24rpx;
   font-weight: 400;
   line-height: 1.4;
@@ -719,7 +724,7 @@
 }
 
 .prompt-btn {
-  background: #114C86;
+  background: #114c86;
   border-radius: 20rpx;
   padding: 16rpx 32rpx;
   cursor: pointer;
@@ -732,7 +737,7 @@
 }
 
 .prompt-btn-text {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 26rpx;
   font-weight: 500;
   line-height: 1.4;
