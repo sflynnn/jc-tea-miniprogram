@@ -2,10 +2,10 @@
 .edit-profile-container {
   width: 100%;
   min-height: 100vh;
-  background-color: #E8E3D8;
-  
+  background-color: #e8e3d8;
+
   // 全局字体优化
-  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, sans-serif;
 }
 
 .content {
@@ -19,7 +19,7 @@
   justify-content: center;
   align-items: center;
   padding: 60rpx 0 50rpx;
-  
+
   .avatar-btn {
     background: none;
     border: none;
@@ -28,43 +28,43 @@
     width: 172rpx;
     border-radius: 50%;
     overflow: unset;
-    
+
     &::after {
       border: none;
     }
   }
-  
+
   .avatar {
     width: 160rpx;
     height: 160rpx;
     border-radius: 50%;
-    border: 6rpx solid #F2EDE4;
+    border: 6rpx solid #f2ede4;
   }
-  
+
   .avatar-refresh-icon {
     position: absolute;
     bottom: 12rpx;
     right: 6rpx;
     width: 38rpx;
     height: 38rpx;
-    background-color: #114C86;
+    background-color: #114c86;
     border-radius: 50%;
     border: 3rpx solid #fff;
     display: flex;
     align-items: center;
     justify-content: center;
-    
+
     // 图标居中
     t-icon {
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    
+
     // 悬浮效果
     &:active {
       transform: scale(0.95);
-      background-color: #114C86;
+      background-color: #114c86;
     }
   }
 }
@@ -72,7 +72,7 @@
 // 表单区域
 .form-section {
   padding: 0 40rpx;
-  background-color: #F2EDE4;
+  background-color: #f2ede4;
   border-radius: 20rpx;
   box-shadow: 0 2rpx 12rpx rgba(177, 144, 95, 0.1);
 }
@@ -83,11 +83,11 @@
   padding: 36rpx 0;
   border-bottom: 1rpx solid rgba(177, 144, 95, 0.2);
   position: relative;
-  
+
   &:last-child {
     border-bottom: none;
   }
-  
+
   .label {
     width: 160rpx;
     font-size: 28rpx;
@@ -95,7 +95,7 @@
     font-weight: 700;
     flex-shrink: 0;
   }
-  
+
   .input,
   .t-input {
     flex: 1;
@@ -104,13 +104,13 @@
     text-align: right;
     padding: 0 20rpx;
     background-color: unset;
-    
+
     &::placeholder {
       color: #999;
       font-size: 28rpx;
     }
   }
-  
+
   // TDesign input 组件样式调整
   .t-input {
     --td-input-placeholder-color: #999;
@@ -124,18 +124,18 @@
   gap: 24rpx;
   margin-left: auto;
   align-items: center;
-  
+
   .gender-btn {
     width: 100rpx;
     height: 64rpx;
-    
+
     // TDesign按钮自定义样式
-    --td-button-default-bg-color: #F2EDE4;
+    --td-button-default-bg-color: #f2ede4;
     --td-button-default-color: #666;
-    --td-button-default-border-color: #F2EDE4;
-    --td-button-primary-bg-color: #114C86;
+    --td-button-default-border-color: #f2ede4;
+    --td-button-primary-bg-color: #114c86;
     --td-button-primary-color: #fff;
-    --td-button-primary-border-color: #114C86;
+    --td-button-primary-border-color: #114c86;
     --td-button-border-radius: 32rpx;
     --td-button-font-size: 30rpx;
     --td-button-font-weight: 500;
@@ -148,38 +148,38 @@
   align-items: center;
   margin-left: auto;
   gap: 24rpx;
-  
+
   .phone-text {
     font-size: 32rpx;
     color: #333;
     font-weight: 400;
   }
-  
+
   .change-btn {
     width: 108rpx;
     height: 52rpx;
-    
+
     // TDesign按钮样式自定义
     --td-button-primary-bg-color: transparent;
-    --td-button-primary-color: #114C86;
-    --td-button-primary-border-color: #114C86;
+    --td-button-primary-color: #114c86;
+    --td-button-primary-border-color: #114c86;
     --td-button-border-radius: 26rpx;
     --td-button-font-size: 26rpx;
     --td-button-font-weight: 500;
   }
-  
+
   .wx-phone-btn {
     width: 108rpx;
     height: 52rpx;
     background-color: transparent;
-    border: 1px solid #114C86;
+    border: 1px solid #114c86;
     border-radius: 26rpx;
-    color: #114C86;
+    color: #114c86;
     font-size: 26rpx;
     font-weight: 500;
     line-height: 50rpx;
     padding: 0;
-    
+
     &::after {
       border: none;
     }
@@ -219,7 +219,7 @@
 .birth-note,
 .birth-note-inline {
   font-size: 24rpx;
-  color: #114C86;
+  color: #114c86;
   opacity: 0.8;
 }
 
@@ -229,7 +229,7 @@
 }
 
 .birth-inline-icon {
-  color: #114C86;
+  color: #114c86;
 }
 
 .birth-tip-badge {
@@ -238,7 +238,7 @@
   left: -180rpx;
   padding: 6rpx 12rpx;
   background: rgba(17, 76, 134, 0.08);
-  color: #114C86;
+  color: #114c86;
   font-size: 24rpx;
   border-radius: 12rpx;
   border: 1rpx solid rgba(17, 76, 134, 0.15);
@@ -259,13 +259,13 @@
   width: 100%;
   text-align: right;
   min-height: 44rpx;
-  
+
   .picker-text {
     color: #333;
     font-size: 30rpx;
     line-height: 44rpx;
     text-align: right;
-    
+
     &:empty {
       color: #999;
     }
@@ -275,29 +275,32 @@
 // 保存按钮
 .save-section {
   padding: 60rpx 0 40rpx;
-  
+
   .save-btn {
     width: 100%;
     height: 96rpx;
-    
+
     // TDesign按钮自定义样式
-    --td-button-primary-bg-color: #114C86;
+    --td-button-primary-bg-color: #114c86;
     --td-button-primary-color: #fff;
-    --td-button-primary-border-color: #114C86;
+    --td-button-primary-border-color: #114c86;
     --td-button-border-radius: 48rpx;
     --td-button-font-size: 34rpx;
     --td-button-font-weight: 600;
     --td-button-disabled-bg-color: #ccc;
     --td-button-disabled-color: #fff;
     --td-button-disabled-border-color: #ccc;
-    
+
     box-shadow: 0 4rpx 16rpx rgba(17, 76, 134, 0.3);
   }
 }
 
-
 // 全局过渡效果
-button, input, picker, t-button, t-input {
+button,
+input,
+picker,
+t-button,
+t-input {
   transition: all 0.3s ease;
 }
 
@@ -306,17 +309,17 @@ button, input, picker, t-button, t-input {
   .content {
     padding: 0 32rpx 40rpx;
   }
-  
+
   .form-item .label {
     width: 140rpx;
     font-size: 32rpx;
   }
-  
+
   .avatar-section .avatar {
     width: 160rpx;
     height: 160rpx;
   }
-  
+
   .avatar-section .avatar-refresh-icon {
     width: 32rpx;
     height: 32rpx;

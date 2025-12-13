@@ -150,7 +150,6 @@ Page({
   _callWechatChooseAddress() {
     wx.chooseAddress({
       success: (res) => {
-
         // 解析微信地址信息
         const wechatAddress: WechatAddressInfo = {
           userName: res.userName || "",
@@ -227,7 +226,6 @@ Page({
 
   // 接收地图选点返回的数据
   onLocationSelected(location: any) {
-
     // 更新表单数据
     this.setData({
       formData: {

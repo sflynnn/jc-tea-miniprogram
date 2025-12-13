@@ -69,10 +69,12 @@ class ResourcesApi {
   /**
    * 获取所有静态资源分类
    */
-  public async getResourceCategories(params?: { ordering?: string }): Promise<ApiResponse<CategoryListResponse>> {
-    return request.get<CategoryListResponse>('/resources/miniprogram/categories/', params, {
+  public async getResourceCategories(params?: {
+    ordering?: string;
+  }): Promise<ApiResponse<CategoryListResponse>> {
+    return request.get<CategoryListResponse>("/resources/miniprogram/categories/", params, {
       useCache: true,
-      cacheTime: 10 * 60 * 1000 // 10分钟缓存
+      cacheTime: 10 * 60 * 1000, // 10分钟缓存
     });
   }
 
@@ -80,20 +82,28 @@ class ResourcesApi {
    * 获取分类详情
    */
   public async getCategoryDetail(categoryId: number): Promise<ApiResponse<ResourceCategory>> {
-    return request.get<ResourceCategory>(`/resources/miniprogram/categories/${categoryId}/`, undefined, {
-      useCache: true,
-      cacheTime: 10 * 60 * 1000 // 10分钟缓存
-    });
+    return request.get<ResourceCategory>(
+      `/resources/miniprogram/categories/${categoryId}/`,
+      undefined,
+      {
+        useCache: true,
+        cacheTime: 10 * 60 * 1000, // 10分钟缓存
+      }
+    );
   }
 
   /**
    * 获取分类下的所有分组
    */
   public async getCategoryGroups(categoryId: number): Promise<ApiResponse<ResourceGroup[]>> {
-    return request.get<ResourceGroup[]>(`/resources/miniprogram/categories/${categoryId}/groups/`, undefined, {
-      useCache: true,
-      cacheTime: 5 * 60 * 1000 // 5分钟缓存
-    });
+    return request.get<ResourceGroup[]>(
+      `/resources/miniprogram/categories/${categoryId}/groups/`,
+      undefined,
+      {
+        useCache: true,
+        cacheTime: 5 * 60 * 1000, // 5分钟缓存
+      }
+    );
   }
 
   // ========== 以下方法已移除，统一使用 getResourceCategories 获取资源 ==========

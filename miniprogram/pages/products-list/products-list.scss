@@ -1,15 +1,15 @@
 /* pages/products-list/products-list.scss */
 
 // 主题色定义
-$primary-bg: #E8E3D8;
-$card-bg: #FFFFFF;
-$brand-primary: #114C86; // 深蓝
-$brand-secondary: #D4AF37; // 金色
+$primary-bg: #e8e3d8;
+$card-bg: #ffffff;
+$brand-primary: #114c86; // 深蓝
+$brand-secondary: #d4af37; // 金色
 $text-main: #333333;
 $text-sub: #666666;
 $text-placeholder: #999999;
-$border-color: #EEEEEE;
-$price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金或保留红色
+$border-color: #eeeeee;
+$price-red: #d4af37; // 价格使用金色或红色，这里统一用品牌金或保留红色
 
 .products-list {
   position: fixed;
@@ -35,7 +35,7 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
 .search-bar {
   padding: 20rpx 30rpx;
   background: $card-bg;
-  box-shadow: 0 2rpx 8rpx rgba(0,0,0,0.04);
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
   flex-shrink: 0;
   z-index: 100;
 }
@@ -44,13 +44,13 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   display: flex;
   align-items: center;
   height: 72rpx;
-  background: #F5F5F5;
+  background: #f5f5f5;
   border-radius: 36rpx;
   padding: 0 24rpx;
   transition: all 0.3s;
 
   &:active {
-    background: #EAEAEA;
+    background: #eaeaea;
   }
 
   .search-placeholder {
@@ -84,7 +84,7 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
-  
+
   &::-webkit-scrollbar {
     display: none;
   }
@@ -102,17 +102,17 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   white-space: nowrap;
   flex-shrink: 0;
   transition: all 0.2s;
-  
+
   .sort-text {
     line-height: 1;
   }
-  
+
   &.active {
     color: $brand-primary;
     background: rgba($brand-primary, 0.08);
     font-weight: 500;
   }
-  
+
   &:active {
     opacity: 0.7;
   }
@@ -131,7 +131,7 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   border: 1rpx solid rgba($brand-primary, 0.2);
   flex-shrink: 0;
   margin-left: 12rpx;
-  
+
   &:active {
     opacity: 0.7;
   }
@@ -182,13 +182,14 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   font-size: 24rpx;
   color: $text-placeholder;
   position: relative;
-  
-  &::before, &::after {
+
+  &::before,
+  &::after {
     content: "";
     display: inline-block;
     width: 40rpx;
     height: 1rpx;
-    background: #DDD;
+    background: #ddd;
     vertical-align: middle;
     margin: 0 16rpx;
   }
@@ -227,7 +228,7 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
 
 .filter-section {
   margin-bottom: 40rpx;
-  
+
   &:last-child {
     margin-bottom: 0;
   }
@@ -248,13 +249,13 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
 
 .filter-tag {
   padding: 12rpx 28rpx;
-  background: #F5F5F5;
+  background: #f5f5f5;
   border-radius: 8rpx;
   font-size: 26rpx;
   color: $text-sub;
   border: 1rpx solid transparent;
   transition: all 0.2s;
-  
+
   &.active {
     background: rgba($brand-primary, 0.05);
     border-color: $brand-primary;
@@ -269,7 +270,7 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   padding: 16rpx 24rpx;
   padding-bottom: calc(16rpx + env(safe-area-inset-bottom));
   border-top: 1rpx solid $border-color;
-  
+
   t-button {
     flex: 1;
     height: 72rpx; // 比默认大按钮更矮一些
@@ -288,7 +289,7 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   gap: 24rpx;
   min-height: 600rpx;
   width: 100%;
-  
+
   .empty-icon-container {
     display: flex;
     align-items: center;
@@ -320,15 +321,17 @@ $price-red: #D4AF37; // 价格使用金色或红色，这里统一用品牌金�
   z-index: 998;
   opacity: 0;
   transform: translateY(20rpx);
-  transition: opacity 0.3s, transform 0.3s;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
   pointer-events: none;
-  
+
   &.show {
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
   }
-  
+
   &:active {
     transform: scale(0.95);
     box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.4);

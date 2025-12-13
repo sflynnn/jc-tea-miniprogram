@@ -1,0 +1,7 @@
+**/*.wxml
+**/*.wxs
+**/*.wxss
+node_modules
+dist
+build
+.git

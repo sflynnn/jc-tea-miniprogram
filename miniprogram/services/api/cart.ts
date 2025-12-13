@@ -35,7 +35,7 @@ export interface CartItemDetail {
   product: CartProduct;
   specification: CartSpecification;
   subtotal: number; // 小计金额
-  status: 'normal' | 'out_of_stock' | 'off_shelf' | 'spec_inactive'; // 状态
+  status: "normal" | "out_of_stock" | "off_shelf" | "spec_inactive"; // 状态
 }
 
 // 购物车列表响应
@@ -61,21 +61,17 @@ export interface CartItemUpdate {
 // ==================== API 服务类 ====================
 
 class CartApi {
-  private readonly BASE_PATH = '/cart/app';
+  private readonly BASE_PATH = "/cart/app";
 
   /**
    * 获取购物车列表
    * GET /api/cart/app/items/
    */
   public async getCartItems(): Promise<ApiResponse<CartListResponse>> {
-    return request.get<CartListResponse>(
-      `${this.BASE_PATH}/items/`,
-      undefined,
-      {
-        useCache: false, // 购物车数据不缓存
-        showLoading: true,
-      }
-    );
+    return request.get<CartListResponse>(`${this.BASE_PATH}/items/`, undefined, {
+      useCache: false, // 购物车数据不缓存
+      showLoading: true,
+    });
   }
 
   /**
@@ -84,14 +80,10 @@ class CartApi {
    * @param data 购物车项创建数据
    */
   public async addToCart(data: CartItemCreate): Promise<ApiResponse<CartItemDetail>> {
-    return request.post<CartItemDetail>(
-      `${this.BASE_PATH}/items/`,
-      data,
-      {
-        showLoading: true,
-        showError: false, // 不自动显示错误，由调用方处理
-      }
-    );
+    return request.post<CartItemDetail>(`${this.BASE_PATH}/items/`, data, {
+      showLoading: true,
+      showError: false, // 不自动显示错误，由调用方处理
+    });
   }
 
   /**
@@ -100,15 +92,14 @@ class CartApi {
    * @param id 购物车项ID
    * @param data 购物车项更新数据
    */
-  public async updateCartItem(id: number, data: CartItemUpdate): Promise<ApiResponse<CartItemDetail>> {
-    return request.patch<CartItemDetail>(
-      `${this.BASE_PATH}/items/${id}/`,
-      data,
-      {
-        showLoading: false, // 不显示loading，避免频繁操作时闪烁
-        showError: false, // 不自动显示错误，由调用方处理
-      }
-    );
+  public async updateCartItem(
+    id: number,
+    data: CartItemUpdate
+  ): Promise<ApiResponse<CartItemDetail>> {
+    return request.patch<CartItemDetail>(`${this.BASE_PATH}/items/${id}/`, data, {
+      showLoading: false, // 不显示loading，避免频繁操作时闪烁
+      showError: false, // 不自动显示错误，由调用方处理
+    });
   }
 
   /**
@@ -117,13 +108,10 @@ class CartApi {
    * @param id 购物车项ID
    */
   public async deleteCartItem(id: number): Promise<ApiResponse<null>> {
-    return request.delete<null>(
-      `${this.BASE_PATH}/items/${id}/`,
-      {
-        showLoading: true,
-        showError: false, // 不自动显示错误，由调用方处理
-      }
-    );
+    return request.delete<null>(`${this.BASE_PATH}/items/${id}/`, {
+      showLoading: true,
+      showError: false, // 不自动显示错误，由调用方处理
+    });
   }
 
   /**
@@ -131,17 +119,13 @@ class CartApi {
    * DELETE /api/cart/app/items/clear/
    */
   public async clearCart(): Promise<ApiResponse<null>> {
-    return request.delete<null>(
-      `${this.BASE_PATH}/items/clear/`,
-      {
-        showLoading: true,
-        showError: false, // 不自动显示错误，由调用方处理
-      }
-    );
+    return request.delete<null>(`${this.BASE_PATH}/items/clear/`, {
+      showLoading: true,
+      showError: false, // 不自动显示错误，由调用方处理
+    });
   }
 }
 
 // 导出单例实例
 export const cartApi = new CartApi();
 export default cartApi;
-

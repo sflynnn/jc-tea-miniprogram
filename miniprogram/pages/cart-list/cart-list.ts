@@ -16,7 +16,7 @@ interface CartItem {
   maxQuantity: number;
   checked: boolean;
   invalid: boolean;
-  status: 'normal' | 'out_of_stock' | 'off_shelf' | 'spec_inactive';
+  status: "normal" | "out_of_stock" | "off_shelf" | "spec_inactive";
 }
 
 interface CartStoreGroup {
@@ -31,15 +31,15 @@ Page({
     cartGroups: [] as CartStoreGroup[],
     allChecked: false,
     editMode: false,
-    totalPrice: '0.00',
+    totalPrice: "0.00",
     selectedCount: 0,
     invalidCount: 0,
     isLoading: false,
     isSubmitting: false,
     toastConfig: {
       visible: false,
-      message: '',
-      type: 'success' as 'success' | 'error' | 'warning' | 'info',
+      message: "",
+      type: "success" as "success" | "error" | "warning" | "info",
     },
   },
 
@@ -73,25 +73,26 @@ Page({
 
     try {
       const response = await cartApi.getCartItems();
-      
-      if (response.code === '0000' && response.data) {
+
+      if (response.code === "0000" && response.data) {
         const { list, invalidCount } = response.data;
-        
+
         // 将接口返回的数据转换为页面需要的格式
         // 由于接口没有店铺信息，将所有商品归到一个默认店铺
         const cartItems: CartItem[] = list.map((item: CartItemDetail) => {
-          const invalid = item.status !== 'normal';
+          const invalid = item.status !== "normal";
           return {
             id: item.id,
             specificationId: item.specificationId,
             productId: item.product.id,
             name: item.product.name,
-            primaryImage: item.product.primaryImage || '/assets/images/default-product.png',
+            primaryImage: item.product.primaryImage || "/assets/images/default-product.png",
             specName: item.specification.specName,
             price: item.specification.salePrice,
-            originalPrice: item.specification.marketPrice > item.specification.salePrice 
-              ? item.specification.marketPrice 
-              : undefined,
+            originalPrice:
+              item.specification.marketPrice > item.specification.salePrice
+                ? item.specification.marketPrice
+                : undefined,
             quantity: item.quantity,
             maxQuantity: Math.min(item.specification.availableStock, 99),
             checked: !invalid, // 默认选中正常商品
@@ -104,8 +105,8 @@ Page({
         const cartGroups: CartStoreGroup[] = [
           {
             storeId: 1,
-            storeName: '敬昌号官方旗舰店',
-            checked: cartItems.every(item => item.invalid || item.checked),
+            storeName: "敬昌号官方旗舰店",
+            checked: cartItems.every((item) => item.invalid || item.checked),
             items: cartItems,
           },
         ];
@@ -118,16 +119,16 @@ Page({
           },
           () => {
             this.recalculateSummary();
-          },
+          }
         );
       } else {
-        throw new Error(response.message || '获取购物车失败');
+        throw new Error(response.message || "获取购物车失败");
       }
     } catch (error: any) {
-      console.error('[Cart] 加载购物车失败:', error);
+      console.error("[Cart] 加载购物车失败:", error);
       this.setData({ isLoading: false });
-      this.showToast(error.message || '加载购物车失败', 'error');
-      
+      this.showToast(error.message || "加载购物车失败", "error");
+
       // 失败时显示空状态
       this.setData({
         cartGroups: [],
@@ -163,7 +164,7 @@ Page({
       {
         cartGroups,
       },
-      () => this.recalculateSummary(),
+      () => this.recalculateSummary()
     );
   },
 
@@ -194,7 +195,7 @@ Page({
       {
         cartGroups,
       },
-      () => this.recalculateSummary(),
+      () => this.recalculateSummary()
     );
   },
 
@@ -213,7 +214,7 @@ Page({
       {
         cartGroups,
       },
-      () => this.recalculateSummary(),
+      () => this.recalculateSummary()
     );
   },
 
@@ -224,7 +225,7 @@ Page({
 
     // 验证数量范围
     if (value < 0 || value > 99) {
-      this.showToast('数量必须在0-99之间', 'warning');
+      this.showToast("数量必须在0-99之间", "warning");
       return;
     }
 
@@ -251,7 +252,7 @@ Page({
       {
         cartGroups,
       },
-      () => this.recalculateSummary(),
+      () => this.recalculateSummary()
     );
 
     // 如果数量为0，立即删除（不防抖）
@@ -280,7 +281,7 @@ Page({
     try {
       const response = await cartApi.updateCartItem(cartItemId, { quantity });
 
-      if (response.code === '0000' && response.data) {
+      if (response.code === "0000" && response.data) {
         // 更新成功，同步服务器返回的数据
         const updatedItem = response.data;
         const cartGroups = this.data.cartGroups.map((group) => {
@@ -293,11 +294,12 @@ Page({
                   ...item,
                   quantity: updatedItem.quantity,
                   price: updatedItem.specification.salePrice,
-                  originalPrice: updatedItem.specification.marketPrice > updatedItem.specification.salePrice
-                    ? updatedItem.specification.marketPrice
-                    : undefined,
+                  originalPrice:
+                    updatedItem.specification.marketPrice > updatedItem.specification.salePrice
+                      ? updatedItem.specification.marketPrice
+                      : undefined,
                   maxQuantity: Math.min(updatedItem.specification.availableStock, 99),
-                  invalid: updatedItem.status !== 'normal',
+                  invalid: updatedItem.status !== "normal",
                   status: updatedItem.status,
                 };
               }
@@ -316,18 +318,18 @@ Page({
             if (quantity === 0) {
               this.loadCartData();
             }
-          },
+          }
         );
       } else {
         // 更新失败，回滚UI并显示错误
-        this.showToast(response.message || '更新失败', 'error');
+        this.showToast(response.message || "更新失败", "error");
         // 重新加载购物车数据以恢复正确状态
         this.loadCartData();
       }
     } catch (error: any) {
-      console.error('[Cart] 更新购物车数量失败:', error);
+      console.error("[Cart] 更新购物车数量失败:", error);
       // 更新失败，回滚UI并显示错误
-      this.showToast(error.message || '更新失败，请重试', 'error');
+      this.showToast(error.message || "更新失败，请重试", "error");
       // 重新加载购物车数据以恢复正确状态
       this.loadCartData();
     }
@@ -339,14 +341,14 @@ Page({
 
     // 确认删除
     wx.showModal({
-      title: '确认删除',
-      content: '确定要删除这个商品吗？',
+      title: "确认删除",
+      content: "确定要删除这个商品吗？",
       success: async (res) => {
         if (res.confirm) {
           try {
             const response = await cartApi.deleteCartItem(cartItemId);
 
-            if (response.code === '0000') {
+            if (response.code === "0000") {
               // 删除成功，更新UI
               const cartGroups = this.data.cartGroups
                 .map((group) => {
@@ -367,18 +369,18 @@ Page({
                 },
                 () => {
                   this.recalculateSummary();
-                  this.showToast('已删除商品', 'success');
-                },
+                  this.showToast("已删除商品", "success");
+                }
               );
             } else {
               // 删除失败
-              this.showToast(response.message || '删除失败', 'error');
+              this.showToast(response.message || "删除失败", "error");
               // 重新加载购物车数据
               this.loadCartData();
             }
           } catch (error: any) {
-            console.error('[Cart] 删除购物车商品失败:', error);
-            this.showToast(error.message || '删除失败，请重试', 'error');
+            console.error("[Cart] 删除购物车商品失败:", error);
+            this.showToast(error.message || "删除失败，请重试", "error");
             // 重新加载购物车数据
             this.loadCartData();
           }
@@ -399,13 +401,13 @@ Page({
     });
 
     if (selectedItemIds.length === 0) {
-      this.showToast('请选择要删除的商品', 'warning');
+      this.showToast("请选择要删除的商品", "warning");
       return;
     }
 
     // 确认删除
     wx.showModal({
-      title: '确认删除',
+      title: "确认删除",
       content: `确定要删除选中的 ${selectedItemIds.length} 件商品吗？`,
       success: async (res) => {
         if (res.confirm) {
@@ -419,7 +421,7 @@ Page({
             let failCount = 0;
 
             results.forEach((result, index) => {
-              if (result.status === 'fulfilled' && result.value.code === '0000') {
+              if (result.status === "fulfilled" && result.value.code === "0000") {
                 successCount++;
               } else {
                 failCount++;
@@ -432,13 +434,13 @@ Page({
 
             // 显示结果提示
             if (failCount === 0) {
-              this.showToast(`已删除 ${successCount} 件商品`, 'success');
+              this.showToast(`已删除 ${successCount} 件商品`, "success");
             } else {
-              this.showToast(`成功删除 ${successCount} 件，${failCount} 件失败`, 'warning');
+              this.showToast(`成功删除 ${successCount} 件，${failCount} 件失败`, "warning");
             }
           } catch (error: any) {
-            console.error('[Cart] 批量删除购物车商品失败:', error);
-            this.showToast('删除失败，请重试', 'error');
+            console.error("[Cart] 批量删除购物车商品失败:", error);
+            this.showToast("删除失败，请重试", "error");
             // 重新加载购物车数据
             this.loadCartData();
           }
@@ -459,7 +461,7 @@ Page({
       {
         cartGroups,
       },
-      () => this.recalculateSummary(),
+      () => this.recalculateSummary()
     );
   },
 
@@ -470,42 +472,42 @@ Page({
     // 检查购物车是否为空
     const totalItems = this.data.cartGroups.reduce((sum, group) => sum + group.items.length, 0);
     if (totalItems === 0) {
-      this.showToast('购物车已经是空的', 'info');
+      this.showToast("购物车已经是空的", "info");
       return;
     }
 
     // 确认清空
     wx.showModal({
-      title: '确认清空',
+      title: "确认清空",
       content: `确定要清空购物车中的所有商品吗？共 ${totalItems} 件商品`,
       success: async (res) => {
         if (res.confirm) {
           try {
             const response = await cartApi.clearCart();
 
-            if (response.code === '0000') {
+            if (response.code === "0000") {
               // 清空成功，更新UI
               this.setData(
                 {
                   cartGroups: [],
-                  totalPrice: '0.00',
+                  totalPrice: "0.00",
                   selectedCount: 0,
                   invalidCount: 0,
                   allChecked: false,
                 },
                 () => {
-                  this.showToast('购物车已清空', 'success');
-                },
+                  this.showToast("购物车已清空", "success");
+                }
               );
             } else {
               // 清空失败
-              this.showToast(response.message || '清空失败', 'error');
+              this.showToast(response.message || "清空失败", "error");
               // 重新加载购物车数据
               this.loadCartData();
             }
           } catch (error: any) {
-            console.error('[Cart] 清空购物车失败:', error);
-            this.showToast(error.message || '清空失败，请重试', 'error');
+            console.error("[Cart] 清空购物车失败:", error);
+            this.showToast(error.message || "清空失败，请重试", "error");
             // 重新加载购物车数据
             this.loadCartData();
           }
@@ -516,7 +518,7 @@ Page({
 
   onCheckout() {
     if (this.data.selectedCount === 0) {
-      this.showToast('请选择要结算的商品', 'warning');
+      this.showToast("请选择要结算的商品", "warning");
       return;
     }
 
@@ -529,13 +531,13 @@ Page({
     // TODO: 接入订单确认页
     setTimeout(() => {
       this.setData({ isSubmitting: false });
-      this.showToast('暂未接入下单流程', 'info');
+      this.showToast("暂未接入下单流程", "info");
     }, 600);
   },
 
   goToProducts() {
     wx.switchTab({
-      url: '/pages/products-list/products-list',
+      url: "/pages/products-list/products-list",
     });
   },
 
@@ -547,7 +549,7 @@ Page({
     if (!productId) {
       return;
     }
-    
+
     wx.navigateTo({
       url: `/subpackages/product/pages/product-detail/product-detail?id=${productId}`,
     });
@@ -571,8 +573,7 @@ Page({
       cartGroups.length > 0 &&
       cartGroups.every(
         (group) =>
-          group.items.length > 0 &&
-          group.items.every((item) => item.invalid || item.checked),
+          group.items.length > 0 && group.items.every((item) => item.invalid || item.checked)
       );
 
     this.setData({
@@ -583,7 +584,7 @@ Page({
     });
   },
 
-  showToast(message: string, type: 'success' | 'error' | 'warning' | 'info' = 'success') {
+  showToast(message: string, type: "success" | "error" | "warning" | "info" = "success") {
     this.setData({
       toastConfig: {
         visible: true,
@@ -594,14 +595,14 @@ Page({
 
     setTimeout(() => {
       this.setData({
-        'toastConfig.visible': false,
+        "toastConfig.visible": false,
       });
     }, 2000);
   },
 
   onToastClose() {
     this.setData({
-      'toastConfig.visible': false,
+      "toastConfig.visible": false,
     });
   },
 });

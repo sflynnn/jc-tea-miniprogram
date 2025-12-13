@@ -4,12 +4,12 @@ import type { ApiResponse } from "../../types/api";
 // 首页内容项类型
 export interface HomeSectionItem {
   id?: number;
-  itemType: 'image' | 'product' | 'shop' | 'link' | 'text';
+  itemType: "image" | "product" | "shop" | "link" | "text";
   title?: string;
   subtitle?: string;
   content?: string;
   imageUrl?: string | null; // 接口返回的是 imageUrl
-  linkType?: 'product' | 'category' | 'page' | 'url';
+  linkType?: "product" | "category" | "page" | "url";
   linkId?: number;
   linkUrl?: string;
   extraData?: any;
@@ -34,7 +34,14 @@ export interface HomeSectionConfig {
 // 首页区块类型
 export interface HomeSection {
   id: number;
-  sectionType: 'banner' | 'shop_info' | 'quick_links' | 'promotion_card' | 'product_carousel' | 'text_module' | 'shop_list';
+  sectionType:
+    | "banner"
+    | "shop_info"
+    | "quick_links"
+    | "promotion_card"
+    | "product_carousel"
+    | "text_module"
+    | "shop_list";
   title: string;
   subtitle?: string;
   config?: HomeSectionConfig;
@@ -53,9 +60,9 @@ class HomeApi {
    */
   public async getHomePageData(sectionType?: string): Promise<ApiResponse<HomePageData>> {
     const params = sectionType ? { sectionType } : undefined;
-    return request.get<HomePageData>('/home/app/page/', params, {
+    return request.get<HomePageData>("/home/app/page/", params, {
       useCache: true,
-      cacheTime: 5 * 60 * 1000 // 5分钟缓存
+      cacheTime: 5 * 60 * 1000, // 5分钟缓存
     });
   }
 
@@ -65,11 +72,10 @@ class HomeApi {
   public async getSectionByType(sectionType: string): Promise<ApiResponse<HomeSection>> {
     return request.get<HomeSection>(`/home/app/sections/${sectionType}/`, undefined, {
       useCache: true,
-      cacheTime: 2 * 60 * 1000 // 2分钟缓存
+      cacheTime: 2 * 60 * 1000, // 2分钟缓存
     });
   }
 }
 
 export const homeApi = new HomeApi();
 export default homeApi;
-

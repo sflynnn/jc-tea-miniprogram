@@ -20,7 +20,7 @@ export function createPageStoreBindings(
   }
 ): PageStoreBindings {
   const { createStoreBindings } = require("mobx-miniprogram-bindings");
-  
+
   const bindings: any[] = [];
 
   // 用户Store绑定
@@ -56,7 +56,7 @@ export function createPageStoreBindings(
   return {
     storeBindings: {
       destroy() {
-        bindings.forEach(binding => {
+        bindings.forEach((binding) => {
           if (binding && binding.destroyStoreBindings) {
             binding.destroyStoreBindings();
           }
@@ -78,7 +78,7 @@ export function createComponentStoreBindings(config: {
   };
 }) {
   const { storeBindingsBehavior } = require("mobx-miniprogram-bindings");
-  
+
   const behaviors = [storeBindingsBehavior];
   const storeBindings: any = {};
 
@@ -151,15 +151,15 @@ export function getStoreSnapshot() {
 // Store调试工具
 export function debugStore() {
   if (!appStore.config.enableDebug) {
-    console.warn('Debug mode is disabled');
+    console.warn("Debug mode is disabled");
     return;
   }
 
   const snapshot = getStoreSnapshot();
-  console.group('🏪 Store Debug Info');
-  console.log('用户状态:', snapshot.user);
-  console.log('UI状态:', snapshot.ui);
-  console.log('应用状态:', snapshot.app);
+  console.group("🏪 Store Debug Info");
+  console.log("用户状态:", snapshot.user);
+  console.log("UI状态:", snapshot.ui);
+  console.log("应用状态:", snapshot.app);
   console.groupEnd();
 }
 
@@ -170,19 +170,20 @@ export function monitorStorePerformance() {
   }
 
   const originalAction = require("mobx-miniprogram").action;
-  
+
   // 包装action以添加性能监控
   const wrappedAction = (fn: Function) => {
-    return originalAction(function(this: any, ...args: any[]) {
+    return originalAction(function (this: any, ...args: any[]) {
       const start = Date.now();
       const result = fn.apply(this, args);
       const end = Date.now();
       const duration = end - start;
-      
-      if (duration > 100) { // 只记录耗时超过100ms的操作
-        console.warn(`⚠️ Store action took ${duration}ms`, fn.name || 'anonymous');
+
+      if (duration > 100) {
+        // 只记录耗时超过100ms的操作
+        console.warn(`⚠️ Store action took ${duration}ms`, fn.name || "anonymous");
       }
-      
+
       return result;
     });
   };
@@ -198,29 +199,29 @@ export function validateStoreData() {
   // 验证用户数据
   if (userStore.isLoggedIn) {
     if (!userStore.user) {
-      errors.push('User is logged in but user data is null');
+      errors.push("User is logged in but user data is null");
     }
     if (!userStore.accessToken) {
-      errors.push('User is logged in but access token is missing');
+      errors.push("User is logged in but access token is missing");
     }
   }
 
   // 验证UI状态
   if (uiStore.toast.visible && !uiStore.toast.message) {
-    errors.push('Toast is visible but message is empty');
+    errors.push("Toast is visible but message is empty");
   }
 
   if (uiStore.modal.visible && !uiStore.modal.content) {
-    errors.push('Modal is visible but content is empty');
+    errors.push("Modal is visible but content is empty");
   }
 
   // 验证应用配置
   if (!appStore.appInfo.version) {
-    errors.push('App version is missing');
+    errors.push("App version is missing");
   }
 
   if (errors.length > 0) {
-    console.warn('⚠️ Store validation errors:', errors);
+    console.warn("⚠️ Store validation errors:", errors);
     return false;
   }
 
@@ -243,7 +244,6 @@ export function cleanupStoreData() {
       uiStore.hideToast();
     }, uiStore.toast.duration);
   }
-
 }
 
 // 导出所有工具函数

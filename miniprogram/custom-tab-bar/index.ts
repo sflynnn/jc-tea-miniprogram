@@ -66,14 +66,14 @@ Component({
       if (!Number.isNaN(tabIndex)) {
         this.setData({ selected: tabIndex });
       }
-      wx.switchTab({ 
+      wx.switchTab({
         url: path,
         success: () => {
           // 切换成功后再次确认状态
           setTimeout(() => {
             this.setSelected();
           }, 100);
-        }
+        },
       });
     },
     setSelected() {

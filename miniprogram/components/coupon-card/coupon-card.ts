@@ -8,33 +8,33 @@ Component({
     // 优惠券数据
     coupon: {
       type: Object,
-      value: {}
+      value: {},
     },
     // 卡片类型：template(模板卡片) | user(用户优惠券)
     type: {
       type: String,
-      value: 'user'
+      value: "user",
     },
     // 是否显示操作按钮
     showAction: {
       type: Boolean,
-      value: true
+      value: true,
     },
     // 是否可选择（用于下单选择优惠券）
     selectable: {
       type: Boolean,
-      value: false
+      value: false,
     },
     // 是否选中
     selected: {
       type: Boolean,
-      value: false
+      value: false,
     },
     // 是否禁用
     disabled: {
       type: Boolean,
-      value: false
-    }
+      value: false,
+    },
   },
 
   /**
@@ -43,23 +43,23 @@ Component({
   data: {
     // 优惠券类型映射
     typeMap: {
-      1: '满减券',
-      2: '折扣券',
-      3: '新人券'
+      1: "满减券",
+      2: "折扣券",
+      3: "新人券",
     },
     // 状态映射
     statusMap: {
-      1: '可使用',
-      2: '已使用',
-      3: '已过期'
+      1: "可使用",
+      2: "已使用",
+      3: "已过期",
     },
     // 计算属性
-    typeClass: '',
-    statusClass: '',
+    typeClass: "",
+    statusClass: "",
     daysRemaining: 0,
     isExpiring: false,
-    formattedExpireDate: '',
-    formattedUsedDate: ''
+    formattedExpireDate: "",
+    formattedUsedDate: "",
   },
 
   /**
@@ -96,13 +96,10 @@ Component({
         let normalized = raw;
 
         // 如果是 "YYYY-MM-DD HH:mm:ss" 形式，替换日期分隔符为 /
-        normalized = normalized.replace(
-          /^(\d{4})-(\d{2})-(\d{2})(\s+|T)?/,
-          (_m, y, m, d, sep) => {
-            const connector = sep && sep.trim() ? " " : "";
-            return `${y}/${m}/${d}${connector}`;
-          }
-        );
+        normalized = normalized.replace(/^(\d{4})-(\d{2})-(\d{2})(\s+|T)?/, (_m, y, m, d, sep) => {
+          const connector = sep && sep.trim() ? " " : "";
+          return `${y}/${m}/${d}${connector}`;
+        });
 
         // 如果还包含 T，则保留 T 以符合 "YYYY-MM-DDTHH:mm:ss"
         // 否则保持空格分隔，iOS 也支持 "YYYY/MM/DD HH:mm:ss"
@@ -117,23 +114,23 @@ Component({
      * 格式化优惠券显示文案
      */
     formatDiscountText(coupon: UserCoupon | CouponTemplate): string {
-      if (!coupon) return '';
-      
+      if (!coupon) return "";
+
       const { couponType, discountAmount, discountRate, minAmount } = coupon;
-      
+
       // 辅助函数：安全转换为数字
       const toNumber = (value: number | string | undefined): number => {
-        if (typeof value === 'number') return value;
-        if (typeof value === 'string') return parseFloat(value) || 0;
+        if (typeof value === "number") return value;
+        if (typeof value === "string") return parseFloat(value) || 0;
         return 0;
       };
-      
+
       // 辅助函数：安全转换为字符串
       const toString = (value: number | string | undefined): string => {
-        if (value === undefined || value === null) return '';
+        if (value === undefined || value === null) return "";
         return String(value);
       };
-      
+
       switch (couponType) {
         case 1: // 满减券
           return `满${toString(minAmount)}减${toString(discountAmount)}`;
@@ -151,17 +148,17 @@ Component({
      * 获取优惠券状态样式类
      */
     getStatusClass(coupon: UserCoupon): string {
-      if (!coupon || (this.properties as any).type !== 'user') return '';
-      
+      if (!coupon || (this.properties as any).type !== "user") return "";
+
       switch (coupon.status) {
         case 1:
-          return 'available';
+          return "available";
         case 2:
-          return 'used';
+          return "used";
         case 3:
-          return 'expired';
+          return "expired";
         default:
-          return '';
+          return "";
       }
     },
 
@@ -169,17 +166,17 @@ Component({
      * 获取优惠券类型样式类
      */
     getTypeClass(coupon: UserCoupon | CouponTemplate): string {
-      if (!coupon) return '';
-      
+      if (!coupon) return "";
+
       switch (coupon.couponType) {
         case 1:
-          return 'full-reduction';
+          return "full-reduction";
         case 2:
-          return 'discount';
+          return "discount";
         case 3:
-          return 'newbie';
+          return "newbie";
         default:
-          return 'default';
+          return "default";
       }
     },
 
@@ -207,16 +204,16 @@ Component({
      * 格式化日期显示
      */
     formatDate(dateString: string): string {
-      if (!dateString) return '';
+      if (!dateString) return "";
       try {
         const date = this.parseDateSafe(dateString);
         if (!date) return dateString;
         const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
         return `${year}-${month}-${day}`;
       } catch (error) {
-        console.error('日期格式化失败:', error);
+        console.error("日期格式化失败:", error);
         return dateString;
       }
     },
@@ -228,21 +225,21 @@ Component({
       const coupon = (this as any).properties.coupon as CouponTemplate | UserCoupon | null;
       const selectable = (this as any).properties.selectable;
       const disabled = (this as any).properties.disabled;
-      
+
       if (disabled) return;
-      
+
       // 检查 coupon 是否存在
       if (!coupon) {
-        console.warn('onCardTap: coupon is undefined');
+        console.warn("onCardTap: coupon is undefined");
         return;
       }
-      
+
       if (selectable) {
         // 选择模式：触发选择事件
-        this.triggerEvent('select', { coupon });
+        this.triggerEvent("select", { coupon });
       } else {
         // 普通模式：触发点击事件
-        this.triggerEvent('tap', { coupon });
+        this.triggerEvent("tap", { coupon });
       }
     },
 
@@ -252,19 +249,19 @@ Component({
     onActionTap() {
       const coupon = (this as any).properties.coupon as CouponTemplate | UserCoupon | null;
       const type = (this as any).properties.type;
-      
+
       // 检查 coupon 是否存在
       if (!coupon) {
-        console.warn('onActionTap: coupon is undefined');
+        console.warn("onActionTap: coupon is undefined");
         return;
       }
-      
-      if (type === 'template') {
+
+      if (type === "template") {
         // 模板卡片：领取优惠券
-        this.triggerEvent('receive', { coupon });
+        this.triggerEvent("receive", { coupon });
       } else {
         // 用户优惠券：查看详情
-        this.triggerEvent('detail', { coupon });
+        this.triggerEvent("detail", { coupon });
       }
     },
 
@@ -273,7 +270,7 @@ Component({
      */
     stopPropagation() {
       // 阻止事件冒泡到父元素
-    }
+    },
   },
 
   /**
@@ -286,7 +283,7 @@ Component({
 
     detached() {
       // 组件被销毁时
-    }
+    },
   },
 
   /**
@@ -299,29 +296,29 @@ Component({
 
     hide() {
       // 页面隐藏时
-    }
+    },
   },
 
   /**
    * 数据监听器
    */
   observers: {
-    'coupon, type': function(coupon: any) {
+    "coupon, type": function (coupon: any) {
       if (coupon) {
         const daysRemaining = coupon.expireAt ? this.calculateDaysRemaining(coupon.expireAt) : 0;
         const isExpiring = coupon.expireAt ? this.isExpiringSoon(coupon.expireAt) : false;
-        const formattedExpireDate = coupon.expireAt ? this.formatDate(coupon.expireAt) : '';
-        const formattedUsedDate = coupon.usedAt ? this.formatDate(coupon.usedAt) : '';
-        
+        const formattedExpireDate = coupon.expireAt ? this.formatDate(coupon.expireAt) : "";
+        const formattedUsedDate = coupon.usedAt ? this.formatDate(coupon.usedAt) : "";
+
         this.setData({
           typeClass: this.getTypeClass(coupon),
           statusClass: this.getStatusClass(coupon),
           daysRemaining: daysRemaining,
           isExpiring: isExpiring,
           formattedExpireDate: formattedExpireDate,
-          formattedUsedDate: formattedUsedDate
+          formattedUsedDate: formattedUsedDate,
         });
       }
-    }
-  }
+    },
+  },
 });

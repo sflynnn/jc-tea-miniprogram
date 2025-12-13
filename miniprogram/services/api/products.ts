@@ -9,19 +9,19 @@ import type { ApiResponse } from "../../types/api";
 // ==================== 类型定义 ====================
 
 // 茶叶类型枚举
-export type TeaType = 'green' | 'black' | 'oolong' | 'white' | 'yellow' | 'dark';
+export type TeaType = "green" | "black" | "oolong" | "white" | "yellow" | "dark";
 
 // 采摘季节枚举
-export type HarvestSeason = 'spring' | 'autumn';
+export type HarvestSeason = "spring" | "autumn";
 
 // 包装方式枚举
-export type PackagingType = 'bag' | 'can' | 'box' | 'gift' | 'bulk';
+export type PackagingType = "bag" | "can" | "box" | "gift" | "bulk";
 
 // 图片类型枚举
-export type ImageType = 'main' | 'detail' | 'package' | 'brewing';
+export type ImageType = "main" | "detail" | "package" | "brewing";
 
 // 属性类型枚举
-export type AttributeType = 'basic' | 'quality' | 'brewing' | 'storage' | 'certification';
+export type AttributeType = "basic" | "quality" | "brewing" | "storage" | "certification";
 
 // 品牌信息
 export interface Brand {
@@ -186,7 +186,7 @@ export interface ProductsByTeaType {
 // ==================== API 服务类 ====================
 
 class ProductsApi {
-  private readonly BASE_PATH = '/products/app/products';
+  private readonly BASE_PATH = "/products/app/products";
 
   /**
    * 1.1 获取商品列表
@@ -195,14 +195,10 @@ class ProductsApi {
   public async getProductList(
     params?: ProductListParams
   ): Promise<ApiResponse<PaginationResponse<Product>>> {
-    return request.get<PaginationResponse<Product>>(
-      `${this.BASE_PATH}/`,
-      params,
-      {
-        useCache: true,
-        cacheTime: 5 * 60 * 1000, // 5分钟缓存
-      }
-    );
+    return request.get<PaginationResponse<Product>>(`${this.BASE_PATH}/`, params, {
+      useCache: true,
+      cacheTime: 5 * 60 * 1000, // 5分钟缓存
+    });
   }
 
   /**
@@ -210,14 +206,10 @@ class ProductsApi {
    * GET /api/miniprogram/products/{id}/
    */
   public async getProductDetail(productId: number): Promise<ApiResponse<ProductDetail>> {
-    return request.get<ProductDetail>(
-      `${this.BASE_PATH}/${productId}/`,
-      undefined,
-      {
-        useCache: true,
-        cacheTime: 3 * 60 * 1000, // 3分钟缓存
-      }
-    );
+    return request.get<ProductDetail>(`${this.BASE_PATH}/${productId}/`, undefined, {
+      useCache: true,
+      cacheTime: 3 * 60 * 1000, // 3分钟缓存
+    });
   }
 
   /**
@@ -270,14 +262,10 @@ class ProductsApi {
    * GET /api/miniprogram/products/by_tea_type/
    */
   public async getProductsByTeaType(): Promise<ApiResponse<ProductsByTeaType>> {
-    return request.get<ProductsByTeaType>(
-      `${this.BASE_PATH}/by_tea_type/`,
-      undefined,
-      {
-        useCache: true,
-        cacheTime: 10 * 60 * 1000, // 10分钟缓存
-      }
-    );
+    return request.get<ProductsByTeaType>(`${this.BASE_PATH}/by_tea_type/`, undefined, {
+      useCache: true,
+      cacheTime: 10 * 60 * 1000, // 10分钟缓存
+    });
   }
 
   /**
@@ -286,14 +274,10 @@ class ProductsApi {
    * 返回热销商品列表
    */
   public async getHomeData(): Promise<ApiResponse<Product[]>> {
-    return request.get<Product[]>(
-      `${this.BASE_PATH}/hot_sales/`,
-      undefined,
-      {
-        useCache: true,
-        cacheTime: 5 * 60 * 1000, // 5分钟缓存
-      }
-    );
+    return request.get<Product[]>(`${this.BASE_PATH}/hot_sales/`, undefined, {
+      useCache: true,
+      cacheTime: 5 * 60 * 1000, // 5分钟缓存
+    });
   }
 
   /**
@@ -301,14 +285,10 @@ class ProductsApi {
    * GET /api/miniprogram/products/{id}/related_products/
    */
   public async getRelatedProducts(productId: number): Promise<ApiResponse<Product[]>> {
-    return request.get<Product[]>(
-      `${this.BASE_PATH}/${productId}/related_products/`,
-      undefined,
-      {
-        useCache: true,
-        cacheTime: 10 * 60 * 1000, // 10分钟缓存
-      }
-    );
+    return request.get<Product[]>(`${this.BASE_PATH}/${productId}/related_products/`, undefined, {
+      useCache: true,
+      cacheTime: 10 * 60 * 1000, // 10分钟缓存
+    });
   }
 
   /**
@@ -318,14 +298,10 @@ class ProductsApi {
   public async searchProducts(
     params: ProductSearchParams
   ): Promise<ApiResponse<PaginationResponse<Product>>> {
-    return request.get<PaginationResponse<Product>>(
-      `${this.BASE_PATH}/search/`,
-      params,
-      {
-        useCache: true,
-        cacheTime: 2 * 60 * 1000, // 2分钟缓存
-      }
-    );
+    return request.get<PaginationResponse<Product>>(`${this.BASE_PATH}/search/`, params, {
+      useCache: true,
+      cacheTime: 2 * 60 * 1000, // 2分钟缓存
+    });
   }
 
   /**
@@ -349,14 +325,10 @@ class ProductsApi {
    * GET /api/miniprogram/products/filter_options/
    */
   public async getFilterOptions(): Promise<ApiResponse<FilterOptions>> {
-    return request.get<FilterOptions>(
-      `${this.BASE_PATH}/filter_options/`,
-      undefined,
-      {
-        useCache: true,
-        cacheTime: 30 * 60 * 1000, // 30分钟缓存
-      }
-    );
+    return request.get<FilterOptions>(`${this.BASE_PATH}/filter_options/`, undefined, {
+      useCache: true,
+      cacheTime: 30 * 60 * 1000, // 30分钟缓存
+    });
   }
 }
 

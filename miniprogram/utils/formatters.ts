@@ -9,17 +9,17 @@
  * @returns 转换后的数字，如果转换失败则返回0
  */
 export function safeParseNumber(value: string | number): number {
-  if (typeof value === 'number') {
+  if (typeof value === "number") {
     return isNaN(value) ? 0 : value;
   }
-  
-  if (typeof value === 'string') {
+
+  if (typeof value === "string") {
     // 移除可能的货币符号和空格
-    const cleanValue = value.replace(/[¥￥$\s,]/g, '');
+    const cleanValue = value.replace(/[¥￥$\s,]/g, "");
     const parsed = parseFloat(cleanValue);
     return isNaN(parsed) ? 0 : parsed;
   }
-  
+
   return 0;
 }
 
@@ -30,7 +30,11 @@ export function safeParseNumber(value: string | number): number {
  * @param decimals 小数位数，默认为 2
  * @returns 格式化后的金额字符串
  */
-export function formatMoney(amount: string | number, unit: string = '¥', decimals: number = 2): string {
+export function formatMoney(
+  amount: string | number,
+  unit: string = "¥",
+  decimals: number = 2
+): string {
   const numAmount = safeParseNumber(amount);
   return `${unit}${numAmount.toFixed(decimals)}`;
 }
@@ -41,9 +45,9 @@ export function formatMoney(amount: string | number, unit: string = '¥', decima
  * @param unit 货币单位，默认为 '¥'
  * @returns 格式化后的金额字符串
  */
-export function formatLargeMoney(amount: string | number, unit: string = '¥'): string {
+export function formatLargeMoney(amount: string | number, unit: string = "¥"): string {
   const numAmount = safeParseNumber(amount);
-  
+
   if (numAmount >= 100000000) {
     return `${unit}${(numAmount / 100000000).toFixed(1)}亿`;
   } else if (numAmount >= 10000) {
@@ -60,18 +64,18 @@ export function formatLargeMoney(amount: string | number, unit: string = '¥'): 
  * @param status 余额状态
  * @returns 状态显示文本和颜色
  */
-export function formatBalanceStatus(status: 'empty' | 'low' | 'normal' | 'high'): {
+export function formatBalanceStatus(status: "empty" | "low" | "normal" | "high"): {
   text: string;
   color: string;
 } {
   const statusMap = {
-    empty: { text: '余额不足', color: '#ff4d4f' },
-    low: { text: '余额较低', color: '#faad14' },
-    normal: { text: '余额正常', color: '#52c41a' },
-    high: { text: '余额充足', color: '#1890ff' }
+    empty: { text: "余额不足", color: "#ff4d4f" },
+    low: { text: "余额较低", color: "#faad14" },
+    normal: { text: "余额正常", color: "#52c41a" },
+    high: { text: "余额充足", color: "#1890ff" },
   };
-  
-  return statusMap[status] || { text: '未知状态', color: '#666' };
+
+  return statusMap[status] || { text: "未知状态", color: "#666" };
 }
 
 /**
@@ -79,19 +83,19 @@ export function formatBalanceStatus(status: 'empty' | 'low' | 'normal' | 'high')
  * @param level 消费等级
  * @returns 等级显示文本和颜色
  */
-export function formatConsumptionLevel(level: 'bronze' | 'silver' | 'gold' | 'platinum'): {
+export function formatConsumptionLevel(level: "bronze" | "silver" | "gold" | "platinum"): {
   text: string;
   color: string;
   icon: string;
 } {
   const levelMap = {
-    bronze: { text: '青铜会员', color: '#cd7f32', icon: '🥉' },
-    silver: { text: '白银会员', color: '#c0c0c0', icon: '🥈' },
-    gold: { text: '黄金会员', color: '#ffd700', icon: '🥇' },
-    platinum: { text: '铂金会员', color: '#e5e4e2', icon: '💎' }
+    bronze: { text: "青铜会员", color: "#cd7f32", icon: "🥉" },
+    silver: { text: "白银会员", color: "#c0c0c0", icon: "🥈" },
+    gold: { text: "黄金会员", color: "#ffd700", icon: "🥇" },
+    platinum: { text: "铂金会员", color: "#e5e4e2", icon: "💎" },
   };
-  
-  return levelMap[level] || { text: '普通会员', color: '#666', icon: '👤' };
+
+  return levelMap[level] || { text: "普通会员", color: "#666", icon: "👤" };
 }
 
 /**
@@ -100,57 +104,60 @@ export function formatConsumptionLevel(level: 'bronze' | 'silver' | 'gold' | 'pl
  * @param format 显示格式：'full'(完整) | 'date'(日期) | 'time'(时间) | 'relative'(相对时间)
  * @returns 格式化后的时间字符串
  */
-export function formatTime(dateString: string, format: 'full' | 'date' | 'time' | 'relative' = 'full'): string {
+export function formatTime(
+  dateString: string,
+  format: "full" | "date" | "time" | "relative" = "full"
+): string {
   if (!dateString) {
-    return '暂无';
+    return "暂无";
   }
-  
+
   const date = new Date(dateString);
   if (isNaN(date.getTime())) {
-    return '无效时间';
+    return "无效时间";
   }
-  
+
   const now = new Date();
   const diff = now.getTime() - date.getTime();
-  
+
   switch (format) {
-    case 'date':
-      return date.toLocaleDateString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit'
+    case "date":
+      return date.toLocaleDateString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
       });
-      
-    case 'time':
-      return date.toLocaleTimeString('zh-CN', {
-        hour: '2-digit',
-        minute: '2-digit'
+
+    case "time":
+      return date.toLocaleTimeString("zh-CN", {
+        hour: "2-digit",
+        minute: "2-digit",
       });
-      
-    case 'relative':
+
+    case "relative":
       const seconds = Math.floor(diff / 1000);
       const minutes = Math.floor(seconds / 60);
       const hours = Math.floor(minutes / 60);
       const days = Math.floor(hours / 24);
       const months = Math.floor(days / 30);
       const years = Math.floor(days / 365);
-      
+
       if (years > 0) return `${years}年前`;
       if (months > 0) return `${months}个月前`;
       if (days > 0) return `${days}天前`;
       if (hours > 0) return `${hours}小时前`;
       if (minutes > 0) return `${minutes}分钟前`;
       if (seconds > 0) return `${seconds}秒前`;
-      return '刚刚';
-      
-    case 'full':
+      return "刚刚";
+
+    case "full":
     default:
-      return date.toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit'
+      return date.toLocaleString("zh-CN", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
       });
   }
 }
@@ -161,10 +168,10 @@ export function formatTime(dateString: string, format: 'full' | 'date' | 'time' 
  * @returns 格式化后的数量字符串
  */
 export function formatOrderCount(count: number): string {
-  if (typeof count !== 'number' || isNaN(count)) {
-    return '0笔';
+  if (typeof count !== "number" || isNaN(count)) {
+    return "0笔";
   }
-  
+
   if (count >= 10000) {
     return `${(count / 10000).toFixed(1)}万笔`;
   } else if (count >= 1000) {
@@ -181,10 +188,10 @@ export function formatOrderCount(count: number): string {
  * @returns 百分比数值 (0-100)
  */
 export function formatProgressPercent(current: number, target: number): number {
-  if (typeof current !== 'number' || typeof target !== 'number' || target <= 0) {
+  if (typeof current !== "number" || typeof target !== "number" || target <= 0) {
     return 0;
   }
-  
+
   const percent = Math.min((current / target) * 100, 100);
   return Math.round(percent);
 }
@@ -196,7 +203,7 @@ export function formatProgressPercent(current: number, target: number): number {
  * @returns 等级进度信息
  */
 export function formatLevelProgress(
-  currentPoints: number, 
+  currentPoints: number,
   currentLevel: { name: string; code: string; discountRate: number }
 ): {
   levelName: string;
@@ -204,9 +211,9 @@ export function formatLevelProgress(
   nextLevelHint: string;
 } {
   const discountText = `${Math.round((1 - currentLevel.discountRate) * 100)}折`;
-  
+
   // 简化的等级判断逻辑，实际应该从后端获取等级规则
-  let nextLevelHint = '继续消费提升等级';
+  let nextLevelHint = "继续消费提升等级";
   if (currentPoints < 1000) {
     nextLevelHint = `再消费${1000 - currentPoints}分升级`;
   } else if (currentPoints < 5000) {
@@ -214,12 +221,12 @@ export function formatLevelProgress(
   } else if (currentPoints < 10000) {
     nextLevelHint = `再消费${10000 - currentPoints}分升级`;
   } else {
-    nextLevelHint = '已达最高等级';
+    nextLevelHint = "已达最高等级";
   }
-  
+
   return {
     levelName: currentLevel.name,
     discountText,
-    nextLevelHint
+    nextLevelHint,
   };
 }

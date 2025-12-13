@@ -19,32 +19,32 @@ Page({
   data: {
     // 商品ID
     productId: 0,
-    
+
     // 当前选中的图片索引
     currentImageIndex: 0,
-    
+
     // 当前选中的规格
     selectedSpec: null as ProductSpecification | null,
-    
+
     // 是否显示规格弹窗
     showSpecPopup: false,
-    
+
     // 购买数量
     quantity: 1,
-    
+
     // 操作类型：'cart' 加入购物车，'buy' 立即购买
-    actionType: 'buy' as 'cart' | 'buy',
-    
+    actionType: "buy" as "cart" | "buy",
+
     // Toast 配置
     toastConfig: {
       visible: false,
       message: "",
       type: "success" as "success" | "error" | "warning" | "info",
     },
-    
+
     // 回到顶部按钮显示状态
     showBackToTop: false,
-    
+
     // 滚动位置（用于控制scroll-view回到顶部）
     scrollTop: 0,
   },
@@ -99,7 +99,7 @@ Page({
   onUnload() {
     // 清理数据
     (this as any).clearProductDetail();
-    
+
     // 清理 store 绑定
     if (this.storeBindings) {
       this.storeBindings.destroyStoreBindings();
@@ -124,23 +124,24 @@ Page({
   async initData(productId: number) {
     try {
       wx.showLoading({ title: "加载中..." });
-      
+
       // 获取商品详情
       const detail = await (this as any).fetchProductDetail(productId);
-      
+
       // 获取相关商品
       (this as any).fetchRelatedProducts(productId).catch((err: any) => {
         console.error("获取相关商品失败:", err);
       });
-      
+
       // 选择默认规格
       if (detail && detail.specifications && detail.specifications.length > 0) {
-        const defaultSpec = detail.specifications.find((spec: ProductSpecification) => spec.isDefault === 1) 
-          || detail.specifications[0];
+        const defaultSpec =
+          detail.specifications.find((spec: ProductSpecification) => spec.isDefault === 1) ||
+          detail.specifications[0];
         this.setData({ selectedSpec: defaultSpec });
-        
+
         // 调试：打印价格信息
-        console.log('商品详情价格调试:', {
+        console.log("商品详情价格调试:", {
           productName: detail.name,
           minPrice: detail.minPrice,
           maxPrice: detail.maxPrice,
@@ -149,13 +150,13 @@ Page({
           marketPrice: defaultSpec?.marketPrice,
         });
       } else {
-        console.log('商品详情价格调试 - 无规格:', {
+        console.log("商品详情价格调试 - 无规格:", {
           productName: detail?.name,
           minPrice: detail?.minPrice,
           maxPrice: detail?.maxPrice,
         });
       }
-      
+
       wx.hideLoading();
     } catch (error: any) {
       wx.hideLoading();
@@ -188,8 +189,8 @@ Page({
     const { index } = event.currentTarget.dataset;
     const product = productsStore.productDetail;
     if (!product || !product.images) return;
-    
-    const urls = product.images.map(img => img.imageUrl);
+
+    const urls = product.images.map((img) => img.imageUrl);
     wx.previewImage({
       current: urls[index],
       urls,
@@ -215,9 +216,9 @@ Page({
    * 隐藏规格弹窗
    */
   hideSpecDialog() {
-    this.setData({ 
+    this.setData({
       showSpecPopup: false,
-      actionType: 'buy', // 重置为默认值
+      actionType: "buy", // 重置为默认值
     });
   },
 
@@ -234,55 +235,55 @@ Page({
    */
   buyNow() {
     const product = productsStore.productDetail;
-    
+
     if (!product) {
       this.showToast("商品信息加载中", "warning");
       return;
     }
-    
+
     // 设置操作类型为购买，并显示规格弹窗
-    this.setData({ 
-      actionType: 'buy',
+    this.setData({
+      actionType: "buy",
       quantity: 1, // 重置数量
     });
     this.showSpecDialog();
   },
-  
+
   /**
    * 确认购买（从规格弹窗中调用）
    */
   confirmBuy() {
     const { selectedSpec, quantity } = this.data;
     const product = productsStore.productDetail;
-    
+
     if (!product) {
       this.showToast("商品信息加载中", "warning");
       return;
     }
-    
+
     if (!selectedSpec) {
       this.showToast("请选择商品规格", "warning");
       return;
     }
-    
+
     // 验证数量
     if (quantity < 1 || quantity > 99) {
       this.showToast("购买数量必须在1-99之间", "warning");
       return;
     }
-    
+
     // 验证库存
     if (selectedSpec.stock !== undefined && quantity > selectedSpec.stock) {
       this.showToast(`库存不足，最多可购买 ${selectedSpec.stock} 件`, "warning");
       return;
     }
-    
+
     // TODO: 跳转到订单确认页面
     wx.showToast({
       title: "即将跳转到订单页面",
       icon: "none",
     });
-    
+
     // 关闭规格弹窗
     this.hideSpecDialog();
   },
@@ -292,32 +293,32 @@ Page({
    */
   addToCart() {
     const product = productsStore.productDetail;
-    
+
     if (!product) {
       this.showToast("商品信息加载中", "warning");
       return;
     }
-    
+
     // 设置操作类型为加入购物车，并显示规格弹窗
-    this.setData({ 
-      actionType: 'cart',
+    this.setData({
+      actionType: "cart",
       quantity: 1, // 重置数量
     });
     this.showSpecDialog();
   },
-  
+
   /**
    * 确认加入购物车（从规格弹窗中调用）
    */
   async confirmAddToCart() {
     const { selectedSpec, quantity } = this.data;
     const product = productsStore.productDetail;
-    
+
     if (!product) {
       this.showToast("商品信息加载中", "warning");
       return;
     }
-    
+
     if (!selectedSpec) {
       this.showToast("请选择商品规格", "warning");
       return;
@@ -342,7 +343,7 @@ Page({
         quantity: quantity,
       });
 
-      if (response.code === '0000') {
+      if (response.code === "0000") {
         // 添加成功
         this.showToast("已添加到购物车", "success");
         // 关闭规格弹窗
@@ -376,7 +377,7 @@ Page({
    */
   onRelatedProductTap(event: any) {
     const { id } = event.currentTarget.dataset;
-    
+
     // 跳转到商品详情页
     wx.redirectTo({
       url: `/subpackages/product/pages/product-detail/product-detail?id=${id}`,
@@ -447,10 +448,9 @@ Page({
    */
   scrollToTop() {
     // 直接设置 scrollTop 为 0 回到顶部
-    this.setData({ 
+    this.setData({
       scrollTop: 0,
-      showBackToTop: false 
+      showBackToTop: false,
     });
   },
 });
-

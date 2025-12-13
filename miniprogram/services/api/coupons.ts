@@ -146,19 +146,22 @@ export interface UseCouponResponse {
 }
 
 class CouponsApi {
-  private readonly baseUrl = '/miniprogram/app/coupons';
+  private readonly baseUrl = "/miniprogram/app/coupons";
 
   /**
    * 获取可领取优惠券列表
    */
-  public async getTemplates(
-    options?: { skipDuplicateCheck?: boolean; skipCache?: boolean; useCache?: boolean; cacheTime?: number }
-  ): Promise<ApiResponse<CouponTemplatesResponse>> {
+  public async getTemplates(options?: {
+    skipDuplicateCheck?: boolean;
+    skipCache?: boolean;
+    useCache?: boolean;
+    cacheTime?: number;
+  }): Promise<ApiResponse<CouponTemplatesResponse>> {
     return request.get<CouponTemplatesResponse>(`${this.baseUrl}/templates/`, undefined, {
       useCache: options?.useCache ?? true,
       cacheTime: options?.cacheTime ?? 2 * 60 * 1000, // 2分钟缓存
       skipDuplicateCheck: options?.skipDuplicateCheck,
-      skipCache: options?.skipCache
+      skipCache: options?.skipCache,
     });
   }
 
@@ -168,7 +171,7 @@ class CouponsApi {
   public async getTemplateDetail(id: number): Promise<ApiResponse<CouponTemplate>> {
     return request.get<CouponTemplate>(`${this.baseUrl}/templates/${id}/`, undefined, {
       useCache: true,
-      cacheTime: 5 * 60 * 1000 // 5分钟缓存
+      cacheTime: 5 * 60 * 1000, // 5分钟缓存
     });
   }
 
@@ -182,12 +185,15 @@ class CouponsApi {
   /**
    * 获取我的优惠券列表
    */
-  public async getMyCoupons(params?: MyCouponsParams, options?: { skipDuplicateCheck?: boolean; skipCache?: boolean }): Promise<ApiResponse<MyCouponsResponse>> {
+  public async getMyCoupons(
+    params?: MyCouponsParams,
+    options?: { skipDuplicateCheck?: boolean; skipCache?: boolean }
+  ): Promise<ApiResponse<MyCouponsResponse>> {
     return request.get<MyCouponsResponse>(`${this.baseUrl}/my-coupons/`, params, {
       useCache: true,
       cacheTime: 1 * 60 * 1000, // 1分钟缓存
       skipDuplicateCheck: options?.skipDuplicateCheck,
-      skipCache: options?.skipCache
+      skipCache: options?.skipCache,
     });
   }
 
@@ -197,17 +203,19 @@ class CouponsApi {
   public async getMyCouponDetail(id: number): Promise<ApiResponse<UserCoupon>> {
     return request.get<UserCoupon>(`${this.baseUrl}/my-coupons/${id}/`, undefined, {
       useCache: true,
-      cacheTime: 5 * 60 * 1000 // 5分钟缓存
+      cacheTime: 5 * 60 * 1000, // 5分钟缓存
     });
   }
 
   /**
    * 获取可用优惠券（下单时）
    */
-  public async getAvailableCoupons(params: AvailableCouponsParams): Promise<ApiResponse<AvailableCouponsResponse>> {
+  public async getAvailableCoupons(
+    params: AvailableCouponsParams
+  ): Promise<ApiResponse<AvailableCouponsResponse>> {
     // 处理数组参数为查询字符串
     const queryParams: any = {
-      orderAmount: params.orderAmount
+      orderAmount: params.orderAmount,
     };
 
     if (params.productIds && params.productIds.length > 0) {
@@ -225,17 +233,20 @@ class CouponsApi {
    * 验证优惠券可用性
    */
   public async validateCoupon(
-    couponId: number, 
+    couponId: number,
     params: ValidateCouponParams
   ): Promise<ApiResponse<ValidateCouponResponse>> {
-    return request.post<ValidateCouponResponse>(`${this.baseUrl}/my-coupons/${couponId}/validate/`, params);
+    return request.post<ValidateCouponResponse>(
+      `${this.baseUrl}/my-coupons/${couponId}/validate/`,
+      params
+    );
   }
 
   /**
    * 使用优惠券
    */
   public async useCoupon(
-    couponId: number, 
+    couponId: number,
     params: UseCouponParams
   ): Promise<ApiResponse<UseCouponResponse>> {
     return request.post<UseCouponResponse>(`${this.baseUrl}/my-coupons/${couponId}/use/`, params);
@@ -244,22 +255,27 @@ class CouponsApi {
   /**
    * 获取优惠券汇总统计
    */
-  public async getSummary(options?: { skipDuplicateCheck?: boolean; skipCache?: boolean }): Promise<ApiResponse<CouponSummary>> {
+  public async getSummary(options?: {
+    skipDuplicateCheck?: boolean;
+    skipCache?: boolean;
+  }): Promise<ApiResponse<CouponSummary>> {
     return request.get<CouponSummary>(`${this.baseUrl}/summary/`, undefined, {
       useCache: true,
       cacheTime: 5 * 60 * 1000, // 5分钟缓存
       skipDuplicateCheck: options?.skipDuplicateCheck,
-      skipCache: options?.skipCache
+      skipCache: options?.skipCache,
     });
   }
 
   /**
    * 获取即将过期的优惠券
    */
-  public async getExpiringSoon(params?: ExpiringSoonParams): Promise<ApiResponse<ExpiringSoonResponse>> {
+  public async getExpiringSoon(
+    params?: ExpiringSoonParams
+  ): Promise<ApiResponse<ExpiringSoonResponse>> {
     return request.get<ExpiringSoonResponse>(`${this.baseUrl}/expiring-soon/`, params, {
       useCache: true,
-      cacheTime: 2 * 60 * 1000 // 2分钟缓存
+      cacheTime: 2 * 60 * 1000, // 2分钟缓存
     });
   }
 
@@ -268,11 +284,11 @@ class CouponsApi {
    */
   public getCouponTypeText(type: number): string {
     const typeMap: Record<number, string> = {
-      1: '满减券',
-      2: '折扣券',
-      3: '新人券'
+      1: "满减券",
+      2: "折扣券",
+      3: "新人券",
     };
-    return typeMap[type] || '未知类型';
+    return typeMap[type] || "未知类型";
   }
 
   /**
@@ -280,19 +296,19 @@ class CouponsApi {
    */
   public getCouponStatusText(status: number): string {
     const statusMap: Record<number, string> = {
-      1: '可使用',
-      2: '已使用',
-      3: '已过期'
+      1: "可使用",
+      2: "已使用",
+      3: "已过期",
     };
-    return statusMap[status] || '未知状态';
+    return statusMap[status] || "未知状态";
   }
 
   /**
    * 安全地将值转换为数字
    */
   private toNumber(value: number | string | undefined): number {
-    if (typeof value === 'number') return value;
-    if (typeof value === 'string') return parseFloat(value) || 0;
+    if (typeof value === "number") return value;
+    if (typeof value === "string") return parseFloat(value) || 0;
     return 0;
   }
 
@@ -300,7 +316,7 @@ class CouponsApi {
    * 安全地将值转换为字符串
    */
   private toString(value: number | string | undefined): string {
-    if (value === undefined || value === null) return '';
+    if (value === undefined || value === null) return "";
     return String(value);
   }
 
@@ -309,7 +325,7 @@ class CouponsApi {
    */
   public formatDiscountText(coupon: UserCoupon | CouponTemplate): string {
     const { couponType, discountAmount, discountRate, minAmount } = coupon;
-    
+
     switch (couponType) {
       case 1: // 满减券
         return `满${this.toString(minAmount)}减${this.toString(discountAmount)}`;

@@ -15,25 +15,25 @@ Page({
   data: {
     // 搜索关键词
     searchKeyword: "",
-    
+
     // 搜索历史
     searchHistory: [] as string[],
-    
+
     // 热门搜索
     hotSearches: ["龙井", "普洱", "铁观音", "红茶", "绿茶", "白茶"],
-    
+
     // 是否显示搜索结果
     showResults: false,
-    
+
     // 下拉刷新状态
     refreshing: false,
-    
+
     // 是否正在加载更多
     loadingMore: false,
-    
+
     // 是否还有更多数据
     hasMore: true,
-    
+
     // Toast 配置
     toastConfig: {
       visible: false,
@@ -71,7 +71,7 @@ Page({
   onUnload() {
     // 清理搜索结果
     (this as any).clearSearchResults();
-    
+
     // 清理 store 绑定
     if ((this as any).storeBindings) {
       (this as any).storeBindings.destroyStoreBindings();
@@ -103,7 +103,7 @@ Page({
   onSearchInput(event: any) {
     const { value } = event.detail;
     this.setData({ searchKeyword: value });
-    
+
     // 获取搜索建议
     if (value.trim().length > 0) {
       (this as any).fetchSearchSuggestions(value);
@@ -115,15 +115,15 @@ Page({
    */
   onSearchConfirm(event?: any) {
     const keyword = event ? event.detail.value : this.data.searchKeyword;
-    
+
     if (!keyword || keyword.trim().length === 0) {
       this.showToast("请输入搜索关键词", "warning");
       return;
     }
-    
+
     // 保存到搜索历史
     this.saveSearchHistory(keyword);
-    
+
     // 执行搜索
     this.performSearch(keyword);
   },
@@ -136,13 +136,13 @@ Page({
       searchKeyword: keyword,
       showResults: true,
     });
-    
+
     try {
       const result = await (this as any).searchProducts(keyword, {
         page: 1,
         pageSize: 20,
       });
-      
+
       // 更新是否还有更多数据
       const hasMore = result && result.list.length === result.pageSize;
       this.setData({ hasMore });
@@ -158,21 +158,21 @@ Page({
   async loadMore() {
     const { loadingMore, hasMore, searchKeyword } = this.data;
     const { loading } = productsStore;
-    
+
     // 如果正在加载或没有更多数据，则不处理
     if (loadingMore || !hasMore || loading.search || !searchKeyword) {
       return;
     }
-    
+
     this.setData({ loadingMore: true });
-    
+
     try {
       const currentPage = productsStore.pagination.page;
       const result = await (this as any).searchProducts(searchKeyword, {
         page: currentPage + 1,
         pageSize: 20,
       });
-      
+
       // 更新是否还有更多数据
       const hasMore = result && result.list.length === result.pageSize;
       this.setData({ hasMore });
@@ -267,7 +267,7 @@ Page({
    */
   onProductTap(event: any) {
     const { product } = event.detail as { product: Product };
-    
+
     wx.navigateTo({
       url: `/subpackages/product/pages/product-detail/product-detail?id=${product.id}`,
     });
@@ -291,16 +291,16 @@ Page({
   saveSearchHistory(keyword: string) {
     try {
       let history = wx.getStorageSync("searchHistory") || [];
-      
+
       // 移除重复项
       history = history.filter((item: string) => item !== keyword);
-      
+
       // 添加到开头
       history.unshift(keyword);
-      
+
       // 最多保存10条
       history = history.slice(0, 10);
-      
+
       wx.setStorageSync("searchHistory", history);
       this.setData({ searchHistory: history });
     } catch (error) {
@@ -337,4 +337,3 @@ Page({
     });
   },
 });
-

@@ -27,7 +27,7 @@ Page({
 
     // 设置页面标题
     wx.setNavigationBarTitle({
-      title: '地址管理'
+      title: "地址管理",
     });
 
     // 加载地址列表
@@ -94,20 +94,19 @@ Page({
   onEditAddress(e: any) {
     const addressId = e.currentTarget.dataset.id;
     wx.navigateTo({
-      url: `/subpackages/address/pages/address-edit/address-edit?id=${addressId}`
+      url: `/subpackages/address/pages/address-edit/address-edit?id=${addressId}`,
     });
   },
-
 
   // 显示删除确认弹窗
   onShowDeleteConfirm(e: any) {
     const addressId = e.currentTarget.dataset.id;
     const addressName = e.currentTarget.dataset.name;
-    
+
     this.setData({
       showDeleteConfirm: true,
       deleteAddressId: addressId,
-      deleteAddressName: addressName
+      deleteAddressName: addressName,
     });
   },
 
@@ -116,7 +115,7 @@ Page({
     this.setData({
       showDeleteConfirm: false,
       deleteAddressId: 0,
-      deleteAddressName: ''
+      deleteAddressName: "",
     });
   },
 
@@ -157,12 +156,12 @@ Page({
   // 选择地址（用于选择模式）
   onSelectAddress(e: any) {
     const address = e.currentTarget.dataset.address;
-    
+
     // 如果是从其他页面跳转过来选择地址，则返回选中的地址
     const pages = getCurrentPages();
     const prevPage = pages[pages.length - 2];
-    
-    if (prevPage && prevPage.route !== '/pages/index/index') {
+
+    if (prevPage && prevPage.route !== "/pages/index/index") {
       // 通过事件总线或者页面间通信传递选中的地址
       wx.navigateBack({
         success: () => {
@@ -170,9 +169,8 @@ Page({
           if (prevPage.onAddressSelected) {
             prevPage.onAddressSelected(address);
           }
-        }
+        },
       });
     }
   },
-
 });

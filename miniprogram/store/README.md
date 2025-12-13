@@ -21,25 +21,30 @@
 ## 功能特性
 
 ### ✅ 数据持久化
+
 - 用户信息和认证token自动保存到本地存储
 - 应用启动时自动恢复状态
 - 支持数据过期清理
 
 ### ✅ 完整的UI状态管理
+
 - 统一的Loading、Toast、Modal管理
 - 网络状态监控
 - 页面状态追踪
 
 ### ✅ 应用级状态管理
+
 - 系统信息获取
 - 应用配置管理
 - 权限状态管理
 
 ### ✅ TypeScript支持
+
 - 完整的类型定义
 - 类型安全的Store操作
 
 ### ✅ 工具函数
+
 - 简化的Store绑定
 - 调试和监控工具
 - 数据验证和清理
@@ -55,7 +60,7 @@ import { uiStore } from "../../store";
 
 Page({
   data: {},
-  
+
   onLoad() {
     // 使用工具函数简化Store绑定
     (this as any).storeBindings = StoreUtils.createPageStoreBindings(this, {
@@ -69,7 +74,7 @@ Page({
     });
 
     // 设置当前页面
-    uiStore.setCurrentPage('/pages/example/example');
+    uiStore.setCurrentPage("/pages/example/example");
   },
 
   onUnload() {
@@ -229,7 +234,7 @@ StoreUtils.resetAllStores();
 ## 最佳实践
 
 1. **页面Store绑定**: 使用 `StoreUtils.createPageStoreBindings` 简化绑定
-2. **组件Store绑定**: 使用 `StoreUtils.createComponentStoreBindings` 
+2. **组件Store绑定**: 使用 `StoreUtils.createComponentStoreBindings`
 3. **错误处理**: 统一使用 `uiStore.showToast` 显示错误信息
 4. **加载状态**: 使用 `uiStore.showLoading/hideLoading` 管理加载状态
 5. **网络检查**: 在网络请求前检查 `uiStore.networkStatus.isConnected`
