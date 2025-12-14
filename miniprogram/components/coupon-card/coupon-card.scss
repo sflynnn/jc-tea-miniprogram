@@ -30,7 +30,6 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
   // 优惠券类型样式 - 统一使用蓝色主题
   &.full-reduction {
-    border-left: 8rpx solid $secondary-color;
 
     .coupon-left {
       background: linear-gradient(135deg, $secondary-color 0%, #2d6ba8 100%);
@@ -38,7 +37,6 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   }
 
   &.discount {
-    border-left: 8rpx solid #1565b8;
 
     .coupon-left {
       background: linear-gradient(135deg, #1565b8 0%, #42a5f5 100%);

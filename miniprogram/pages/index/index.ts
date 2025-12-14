@@ -2,6 +2,7 @@
 import { updateTabBarSelected } from "../../utils/tabbar";
 import { StoreUtils } from "../../store/utils";
 import { uiStore, appStore, userStore, productsStore } from "../../store/index";
+import { couponsStore } from "../../store/coupons";
 // import { resourcesApi } from "../../services/api/resources"; // Removed as requested
 import { AuthApi } from "../../services/api/auth";
 import { homeApi } from "../../services/api/home";
@@ -1064,6 +1065,11 @@ Page({
 
       // 登录成功后刷新页面数据
       this.loadPageData();
+
+      // 登录成功后获取优惠券数量
+      couponsStore.fetchSummary({ skipCache: true }).catch((error) => {
+        console.error('获取优惠券汇总失败:', error);
+      });
 
       //console.log('登录成功，用户信息已更新');
       //console.log('登录成功，服务器返回的手机号:', data?.user?.phone || '(空)');

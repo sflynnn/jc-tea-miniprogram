@@ -59,7 +59,7 @@ Component({
         const policyList = response.data.policies || [];
         
         // 只显示激活的协议
-        const activePolicies = policyList.filter((policy: any) => policy.isActive === 1);
+        const activePolicies = policyList;
         
         this.setData({
           policyList: activePolicies,

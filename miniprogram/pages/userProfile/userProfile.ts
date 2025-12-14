@@ -216,6 +216,11 @@ Page({
       // 更新折扣文本和余额显示（进度条更新在getUserProfileAfterLogin中处理，避免重复调用）
       this.updateMemberDiscountText();
       this.updateBalanceDisplay();
+
+      // 登录成功后获取优惠券数量
+      couponsStore.fetchSummary({ skipCache: true }).catch((error) => {
+        console.error('获取优惠券汇总失败:', error);
+      });
     } catch (err: any) {
       uiStore.hideLoading();
       uiStore.showToast(err?.message || "登录失败", "error");

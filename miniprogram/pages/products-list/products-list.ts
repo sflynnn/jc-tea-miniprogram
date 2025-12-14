@@ -4,6 +4,7 @@
 
 import { storeBindingsBehavior, createStoreBindings } from "../../store/index";
 import { productsStore, userStore } from "../../store/index";
+import { couponsStore } from "../../store/coupons";
 import { AuthApi } from "../../services/api/auth";
 import type { Product, TeaType } from "../../services/api/products";
 import { updateTabBarSelected } from "../../utils/tabbar";
@@ -540,6 +541,11 @@ Page({
 
       wx.hideLoading();
       that.showToast('登录成功', 'success');
+
+      // 登录成功后获取优惠券数量
+      couponsStore.fetchSummary({ skipCache: true }).catch((error) => {
+        console.error('获取优惠券汇总失败:', error);
+      });
 
     } catch (error: any) {
       console.error('登录失败:', error);
