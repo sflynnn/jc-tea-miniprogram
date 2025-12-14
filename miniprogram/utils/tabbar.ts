@@ -26,14 +26,10 @@ export function updateTabBarSelected(pageCtx: any, pagePath: string) {
 
           // 验证是否设置成功
           setTimeout(() => {}, 10);
-        } else {
-          console.warn("Page path not found in TabBar list:", pagePath);
         }
-      } else {
-        console.error("TabBar instance invalid or not ready:", tabbar);
       }
     } catch (error) {
-      console.error("TabBar update error:", error);
+      // 静默处理错误
     }
   }, 100); // 增加延时到100ms
 }

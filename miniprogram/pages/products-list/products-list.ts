@@ -173,7 +173,6 @@ Page({
       // 获取商品列表
       await this.loadProducts();
     } catch (error) {
-      console.error("初始化数据失败:", error);
       this.showToast("加载失败，请重试", "error");
     } finally {
       // 隐藏全局 loading
@@ -216,15 +215,6 @@ Page({
         const hasMore = result.list && result.list.length > 0 && currentCount < total;
 
         this.setData({ hasMore });
-
-        // 调试日志
-        console.log("分页状态:", {
-          currentPage,
-          currentCount,
-          total,
-          returnedCount: result.list?.length || 0,
-          hasMore,
-        });
       } else {
         // API 返回 null 或 undefined，没有更多数据
         this.setData({ hasMore: false });
@@ -232,7 +222,6 @@ Page({
 
       return result;
     } catch (error: any) {
-      console.error("加载商品列表失败:", error);
       throw error;
     }
   },
@@ -247,7 +236,6 @@ Page({
       await this.loadProducts(false);
       this.showToast("刷新成功", "success");
     } catch (error) {
-      console.error("刷新失败:", error);
       this.showToast("刷新失败，请重试", "error");
     } finally {
       this.setData({ refreshing: false });
@@ -310,7 +298,7 @@ Page({
         tabbar.setData({ hidden: true });
       }
     } catch (e) {
-      console.warn("getTabBar 隐藏失败：", e);
+      // 静默处理错误
     }
     this.setData({ showFilterPopup: true });
   },
@@ -327,7 +315,7 @@ Page({
         tabbar.setData({ hidden: false });
       }
     } catch (e) {
-      console.warn("getTabBar 显示失败：", e);
+      // 静默处理错误
     }
   },
 
@@ -458,7 +446,7 @@ Page({
         tabbar.setData({ hidden: true });
       }
     } catch (e) {
-      console.warn("隐藏 TabBar 失败：", e);
+      // 静默处理错误
     }
 
     this.setData({
@@ -478,7 +466,7 @@ Page({
         tabbar.setData({ hidden: false });
       }
     } catch (e) {
-      console.warn("显示 TabBar 失败：", e);
+      // 静默处理错误
     }
 
     this.setData({
@@ -495,7 +483,6 @@ Page({
 
     // 检查事件数据
     if (!e || !e.detail || !e.detail.phoneAuthData) {
-      console.error("登录事件数据格式错误:", e);
       this.showToast("登录数据获取失败", "error");
       return;
     }
@@ -516,7 +503,6 @@ Page({
     const that = this as any;
 
     if (!e || !e.detail) {
-      console.error("手机号授权事件格式错误:", e);
       that.showToast?.("授权数据获取失败", "error");
       return;
     }
@@ -572,12 +558,11 @@ Page({
       uiStore.hideLoading();
       that.showToast("登录成功", "success");
       // 登录成功后获取优惠券数量
-      couponsStore.fetchSummary({ skipCache: true }).catch((error) => {
-        console.error('获取优惠券汇总失败:', error);
+      couponsStore.fetchSummary({ skipCache: true }).catch(() => {
+        // 静默处理错误
       });
 
     } catch (error: any) {
-      console.error("登录失败:", error);
       uiStore.hideLoading();
       that.showToast(error?.message || "登录失败", "error");
     }

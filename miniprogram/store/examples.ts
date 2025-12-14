@@ -209,7 +209,7 @@ export class StoreUsageExamples {
 
   // 显示网络错误
   static handleNetworkError(error: any) {
-    console.error("Network Error:", error);
+    // 静默处理错误
 
     if (!uiStore.networkStatus.isConnected) {
       uiStore.showToast("网络连接已断开", "error");
@@ -235,7 +235,7 @@ export class StoreUsageExamples {
 
   // 处理应用错误
   static handleAppError(error: any, context?: string) {
-    console.error(`App Error ${context ? `in ${context}` : ""}:`, error);
+    // 静默处理错误
 
     if (appStore.config.enableDebug) {
       // 开发模式显示详细错误
@@ -282,7 +282,7 @@ export class StoreUsageExamples {
         uiStore.showToast("更新失败，请稍后重试", "error");
       });
     } catch (error) {
-      console.error("Check update failed:", error);
+      // 静默处理错误
     }
   }
 }
@@ -308,7 +308,7 @@ export class StoreDataSync {
     } catch (error: any) {
       uiStore.hideLoading();
       uiStore.showToast("数据同步失败", "error");
-      console.error("Sync failed:", error);
+      // 静默处理错误
     }
   }
 
@@ -324,7 +324,7 @@ export class StoreDataSync {
         userStore.updateUser(userData as Partial<NonNullable<(typeof userStore)["user"]>>);
       }
     } catch (error) {
-      console.error("Fetch user data failed:", error);
+      // 静默处理错误
     }
   }
 

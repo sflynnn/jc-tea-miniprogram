@@ -147,7 +147,7 @@ Page({
       const hasMore = result && result.list.length === result.pageSize;
       this.setData({ hasMore });
     } catch (error: any) {
-      console.error("搜索失败:", error);
+      // 静默处理错误
       this.showToast(error.message || "搜索失败", "error");
     }
   },
@@ -177,7 +177,7 @@ Page({
       const hasMore = result && result.list.length === result.pageSize;
       this.setData({ hasMore });
     } catch (error) {
-      console.error("加载更多失败:", error);
+      // 静默处理错误
       this.showToast("加载更多失败", "error");
     } finally {
       this.setData({ loadingMore: false });
@@ -281,7 +281,7 @@ Page({
       const history = wx.getStorageSync("searchHistory") || [];
       this.setData({ searchHistory: history.slice(0, 10) }); // 最多10条
     } catch (error) {
-      console.error("加载搜索历史失败:", error);
+      // 静默处理错误
     }
   },
 
@@ -304,7 +304,7 @@ Page({
       wx.setStorageSync("searchHistory", history);
       this.setData({ searchHistory: history });
     } catch (error) {
-      console.error("保存搜索历史失败:", error);
+      // 静默处理错误
     }
   },
 

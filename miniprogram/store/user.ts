@@ -21,7 +21,7 @@ function loadFromStorage() {
       refreshToken: refreshToken,
     };
   } catch (error) {
-    console.warn("Failed to load user data from storage:", error);
+    // 静默处理错误
     return {
       user: null,
       isLoggedIn: false,
@@ -52,7 +52,7 @@ function saveToStorage(user: any, tokens: { accessToken: string; refreshToken: s
       wx.removeStorageSync("refreshToken");
     }
   } catch (error) {
-    console.error("Failed to save user data to storage:", error);
+    // 静默处理错误
   }
 }
 

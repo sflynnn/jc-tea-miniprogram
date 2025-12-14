@@ -72,7 +72,6 @@ Component({
     onCouponTap(event: any) {
       const { coupon } = event.detail || {};
       if (!coupon) {
-        console.warn("onCouponTap: coupon is undefined", event);
         return;
       }
       this.triggerEvent("couponTap", { coupon });
@@ -84,7 +83,6 @@ Component({
     onCouponSelect(event: any) {
       const { coupon } = event.detail || {};
       if (!coupon) {
-        console.warn("onCouponSelect: coupon is undefined", event);
         return;
       }
       this.triggerEvent("couponSelect", { coupon });
@@ -96,7 +94,6 @@ Component({
     onCouponReceive(event: any) {
       const { coupon } = event.detail || {};
       if (!coupon) {
-        console.warn("onCouponReceive: coupon is undefined", event);
         return;
       }
       this.triggerEvent("couponReceive", { coupon });
@@ -108,7 +105,6 @@ Component({
     onCouponDetail(event: any) {
       const { coupon } = event.detail || {};
       if (!coupon) {
-        console.warn("onCouponDetail: coupon is undefined", event);
         return;
       }
       this.triggerEvent("couponDetail", { coupon });
@@ -217,7 +213,6 @@ Component({
   observers: {
     coupons: function (coupons: any[]) {
       // 当优惠券列表数据变化时的处理逻辑
-      console.log("Coupons updated:", coupons.length);
     },
   },
 });

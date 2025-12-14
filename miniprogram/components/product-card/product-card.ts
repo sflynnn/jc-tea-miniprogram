@@ -118,7 +118,6 @@ Component({
      * 图片加载失败
      */
     onImageError() {
-      console.error("商品图片加载失败");
       // 可以设置默认图片
     },
   },

@@ -63,7 +63,7 @@ Page({
           loading: false,
         });
       } else {
-        console.error("获取地址列表失败:", response.message);
+        // 静默处理错误
         wx.showToast({
           title: response.message || "获取地址失败",
           icon: "none",
@@ -71,7 +71,7 @@ Page({
         this.setData({ loading: false, isEmpty: true });
       }
     } catch (error) {
-      console.error("获取地址列表出错:", error);
+      // 静默处理错误
       wx.showToast({
         title: "网络错误，请稍后重试",
         icon: "none",
@@ -149,7 +149,7 @@ Page({
         });
       }
     } catch (error) {
-      console.error("删除地址出错:", error);
+      // 静默处理错误
       wx.showToast({
         title: "网络错误，请稍后重试",
         icon: "none",

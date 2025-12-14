@@ -125,7 +125,7 @@ Page({
         this.setData({ selectedCouponId: result.bestCoupon.couponId });
       }
     } catch (error: any) {
-      console.error("加载可用优惠券失败:", error);
+      // 静默处理错误
       this.setData({ error: error.message || "加载失败，请重试" });
     } finally {
       this.setData({ loading: false });
@@ -176,7 +176,7 @@ Page({
         this.showToast("该优惠券不可用", "warning");
       }
     } catch (error: any) {
-      console.error("验证优惠券失败:", error);
+      // 静默处理错误
       this.showToast(error.message || "验证失败", "error");
       this.setData({
         selectedCouponId: null,

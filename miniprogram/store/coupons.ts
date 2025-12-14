@@ -31,7 +31,7 @@ function loadFromCache(): CouponCache {
       }
     );
   } catch (error) {
-    console.warn("Failed to load coupon cache:", error);
+    // 静默处理错误
     return {
       templates: [],
       myCoupons: [],
@@ -46,7 +46,7 @@ function saveToCache(cache: CouponCache) {
   try {
     wx.setStorageSync(COUPON_CACHE_KEY, cache);
   } catch (error) {
-    console.error("Failed to save coupon cache:", error);
+    // 静默处理错误
   }
 }
 
@@ -124,7 +124,7 @@ export const couponsStore = observable({
         couponsStore.setError("templates", response.message);
       }
     } catch (error: any) {
-      console.error("Failed to fetch coupon templates:", error);
+      // 静默处理错误
       couponsStore.setError("templates", error.message || "获取优惠券列表失败");
     } finally {
       couponsStore.setLoading("templates", false);
@@ -211,7 +211,7 @@ export const couponsStore = observable({
         throw new Error(response.message);
       }
     } catch (error: any) {
-      console.error("Failed to receive coupon:", error);
+      // 静默处理错误
       const errorMsg = error.message || "领取优惠券失败";
       couponsStore.setError("receiving", errorMsg);
 
@@ -240,7 +240,7 @@ export const couponsStore = observable({
         throw new Error(response.message);
       }
     } catch (error: any) {
-      console.error("Failed to get available coupons:", error);
+      // 静默处理错误
       throw error;
     }
   }),
@@ -261,7 +261,7 @@ export const couponsStore = observable({
         throw new Error(response.message);
       }
     } catch (error: any) {
-      console.error("Failed to validate coupon:", error);
+      // 静默处理错误
       couponsStore.setError("validating", error.message || "验证优惠券失败");
       throw error;
     } finally {
@@ -293,7 +293,7 @@ export const couponsStore = observable({
         throw new Error(response.message);
       }
     } catch (error: any) {
-      console.error("Failed to use coupon:", error);
+      // 静默处理错误
       throw error;
     }
   }),
@@ -310,7 +310,7 @@ export const couponsStore = observable({
         throw new Error(response.message);
       }
     } catch (error: any) {
-      console.error("Failed to get expiring soon coupons:", error);
+      // 静默处理错误
       throw error;
     }
   }),
@@ -375,7 +375,7 @@ export const couponsStore = observable({
     try {
       wx.removeStorageSync(COUPON_CACHE_KEY);
     } catch (error) {
-      console.error("Failed to clear coupon cache:", error);
+      // 静默处理错误
     }
   }),
 

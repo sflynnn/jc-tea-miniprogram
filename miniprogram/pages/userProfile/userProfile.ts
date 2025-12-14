@@ -1,5 +1,5 @@
 // pages/userProfile/userProfile.ts
-import { uiStore } from "../../store/index";
+import { uiStore, createStoreBindings } from "../../store/index";
 import { appStore } from "../../store/app";
 import { userStore } from "../../store/user";
 import { couponsStore } from "../../store/coupons";
@@ -25,6 +25,13 @@ Page({
   },
 
   onLoad() {
+    // 绑定 ui store（用于全局 loading）
+    (this as any).uiStoreBindings = createStoreBindings(this, {
+      store: uiStore,
+      fields: ["loading"],
+      actions: [],
+    });
+
     // 设置当前页面
     uiStore.setCurrentPage("/pages/userProfile/userProfile");
 
@@ -44,8 +51,8 @@ Page({
       couponsStore
         .fetchMyCoupons(undefined, { skipCache: true, skipDuplicateCheck: true })
         .then(() => this.updateCouponsCount())
-        .catch((error) => {
-          console.error("初次进入获取优惠券失败:", error);
+        .catch(() => {
+          // 静默处理错误
         });
     }
   },
@@ -79,8 +86,8 @@ Page({
           .then(() => {
             this.updateCouponsCount();
           })
-          .catch((error) => {
-            console.error("获取优惠券数据失败:", error);
+          .catch(() => {
+            // 静默处理错误
           });
       } else {
         this.updateCouponsCount();
@@ -101,7 +108,10 @@ Page({
   },
 
   onUnload() {
-    // 页面卸载时的清理逻辑（如果需要的话）
+    // 清理 store 绑定
+    if ((this as any).uiStoreBindings) {
+      (this as any).uiStoreBindings.destroyStoreBindings();
+    }
   },
 
   // 初始化页面数据
@@ -133,7 +143,6 @@ Page({
     const detail = e.detail || e;
 
     if (!detail) {
-      console.error("手机号授权数据为空");
       uiStore.showToast("授权数据获取失败", "error");
       return;
     }
@@ -219,8 +228,8 @@ Page({
       this.updateBalanceDisplay();
 
       // 登录成功后获取优惠券数量
-      couponsStore.fetchSummary({ skipCache: true }).catch((error) => {
-        console.error('获取优惠券汇总失败:', error);
+      couponsStore.fetchSummary({ skipCache: true }).catch(() => {
+        // 静默处理错误
       });
     } catch (err: any) {
       uiStore.hideLoading();
@@ -236,24 +245,14 @@ Page({
       content: "确定要退出登录吗？",
       onConfirm: async () => {
         try {
-          // 调试：打印页面实例上的所有 token 相关属性
-          //console.log("调试 - 页面实例上的 isLoggedIn:", that.isLoggedIn);
-
           // 尝试从 userStore 直接获取
           const { userStore } = require("../../store/index");
-          //console.log("调试 - userStore.refreshToken:", userStore.refreshToken);
-          //console.log("调试 - userStore.accessToken:", userStore.accessToken);
 
           const refresh = that.refreshToken || userStore.refreshToken;
           if (refresh) {
-            //console.log("准备调用退出登录接口，refreshToken:", refresh);
             await AuthApi.logout(refresh);
-            //console.log("退出登录接口调用成功");
-          } else {
-            //console.log("未找到 refreshToken，跳过调用退出接口");
           }
         } catch (err) {
-          console.error("退出登录接口调用失败:", err);
           // 即使失败也清理本地登录状态，避免残留
         } finally {
           userStore.clearUser();
@@ -277,11 +276,9 @@ Page({
       wx.getNetworkType({
         success: (res) => {
           const isConnected = res.networkType !== "none";
-          //console.log("网络状态检查结果:", { networkType: res.networkType, isConnected });
           resolve(isConnected);
         },
         fail: (error) => {
-          console.error("网络状态检查失败:", error);
           // 检查失败时，假设网络正常，避免阻塞用户
           resolve(true);
         },
@@ -514,7 +511,7 @@ Page({
         tabbar.setData({ hidden: true });
       }
     } catch (e) {
-      console.warn("隐藏 TabBar 失败：", e);
+      // 静默处理错误
     }
 
     this.setData({
@@ -532,7 +529,7 @@ Page({
         tabbar.setData({ hidden: false });
       }
     } catch (e) {
-      console.warn("显示 TabBar 失败：", e);
+      // 静默处理错误
     }
 
     this.setData({
@@ -547,7 +544,6 @@ Page({
 
     // 检查事件数据
     if (!e || !e.detail || !e.detail.phoneAuthData) {
-      console.error("登录事件数据格式错误:", e);
       uiStore.showToast("登录数据获取失败", "error");
       return;
     }
@@ -579,14 +575,11 @@ Page({
       // 立刻基于最新profile数据计算进度
       this.updateProgressPercent(profileRes.data);
     } catch (err: any) {
-      console.error("获取用户信息失败:", err);
-
       // 获取失败时仍然更新页面数据（使用缓存数据）
       this.updatePageData();
 
       // 这里不显示错误toast，因为登录已经成功了，只是获取详细信息失败
       // 可以使用登录接口返回的基础用户信息
-      console.warn("profile接口调用失败，使用缓存的用户信息");
     }
   },
 
@@ -666,7 +659,6 @@ Page({
         // 显示刷新成功提示
         uiStore.showToast("个人信息已更新", "success");
       } else {
-        console.error("用户资料请求失败:", profileRes);
         // 使用现有数据更新界面
         if (currentUser) {
           this.updateProgressPercent(currentUser);
@@ -678,7 +670,6 @@ Page({
         }
       }
     } catch (error: any) {
-      console.error("刷新用户数据失败:", error);
       const that = this as any;
 
       // 出错时尝试使用现有数据（重新检查所有数据源）

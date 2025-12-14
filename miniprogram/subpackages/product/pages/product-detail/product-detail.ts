@@ -139,8 +139,8 @@ Page({
       const detail = await (this as any).fetchProductDetail(productId);
 
       // 获取相关商品
-      (this as any).fetchRelatedProducts(productId).catch((err: any) => {
-        console.error("获取相关商品失败:", err);
+      (this as any).fetchRelatedProducts(productId).catch(() => {
+        // 静默处理错误
       });
 
       // 选择默认规格
@@ -149,28 +149,11 @@ Page({
           detail.specifications.find((spec: ProductSpecification) => spec.isDefault === 1) ||
           detail.specifications[0];
         this.setData({ selectedSpec: defaultSpec });
-
-        // 调试：打印价格信息
-        console.log("商品详情价格调试:", {
-          productName: detail.name,
-          minPrice: detail.minPrice,
-          maxPrice: detail.maxPrice,
-          selectedSpec: defaultSpec,
-          salePrice: defaultSpec?.salePrice,
-          marketPrice: defaultSpec?.marketPrice,
-        });
-      } else {
-        console.log("商品详情价格调试 - 无规格:", {
-          productName: detail?.name,
-          minPrice: detail?.minPrice,
-          maxPrice: detail?.maxPrice,
-        });
       }
 
       uiStore.hideLoading();
     } catch (error: any) {
       uiStore.hideLoading();
-      console.error("初始化数据失败:", error);
       wx.showModal({
         title: "加载失败",
         content: error.message || "商品信息加载失败，请重试",
@@ -365,7 +348,6 @@ Page({
         this.showToast(response.message || "添加失败", "error");
       }
     } catch (error: any) {
-      console.error("[Cart] 添加购物车失败:", error);
       // 处理错误信息
       let errorMessage = "添加失败，请重试";
       if (error.message) {

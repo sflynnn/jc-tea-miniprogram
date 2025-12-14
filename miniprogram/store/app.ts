@@ -9,7 +9,7 @@ function loadAppConfig() {
     const config = wx.getStorageSync(APP_CONFIG_KEY);
     return config || {};
   } catch (error) {
-    console.warn("Failed to load app config from storage:", error);
+    // 静默处理错误
     return {};
   }
 }
@@ -19,7 +19,7 @@ function saveAppConfig(config: any) {
   try {
     wx.setStorageSync(APP_CONFIG_KEY, config);
   } catch (error) {
-    console.error("Failed to save app config to storage:", error);
+    // 静默处理错误
   }
 }
 
@@ -112,7 +112,7 @@ export const appStore = observable({
         },
       };
     } catch (error) {
-      console.error("Failed to get system info:", error);
+      // 静默处理错误
     }
   }),
 

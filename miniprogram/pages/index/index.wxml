@@ -10,12 +10,12 @@
     
     <!-- 左上角提醒标志 -->
     <view class="notification-icon" bindtap="onNotificationTap">
-      <t-icon name="notification" size="36rpx" color="#ffffff" />
+      <t-icon name="notification" size="36rpx" color="#114c86" />
       <view class="notification-dot"></view>
     </view>
     
     <!-- 消息提醒内容 -->
-    <view class="notification-message">
+    <view class="notification-message" wx:if="{{showMessageBubble}}">
       <view class="message-bubble">
         <view class="message-arrow"></view>
         <text class="message-text">🧧 百亿补贴优惠券即将发放，快来抢吧！</text>

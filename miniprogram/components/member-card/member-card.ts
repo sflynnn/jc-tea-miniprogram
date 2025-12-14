@@ -134,7 +134,6 @@ Component({
 
       // 如果找不到匹配的等级，默认为银卡（索引0）
       if (currentCardIndex === -1) {
-        console.warn("未找到匹配的等级，使用默认银卡:", currentLevel);
         currentCardIndex = 0;
       }
 

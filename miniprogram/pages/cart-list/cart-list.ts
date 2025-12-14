@@ -125,7 +125,6 @@ Page({
         throw new Error(response.message || "获取购物车失败");
       }
     } catch (error: any) {
-      console.error("[Cart] 加载购物车失败:", error);
       this.setData({ isLoading: false });
       this.showToast(error.message || "加载购物车失败", "error");
 
@@ -327,7 +326,6 @@ Page({
         this.loadCartData();
       }
     } catch (error: any) {
-      console.error("[Cart] 更新购物车数量失败:", error);
       // 更新失败，回滚UI并显示错误
       this.showToast(error.message || "更新失败，请重试", "error");
       // 重新加载购物车数据以恢复正确状态
@@ -379,7 +377,6 @@ Page({
               this.loadCartData();
             }
           } catch (error: any) {
-            console.error("[Cart] 删除购物车商品失败:", error);
             this.showToast(error.message || "删除失败，请重试", "error");
             // 重新加载购物车数据
             this.loadCartData();
@@ -425,7 +422,6 @@ Page({
                 successCount++;
               } else {
                 failCount++;
-                console.error(`[Cart] 删除商品 ${selectedItemIds[index]} 失败:`, result);
               }
             });
 
@@ -439,7 +435,6 @@ Page({
               this.showToast(`成功删除 ${successCount} 件，${failCount} 件失败`, "warning");
             }
           } catch (error: any) {
-            console.error("[Cart] 批量删除购物车商品失败:", error);
             this.showToast("删除失败，请重试", "error");
             // 重新加载购物车数据
             this.loadCartData();
@@ -506,7 +501,6 @@ Page({
               this.loadCartData();
             }
           } catch (error: any) {
-            console.error("[Cart] 清空购物车失败:", error);
             this.showToast(error.message || "清空失败，请重试", "error");
             // 重新加载购物车数据
             this.loadCartData();

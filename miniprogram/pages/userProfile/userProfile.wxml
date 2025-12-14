@@ -1,4 +1,7 @@
 <!--pages/userProfile/userProfile.wxml-->
+<!-- 全局 loading -->
+<global-loading />
+
 <scroll-view 
   class="user-profile-scroll" 
   scroll-y="{{true}}" 
@@ -6,7 +9,7 @@
   enhanced="{{true}}"
   show-scrollbar="{{false}}"
 >
-  <view class="user-profile">
+  <view class="user-profile" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
     <view class="safe-top" />
     
     <view class="bottom-background"></view>

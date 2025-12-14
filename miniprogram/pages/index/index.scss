@@ -55,19 +55,20 @@
 
 /* 提醒标志 */
 .notification-icon {
-  position: absolute;
-  top: 80rpx;
+  position: fixed;
+  top: calc(80rpx + constant(safe-area-inset-top));
+  top: calc(80rpx + env(safe-area-inset-top));
   left: 32rpx;
   width: 64rpx;
   height: 64rpx;
-  background-color: rgba(255, 255, 255, 0.25);
+  background-color: transparent;
   border-radius: 32rpx;
   backdrop-filter: blur(20rpx);
   -webkit-backdrop-filter: blur(20rpx);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10;
+  z-index: 1000;
 }
 
 /* 提醒小红点 */
@@ -83,10 +84,11 @@
 
 /* 消息提醒内容 */
 .notification-message {
-  position: absolute;
-  top: 150rpx; /* 在提醒图标下方 */
+  position: fixed;
+  top: calc(150rpx + constant(safe-area-inset-top));
+  top: calc(150rpx + env(safe-area-inset-top));
   left: 32rpx;
-  z-index: 9;
+  z-index: 999;
 }
 
 /* 消息气泡 */
@@ -94,7 +96,7 @@
   position: relative;
   width: 480rpx; /* 240px * 2 */
   height: 58rpx; /* 29px * 2 */
-  background-color: rgba(255, 255, 255, 0.2);
+  background-color: rgba(255, 255, 255, 0.6);
   backdrop-filter: blur(40rpx);
   -webkit-backdrop-filter: blur(40rpx);
   border-radius: 24rpx; /* 12px * 2 */
@@ -112,7 +114,7 @@
   height: 0;
   border-left: 14rpx solid transparent;
   border-right: 14rpx solid transparent;
-  border-bottom: 14rpx solid rgba(255, 255, 255, 0.2);
+  border-bottom: 14rpx solid rgba(255, 255, 255, 0.6);
 }
 
 /* 消息文本 */
@@ -124,7 +126,7 @@
     sans-serif;
   font-size: 26rpx; /* 13px * 2 */
   font-weight: 300;
-  color: #ffffff;
+  color: #114c86;
   line-height: 1.4;
 }
 

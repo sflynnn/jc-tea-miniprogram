@@ -146,7 +146,7 @@ Page({
           throw new Error("头像文件过大，请选择小于5MB的图片");
         }
       } catch (error) {
-        console.warn("文件大小检查跳过:", error);
+        // 静默处理错误
       }
 
       // 上传头像到服务器
@@ -170,7 +170,7 @@ Page({
       }
     } catch (error: any) {
       uiStore.hideLoading();
-      console.error("头像更新失败:", error);
+      // 静默处理错误
 
       const errorMessage = error.message || "头像更新失败";
       uiStore.showToast(errorMessage, "error");
@@ -300,7 +300,7 @@ Page({
       }
     } catch (error: any) {
       uiStore.hideLoading();
-      console.error("绑定手机号失败:", error);
+      // 静默处理错误
       wx.showToast({
         title: error.message || "绑定失败，请重试",
         icon: "error",
@@ -317,7 +317,7 @@ Page({
         (this as any).initUserInfo();
       }
     } catch (error) {
-      console.error("刷新用户数据失败:", error);
+      // 静默处理错误
     }
   },
 
@@ -407,7 +407,7 @@ Page({
           if (AuthApi.validateAreaCode(userInfo.areaCode)) {
             updateData.areaCode = userInfo.areaCode;
           } else {
-            console.warn("areaCode格式不正确，跳过传递:", userInfo.areaCode);
+            // 静默处理错误
           }
         }
       } else if (userInfo.city) {
@@ -445,7 +445,7 @@ Page({
         throw new Error(response.message || "保存失败");
       }
     } catch (error: any) {
-      console.error("保存个人信息失败:", error);
+      // 静默处理错误
       uiStore.showToast(error.message || "保存失败", "error");
     } finally {
       this.setData({ saving: false });

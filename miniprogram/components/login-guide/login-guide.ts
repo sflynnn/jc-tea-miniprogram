@@ -65,7 +65,6 @@ Component({
           policyListLoading: false,
         });
       } catch (error: any) {
-        console.error("加载基础协议列表失败:", error);
         this.setData({
           policyList: [],
           policyListLoading: false,
@@ -108,7 +107,6 @@ Component({
     // 处理手机号授权结果（已同意协议时）
     async onGetPhoneNumber(e: any) {
       if (!e || !e.detail) {
-        console.error("手机号授权事件格式错误:", e);
         wx.showToast({
           title: "授权数据获取失败",
           icon: "none",
@@ -141,7 +139,6 @@ Component({
     onPolicyTap(e: any) {
       const { id, title } = e.currentTarget.dataset;
       if (!id || !title) {
-        console.error("协议点击事件缺少必要参数:", e.currentTarget.dataset);
         return;
       }
 
@@ -207,7 +204,6 @@ Component({
 
       // 然后处理手机号授权
       if (!e || !e.detail) {
-        console.error("手机号授权事件格式错误:", e);
         wx.showToast({
           title: "授权数据获取失败",
           icon: "none",
@@ -259,7 +255,6 @@ Component({
           policyLoading: false,
         });
       } catch (error: any) {
-        console.error("加载协议详情失败:", error);
         this.setData({
           policyLoading: false,
           policyErrorMessage: error?.message || "加载协议详情失败",
@@ -312,7 +307,6 @@ Component({
 
         return `${year}-${month}-${day}`;
       } catch (error) {
-        console.error("日期格式化失败:", error);
         return dateString;
       }
     },

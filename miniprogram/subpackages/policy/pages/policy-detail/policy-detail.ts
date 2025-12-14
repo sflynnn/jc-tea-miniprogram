@@ -78,7 +78,7 @@ Page({
         loading: false,
       });
     } catch (error: any) {
-      console.error("加载协议详情失败:", error);
+      // 静默处理错误
 
       this.setData({
         loading: false,
@@ -105,7 +105,7 @@ Page({
 
       return `${year}-${month}-${day}`;
     } catch (error) {
-      console.error("日期格式化失败:", error);
+      // 静默处理错误
       return dateString;
     }
   },

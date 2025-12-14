@@ -203,11 +203,11 @@ Page({
         }
       }
     } catch (err: any) {
-      console.error("加载记录失败:", err);
+      // 静默处理错误
 
       // 网络错误时使用模拟数据作为降级（仅在首次加载时）
       if (!isLoadMore) {
-        console.warn("网络错误，使用模拟数据作为降级");
+        // 静默处理错误
         const mockRecords = this.generateMockRecords();
         this.setData({
           records: mockRecords,
@@ -381,7 +381,7 @@ Page({
     } catch (error: any) {
       uiStore.hideLoading();
       uiStore.showToast("取消失败", "error");
-      console.error("取消充值订单失败:", error);
+      // 静默处理错误
     }
   },
 

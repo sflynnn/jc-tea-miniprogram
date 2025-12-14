@@ -27,8 +27,6 @@ Component({
    */
   lifetimes: {
     attached(this: any) {
-      console.log("[GlobalLoading] attached, uiStore.loading:", uiStore.loading);
-      
       // 初始化数据
       this.setData({
         loading: uiStore.loading,
@@ -39,7 +37,6 @@ Component({
       this.disposer = autorun(() => {
         const loading = uiStore.loading;
         const loadingText = uiStore.loadingText;
-        console.log("[GlobalLoading] autorun triggered, loading:", loading, "text:", loadingText);
         this.setData({
           loading: loading,
           loadingText: loadingText,

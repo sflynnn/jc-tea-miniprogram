@@ -40,7 +40,7 @@ Page({
         wx.navigateBack();
       },
       fail: (error) => {
-        console.error("选择位置失败:", error);
+        // 静默处理错误
 
         // 用户取消或失败，直接返回
         wx.navigateBack();

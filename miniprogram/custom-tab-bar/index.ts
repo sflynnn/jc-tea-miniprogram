@@ -54,7 +54,7 @@ Component({
             return;
           }
         } catch (err) {
-          console.warn("检查购物车登录状态失败：", err);
+          // 静默处理错误
         }
       }
 

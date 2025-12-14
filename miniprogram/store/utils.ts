@@ -151,16 +151,11 @@ export function getStoreSnapshot() {
 // Store调试工具
 export function debugStore() {
   if (!appStore.config.enableDebug) {
-    console.warn("Debug mode is disabled");
     return;
   }
 
   const snapshot = getStoreSnapshot();
-  console.group("🏪 Store Debug Info");
-  console.log("用户状态:", snapshot.user);
-  console.log("UI状态:", snapshot.ui);
-  console.log("应用状态:", snapshot.app);
-  console.groupEnd();
+  // 调试信息已移除
 }
 
 // Store性能监控
@@ -180,8 +175,7 @@ export function monitorStorePerformance() {
       const duration = end - start;
 
       if (duration > 100) {
-        // 只记录耗时超过100ms的操作
-        console.warn(`⚠️ Store action took ${duration}ms`, fn.name || "anonymous");
+        // 只记录耗时超过100ms的操作（已移除日志）
       }
 
       return result;
@@ -221,7 +215,7 @@ export function validateStoreData() {
   }
 
   if (errors.length > 0) {
-    console.warn("⚠️ Store validation errors:", errors);
+    // 验证错误已移除日志
     return false;
   }
 

@@ -213,7 +213,6 @@ Component({
         const day = String(date.getDate()).padStart(2, "0");
         return `${year}-${month}-${day}`;
       } catch (error) {
-        console.error("日期格式化失败:", error);
         return dateString;
       }
     },
@@ -230,7 +229,6 @@ Component({
 
       // 检查 coupon 是否存在
       if (!coupon) {
-        console.warn("onCardTap: coupon is undefined");
         return;
       }
 
@@ -252,7 +250,6 @@ Component({
 
       // 检查 coupon 是否存在
       if (!coupon) {
-        console.warn("onActionTap: coupon is undefined");
         return;
       }
 

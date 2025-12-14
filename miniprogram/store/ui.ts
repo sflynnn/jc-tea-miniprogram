@@ -40,17 +40,13 @@ export const uiStore = observable({
 
   // 加载状态管理（使用自定义 loading 组件）
   showLoading: action(function (this: any, text: string = "加载中...") {
-    console.log("[UIStore] showLoading:", text);
     this.loading = true;
     this.loadingText = text;
-    console.log("[UIStore] loading state:", this.loading, this.loadingText);
   }),
 
   hideLoading: action(function (this: any) {
-    console.log("[UIStore] hideLoading");
     this.loading = false;
     this.loadingText = "加载中...";
-    console.log("[UIStore] loading state:", this.loading);
   }),
 
   // Toast消息管理

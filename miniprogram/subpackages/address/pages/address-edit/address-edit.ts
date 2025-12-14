@@ -116,7 +116,7 @@ Page({
         });
       }
     } catch (error) {
-      console.error("获取地址详情出错:", error);
+      // 静默处理错误
       wx.showToast({
         title: "网络错误，请稍后重试",
         icon: "none",
@@ -196,7 +196,7 @@ Page({
         });
       },
       fail: (error) => {
-        console.error("选择地址失败:", error);
+        // 静默处理错误
 
         // 用户取消选择
         if (error.errMsg.includes("cancel")) {
@@ -348,7 +348,7 @@ Page({
         });
       }
     } catch (error) {
-      console.error("保存地址出错:", error);
+      // 静默处理错误
       wx.showToast({
         title: "网络错误，请稍后重试",
         icon: "none",
@@ -390,7 +390,7 @@ Page({
               });
             }
           } catch (error) {
-            console.error("删除地址出错:", error);
+            // 静默处理错误
             wx.showToast({
               title: "网络错误，请稍后重试",
               icon: "none",

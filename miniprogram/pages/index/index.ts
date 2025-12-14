@@ -84,6 +84,12 @@ Page({
 
     // 登录引导弹窗
     showLoginModal: false,
+
+    // 消息提醒气泡显示状态
+    showMessageBubble: false,
+    
+    // 消息自动隐藏定时器
+    messageHideTimer: null as number | null,
   },
 
   onLoad() {
@@ -136,16 +142,45 @@ Page({
 
     // 重新启动自动滚动
     this.startAutoScroll();
+
+    // 清除之前的定时器
+    if (this.data.messageHideTimer) {
+      clearTimeout(this.data.messageHideTimer);
+      this.setData({ messageHideTimer: null });
+    }
+
+    // 15秒后自动隐藏消息气泡
+    const timer = setTimeout(() => {
+      this.setData({
+        showMessageBubble: false,
+        messageHideTimer: null,
+      });
+    }, 15000); // 15秒
+
+    this.setData({ messageHideTimer: timer as any });
   },
 
   onHide() {
     // 页面隐藏时停止自动滚动
     this.stopAutoScroll();
+
+    // 清除消息自动隐藏定时器
+    if (this.data.messageHideTimer) {
+      clearTimeout(this.data.messageHideTimer);
+      this.setData({ messageHideTimer: null });
+    }
   },
 
   onUnload() {
     // 页面卸载时停止自动滚动
     this.stopAutoScroll();
+
+    // 清除消息自动隐藏定时器
+    if (this.data.messageHideTimer) {
+      clearTimeout(this.data.messageHideTimer);
+      this.setData({ messageHideTimer: null });
+    }
+
     // 销毁Store绑定
     (this as any).storeBindings?.storeBindings?.destroy();
   },
@@ -274,12 +309,29 @@ Page({
 
   // 通知点击事件
   onNotificationTap() {
-    if (!this.checkLoginRequired()) return;
+    // 清除自动隐藏定时器
+    if (this.data.messageHideTimer) {
+      clearTimeout(this.data.messageHideTimer);
+      this.setData({ messageHideTimer: null });
+    }
 
-    wx.showToast({
-      title: "暂无新通知",
-      icon: "none",
+    // 切换消息气泡的显示状态
+    const newState = !this.data.showMessageBubble;
+    this.setData({
+      showMessageBubble: newState,
     });
+
+    // 如果显示消息气泡，重新启动15秒自动隐藏定时器
+    if (newState) {
+      const timer = setTimeout(() => {
+        this.setData({
+          showMessageBubble: false,
+          messageHideTimer: null,
+        });
+      }, 15000); // 15秒
+
+      this.setData({ messageHideTimer: timer as any });
+    }
   },
 
   // 扫码点击事件
@@ -316,16 +368,6 @@ Page({
       });
     }
 
-    // 调试：打印第一个商品的价格信息
-    if (displayProducts.length > 0) {
-      console.log("首页商品价格调试:", {
-        name: displayProducts[0].name,
-        minPrice: displayProducts[0].minPrice,
-        maxPrice: displayProducts[0].maxPrice,
-        hasMinPrice: displayProducts[0].minPrice !== undefined,
-        hasMaxPrice: displayProducts[0].maxPrice !== undefined,
-      });
-    }
 
     this.setData({
       displayProducts: displayProducts,
@@ -334,7 +376,6 @@ Page({
 
   // 启动自动滚动
   startAutoScroll() {
-    //console.log('启动自动滚动');
     this.setData({
       isScrollPaused: false,
     });
@@ -342,7 +383,6 @@ Page({
 
   // 停止自动滚动
   stopAutoScroll() {
-    //console.log('停止自动滚动');
     this.setData({
       isScrollPaused: true,
     });
@@ -424,7 +464,6 @@ Page({
         this.initDisplayProducts();
       }
     } catch (error) {
-      console.error("加载热卖商品失败:", error);
       wx.showToast({
         title: "加载商品失败",
         icon: "none",
@@ -556,7 +595,6 @@ Page({
         });
       }
     } catch (error) {
-      console.error("加载首页数据失败:", error);
       // Silent fail for resources/layout data might be better than error toast
     } finally {
       this.setData({ isLoadingResources: false });
@@ -630,17 +668,13 @@ Page({
         userStore.accessToken.trim() !== "";
 
       if (hasValidLoginState) {
-        //console.log('检查用户登录状态，携带token调用profile接口...');
-
         const response = await AuthApi.getUserProfile();
 
         if (response.success && response.data) {
           // API调用成功，更新用户信息
-          //console.log('用户状态查询成功，更新用户信息');
           userStore.updateUser(response.data);
         } else {
           // API调用失败，清除登录状态
-          //console.log('用户状态查询失败，清除登录状态');
           userStore.clearUser();
           wx.showToast({
             title: "登录状态已过期",
@@ -648,19 +682,15 @@ Page({
           });
         }
       } else {
-        //console.log('用户未登录或token无效，跳过profile接口调用');
         // 清理不完整的登录状态
         if (userStore.isLoggedIn && !hasValidLoginState) {
-          //console.log('清理不完整的登录状态');
           userStore.clearUser();
         }
       }
     } catch (error) {
-      console.error("检查用户状态失败:", error);
       // 网络错误或其他错误，暂时保持当前状态
       // 只在明确的身份验证错误时才清除用户状态
       if ((error as any)?.message?.includes("登录") || (error as any)?.message?.includes("授权")) {
-        //console.log('身份验证错误，清除登录状态');
         userStore.clearUser();
       }
     }
@@ -690,7 +720,6 @@ Page({
         }
       }
     } catch (error) {
-      console.error("检查位置权限失败:", error);
       // 静默失败，不影响页面正常使用
     }
   },
@@ -716,10 +745,7 @@ Page({
       };
 
       wx.setStorageSync("userLocation", locationData);
-
-      console.log("位置信息已保存到缓存:", locationData);
     } catch (error: any) {
-      console.error("获取位置信息失败:", error);
       // 如果获取失败，可能是用户拒绝了授权或定位服务未开启
       // 静默处理，不影响页面正常使用
     }
@@ -744,7 +770,6 @@ Page({
       }
       return null;
     } catch (error) {
-      console.error("读取缓存位置信息失败:", error);
       return null;
     }
   },
@@ -782,12 +807,10 @@ Page({
               district: addressComponent.district || "",
             });
           } else {
-            console.warn("逆地理编码失败:", res.data);
             resolve(null);
           }
         },
         fail: (error) => {
-          console.error("逆地理编码请求失败:", error);
           resolve(null);
         },
       });
@@ -826,13 +849,12 @@ Page({
             return cityInfo.city;
           }
         } catch (error) {
-          console.error("获取当前城市失败:", error);
+          // 静默处理错误
         }
       }
 
       return "";
     } catch (error) {
-      console.error("获取当前城市失败:", error);
       return "";
     }
   },
@@ -865,10 +887,7 @@ Page({
     // 优先使用 store 中的实时状态，如果没有则回退到页面 data
     const isLoggedIn = userStore.isLoggedIn || that.data.isLoggedIn;
 
-    //console.log('检查登录状态:', { store: userStore.isLoggedIn, data: that.data.isLoggedIn, final: isLoggedIn });
-
     if (!isLoggedIn) {
-      //console.log('用户未登录，显示登录引导');
       this.showLoginGuide();
       return false;
     }
@@ -887,7 +906,7 @@ Page({
         tabbar.setData({ hidden: true });
       }
     } catch (e) {
-      console.warn("隐藏 TabBar 失败：", e);
+      // 静默处理错误
     }
 
     this.setData({
@@ -907,7 +926,7 @@ Page({
         tabbar.setData({ hidden: false });
       }
     } catch (e) {
-      console.warn("显示 TabBar 失败：", e);
+      // 静默处理错误
     }
 
     this.setData({
@@ -919,14 +938,11 @@ Page({
    * 处理登录引导弹窗的登录事件
    */
   handleLogin(e: any) {
-    //console.log('首页收到登录引导组件的登录事件:', e);
-
     // 隐藏弹窗
     this.hideLoginGuide();
 
     // 检查事件数据
     if (!e || !e.detail || !e.detail.phoneAuthData) {
-      console.error("登录事件数据格式错误:", e);
       wx.showToast({
         title: "登录数据获取失败",
         icon: "none",
@@ -938,8 +954,6 @@ Page({
     const phoneAuthEvent = {
       detail: e.detail.phoneAuthData,
     };
-
-    //console.log('构造的手机号授权事件:', phoneAuthEvent);
 
     // 处理登录逻辑（复用用户资料页面的逻辑）
     this.processLogin(phoneAuthEvent);
@@ -965,7 +979,6 @@ Page({
    */
   onProductImageError(e: any) {
     const index = e.currentTarget.dataset.index;
-    //console.log(`商品图片加载失败，索引: ${index}`);
 
     // 使用默认图片
     const displayProducts = [...this.data.displayProducts];
@@ -985,7 +998,6 @@ Page({
    */
   onStoreImageError(e: any) {
     const storeId = e.currentTarget.dataset.id;
-    //console.log(`店铺图片加载失败，店铺ID: ${storeId}`);
 
     // 使用默认图片
     const nearbyStores = [...this.data.nearbyStores];
@@ -1008,21 +1020,17 @@ Page({
     const that = this as any;
 
     if (!e || !e.detail) {
-      console.error("手机号授权事件格式错误:", e);
       that.showToast?.("授权数据获取失败", "error");
       return;
     }
 
     if (e.detail.errMsg !== "getPhoneNumber:ok") {
-      //console.log('手机号授权失败:', e.detail.errMsg);
       that.showToast?.("需要手机号授权", "warning");
       return;
     }
 
-    //console.log('手机号授权成功，开始登录流程');
-
-    // 显示加载状态
-    that.showLoading?.("登录中...");
+    // 显示加载状态（使用全局 loading）
+    uiStore.showLoading("登录中...");
 
     try {
       // 获取登录凭证
@@ -1036,11 +1044,6 @@ Page({
       if (!loginRes.code) {
         throw new Error("登录凭证获取失败");
       }
-
-      // 打印登录code、手机号加密数据与初始向量
-      //console.log('获取到微信登录:', loginRes);
-      //console.log('获取到手机号加密数据 encryptedData:', e.detail?.encryptedData);
-      //console.log('获取到初始向量 iv:', e.detail?.iv);
 
       // 调用登录API
       const response = await AuthApi.wechatLogin({
@@ -1079,22 +1082,18 @@ Page({
       this.loadPageData();
 
       // 登录成功后获取优惠券数量
-      couponsStore.fetchSummary({ skipCache: true }).catch((error) => {
-        console.error('获取优惠券汇总失败:', error);
+      couponsStore.fetchSummary({ skipCache: true }).catch(() => {
+        // 静默处理错误
       });
-
-      //console.log('登录成功，用户信息已更新');
-      //console.log('登录成功，服务器返回的手机号:', data?.user?.phone || '(空)');
     } catch (error: any) {
-      console.error("登录失败:", error);
       wx.showToast({
         title: error?.message || "登录失败",
         icon: "none",
         duration: 2000,
       });
     } finally {
-      // 确保在所有情况下都隐藏加载状态
-      that.hideLoading?.();
+      // 确保在所有情况下都隐藏加载状态（使用全局 loading）
+      uiStore.hideLoading();
     }
   },
 });

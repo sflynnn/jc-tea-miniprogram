@@ -110,7 +110,7 @@ Page({
       // 更新当前优惠券列表
       this.updateCurrentCoupons();
     } catch (error) {
-      console.error("初始化数据失败:", error);
+      // 静默处理错误
       this.showToast("加载失败，请重试", "error");
     }
   },
@@ -124,7 +124,7 @@ Page({
       // 更新当前优惠券列表
       this.updateCurrentCoupons();
     } catch (error) {
-      console.error("刷新数据失败:", error);
+      // 静默处理错误
     }
   },
 
@@ -140,7 +140,7 @@ Page({
       this.updateCurrentCoupons();
       this.showToast("刷新成功", "success");
     } catch (error) {
-      console.error("下拉刷新失败:", error);
+      // 静默处理错误
       this.showToast("刷新失败，请重试", "error");
     } finally {
       this.setData({ refreshing: false });
@@ -182,7 +182,7 @@ Page({
         });
       }, 1500);
     } catch (error: any) {
-      console.error("领取优惠券失败:", error);
+      // 静默处理错误
 
       // 显示错误提示
       const errorMsg = error.message || "领取失败，请重试";
@@ -207,9 +207,7 @@ Page({
    */
   checkLoginStatus(): boolean {
     // 检查用户登录状态和token
-    console.log("检查登录状态:", {
-      isLoggedIn: userStore.isLoggedIn,
-      hasUser: !!userStore.user,
+    // 检查登录状态
       hasToken: !!userStore.accessToken,
     });
 

@@ -334,7 +334,7 @@ export const productsStore = observable<ProductsState>({
 
       return response.data || [];
     } catch (error: any) {
-      console.error("获取搜索建议失败:", error);
+      // 静默处理错误
       return [];
     }
   }),
@@ -365,7 +365,7 @@ export const productsStore = observable<ProductsState>({
 
       return response.data;
     } catch (error: any) {
-      console.error("获取筛选选项失败:", error);
+      // 静默处理错误
       throw error;
     }
   }),

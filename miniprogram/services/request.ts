@@ -71,17 +71,9 @@ class RequestService {
 
     // 错误拦截器
     this.interceptors.responseError = (error: any) => {
-      console.error("[Request] 请求错误详情:", {
-        error: error,
-        errMsg: error.errMsg,
-        statusCode: error.statusCode,
-        data: error.data,
-      });
-
       // 网络错误处理
       if (error.errMsg) {
         if (error.errMsg.includes("timeout")) {
-          console.error("[Request] 请求超时");
           wx.showToast({
             title: "请求超时，请重试",
             icon: "none",
@@ -89,14 +81,12 @@ class RequestService {
           });
         } else if (error.errMsg.includes("url not in domain list")) {
           // 开发环境域名校验错误
-          console.error("[Request] 域名不在白名单中");
           wx.showModal({
             title: "开发环境配置提示",
             content: "请在微信开发者工具中勾选'不校验合法域名'选项，或检查API地址配置",
             showCancel: false,
           });
         } else if (error.errMsg.includes("fail")) {
-          console.error("[Request] 网络连接失败");
           // 更详细的错误提示
           let errorMsg = "网络连接失败";
           if (error.errMsg.includes("connect")) {
@@ -113,7 +103,6 @@ class RequestService {
           });
         } else {
           // 其他错误
-          console.error("[Request] 其他错误:", error.errMsg);
           wx.showToast({
             title: error.errMsg || "请求失败",
             icon: "none",
@@ -122,7 +111,6 @@ class RequestService {
         }
       } else {
         // 没有errMsg的错误
-        console.error("[Request] 未知错误:", error);
         wx.showToast({
           title: "请求失败，请重试",
           icon: "none",
@@ -261,15 +249,6 @@ class RequestService {
       const fullUrl = `${this.baseURL}${config.url}`;
       const requestTimeout = config.timeout || this.timeout;
 
-      // 添加调试日志
-      console.log("[Request] 发起请求:", {
-        url: fullUrl,
-        method: config.method || "GET",
-        timeout: requestTimeout,
-        baseURL: this.baseURL,
-        path: config.url,
-      });
-
       wx.request({
         url: fullUrl,
         method: (config.method || "GET") as WechatMiniprogram.RequestOption["method"],
@@ -277,26 +256,14 @@ class RequestService {
         header: config.header,
         timeout: requestTimeout,
         success: (res) => {
-          console.log("[Request] 请求成功:", {
-            url: fullUrl,
-            statusCode: res.statusCode,
-            data: res.data,
-          });
           try {
             const response = this.interceptors.response?.(res) || res.data;
             resolve(response);
           } catch (error) {
-            console.error("[Request] 响应处理错误:", error);
             reject(error);
           }
         },
         fail: (error: any) => {
-          console.error("[Request] 请求失败:", {
-            url: fullUrl,
-            error: error,
-            errMsg: error.errMsg,
-            statusCode: (error as any).statusCode,
-          });
           const handledError = this.interceptors.responseError?.(error) || error;
           reject(handledError);
         },

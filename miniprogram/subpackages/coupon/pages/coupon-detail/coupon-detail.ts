@@ -170,18 +170,14 @@ Page({
       }
 
       if (response.success) {
-        console.log("优惠券详情数据:", response.data);
         const detail = response.data as any;
-        console.log("expireAt字段值:", detail?.expireAt);
-        console.log("expireAt字段类型:", typeof detail?.expireAt);
-        console.log("所有字段:", Object.keys(detail || {}));
         const transformedDetail = this.transformCouponDetail(detail, type);
         this.setData({ couponDetail: transformedDetail });
       } else {
         this.setData({ error: response.message || "加载失败" });
       }
     } catch (error: any) {
-      console.error("加载优惠券详情失败:", error);
+      // 静默处理错误
       this.setData({ error: error.message || "加载失败，请重试" });
     } finally {
       this.setData({ loading: false });
@@ -241,7 +237,7 @@ Page({
         });
       }, 1500);
     } catch (error: any) {
-      console.error("领取优惠券失败:", error);
+      // 静默处理错误
       this.showToast(error.message || "领取失败", "error");
     } finally {
       this.setData({ receiving: false });
@@ -434,7 +430,6 @@ Page({
 
       // 检查日期是否有效
       if (isNaN(expireDate.getTime())) {
-        console.warn("Invalid expireAt date:", expireAt);
         return 999;
       }
 
@@ -443,7 +438,6 @@ Page({
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       return Math.max(0, diffDays);
     } catch (error) {
-      console.error("Error calculating days remaining:", expireAt, error);
       return 999;
     }
   },
@@ -452,18 +446,13 @@ Page({
    * 格式化日期时间
    */
   formatDateTime(dateTime: string): string {
-    console.log("formatDateTime 被调用，参数:", dateTime, "类型:", typeof dateTime);
-
     if (!dateTime) {
-      console.log("dateTime 为空或falsy");
       return "--";
     }
 
     try {
       // 先尝试直接解析，JavaScript Date 构造函数通常能处理 ISO 8601 格式
       let date = new Date(dateTime);
-      console.log("直接解析创建的 Date 对象:", date);
-      console.log("Date.getTime():", date.getTime());
 
       // 检查日期是否有效
       if (!isNaN(date.getTime())) {
@@ -480,19 +469,16 @@ Page({
         const minutesStr = minutes < 10 ? "0" + minutes : String(minutes);
 
         const result = `${year}-${monthStr}-${dayStr} ${hoursStr}:${minutesStr}`;
-        console.log("格式化结果:", result);
         return result;
       }
 
       // 如果直接解析失败，尝试规范化格式
-      console.warn("直接解析失败，尝试规范化格式:", dateTime);
       let dateStr = dateTime.trim();
 
       // 如果包含微秒（超过3位数字），尝试移除多余的位数
       // 例如: "2025-12-01T15:36:20.352303+08:00" -> "2025-12-01T15:36:20.352+08:00"
       if (dateStr.match(/\.\d{4,}/)) {
         dateStr = dateStr.replace(/\.(\d{3})\d+/, ".$1");
-        console.log("规范化后的 dateStr:", dateStr);
         date = new Date(dateStr);
 
         if (!isNaN(date.getTime())) {
@@ -509,15 +495,12 @@ Page({
           const minutesStr = minutes < 10 ? "0" + minutes : String(minutes);
 
           const result = `${year}-${monthStr}-${dayStr} ${hoursStr}:${minutesStr}`;
-          console.log("规范化后格式化结果:", result);
           return result;
         }
       }
 
-      console.error("所有解析方式都失败:", dateTime);
       return "--";
     } catch (error) {
-      console.error("Error formatting date:", dateTime, error);
       return "--";
     }
   },

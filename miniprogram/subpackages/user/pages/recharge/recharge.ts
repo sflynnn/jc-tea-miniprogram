@@ -90,7 +90,7 @@ Page({
       // 更新余额显示
       this.updateBalanceDisplay();
     } catch (err: any) {
-      console.error("充值页面：获取用户信息失败:", err);
+      // 静默处理错误
       uiStore.hideLoading();
       uiStore.showToast("获取账户信息失败", "error");
     }
@@ -128,13 +128,13 @@ Page({
         policyListLoading: false,
       });
     } catch (error: any) {
-      console.error("加载充值协议失败:", error);
+      // 静默处理错误
       this.setData({
         policyList: [],
         policyListLoading: false,
       });
       // 显示默认协议文本，不影响用户操作
-      console.warn("充值协议加载失败，将显示默认协议文本");
+      // 静默处理错误
       // 统一错误提示，与登录引导页保持一致
       wx.showToast({
         title: "协议加载失败",
@@ -155,7 +155,7 @@ Page({
   onPolicyTap(e: any) {
     const { id, title } = e.currentTarget.dataset;
     if (!id || !title) {
-      console.error("协议点击事件缺少必要参数:", e.currentTarget.dataset);
+      // 静默处理错误
       return;
     }
 
@@ -258,12 +258,12 @@ Page({
         this.fetchUserProfile();
       }, 1000);
     } catch (err: any) {
-      console.error("充值失败:", err);
+      // 静默处理错误
       that.hideLoading();
 
       // 如果是真实API调用失败，降级到模拟充值
       if (err?.message?.includes("网络") || err?.message?.includes("接口")) {
-        console.warn("API调用失败，降级到模拟充值");
+        // 静默处理错误
         try {
           that.showLoading("充值中...");
           await this.simulateRecharge(selectedAmount);
@@ -295,7 +295,7 @@ Page({
           resolve();
         },
         fail: (error) => {
-          console.error("微信支付失败:", error);
+          // 静默处理错误
           if (error.errMsg === "requestPayment:fail cancel") {
             reject(new Error("用户取消支付"));
           } else {
