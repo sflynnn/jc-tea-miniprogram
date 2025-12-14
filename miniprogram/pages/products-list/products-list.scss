@@ -26,6 +26,19 @@ $price-red: #d4af37; // 价格使用金色或红色，这里统一用品牌金�
   box-sizing: border-box;
 }
 
+/* 孔雀背景装饰 */
+.peacock-bg-decoration {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 800rpx;
+  height: 800rpx;
+  opacity: 0.15;
+  z-index: 0;
+  pointer-events: none;
+}
+
 // 导航栏占位
 .products-list > navigation-bar {
   flex-shrink: 0;
@@ -33,6 +46,7 @@ $price-red: #d4af37; // 价格使用金色或红色，这里统一用品牌金�
 
 // 搜索栏
 .search-bar {
+  position: relative;
   padding: 20rpx 30rpx;
   background: $card-bg;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
@@ -139,6 +153,8 @@ $price-red: #d4af37; // 价格使用金色或红色，这里统一用品牌金�
 
 // 商品容器（使用scroll-view）
 .products-container {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0; /* 重要：允许flex子元素收缩 */
   width: 100%;
@@ -310,30 +326,51 @@ $price-red: #d4af37; // 价格使用金色或红色，这里统一用品牌金�
   position: fixed;
   right: 30rpx;
   bottom: calc(130rpx + env(safe-area-inset-bottom)); /* 底部安全区域 */
-  width: 80rpx;
-  height: 80rpx;
-  background: $brand-primary;
+  width: 88rpx;
+  height: 88rpx;
+  /* 渐变毛玻璃背景 */
+  background: linear-gradient(
+    135deg,
+    rgba(17, 76, 134, 0.75) 0%,
+    rgba(12, 47, 86, 0.8) 100%
+  );
+  backdrop-filter: blur(30rpx) saturate(180%); /* 增强毛玻璃效果和饱和度 */
+  -webkit-backdrop-filter: blur(30rpx) saturate(180%);
   border-radius: 50%;
+  /* 精致边框 */
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 8rpx 24rpx rgba(17, 76, 134, 0.25),
+    0 2rpx 8rpx rgba(0, 0, 0, 0.1),
+    inset 0 1rpx 0 rgba(255, 255, 255, 0.1); /* 内阴影增加立体感 */
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4rpx 12rpx rgba(17, 76, 134, 0.3);
   z-index: 998;
   opacity: 0;
-  transform: translateY(20rpx);
+  transform: translateY(20rpx) scale(0.9);
   transition:
-    opacity 0.3s,
-    transform 0.3s;
+    opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.3s ease;
   pointer-events: none;
 
   &.show {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
     pointer-events: auto;
   }
 
   &:active {
-    transform: scale(0.95);
-    box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.4);
+    transform: scale(0.92);
+    box-shadow: 
+      0 4rpx 12rpx rgba(17, 76, 134, 0.3),
+      0 1rpx 4rpx rgba(0, 0, 0, 0.15),
+      inset 0 1rpx 0 rgba(255, 255, 255, 0.1);
+  }
+
+  /* 图标容器，添加微妙的发光效果 */
+  t-icon {
+    filter: drop-shadow(0 2rpx 4rpx rgba(255, 255, 255, 0.3));
   }
 }

@@ -38,7 +38,18 @@
     width: 160rpx;
     height: 160rpx;
     border-radius: 50%;
-    border: 6rpx solid #f2ede4;
+    /* 去掉白色边框 */
+  }
+
+  .avatar-frame {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 220rpx;
+    height: 220rpx;
+    z-index: 1;
+    pointer-events: none;
   }
 
   .avatar-refresh-icon {
@@ -53,6 +64,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    z-index: 2;
 
     // 图标居中
     t-icon {

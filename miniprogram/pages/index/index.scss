@@ -22,12 +22,26 @@
   box-sizing: border-box;
 }
 
+/* 孔雀背景装饰 */
+.peacock-bg-decoration {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 800rpx;
+  height: 800rpx;
+  opacity: 0.15;
+  z-index: 0;
+  pointer-events: none;
+}
+
 /* 顶部图片区域 */
 .header-section {
   position: relative;
   width: 100%;
   height: 750rpx; /* 根据Figma设计稿的548px转换为rpx */
   overflow: visible; /* 改为visible让功能卡片能够显示完整 */
+  z-index: 1;
 }
 
 /* 背景图片 */
@@ -214,10 +228,12 @@
 
 /* 会员充值区域 */
 .membership-section {
+  position: relative;
   padding: 0 32rpx;
   margin-top: 162rpx; /* 功能卡片高度244rpx的一半 + 间距，确保不被遮挡 */
   display: flex;
   justify-content: center; /* 左右居中 */
+  z-index: 1;
 }
 
 /* 会员充值卡片 */
@@ -322,9 +338,11 @@
 
 /* 活动卡片区域 */
 .activity-section {
+  position: relative;
   margin-top: 32rpx; /* 增加上边距，为跨越边界的标签留出空间 */
   max-width: 100vw;
   overflow-x: hidden; /* 防止横向溢出 */
+  z-index: 1;
 }
 
 /* 活动滚动视图 */
@@ -445,10 +463,12 @@
 
 /* 企业文化区域 */
 .culture-section {
+  position: relative;
   padding: 20rpx 32rpx;
   margin-top: 20rpx;
   display: flex;
   justify-content: center;
+  z-index: 1;
 }
 
 /* 企业文化卡片 */
@@ -551,10 +571,12 @@
 
 /* 热卖商品区域 */
 .hot-products-section {
+  position: relative;
   padding: 0 32rpx;
   margin-top: 32rpx;
   display: flex;
   justify-content: center;
+  z-index: 1;
 }
 
 /* 热卖商品卡片 */
@@ -692,7 +714,9 @@
 
 /* 附近商铺区域 */
 .nearby-stores-section {
+  position: relative;
   margin-top: 32rpx;
+  z-index: 1;
 }
 
 /* 区域标题 */
@@ -1143,3 +1167,4 @@
   color: #999999;
   line-height: 1.4;
 }
+

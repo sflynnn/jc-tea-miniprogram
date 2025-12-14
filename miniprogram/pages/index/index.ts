@@ -149,6 +149,11 @@ Page({
       this.setData({ messageHideTimer: null });
     }
 
+    // 进入首页时自动显示消息气泡
+    this.setData({
+      showMessageBubble: true,
+    });
+
     // 15秒后自动隐藏消息气泡
     const timer = setTimeout(() => {
       this.setData({

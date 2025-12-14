@@ -23,6 +23,19 @@ $shadow-light: rgba(0, 0, 0, 0.05);
   box-sizing: border-box;
 }
 
+/* 孔雀背景装饰 */
+.peacock-bg-decoration {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 800rpx;
+  height: 800rpx;
+  opacity: 0.15;
+  z-index: 0;
+  pointer-events: none;
+}
+
 /* 底部安全留白，参考 userProfile 页面的做法，避免被自定义 Tab-Bar 遮挡 */
 .safe-bottom {
   padding-bottom: calc(env(safe-area-inset-bottom) + 40rpx);
@@ -33,12 +46,14 @@ $shadow-light: rgba(0, 0, 0, 0.05);
 }
 
 .cart-scroll {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 0 24rpx 24rpx;
   box-sizing: border-box;
+  z-index: 1;
 }
 
 // 空状态
