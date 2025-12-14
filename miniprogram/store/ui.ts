@@ -4,7 +4,7 @@ export const uiStore = observable({
   // 全局加载状态
   loading: false,
   loadingText: "加载中...",
-  
+
   // Toast消息
   toast: {
     visible: false,
@@ -12,7 +12,7 @@ export const uiStore = observable({
     type: "success" as "success" | "error" | "warning" | "info",
     duration: 2000,
   },
-  
+
   // 模态框状态
   modal: {
     visible: false,
@@ -24,13 +24,13 @@ export const uiStore = observable({
     onConfirm: null as (() => void) | null,
     onCancel: null as (() => void) | null,
   },
-  
+
   // 网络状态
   networkStatus: {
     isConnected: true,
     networkType: "unknown" as string,
   },
-  
+
   // 页面状态
   pageStatus: {
     currentPage: "",
@@ -61,21 +61,21 @@ export const uiStore = observable({
     duration: number = 2000
   ) {
     this.toast = { visible: true, message, type, duration };
-    
+
     const iconMap = {
       success: "success",
       error: "error",
       warning: "none",
       info: "none",
     };
-    
+
     wx.showToast({
       title: message,
       icon: iconMap[type] as any,
       duration,
       mask: true,
     });
-    
+
     // 自动隐藏
     setTimeout(() => {
       this.hideToast();
@@ -110,7 +110,7 @@ export const uiStore = observable({
       onConfirm: options.onConfirm || null,
       onCancel: options.onCancel || null,
     };
-    
+
     wx.showModal({
       title: this.modal.title,
       content: this.modal.content,
@@ -142,16 +142,12 @@ export const uiStore = observable({
   }),
 
   // 网络状态管理
-  updateNetworkStatus: action(function (
-    this: any,
-    isConnected: boolean,
-    networkType?: string
-  ) {
+  updateNetworkStatus: action(function (this: any, isConnected: boolean, networkType?: string) {
     this.networkStatus.isConnected = isConnected;
     if (networkType) {
       this.networkStatus.networkType = networkType;
     }
-    
+
     if (!isConnected) {
       this.showToast("网络连接已断开", "warning", 3000);
     }

@@ -15,6 +15,7 @@ interface FormData {
   province: string;
   city: string;
   district: string;
+  areaCode: string; // 6位行政区划码
   addressDetail: string;
   postalCode: string;
   tag: string;
@@ -34,6 +35,7 @@ Page({
       province: "",
       city: "",
       district: "",
+      areaCode: "", // 6位行政区划码
       addressDetail: "",
       postalCode: "",
       tag: "公司",
@@ -93,6 +95,7 @@ Page({
             province: address.province,
             city: address.city,
             district: address.district,
+            areaCode: address.areaCode || "", // 加载areaCode
             addressDetail: address.addressDetail,
             postalCode: address.postalCode || "",
             tag: address.tag || "公司",
@@ -150,7 +153,6 @@ Page({
   _callWechatChooseAddress() {
     wx.chooseAddress({
       success: (res) => {
-
         // 解析微信地址信息
         const wechatAddress: WechatAddressInfo = {
           userName: res.userName || "",
@@ -175,6 +177,7 @@ Page({
             province: parsedAddress.province || currentFormData.province,
             city: parsedAddress.city || currentFormData.city,
             district: parsedAddress.district || currentFormData.district,
+            areaCode: parsedAddress.areaCode || currentFormData.areaCode, // 合并areaCode
             addressDetail: parsedAddress.addressDetail || currentFormData.addressDetail,
             postalCode: parsedAddress.postalCode || currentFormData.postalCode,
           },
@@ -227,7 +230,6 @@ Page({
 
   // 接收地图选点返回的数据
   onLocationSelected(location: any) {
-
     // 更新表单数据
     this.setData({
       formData: {
@@ -235,6 +237,7 @@ Page({
         province: location.province || "",
         city: location.city || "",
         district: location.district || "",
+        areaCode: location.areaCode || location.adcode || "", // 支持areaCode或腾讯地图的adcode
         addressDetail: location.addressDetail || location.address || location.name || "",
       },
     });
@@ -312,6 +315,7 @@ Page({
           province: formData.province,
           city: formData.city,
           district: formData.district,
+          areaCode: formData.areaCode || undefined, // 传递areaCode
           addressDetail: formData.addressDetail,
           postalCode: formData.postalCode,
           tag: formData.tag,

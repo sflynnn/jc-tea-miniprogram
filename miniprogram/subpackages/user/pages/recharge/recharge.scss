@@ -4,7 +4,7 @@
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #114C86;
+  background: #114c86;
   overflow: hidden;
 }
 
@@ -28,7 +28,7 @@
 }
 
 .balance-text {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 28rpx;
   font-weight: 400;
   margin-bottom: 16rpx;
@@ -36,7 +36,7 @@
 }
 
 .balance-amount {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 72rpx;
   font-weight: 600;
   margin-bottom: 16rpx;
@@ -81,7 +81,7 @@
 }
 
 .history-text {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 24rpx;
   font-weight: 500;
   opacity: 0.95;
@@ -102,7 +102,7 @@
 /* 内容区域 */
 .content-section {
   flex: 1;
-  background: #E8E3D8;
+  background: #e8e3d8;
   border-radius: 24rpx 24rpx 0 0;
   padding: 30rpx 50rpx 30rpx 50rpx;
   margin-top: -24rpx;
@@ -128,7 +128,7 @@
 }
 
 .title-text {
-  color: #114C86;
+  color: #114c86;
   font-size: 32rpx;
   font-weight: 600;
   white-space: nowrap;
@@ -161,7 +161,7 @@
 
 .recharge-option {
   position: relative;
-  background: #FFFFFF;
+  background: #ffffff;
   border: 3rpx solid rgba(17, 76, 134, 0.1);
   border-radius: 16rpx;
   padding: 24rpx 16rpx;
@@ -180,20 +180,20 @@
 }
 
 .recharge-option.selected {
-  border-color: #114C86;
-  background: linear-gradient(135deg, #114C86 0%, #1a5a9a 100%);
+  border-color: #114c86;
+  background: linear-gradient(135deg, #114c86 0%, #1a5a9a 100%);
   transform: scale(1.05);
   box-shadow: 0 8rpx 32rpx rgba(17, 76, 134, 0.3);
 }
 
 .recharge-option.recommended {
   position: relative;
-  border-color: #FF6B35;
+  border-color: #ff6b35;
   box-shadow: 0 4rpx 16rpx rgba(255, 107, 53, 0.15);
 }
 
 .recharge-option.recommended.selected {
-  border-color: #114C86;
+  border-color: #114c86;
   box-shadow: 0 8rpx 32rpx rgba(17, 76, 134, 0.3);
 }
 
@@ -201,13 +201,13 @@
   position: absolute;
   top: -3rpx;
   right: -3rpx;
-  background: linear-gradient(135deg, #E53E3E 0%, #FF5A5A 100%);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #e53e3e 0%, #ff5a5a 100%);
+  color: #ffffff;
   font-size: 20rpx;
   font-weight: 600;
   padding: 6rpx 14rpx;
   border-radius: 0 20rpx 0 16rpx;
-  border: 2rpx solid #C53030;
+  border: 2rpx solid #c53030;
   box-shadow: 0 2rpx 8rpx rgba(229, 62, 62, 0.3);
 }
 
@@ -221,14 +221,14 @@
 }
 
 .recharge-option.selected .amount-text {
-  color: #FFFFFF;
+  color: #ffffff;
   text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 }
 
 .bonus-text {
   font-size: 24rpx;
   font-weight: 600;
-  color: #52C41A;
+  color: #52c41a;
   transition: all 0.3s ease;
   background: rgba(82, 196, 26, 0.1);
   padding: 6rpx 12rpx;
@@ -239,7 +239,7 @@
 }
 
 .recharge-option.selected .bonus-text {
-  color: #FFFFFF;
+  color: #ffffff;
   background: rgba(255, 255, 255, 0.2);
   border-color: rgba(255, 255, 255, 0.4);
 }
@@ -258,7 +258,7 @@
 }
 
 .description-title {
-  color: #114C86;
+  color: #114c86;
   font-size: 28rpx;
   font-weight: 600;
   margin-bottom: 16rpx;
@@ -304,7 +304,7 @@
 .checkbox {
   width: 32rpx;
   height: 32rpx;
-  border: 2rpx solid #CCCCCC;
+  border: 2rpx solid #cccccc;
   border-radius: 6rpx;
   display: flex;
   align-items: center;
@@ -314,8 +314,8 @@
 }
 
 .checkbox.checked {
-  background: #114C86;
-  border-color: #114C86;
+  background: #114c86;
+  border-color: #114c86;
 }
 
 .agreement-text-container {
@@ -333,7 +333,7 @@
 }
 
 .agreement-link {
-  color: #114C86;
+  color: #114c86;
   font-size: 24rpx;
   font-weight: 400;
   line-height: 1.5;
@@ -378,7 +378,7 @@
 
 .recharge-button {
   width: 100%;
-  background: #114C86;
+  background: #114c86;
   border-radius: 50rpx;
   padding: 20rpx;
   display: flex;
@@ -395,7 +395,7 @@
 }
 
 .recharge-button.disabled {
-  background: #CCCCCC;
+  background: #cccccc;
   box-shadow: none;
   cursor: not-allowed;
 }
@@ -405,7 +405,7 @@
 }
 
 .button-text {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 32rpx;
   font-weight: 600;
   letter-spacing: 1rpx;

@@ -1,7 +1,7 @@
 /* pages/address-edit/address-edit.scss */
 .address-edit-container {
   min-height: 100vh;
-  background-color: #E8E3D8;
+  background-color: #e8e3d8;
   padding-bottom: 140rpx;
 }
 
@@ -25,7 +25,7 @@
 
 /* 表单卡片 */
 .form-card {
-  background: #FAFAF8;
+  background: #fafaf8;
   border-radius: 16rpx;
   padding: 8rpx 0;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
@@ -70,7 +70,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: 16rpx;
-  
+
   &.align-start {
     justify-content: flex-start;
   }
@@ -139,7 +139,7 @@
 
   &.active {
     background: rgba(17, 76, 134, 0.15);
-    color: #114C86;
+    color: #114c86;
     font-weight: 500;
   }
 
@@ -163,7 +163,7 @@
   right: 0;
   padding: 20rpx 32rpx;
   padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
-  background: #E8E3D8;
+  background: #e8e3d8;
   border-top: 1rpx solid rgba(17, 76, 134, 0.1);
   z-index: 100;
   display: flex;
@@ -173,9 +173,9 @@
 .delete-button {
   flex: 1;
   height: 88rpx;
-  background: #F5F5F5;
+  background: #f5f5f5;
   color: #666;
-  border: 2rpx solid #E0E0E0;
+  border: 2rpx solid #e0e0e0;
   border-radius: 44rpx;
   display: flex;
   align-items: center;
@@ -184,13 +184,13 @@
   transition: all 0.2s ease;
 
   &:active {
-    background: #E8E8E8;
+    background: #e8e8e8;
   }
 }
 
 .save-button {
   height: 88rpx;
-  background: linear-gradient(135deg, #114C86 0%, #0d3a66 100%);
+  background: linear-gradient(135deg, #114c86 0%, #0d3a66 100%);
   color: #fff;
   border-radius: 44rpx;
   display: flex;

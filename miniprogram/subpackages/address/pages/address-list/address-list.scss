@@ -1,6 +1,6 @@
 /* pages/address-list/address-list.scss */
 .address-list-container {
-  background-color: #E8E3D8;
+  background-color: #e8e3d8;
 }
 
 /* 加载状态 */
@@ -30,7 +30,7 @@
   width: 200rpx;
   height: 200rpx;
   margin-bottom: 40rpx;
-  background: linear-gradient(135deg, #114C86 0%, #0d3a66 100%);
+  background: linear-gradient(135deg, #114c86 0%, #0d3a66 100%);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -95,13 +95,13 @@
 }
 
 .address-tag {
-  background: #FFF9E6;
-  color: #C9A961;
+  background: #fff9e6;
+  color: #c9a961;
   font-size: 22rpx;
   padding: 4rpx 10rpx;
   border-radius: 6rpx;
   white-space: nowrap;
-  border: 1rpx solid #E6D5A8;
+  border: 1rpx solid #e6d5a8;
 }
 
 .contact-name {
@@ -115,7 +115,7 @@
 }
 
 .default-badge {
-  background: linear-gradient(135deg, #114C86 0%, #0d3a66 100%);
+  background: linear-gradient(135deg, #114c86 0%, #0d3a66 100%);
   color: #fff;
   font-size: 20rpx;
   padding: 4rpx 10rpx;
@@ -179,7 +179,7 @@
 .add-button {
   width: 100%;
   height: 80rpx;
-  background: linear-gradient(135deg, #114C86 0%, #0d3a66 100%);
+  background: linear-gradient(135deg, #114c86 0%, #0d3a66 100%);
   color: #fff;
   border-radius: 40rpx;
   display: flex;

@@ -151,11 +151,11 @@ export interface AppStore {
   updateConfig: (config: Partial<AppConfig>) => void;
   setTheme: () => void;
   setLanguage: (language: string) => void;
-  updateStatus: (status: Partial<AppStore['status']>) => void;
+  updateStatus: (status: Partial<AppStore["status"]>) => void;
   onAppLaunch: () => void;
   onAppBackground: () => void;
   onAppForeground: () => void;
-  updatePermissions: (permissions: Partial<AppStore['permissions']>) => void;
+  updatePermissions: (permissions: Partial<AppStore["permissions"]>) => void;
   checkPermission: (type: PermissionType) => Promise<boolean>;
   requestPermission: (type: Exclude<PermissionType, "notification">) => Promise<boolean>;
   getAppStats: () => object;

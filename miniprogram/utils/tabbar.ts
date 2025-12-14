@@ -9,7 +9,6 @@
  * @param pagePath 当前页面路径
  */
 export function updateTabBarSelected(pageCtx: any, pagePath: string) {
-
   // 添加延时确保TabBar组件已加载
   setTimeout(() => {
     try {
@@ -20,15 +19,13 @@ export function updateTabBarSelected(pageCtx: any, pagePath: string) {
         const list = tabbar.data.list;
         const index = list.findIndex((item: any) => item.pagePath === pagePath);
 
-
         if (index !== -1) {
           tabbar.setData({
             selected: index,
           });
 
           // 验证是否设置成功
-          setTimeout(() => {
-          }, 10);
+          setTimeout(() => {}, 10);
         } else {
           console.warn("Page path not found in TabBar list:", pagePath);
         }

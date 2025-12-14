@@ -4,7 +4,7 @@ import { uiStore } from "../../../../store/index";
 Page({
   onLoad() {
     uiStore.setCurrentPage("/pages/map-location/map-location");
-    
+
     // 直接调用微信内置的位置选择器
     this.openLocationPicker();
   },
@@ -13,14 +13,13 @@ Page({
   openLocationPicker() {
     wx.chooseLocation({
       success: (res) => {
-        
         // 解析地址信息
         const addressData = this.parseAddress(res.address, res.name);
-        
+
         // 返回上一页并传递数据
         const pages = getCurrentPages();
         const prevPage = pages[pages.length - 2];
-        
+
         if (prevPage) {
           // 调用上一页的方法接收地址数据
           if (typeof (prevPage as any).onLocationSelected === "function") {
@@ -36,13 +35,13 @@ Page({
             });
           }
         }
-        
+
         // 返回上一页
         wx.navigateBack();
       },
       fail: (error) => {
         console.error("选择位置失败:", error);
-        
+
         // 用户取消或失败，直接返回
         wx.navigateBack();
       },
@@ -98,6 +97,4 @@ Page({
       detail,
     };
   },
-
 });
-

@@ -2,7 +2,7 @@
 
 .history-page {
   height: 100vh;
-  background: #F8F9FA;
+  background: #f8f9fa;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -12,8 +12,8 @@
 /* Tab 切换容器 - 固定在顶部 */
 .tab-container {
   display: flex;
-  background: #FFFFFF;
-  border-bottom: 1rpx solid #E8E8E8;
+  background: #ffffff;
+  border-bottom: 1rpx solid #e8e8e8;
   position: relative;
   z-index: 100;
   flex-shrink: 0;
@@ -31,18 +31,18 @@
 }
 
 .tab-item.active {
-  color: #114C86;
+  color: #114c86;
 }
 
 .tab-item.active::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   width: 60rpx;
   height: 4rpx;
-  background: #114C86;
+  background: #114c86;
   border-radius: 2rpx;
 }
 
@@ -54,7 +54,7 @@
 }
 
 .tab-item.active .tab-text {
-  color: #114C86;
+  color: #114c86;
   font-weight: 600;
 }
 
@@ -76,7 +76,7 @@
   display: flex;
   align-items: center;
   padding: 32rpx;
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 16rpx;
   margin-bottom: 16rpx;
 }
@@ -84,7 +84,7 @@
 .loading-avatar {
   width: 48rpx;
   height: 48rpx;
-  background: #E8E8E8;
+  background: #e8e8e8;
   border-radius: 50%;
   margin-right: 24rpx;
   animation: skeleton 1.2s ease-in-out infinite;
@@ -99,7 +99,7 @@
 
 .loading-line {
   height: 20rpx;
-  background: #E8E8E8;
+  background: #e8e8e8;
   border-radius: 4rpx;
   animation: skeleton 1.2s ease-in-out infinite;
 }
@@ -115,13 +115,14 @@
 .loading-amount {
   width: 120rpx;
   height: 32rpx;
-  background: #E8E8E8;
+  background: #e8e8e8;
   border-radius: 4rpx;
   animation: skeleton 1.2s ease-in-out infinite;
 }
 
 @keyframes skeleton {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -140,7 +141,7 @@
   display: flex;
   align-items: center;
   padding: 32rpx;
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 16rpx;
   margin-bottom: 16rpx;
   box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
@@ -149,7 +150,7 @@
 
 .record-item:active {
   transform: scale(0.98);
-  background: #F8F9FA;
+  background: #f8f9fa;
 }
 
 .record-icon {
@@ -201,11 +202,11 @@
 }
 
 .record-amount.income {
-  color: #52C41A;
+  color: #52c41a;
 }
 
 .record-amount.expense {
-  color: #FF6B35;
+  color: #ff6b35;
 }
 
 /* 金额主要部分 - 图标和数值在同一行居中 */
@@ -235,7 +236,7 @@
 .bonus-text {
   font-size: 22rpx;
   font-weight: 400;
-  color: #FF6B35;
+  color: #ff6b35;
   background: rgba(255, 107, 53, 0.1);
   padding: 2rpx 8rpx;
   border-radius: 6rpx;
@@ -254,7 +255,7 @@
 
 /* 统计信息 - 固定在底部 */
 .summary-container {
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 16rpx;
   padding: 32rpx;
   margin: 16rpx 32rpx 32rpx 32rpx;
@@ -288,11 +289,11 @@
 }
 
 .summary-value.bonus {
-  color: #FF6B35;
+  color: #ff6b35;
 }
 
 .summary-value.balance {
-  color: #52C41A;
+  color: #52c41a;
 }
 
 .summary-value.status {
@@ -343,7 +344,7 @@
 
 .cancel-text {
   font-size: 20rpx;
-  color: #FF4D4F;
+  color: #ff4d4f;
   background: rgba(255, 77, 79, 0.1);
   padding: 2rpx 8rpx;
   border-radius: 4rpx;
@@ -371,15 +372,15 @@
 
 .load-more-btn {
   padding: 16rpx 32rpx;
-  background: #F5F5F5;
+  background: #f5f5f5;
   border-radius: 32rpx;
-  border: 1rpx solid #E8E8E8;
+  border: 1rpx solid #e8e8e8;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .load-more-btn:active {
-  background: #E8E8E8;
+  background: #e8e8e8;
 }
 
 .load-more-text {
@@ -417,6 +418,6 @@
 }
 
 .record-item[bindtap]:active {
-  background: #F8F9FA;
+  background: #f8f9fa;
   transform: scale(0.98);
 }

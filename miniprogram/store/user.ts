@@ -1,19 +1,19 @@
 import { observable, action } from "mobx-miniprogram";
 
 // 持久化存储的key
-const USER_STORAGE_KEY = 'user_data';
-const AUTH_STORAGE_KEY = 'auth_tokens';
+const USER_STORAGE_KEY = "user_data";
+const AUTH_STORAGE_KEY = "auth_tokens";
 
 // 从本地存储加载数据
 function loadFromStorage() {
   try {
     const userData = wx.getStorageSync(USER_STORAGE_KEY);
     const authData = wx.getStorageSync(AUTH_STORAGE_KEY);
-    
+
     // 优先从authData读取，如果不存在则从单独的key读取（兼容性处理）
-    let accessToken = authData?.accessToken || wx.getStorageSync('accessToken') || "";
-    let refreshToken = authData?.refreshToken || wx.getStorageSync('refreshToken') || "";
-    
+    let accessToken = authData?.accessToken || wx.getStorageSync("accessToken") || "";
+    let refreshToken = authData?.refreshToken || wx.getStorageSync("refreshToken") || "";
+
     return {
       user: userData || null,
       isLoggedIn: !!userData && !!accessToken,
@@ -21,7 +21,7 @@ function loadFromStorage() {
       refreshToken: refreshToken,
     };
   } catch (error) {
-    console.warn('Failed to load user data from storage:', error);
+    console.warn("Failed to load user data from storage:", error);
     return {
       user: null,
       isLoggedIn: false,
@@ -39,20 +39,20 @@ function saveToStorage(user: any, tokens: { accessToken: string; refreshToken: s
     } else {
       wx.removeStorageSync(USER_STORAGE_KEY);
     }
-    
+
     if (tokens.accessToken || tokens.refreshToken) {
       // 保存完整token对象（用于userStore内部管理）
       wx.setStorageSync(AUTH_STORAGE_KEY, tokens);
       // 单独保存accessToken（供request服务使用）
-      wx.setStorageSync('accessToken', tokens.accessToken);
-      wx.setStorageSync('refreshToken', tokens.refreshToken);
+      wx.setStorageSync("accessToken", tokens.accessToken);
+      wx.setStorageSync("refreshToken", tokens.refreshToken);
     } else {
       wx.removeStorageSync(AUTH_STORAGE_KEY);
-      wx.removeStorageSync('accessToken');
-      wx.removeStorageSync('refreshToken');
+      wx.removeStorageSync("accessToken");
+      wx.removeStorageSync("refreshToken");
     }
   } catch (error) {
-    console.error('Failed to save user data to storage:', error);
+    console.error("Failed to save user data to storage:", error);
   }
 }
 
@@ -84,16 +84,17 @@ export const userStore = observable({
     province?: string;
     city?: string;
     district?: string;
-    
+    areaCode?: string; // 6位行政区划码
+
     // 金额字段（支持字符串和数字类型）
     accountBalance: string | number;
     totalRecharge: string | number;
     totalConsumption: string | number;
     totalOrders: number;
     avgOrderAmount: string | number;
-    balanceStatus: 'empty' | 'low' | 'normal' | 'high';
-    consumptionLevel: 'bronze' | 'silver' | 'gold' | 'platinum';
-    
+    balanceStatus: "empty" | "low" | "normal" | "high";
+    consumptionLevel: "bronze" | "silver" | "gold" | "platinum";
+
     // 时间字段
     firstOrderTime?: string;
     lastOrderTime?: string;
@@ -131,16 +132,17 @@ export const userStore = observable({
       province?: string;
       city?: string;
       district?: string;
-      
+      areaCode?: string; // 6位行政区划码
+
       // 金额字段（支持字符串和数字类型）
       accountBalance: string | number;
       totalRecharge: string | number;
       totalConsumption: string | number;
       totalOrders: number;
       avgOrderAmount: string | number;
-      balanceStatus: 'empty' | 'low' | 'normal' | 'high';
-      consumptionLevel: 'bronze' | 'silver' | 'gold' | 'platinum';
-      
+      balanceStatus: "empty" | "low" | "normal" | "high";
+      consumptionLevel: "bronze" | "silver" | "gold" | "platinum";
+
       // 时间字段
       firstOrderTime?: string;
       lastOrderTime?: string;
@@ -193,16 +195,17 @@ export const userStore = observable({
       province?: string;
       city?: string;
       district?: string;
-      
+      areaCode?: string; // 6位行政区划码
+
       // 金额字段（支持字符串和数字类型）
       accountBalance: string | number;
       totalRecharge: string | number;
       totalConsumption: string | number;
       totalOrders: number;
       avgOrderAmount: string | number;
-      balanceStatus: 'empty' | 'low' | 'normal' | 'high';
-      consumptionLevel: 'bronze' | 'silver' | 'gold' | 'platinum';
-      
+      balanceStatus: "empty" | "low" | "normal" | "high";
+      consumptionLevel: "bronze" | "silver" | "gold" | "platinum";
+
       // 时间字段
       firstOrderTime: string;
       lastOrderTime: string;

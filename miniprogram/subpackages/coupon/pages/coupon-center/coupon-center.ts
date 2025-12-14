@@ -5,7 +5,7 @@ import type { CouponTemplate } from "../../../../services/api/coupons";
 
 Page({
   behaviors: [storeBindingsBehavior],
-  
+
   storeBindings: null as any, // 临时声明，在onLoad中初始化
 
   /**
@@ -207,10 +207,10 @@ Page({
    */
   checkLoginStatus(): boolean {
     // 检查用户登录状态和token
-    console.log('检查登录状态:', {
+    console.log("检查登录状态:", {
       isLoggedIn: userStore.isLoggedIn,
       hasUser: !!userStore.user,
-      hasToken: !!userStore.accessToken
+      hasToken: !!userStore.accessToken,
     });
 
     if (!userStore.isLoggedIn || !userStore.accessToken) {

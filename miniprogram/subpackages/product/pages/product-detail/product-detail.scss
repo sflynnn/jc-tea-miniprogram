@@ -1,14 +1,14 @@
 /* pages/product-detail/product-detail.scss */
 
 // 主题色
-$primary-bg: #E8E3D8;
-$card-bg: #FFFFFF;
-$brand-primary: #114C86; // 深蓝
-$brand-secondary: #D4AF37; // 金色
-$text-main: #2C2C2C;
+$primary-bg: #e8e3d8;
+$card-bg: #ffffff;
+$brand-primary: #114c86; // 深蓝
+$brand-secondary: #d4af37; // 金色
+$text-main: #2c2c2c;
 $text-sub: #666666;
-$border-color: #EEEEEE;
-$price-color: #D4AF37; // 价格金
+$border-color: #eeeeee;
+$price-color: #d4af37; // 价格金
 
 .product-detail {
   position: fixed;
@@ -46,7 +46,7 @@ $price-color: #D4AF37; // 价格金
 
 .product-swiper {
   height: 750rpx;
-  
+
   .swiper-image {
     width: 100%;
     height: 100%;
@@ -68,12 +68,12 @@ $price-color: #D4AF37; // 价格金
   font-size: 22rpx;
   color: #fff;
   font-weight: 500;
-  
+
   &.tag-featured {
-    background: linear-gradient(90deg, #FF7D49, #FF4D4F);
+    background: linear-gradient(90deg, #ff7d49, #ff4d4f);
   }
   &.tag-new {
-    background: linear-gradient(90deg, #52C41A, #389E0D);
+    background: linear-gradient(90deg, #52c41a, #389e0d);
   }
 }
 
@@ -151,13 +151,13 @@ $price-color: #D4AF37; // 价格金
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 16rpx 20rpx;
-  
+
   .meta-item {
     display: flex;
     align-items: baseline;
     font-size: 24rpx;
     min-width: 0;
-    
+
     .meta-label {
       color: #999;
       margin-right: 12rpx;
@@ -182,14 +182,14 @@ $price-color: #D4AF37; // 价格金
   display: flex;
   justify-content: space-between;
   align-items: center;
-  
+
   .spec-title {
     font-weight: 600;
     color: $text-main;
     margin-right: 20rpx;
     flex-shrink: 0;
   }
-  
+
   .spec-header {
     flex: 1;
     display: flex;
@@ -197,7 +197,7 @@ $price-color: #D4AF37; // 价格金
     align-items: center;
     min-width: 0;
   }
-  
+
   .spec-selected {
     flex: 1;
     color: $text-main;
@@ -206,23 +206,27 @@ $price-color: #D4AF37; // 价格金
     align-items: center;
     gap: 8rpx;
     min-width: 0;
-    
+
     text {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
   }
-  
+
   .spec-placeholder {
     color: #999;
   }
 }
 
 // 详情内容区
-.detail-section, .attributes-section, .brewing-section, .storage-section, .related-section {
+.detail-section,
+.attributes-section,
+.brewing-section,
+.storage-section,
+.related-section {
   @extend .card-section;
-  
+
   .section-title {
     font-size: 30rpx;
     font-weight: 600;
@@ -238,7 +242,7 @@ $price-color: #D4AF37; // 价格金
   font-size: 28rpx;
   color: $text-sub;
   line-height: 1.8;
-  
+
   // 如果有富文本，可能需要额外样式
   image {
     max-width: 100%;
@@ -248,19 +252,19 @@ $price-color: #D4AF37; // 价格金
 }
 
 .attributes-list {
-  background: #F8F9FA;
+  background: #f8f9fa;
   border-radius: 12rpx;
   padding: 16rpx;
-  
+
   .attribute-item {
     display: flex;
     padding: 16rpx;
-    border-bottom: 1rpx solid #EEE;
-    
+    border-bottom: 1rpx solid #eee;
+
     &:last-child {
       border-bottom: none;
     }
-    
+
     .attribute-name {
       width: 160rpx;
       color: #999;
@@ -274,7 +278,8 @@ $price-color: #D4AF37; // 价格金
   }
 }
 
-.brewing-content, .storage-content {
+.brewing-content,
+.storage-content {
   background: rgba($brand-primary, 0.03);
   padding: 24rpx;
   border-radius: 12rpx;
@@ -286,7 +291,7 @@ $price-color: #D4AF37; // 价格金
 // 相关推荐
 .related-section {
   padding-bottom: 30rpx;
-  
+
   .related-list {
     display: flex;
     flex-wrap: wrap;
@@ -294,7 +299,7 @@ $price-color: #D4AF37; // 价格金
     box-sizing: border-box;
     justify-content: space-between;
   }
-  
+
   .related-item {
     display: flex;
     flex-direction: column;
@@ -304,13 +309,15 @@ $price-color: #D4AF37; // 价格金
     border-radius: 16rpx;
     overflow: hidden;
     box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
-    transition: transform 0.2s, box-shadow 0.2s;
-    
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+
     &:active {
       transform: scale(0.98);
       box-shadow: 0 1rpx 8rpx rgba(0, 0, 0, 0.1);
     }
-    
+
     .related-image {
       width: 100%;
       height: 0;
@@ -318,7 +325,7 @@ $price-color: #D4AF37; // 价格金
       background: #f5f5f5;
       position: relative;
       overflow: hidden;
-      
+
       image {
         position: absolute;
         top: 0;
@@ -327,7 +334,7 @@ $price-color: #D4AF37; // 价格金
         height: 100%;
       }
     }
-    
+
     .related-info {
       padding: 20rpx 16rpx;
       display: flex;
@@ -335,7 +342,7 @@ $price-color: #D4AF37; // 价格金
       gap: 12rpx;
       min-height: 120rpx;
       box-sizing: border-box;
-      
+
       .related-name {
         font-size: 26rpx;
         color: $text-main;
@@ -348,7 +355,7 @@ $price-color: #D4AF37; // 价格金
         text-overflow: ellipsis;
         word-break: break-all;
       }
-      
+
       .related-price-wrapper {
         display: flex;
         align-items: baseline;
@@ -356,20 +363,20 @@ $price-color: #D4AF37; // 价格金
         margin-top: auto;
         line-height: 1;
       }
-      
+
       .related-price {
         font-size: 28rpx;
         color: $price-color;
         font-weight: 600;
         font-family: DINAlternate-Bold, sans-serif;
-        
+
         &.price-placeholder {
           color: #999;
           font-weight: normal;
           font-family: inherit;
         }
       }
-      
+
       .related-price-unit {
         font-size: 24rpx;
         color: $text-sub;
@@ -384,7 +391,7 @@ $price-color: #D4AF37; // 价格金
   width: 100%;
   max-width: 100vw;
   background: #fff;
-  box-shadow: 0 -2rpx 10rpx rgba(0,0,0,0.05);
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.05);
   padding: 12rpx 20rpx;
   padding-bottom: calc(12rpx + env(safe-area-inset-bottom));
   display: flex;
@@ -392,13 +399,13 @@ $price-color: #D4AF37; // 价格金
   z-index: 99;
   box-sizing: border-box;
   flex-shrink: 0;
-  
+
   .bar-left {
     display: flex;
     gap: 8rpx;
     margin-right: 16rpx;
     flex-shrink: 0;
-    
+
     .bar-icon {
       position: relative;
       display: flex;
@@ -411,25 +418,27 @@ $price-color: #D4AF37; // 价格金
       background: transparent;
       padding: 0;
       line-height: 1;
-      
-      &::after { border: none; }
-      
+
+      &::after {
+        border: none;
+      }
+
       t-icon {
         margin-bottom: 4rpx;
       }
-      
+
       text {
         white-space: nowrap;
       }
     }
   }
-  
+
   .bar-right {
     flex: 1;
     display: flex;
     gap: 12rpx;
     min-width: 0;
-    
+
     t-button {
       flex: 1;
       border-radius: 40rpx;
@@ -439,7 +448,7 @@ $price-color: #D4AF37; // 价格金
       line-height: 72rpx !important;
       padding: 0 16rpx !important;
       min-width: 0;
-      
+
       .t-button__text {
         font-size: 26rpx;
         white-space: nowrap;
@@ -447,14 +456,14 @@ $price-color: #D4AF37; // 价格金
         text-overflow: ellipsis;
       }
     }
-    
+
     // 强制覆盖TDesign按钮颜色
     .t-button--default {
-      background: #F2F3F5;
+      background: #f2f3f5;
       color: $text-main;
       border: none;
     }
-    
+
     .t-button--primary {
       background: $brand-primary;
       color: #fff;
@@ -470,7 +479,7 @@ $price-color: #D4AF37; // 价格金
   overflow: hidden;
   max-width: 100vw;
   box-sizing: border-box;
-  
+
   .spec-popup-header {
     padding: 30rpx;
     display: flex;
@@ -478,13 +487,13 @@ $price-color: #D4AF37; // 价格金
     gap: 24rpx;
     border-bottom: 1rpx solid $border-color;
     position: relative;
-    
+
     .close-icon {
       position: absolute;
       right: 30rpx;
       top: 30rpx;
     }
-    
+
     .spec-popup-image {
       width: 160rpx;
       height: 160rpx;
@@ -492,7 +501,7 @@ $price-color: #D4AF37; // 价格金
       background: #f5f5f5;
       flex-shrink: 0;
     }
-    
+
     .spec-popup-info {
       flex: 1;
       display: flex;
@@ -501,51 +510,51 @@ $price-color: #D4AF37; // 价格金
       gap: 12rpx;
       min-width: 0;
     }
-    
+
     .spec-popup-price {
       display: flex;
       flex-direction: column;
       gap: 8rpx;
     }
-    
+
     .spec-popup-price-value {
       font-size: 38rpx;
       color: $price-color;
       font-weight: bold;
       font-family: DINAlternate-Bold, sans-serif;
     }
-    
+
     .spec-popup-stock {
       font-size: 24rpx;
       color: #999;
     }
   }
-  
+
   .spec-popup-content {
     max-height: 600rpx;
     padding: 32rpx 30rpx;
     box-sizing: border-box;
     max-width: 100vw;
     overflow-x: hidden;
-    
+
     .spec-group {
       margin-bottom: 32rpx;
-      
+
       .spec-group-title {
         font-size: 28rpx;
         color: $text-main;
         font-weight: 600;
         margin-bottom: 24rpx;
       }
-      
+
       .spec-options {
         display: flex;
         flex-wrap: wrap;
         gap: 16rpx;
-        
+
         .spec-option {
           padding: 16rpx 24rpx;
-          background: #F5F5F5;
+          background: #f5f5f5;
           border-radius: 8rpx;
           font-size: 26rpx;
           color: $text-main;
@@ -553,25 +562,25 @@ $price-color: #D4AF37; // 价格金
           position: relative;
           min-width: 160rpx;
           box-sizing: border-box;
-          
+
           .spec-option-content {
             display: flex;
             flex-direction: column;
             gap: 8rpx;
           }
-          
+
           .spec-option-name {
             font-size: 26rpx;
             color: $text-main;
             font-weight: 500;
           }
-          
+
           .spec-option-price {
             font-size: 28rpx;
             color: $price-color;
             font-weight: bold;
           }
-          
+
           .spec-option-tag {
             position: absolute;
             top: 4rpx;
@@ -582,24 +591,24 @@ $price-color: #D4AF37; // 价格金
             font-size: 20rpx;
             border-radius: 4rpx;
           }
-          
+
           &.active {
             background: rgba($brand-primary, 0.05);
             border-color: $brand-primary;
-            
+
             .spec-option-name {
               color: $brand-primary;
             }
           }
-          
+
           &.disabled {
             opacity: 0.4;
-            background: #EEE;
+            background: #eee;
           }
         }
       }
     }
-    
+
     .quantity-group {
       display: flex;
       justify-content: space-between;
@@ -609,21 +618,21 @@ $price-color: #D4AF37; // 价格金
       gap: 20rpx;
       max-width: 100%;
       box-sizing: border-box;
-      
+
       .quantity-title {
         font-size: 28rpx;
         color: $text-main;
         font-weight: 600;
         flex-shrink: 0;
       }
-      
+
       t-stepper {
         flex-shrink: 0;
         max-width: 280rpx;
       }
     }
   }
-  
+
   .spec-popup-footer {
     padding: 24rpx 30rpx;
     padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
@@ -631,7 +640,7 @@ $price-color: #D4AF37; // 价格金
     display: flex;
     gap: 16rpx;
     box-sizing: border-box;
-    
+
     t-button {
       flex: 1;
       border-radius: 40rpx;
@@ -641,7 +650,7 @@ $price-color: #D4AF37; // 价格金
       line-height: 88rpx !important;
       padding: 0 16rpx !important;
       min-width: 0;
-      
+
       .t-button__text {
         font-size: 28rpx;
         white-space: nowrap;
@@ -649,14 +658,14 @@ $price-color: #D4AF37; // 价格金
         text-overflow: ellipsis;
       }
     }
-    
+
     // 强制覆盖TDesign按钮颜色
     .t-button--default {
-      background: #F2F3F5;
+      background: #f2f3f5;
       color: $text-main;
       border: none;
     }
-    
+
     .t-button--primary {
       background: $brand-primary;
       color: #fff;
@@ -695,18 +704,19 @@ $price-color: #D4AF37; // 价格金
   z-index: 998; /* 低于底部操作栏 */
   opacity: 0;
   transform: translateY(20rpx);
-  transition: opacity 0.3s, transform 0.3s;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
   pointer-events: none;
-  
+
   &.show {
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
   }
-  
+
   &:active {
     transform: scale(0.95);
     box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.4);
   }
 }
-

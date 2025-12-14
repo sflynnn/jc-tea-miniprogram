@@ -20,7 +20,7 @@
   padding-bottom: 20rpx;
   height: 100%;
   box-sizing: border-box;
-  
+
   // 最后一个优惠券卡片不显示底边距
   .coupon-card:last-child {
     margin-bottom: 0;
@@ -41,7 +41,7 @@
   .empty-icon-wrapper {
     width: 100%;
     margin-bottom: 24rpx;
-    
+
     .t-empty {
       --td-empty-icon-size: 160rpx;
       --td-empty-icon-color: #d0d0d0;
@@ -65,7 +65,7 @@
     width: 100%;
     max-width: 320rpx;
     animation: fadeIn 0.5s ease-out 0.2s both;
-    
+
     .t-button {
       width: 100%;
       border-radius: 48rpx;
@@ -74,7 +74,7 @@
       font-weight: 500;
       box-shadow: 0 4rpx 12rpx rgba(17, 76, 134, 0.15);
       transition: all 0.3s ease;
-      
+
       &:active {
         transform: translateY(2rpx);
         box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.2);
@@ -108,7 +108,7 @@
     .empty-action {
       max-width: 280rpx;
       margin-top: 40rpx;
-      
+
       .t-button {
         height: 80rpx;
         font-size: 26rpx;

@@ -15,6 +15,7 @@ export interface AddressInfo {
   province: string; // 省份
   city: string; // 城市
   district: string; // 区/县
+  areaCode?: string; // 6位行政区划码（例如：330106）
   addressDetail: string; // 详细地址
   postalCode?: string; // 邮政编码
   tag?: string; // 地址标签
@@ -39,6 +40,7 @@ export interface CreateAddressRequest {
   province: string;
   city: string;
   district: string;
+  areaCode?: string; // 6位行政区划码（可选）
   addressDetail: string;
   postalCode?: string;
   tag?: string;
@@ -53,6 +55,7 @@ export interface UpdateAddressRequest {
   province?: string;
   city?: string;
   district?: string;
+  areaCode?: string; // 6位行政区划码（可选）
   addressDetail?: string;
   postalCode?: string;
   tag?: string;
@@ -78,7 +81,9 @@ export class AddressApi {
    * 1. 获取我的地址列表
    * GET /api/miniprogram/app/addresses/
    */
-  static async getAddressList(params?: { ordering?: string }): Promise<ApiResponse<AddressListResponse>> {
+  static async getAddressList(params?: {
+    ordering?: string;
+  }): Promise<ApiResponse<AddressListResponse>> {
     return request.get<AddressListResponse>(`${this.BASE_PATH}/`, params);
   }
 
@@ -133,10 +138,36 @@ export class AddressApi {
       province: wechatAddress.provinceName,
       city: wechatAddress.cityName,
       district: wechatAddress.countyName,
+      areaCode: wechatAddress.nationalCode?.substring(0, 6), // 提取前6位作为区域码
       addressDetail: wechatAddress.detailInfo,
       postalCode: wechatAddress.postalCode,
       tag: "家", // 默认标签
       isDefault: 0, // 默认非默认地址
+    };
+  }
+
+  /**
+   * 校验地址数据（包括areaCode）
+   */
+  static validateAddressData(data: Partial<CreateAddressRequest | UpdateAddressRequest>): {
+    valid: boolean;
+    errors: string[];
+  } {
+    const errors: string[] = [];
+
+    // 校验areaCode（如果提供）
+    if (data.areaCode) {
+      if (!/^\d{6}$/.test(data.areaCode)) {
+        errors.push("区域码必须是6位数字");
+      }
+      if (data.areaCode.startsWith("0")) {
+        errors.push("区域码不能以0开头");
+      }
+    }
+
+    return {
+      valid: errors.length === 0,
+      errors,
     };
   }
 }

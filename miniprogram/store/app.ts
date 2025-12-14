@@ -1,7 +1,7 @@
 import { observable, action } from "mobx-miniprogram";
 
 // 应用配置存储key
-const APP_CONFIG_KEY = 'app_config';
+const APP_CONFIG_KEY = "app_config";
 
 // 从本地存储加载应用配置
 function loadAppConfig() {
@@ -9,7 +9,7 @@ function loadAppConfig() {
     const config = wx.getStorageSync(APP_CONFIG_KEY);
     return config || {};
   } catch (error) {
-    console.warn('Failed to load app config from storage:', error);
+    console.warn("Failed to load app config from storage:", error);
     return {};
   }
 }
@@ -19,7 +19,7 @@ function saveAppConfig(config: any) {
   try {
     wx.setStorageSync(APP_CONFIG_KEY, config);
   } catch (error) {
-    console.error('Failed to save app config to storage:', error);
+    console.error("Failed to save app config to storage:", error);
   }
 }
 
@@ -32,7 +32,7 @@ export const appStore = observable({
     name: "敬昌号茶叶小程序",
     environment: "development" as "development" | "production" | "staging",
   },
-  
+
   // 系统信息
   systemInfo: {
     platform: "",
@@ -53,7 +53,7 @@ export const appStore = observable({
       height: 0,
     },
   },
-  
+
   // 应用配置
   config: {
     theme: "light" as const,
@@ -62,7 +62,7 @@ export const appStore = observable({
     autoLogin: initialConfig.autoLogin !== false,
     cacheExpireTime: initialConfig.cacheExpireTime || 24 * 60 * 60 * 1000, // 24小时
   },
-  
+
   // 应用状态
   status: {
     isFirstLaunch: true,
@@ -73,9 +73,9 @@ export const appStore = observable({
 
   // 页面刷新标记
   pageRefreshFlags: {
-    userProfile: false,  // 我的页面需要刷新
+    userProfile: false, // 我的页面需要刷新
   },
-  
+
   // 权限状态
   permissions: {
     location: false,
@@ -91,7 +91,7 @@ export const appStore = observable({
       const deviceInfo = wx.getDeviceInfo();
       const windowInfo = wx.getWindowInfo();
       const appBaseInfo = wx.getAppBaseInfo();
-      
+
       this.systemInfo = {
         platform: deviceInfo.platform,
         system: deviceInfo.system,
@@ -112,7 +112,7 @@ export const appStore = observable({
         },
       };
     } catch (error) {
-      console.error('Failed to get system info:', error);
+      console.error("Failed to get system info:", error);
     }
   }),
 
@@ -162,12 +162,12 @@ export const appStore = observable({
     this.status.lastLaunchTime = Date.now();
     this.status.launchCount += 1;
     this.status.isBackground = false;
-    
+
     // 检查是否首次启动
-    const hasLaunched = wx.getStorageSync('has_launched');
+    const hasLaunched = wx.getStorageSync("has_launched");
     if (!hasLaunched) {
       this.status.isFirstLaunch = true;
-      wx.setStorageSync('has_launched', true);
+      wx.setStorageSync("has_launched", true);
     } else {
       this.status.isFirstLaunch = false;
     }
@@ -212,7 +212,8 @@ export const appStore = observable({
       wx.getSetting({
         success: (res) => {
           const scope = scopeMap[type];
-          const hasPermission = res.authSetting[scope as keyof WechatMiniprogram.AuthSetting] === true;
+          const hasPermission =
+            res.authSetting[scope as keyof WechatMiniprogram.AuthSetting] === true;
           this.permissions[type] = hasPermission;
           resolve(hasPermission);
         },
@@ -225,14 +226,11 @@ export const appStore = observable({
   }),
 
   // 请求权限
-  requestPermission: action(async function (
-    this: any,
-    type: "location" | "camera" | "microphone"
-  ) {
+  requestPermission: action(async function (this: any, type: "location" | "camera" | "microphone") {
     return new Promise((resolve) => {
       const apiMap = {
         location: wx.getLocation,
-        camera: () => wx.chooseImage({ count: 1, sizeType: ['original'], sourceType: ['camera'] }),
+        camera: () => wx.chooseImage({ count: 1, sizeType: ["original"], sourceType: ["camera"] }),
         microphone: () => wx.startRecord({}),
       };
 

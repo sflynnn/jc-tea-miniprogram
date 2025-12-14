@@ -262,7 +262,7 @@ class RequestService {
 
       const fullUrl = `${this.baseURL}${config.url}`;
       const requestTimeout = config.timeout || this.timeout;
-      
+
       // 添加调试日志
       console.log("[Request] 发起请求:", {
         url: fullUrl,
@@ -274,7 +274,7 @@ class RequestService {
 
       wx.request({
         url: fullUrl,
-        method: config.method || "GET",
+        method: (config.method || "GET") as WechatMiniprogram.RequestOption["method"],
         data: config.data,
         header: config.header,
         timeout: requestTimeout,
@@ -321,7 +321,11 @@ class RequestService {
       const processedConfig = await (this.interceptors.request?.(config) || config);
 
       // 检查缓存（如果设置了 skipCache，则跳过缓存检查）
-      if (processedConfig.useCache && !processedConfig.skipCache && processedConfig.method === "GET") {
+      if (
+        processedConfig.useCache &&
+        !processedConfig.skipCache &&
+        processedConfig.method === "GET"
+      ) {
         const cacheKey = this.generateCacheKey(processedConfig);
         const cachedData = this.getCache<ApiResponse<T>>(cacheKey);
         if (cachedData) {

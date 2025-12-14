@@ -32,7 +32,7 @@
   width: 100%;
   max-width: 600rpx;
   min-height: 600rpx;
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 24rpx;
   padding: 48rpx 40rpx 40rpx;
   position: relative;
@@ -99,9 +99,9 @@
   gap: 20rpx;
   margin-bottom: 32rpx;
   padding: 24rpx;
-  background: #F8F9FA;
+  background: #f8f9fa;
   border-radius: 16rpx;
-  border-left: 6rpx solid #114C86;
+  border-left: 6rpx solid #114c86;
 }
 
 .benefit-item:last-child {
@@ -151,7 +151,7 @@
 .login-primary-btn {
   width: 100%;
   height: 88rpx;
-  background: linear-gradient(135deg, #114C86 0%, #1a5fa0 100%);
+  background: linear-gradient(135deg, #114c86 0%, #1a5fa0 100%);
   border-radius: 44rpx;
   border: none;
   display: flex;
@@ -179,12 +179,11 @@
 }
 
 .login-primary-btn .btn-text {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 32rpx;
   font-weight: 500;
   line-height: 1.4;
 }
-
 
 /* 登录提示 */
 .login-tip {
@@ -201,7 +200,7 @@
 }
 
 .tip-link {
-  color: #114C86;
+  color: #114c86;
   font-size: 22rpx;
   font-weight: 400;
   line-height: 1.4;
@@ -240,8 +239,8 @@
 }
 
 .checkbox.checked {
-  background-color: #195C9C;
-  border-color: #195C9C;
+  background-color: #195c9c;
+  border-color: #195c9c;
 }
 
 .agreement-text {
@@ -251,7 +250,7 @@
 }
 
 .agreement-link {
-  color: #195C9C;
+  color: #195c9c;
   font-size: 24rpx;
   line-height: 1.5;
   text-decoration: underline;
@@ -332,7 +331,7 @@
 .agreement-modal {
   width: 100%;
   max-width: 500rpx;
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 16rpx;
   padding: 40rpx 32rpx;
   position: relative;
@@ -375,7 +374,7 @@
 }
 
 .agreement-modal-link {
-  color: #195C9C;
+  color: #195c9c;
   font-size: 26rpx;
   text-decoration: underline;
 }
@@ -448,7 +447,7 @@
 }
 
 .agree-btn {
-  background-color: #195C9C;
+  background-color: #195c9c;
   color: #ffffff;
 }
 
@@ -494,7 +493,7 @@
   width: 100%;
   max-width: 680rpx;
   max-height: 80vh;
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 20rpx;
   display: flex;
   flex-direction: column;
@@ -569,7 +568,7 @@
 
 .policy-retry-btn {
   padding: 16rpx 32rpx;
-  background-color: #195C9C;
+  background-color: #195c9c;
   color: #ffffff;
   border-radius: 8rpx;
   font-size: 26rpx;
@@ -652,4 +651,3 @@
 .policy-detail-content::-webkit-scrollbar-thumb:hover {
   background: #999999;
 }
-

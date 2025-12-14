@@ -14,14 +14,14 @@
 }
 
 .level-text {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 36rpx;
   font-weight: 500;
   line-height: 1.4;
 }
 
 .current-badge {
-  border: 1rpx solid #F6E1AB;
+  border: 1rpx solid #f6e1ab;
   border-radius: 8rpx;
   padding: 2rpx 12rpx;
   display: flex;
@@ -30,7 +30,7 @@
 }
 
 .current-text {
-  color: #F6E1AB;
+  color: #f6e1ab;
   font-size: 24rpx;
   font-weight: 300;
   line-height: 1;
@@ -40,7 +40,7 @@
 .member-cards-swiper {
   width: calc(100% + 50rpx); /* 扩展宽度突破容器限制 */
   height: 250rpx;
-  margin-bottom: 40rpx;
+  margin-bottom: 60rpx; /* 增加底部间距确保与下方信息区有足够空间 */
   margin-right: -50rpx; /* 抵消外部容器的右侧padding，让卡片顶到屏幕边缘 */
 }
 
@@ -157,7 +157,7 @@
 }
 
 .member-card.preview .card-logo {
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 .card-info {
@@ -171,7 +171,7 @@
 }
 
 .card-level {
-  color: #FFFFFF; /* 改为白色，在VIP背景图上更明显 */
+  color: #ffffff; /* 改为白色，在VIP背景图上更明显 */
   font-size: 22rpx;
   font-weight: 500; /* 增加字重 */
   line-height: 1.4;
@@ -179,7 +179,7 @@
 }
 
 .card-number {
-  color: #FFFFFF; /* 改为白色，在VIP背景图上更明显 */
+  color: #ffffff; /* 改为白色，在VIP背景图上更明显 */
   font-size: 20rpx; /* 稍小字号 */
   font-weight: 400;
   line-height: 1.4;
@@ -192,12 +192,12 @@
 .member-card.preview .card-number,
 .member-card.preview.platinum .card-level,
 .member-card.preview.platinum .card-number {
-  color: #FFFFFF;
+  color: #ffffff;
   text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.5);
 }
 
 .member-card.preview.platinum .card-logo {
-  color: #FFFFFF;
+  color: #ffffff;
 }
 
 /* 会员权益说明 */
@@ -226,7 +226,7 @@
 }
 
 .benefits-title {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 28rpx;
   font-weight: 500;
   line-height: 1.4;
@@ -239,7 +239,7 @@
 }
 
 .view-all-text {
-  color: #F6E1AB;
+  color: #f6e1ab;
   font-size: 24rpx;
   font-weight: 300;
   line-height: 1.4;
@@ -258,7 +258,7 @@
 }
 
 .benefit-item {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 24rpx;
   font-weight: 300;
   line-height: 1.5;
@@ -287,13 +287,13 @@
   align-items: center;
   gap: 8rpx;
   padding: 8rpx 16rpx;
-  border: 1rpx solid #F6E1AB;
+  border: 1rpx solid #f6e1ab;
   border-radius: 20rpx;
   background: rgba(246, 225, 171, 0.1);
 }
 
 .prompt-text {
-  color: #F6E1AB;
+  color: #f6e1ab;
   font-size: 24rpx;
   font-weight: 300;
   line-height: 1.4;

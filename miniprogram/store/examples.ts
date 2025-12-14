@@ -28,7 +28,7 @@ export const LoginPageExample = {
 
   async handleLogin() {
     const that = this as any;
-    
+
     // 检查网络状态
     if (!that.networkStatus.isConnected) {
       that.showToast("网络连接已断开", "error");
@@ -36,11 +36,11 @@ export const LoginPageExample = {
     }
 
     that.showLoading("登录中...");
-    
+
     try {
       // 模拟登录API调用
       const loginData = await this.mockLoginApi();
-      
+
       // 类型断言以消除loginData类型推断错误
       const { user, accessToken, refreshToken } = loginData as {
         user: any;
@@ -55,13 +55,11 @@ export const LoginPageExample = {
         refreshToken,
       });
 
-      
       that.hideLoading();
       that.showToast("登录成功", "success");
-      
+
       // 跳转到主页
       wx.switchTab({ url: "/pages/index/index" });
-      
     } catch (error: any) {
       that.hideLoading();
       that.showToast(error.message || "登录失败", "error");
@@ -126,7 +124,7 @@ export const SettingsPageExample = {
   // 更新昵称
   handleNicknameUpdate(newNickname: string) {
     const that = this as any;
-    
+
     if (!newNickname.trim()) {
       that.showToast("昵称不能为空", "warning");
       return;
@@ -139,7 +137,7 @@ export const SettingsPageExample = {
   // 退出登录
   handleLogout() {
     const that = this as any;
-    
+
     that.showModal({
       title: "确认退出",
       content: "确定要退出登录吗？",
@@ -168,7 +166,7 @@ export const UserAvatarComponentExample = {
     // 点击头像
     handleAvatarTap() {
       const that = this as any;
-      
+
       if (!that.isLoggedIn) {
         that.showToast("请先登录", "warning");
         wx.navigateTo({ url: "/pages/login/login" });
@@ -194,7 +192,6 @@ export const UserAvatarComponentExample = {
 
 // 示例4: 工具函数中使用Store
 export class StoreUsageExamples {
-  
   // 检查用户权限
   static checkUserPermission(): boolean {
     if (!userStore.isLoggedIn) {
@@ -213,7 +210,7 @@ export class StoreUsageExamples {
   // 显示网络错误
   static handleNetworkError(error: any) {
     console.error("Network Error:", error);
-    
+
     if (!uiStore.networkStatus.isConnected) {
       uiStore.showToast("网络连接已断开", "error");
     } else {
@@ -239,7 +236,7 @@ export class StoreUsageExamples {
   // 处理应用错误
   static handleAppError(error: any, context?: string) {
     console.error(`App Error ${context ? `in ${context}` : ""}:`, error);
-    
+
     if (appStore.config.enableDebug) {
       // 开发模式显示详细错误
       uiStore.showModal({
@@ -256,7 +253,7 @@ export class StoreUsageExamples {
   static async checkAppUpdate() {
     try {
       const updateManager = wx.getUpdateManager();
-      
+
       updateManager.onCheckForUpdate((res) => {
         if (res.hasUpdate) {
           uiStore.showModal({
@@ -284,7 +281,6 @@ export class StoreUsageExamples {
         uiStore.hideLoading();
         uiStore.showToast("更新失败，请稍后重试", "error");
       });
-      
     } catch (error) {
       console.error("Check update failed:", error);
     }
@@ -295,7 +291,6 @@ export class StoreUsageExamples {
 
 // 示例5: Store数据同步
 export class StoreDataSync {
-  
   // 同步用户数据到服务器
   static async syncUserDataToServer() {
     if (!userStore.isLoggedIn || !userStore.user) {
@@ -304,13 +299,12 @@ export class StoreDataSync {
 
     try {
       uiStore.showLoading("同步中...");
-      
+
       // 模拟API调用
       await this.mockSyncApi(userStore.user);
-      
+
       uiStore.hideLoading();
       uiStore.showToast("数据同步成功", "success");
-      
     } catch (error: any) {
       uiStore.hideLoading();
       uiStore.showToast("数据同步失败", "error");
@@ -327,7 +321,7 @@ export class StoreDataSync {
     try {
       const userData = await this.mockFetchApi();
       if (userData && typeof userData === "object") {
-        userStore.updateUser(userData as Partial<NonNullable<typeof userStore["user"]>>);
+        userStore.updateUser(userData as Partial<NonNullable<(typeof userStore)["user"]>>);
       }
     } catch (error) {
       console.error("Fetch user data failed:", error);
@@ -355,11 +349,10 @@ export class StoreDataSync {
 
 // 示例6: Store监听器
 export class StoreListeners {
-  
   // 监听用户登录状态变化
   static setupUserLoginListener() {
     // 注意：这只是示例，实际使用时需要根据mobx的observe API
-    
+
     // 模拟监听逻辑
     setInterval(() => {
       if (userStore.isLoggedIn && !userStore.checkAuthStatus()) {
@@ -372,7 +365,7 @@ export class StoreListeners {
   static setupNetworkListener() {
     wx.onNetworkStatusChange((res) => {
       uiStore.updateNetworkStatus(res.isConnected, res.networkType);
-      
+
       if (!res.isConnected) {
         uiStore.showToast("网络连接已断开", "warning");
       } else {
