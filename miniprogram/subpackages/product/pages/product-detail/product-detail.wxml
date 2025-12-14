@@ -1,4 +1,6 @@
 <!--pages/product-detail/product-detail.wxml-->
+<!-- 全局 loading -->
+<global-loading />
 <wxs module="priceFilter">
   var getPriceDisplay = function(product) {
     if (!product) return "¥0.00";
@@ -19,7 +21,7 @@
   };
 </wxs>
 
-<view class="product-detail" wx:if="{{ productDetail }}">
+<view class="product-detail" wx:if="{{ productDetail }}" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
   <!-- 自定义导航栏 -->
   <navigation-bar 
     title="商品详情" 

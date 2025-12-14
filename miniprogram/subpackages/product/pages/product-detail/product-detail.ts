@@ -3,7 +3,7 @@
  */
 
 import { storeBindingsBehavior, createStoreBindings } from "../../../../store/index";
-import { productsStore } from "../../../../store/products";
+import { productsStore, uiStore } from "../../../../store/index";
 import type { ProductSpecification } from "../../../../services/api/products";
 import { cartApi } from "../../../../services/api/index";
 
@@ -60,6 +60,13 @@ Page({
       actions: ["fetchProductDetail", "fetchRelatedProducts", "clearProductDetail"],
     });
 
+    // 绑定 ui store（用于全局 loading）
+    (this as any).uiStoreBindings = createStoreBindings(this, {
+      store: uiStore,
+      fields: ["loading"],
+      actions: [],
+    });
+
     // 获取商品ID
     const productId = parseInt(options.id);
     if (!productId) {
@@ -104,6 +111,9 @@ Page({
     if (this.storeBindings) {
       this.storeBindings.destroyStoreBindings();
     }
+    if ((this as any).uiStoreBindings) {
+      (this as any).uiStoreBindings.destroyStoreBindings();
+    }
   },
 
   /**
@@ -123,7 +133,7 @@ Page({
    */
   async initData(productId: number) {
     try {
-      wx.showLoading({ title: "加载中..." });
+      uiStore.showLoading("加载中...");
 
       // 获取商品详情
       const detail = await (this as any).fetchProductDetail(productId);
@@ -157,9 +167,9 @@ Page({
         });
       }
 
-      wx.hideLoading();
+      uiStore.hideLoading();
     } catch (error: any) {
-      wx.hideLoading();
+      uiStore.hideLoading();
       console.error("初始化数据失败:", error);
       wx.showModal({
         title: "加载失败",

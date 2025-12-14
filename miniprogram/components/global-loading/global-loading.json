@@ -1,0 +1,7 @@
+{
+  "component": true,
+  "usingComponents": {
+    "crane-loading": "/components/crane-loading/crane-loading"
+  }
+}
+

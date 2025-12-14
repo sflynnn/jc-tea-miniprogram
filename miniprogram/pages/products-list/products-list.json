@@ -7,11 +7,12 @@
     "t-dropdown-item": "tdesign-miniprogram/dropdown-item/dropdown-item",
     "t-pull-down-refresh": "tdesign-miniprogram/pull-down-refresh/pull-down-refresh",
     "t-empty": "tdesign-miniprogram/empty/empty",
-    "t-loading": "tdesign-miniprogram/loading/loading",
     "t-popup": "tdesign-miniprogram/popup/popup",
     "t-button": "tdesign-miniprogram/button/button",
     "t-toast": "tdesign-miniprogram/toast/toast",
-    "login-guide": "/components/login-guide/login-guide"
+    "login-guide": "/components/login-guide/login-guide",
+    "crane-loading": "/components/crane-loading/crane-loading",
+    "global-loading": "/components/global-loading/global-loading"
   },
   "enablePullDownRefresh": false,
   "backgroundTextStyle": "light"

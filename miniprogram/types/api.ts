@@ -28,6 +28,7 @@ export interface RequestConfig {
   header?: Record<string, string>;
   timeout?: number;
   showLoading?: boolean;
+  loadingText?: string; // 自定义 loading 文字
   showError?: boolean;
   useCache?: boolean;
   cacheTime?: number;

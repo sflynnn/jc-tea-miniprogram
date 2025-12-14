@@ -16,6 +16,13 @@ Page({
   },
 
   onLoad(_options: any) {
+    // 绑定 ui store（用于全局 loading）
+    (this as any).uiStoreBindings = createStoreBindings(this, {
+      store: uiStore,
+      fields: ["loading"],
+      actions: [],
+    });
+
     // 设置当前页面
     uiStore.setCurrentPage("/pages/address-list/address-list");
 
@@ -124,7 +131,7 @@ Page({
     const { deleteAddressId } = this.data;
 
     try {
-      wx.showLoading({ title: "删除中..." });
+      uiStore.showLoading("删除中...");
 
       const response = await AddressApi.deleteAddress(deleteAddressId);
       if (response.success) {
@@ -148,7 +155,7 @@ Page({
         icon: "none",
       });
     } finally {
-      wx.hideLoading();
+      uiStore.hideLoading();
       this.onHideDeleteConfirm();
     }
   },

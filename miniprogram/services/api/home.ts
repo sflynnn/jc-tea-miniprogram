@@ -58,12 +58,20 @@ class HomeApi {
   /**
    * 获取完整首页数据
    */
-  public async getHomePageData(sectionType?: string): Promise<ApiResponse<HomePageData>> {
+  public async getHomePageData(
+    sectionType?: string,
+    options?: { skipCache?: boolean }
+  ): Promise<ApiResponse<HomePageData>> {
     const params = sectionType ? { sectionType } : undefined;
-    return request.get<HomePageData>("/home/app/page/", params, {
-      useCache: true,
-      cacheTime: 5 * 60 * 1000, // 5分钟缓存
-    });
+    return request.get<HomePageData>(
+      "/home/app/page/",
+      params,
+      {
+        useCache: true,
+        cacheTime: 5 * 60 * 1000, // 5分钟缓存
+        ...options, // 允许覆盖配置，如 skipCache
+      }
+    );
   }
 
   /**

@@ -1,7 +1,10 @@
 <!--pages/address-edit/address-edit.wxml-->
+<!-- 全局 loading -->
+<global-loading />
+
 <navigation-bar title="{{isEditMode ? '编辑地址' : '添加地址'}}" show-back="{{true}}"></navigation-bar>
 
-<view class="address-edit-container">
+<view class="address-edit-container" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
   <!-- 加载状态 -->
   <view wx:if="{{loading}}" class="loading-container">
     <view class="loading-text">加载中...</view>

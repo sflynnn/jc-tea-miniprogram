@@ -3,7 +3,7 @@
  */
 
 import { storeBindingsBehavior, createStoreBindings } from "../../store/index";
-import { productsStore, userStore } from "../../store/index";
+import { productsStore, userStore, uiStore } from "../../store/index";
 import { couponsStore } from "../../store/coupons";
 import { AuthApi } from "../../services/api/auth";
 import type { Product, TeaType } from "../../services/api/products";
@@ -86,6 +86,13 @@ Page({
       actions: [],
     });
 
+    // 绑定 ui store（用于全局 loading）
+    (this as any).uiStoreBindings = createStoreBindings(this, {
+      store: uiStore,
+      fields: ["loading"],
+      actions: [],
+    });
+
     // 处理页面参数
     if (options.teaType) {
       this.setData({
@@ -123,6 +130,9 @@ Page({
     if ((this as any).userStoreBindings) {
       (this as any).userStoreBindings.destroyStoreBindings();
     }
+    if ((this as any).uiStoreBindings) {
+      (this as any).uiStoreBindings.destroyStoreBindings();
+    }
   },
 
   /**
@@ -154,6 +164,9 @@ Page({
    */
   async initData() {
     try {
+      // 显示全局 loading
+      uiStore.showLoading("加载中...");
+
       // 获取筛选选项
       await (this as any).fetchFilterOptions();
 
@@ -162,6 +175,9 @@ Page({
     } catch (error) {
       console.error("初始化数据失败:", error);
       this.showToast("加载失败，请重试", "error");
+    } finally {
+      // 隐藏全局 loading
+      uiStore.hideLoading();
     }
   },
 
@@ -510,8 +526,8 @@ Page({
       return;
     }
 
-    // 显示加载状态
-    wx.showLoading({ title: "登录中..." });
+    // 显示加载状态（使用全局 loading）
+    uiStore.showLoading("登录中...");
 
     try {
       // 获取登录凭证
@@ -553,7 +569,7 @@ Page({
         refreshToken: data.refreshToken,
       });
 
-      wx.hideLoading();
+      uiStore.hideLoading();
       that.showToast("登录成功", "success");
       // 登录成功后获取优惠券数量
       couponsStore.fetchSummary({ skipCache: true }).catch((error) => {
@@ -562,7 +578,7 @@ Page({
 
     } catch (error: any) {
       console.error("登录失败:", error);
-      wx.hideLoading();
+      uiStore.hideLoading();
       that.showToast(error?.message || "登录失败", "error");
     }
   },

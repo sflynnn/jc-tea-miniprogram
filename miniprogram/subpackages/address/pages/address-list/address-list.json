@@ -2,7 +2,8 @@
   "usingComponents": {
     "navigation-bar": "/components/navigation-bar/navigation-bar",
     "t-icon": "tdesign-miniprogram/icon/icon",
-    "t-swipe-cell": "tdesign-miniprogram/swipe-cell/swipe-cell"
+    "t-swipe-cell": "tdesign-miniprogram/swipe-cell/swipe-cell",
+    "global-loading": "/components/global-loading/global-loading"
   },
   "navigationStyle": "custom",
   "enablePullDownRefresh": false,

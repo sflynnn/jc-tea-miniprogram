@@ -1,5 +1,5 @@
 // pages/editProfile/editProfile.ts
-import { uiStore } from "../../../../store/index";
+import { uiStore, createStoreBindings } from "../../../../store/index";
 import { appStore } from "../../../../store/app";
 import { userStore } from "../../../../store/user";
 import { AuthApi } from "../../../../services/api/auth";
@@ -30,6 +30,13 @@ Page({
   },
 
   onLoad() {
+    // 绑定 ui store（用于全局 loading）
+    (this as any).uiStoreBindings = createStoreBindings(this, {
+      store: uiStore,
+      fields: ["loading"],
+      actions: [],
+    });
+
     // 设置当前页面
     uiStore.setCurrentPage("/pages/editProfile/editProfile");
 
@@ -40,6 +47,11 @@ Page({
   onReady() {},
 
   onUnload() {
+    // 清理 store 绑定
+    if ((this as any).uiStoreBindings) {
+      (this as any).uiStoreBindings.destroyStoreBindings();
+    }
+
     // 设置需要刷新用户页面的标记
     appStore.setPageRefreshFlag("userProfile", true);
   },
@@ -117,10 +129,7 @@ Page({
     }
 
     try {
-      wx.showLoading({
-        title: "正在上传头像...",
-        mask: true,
-      });
+      uiStore.showLoading("正在上传头像...");
 
       // 检查文件大小（5MB限制）
       try {
@@ -154,13 +163,13 @@ Page({
           });
         }
 
-        wx.hideLoading();
+        uiStore.hideLoading();
         uiStore.showToast("头像更新成功", "success");
       } else {
         throw new Error(uploadRes.message || "头像上传失败");
       }
     } catch (error: any) {
-      wx.hideLoading();
+      uiStore.hideLoading();
       console.error("头像更新失败:", error);
 
       const errorMessage = error.message || "头像更新失败";
@@ -252,7 +261,7 @@ Page({
     }
 
     try {
-      wx.showLoading({ title: "绑定中..." });
+      uiStore.showLoading("绑定中...");
 
       // 获取微信登录code（用于获取sessionKey）
       const loginRes = await new Promise<any>((resolve, reject) => {
@@ -276,7 +285,7 @@ Page({
       });
 
       if (result.success || result.code === "0000") {
-        wx.hideLoading();
+        uiStore.hideLoading();
         wx.showToast({
           title: "手机号绑定成功",
           icon: "success",
@@ -290,7 +299,7 @@ Page({
         throw new Error(result.message || "绑定失败");
       }
     } catch (error: any) {
-      wx.hideLoading();
+      uiStore.hideLoading();
       console.error("绑定手机号失败:", error);
       wx.showToast({
         title: error.message || "绑定失败，请重试",

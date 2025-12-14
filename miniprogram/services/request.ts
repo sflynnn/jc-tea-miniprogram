@@ -3,6 +3,7 @@
  */
 
 import { getCurrentApiConfig, API_PREFIX, RESPONSE_CODE, TOKEN_CONFIG } from "../config/api.js";
+import { uiStore } from "../store/index.js";
 import type {
   ApiResponse,
   RequestConfig,
@@ -252,12 +253,9 @@ class RequestService {
    */
   private executeRequest<T>(config: RequestConfig): Promise<ApiResponse<T>> {
     return new Promise((resolve, reject) => {
-      // 显示加载提示
+      // 显示加载提示（使用自定义 loading）
       if (config.showLoading !== false) {
-        wx.showLoading({
-          title: "加载中...",
-          mask: true,
-        });
+        uiStore.showLoading(config.loadingText || "加载中...");
       }
 
       const fullUrl = `${this.baseURL}${config.url}`;
@@ -303,9 +301,9 @@ class RequestService {
           reject(handledError);
         },
         complete: () => {
-          // 隐藏加载提示
+          // 隐藏加载提示（使用自定义 loading）
           if (config.showLoading !== false) {
-            wx.hideLoading();
+            uiStore.hideLoading();
           }
         },
       });

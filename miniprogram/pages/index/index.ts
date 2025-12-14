@@ -363,12 +363,21 @@ Page({
    * 加载页面数据
    */
   async loadPageData() {
-    // 首先检查用户状态
-    await this.checkUserStatus();
+    // 显示全局 loading
+    const that = this as any;
+    that.showLoading?.("加载中...");
 
-    // 加载首页配置内容 (使用新的 HomeAPI)
-    // 热销商品数据已从 product_carousel section 中获取，不再单独调用接口
-    await this.loadHomePageContent();
+    try {
+      // 首先检查用户状态
+      await this.checkUserStatus();
+
+      // 加载首页配置内容 (使用新的 HomeAPI)
+      // 热销商品数据已从 product_carousel section 中获取，不再单独调用接口
+      await this.loadHomePageContent();
+    } finally {
+      // 隐藏全局 loading
+      that.hideLoading?.();
+    }
   },
 
   /**
@@ -432,7 +441,10 @@ Page({
     try {
       // this.setData({ isLoadingResources: true }); // Reuse existing loading state variable if suitable
 
-      const response = await homeApi.getHomePageData();
+      // 首次加载时跳过缓存，确保显示 loading
+      const response = await homeApi.getHomePageData(undefined, {
+        skipCache: true,
+      });
 
       if (response.success && response.data) {
         const sections = response.data.sections;

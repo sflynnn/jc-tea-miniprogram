@@ -1,4 +1,6 @@
 <!--pages/address-list/address-list.wxml-->
+<!-- 全局 loading -->
+<global-loading />
 <wxs module="utils">
   module.exports = {
     formatPhone: function(phone) {
@@ -13,7 +15,7 @@
 
 <navigation-bar title="地址管理" show-back="{{true}}"></navigation-bar>
 
-<view class="address-list-container">
+<view class="address-list-container" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
   <!-- 加载状态 -->
   <view wx:if="{{loading}}" class="loading-container">
     <view class="loading-text">加载中...</view>

@@ -1,5 +1,8 @@
+<!-- 全局 loading -->
+<global-loading />
+
 <!-- 首页 -->
-<view class="index-page">
+<view class="index-page" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
   <!-- 顶部图片区域 -->
   <view class="header-section">
     <!-- 背景图片 -->
@@ -200,7 +203,7 @@
       
       <!-- 加载中状态 -->
       <view wx:if="{{isLoadingProducts}}" class="products-loading">
-        <t-loading theme="circular" size="60rpx" text="正在加载热卖商品..." />
+        <crane-loading visible="{{isLoadingProducts}}" text="正在加载热卖商品..." size="medium" />
       </view>
       
       <!-- 空状态 -->
@@ -222,7 +225,7 @@
     
     <!-- 加载中状态 -->
     <view wx:if="{{isLoadingStores}}" class="stores-loading">
-      <t-loading theme="circular" size="60rpx" text="正在加载附近店铺..." />
+      <crane-loading visible="{{isLoadingStores}}" text="正在加载附近店铺..." size="medium" />
     </view>
     
     <!-- 店铺列表 -->

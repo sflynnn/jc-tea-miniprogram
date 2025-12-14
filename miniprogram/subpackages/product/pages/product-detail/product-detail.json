@@ -6,7 +6,8 @@
     "t-popup": "tdesign-miniprogram/popup/popup",
     "t-stepper": "tdesign-miniprogram/stepper/stepper",
     "t-loading": "tdesign-miniprogram/loading/loading",
-    "t-toast": "tdesign-miniprogram/toast/toast"
+    "t-toast": "tdesign-miniprogram/toast/toast",
+    "global-loading": "/components/global-loading/global-loading"
   },
   "navigationBarTitleText": "商品详情",
   "backgroundTextStyle": "light",

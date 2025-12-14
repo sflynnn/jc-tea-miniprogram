@@ -1,5 +1,8 @@
 <!--pages/products-list/products-list.wxml-->
-<view class="products-list">
+<!-- 全局 loading -->
+<global-loading />
+
+<view class="products-list" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
   <!-- 自定义导航栏 -->
   <navigation-bar 
     title="商品列表" 
@@ -78,16 +81,16 @@
 
     <!-- 加载中 -->
     <view class="loading-container" wx:if="{{ loading.products && products.length === 0 }}">
-      <t-loading theme="circular" size="80rpx" text="加载中..." />
+      <crane-loading visible="{{ loading.products }}" text="加载中..." size="medium" />
     </view>
 
     <!-- 加载更多 -->
     <view class="load-more" wx:if="{{ products.length > 0 }}">
-      <t-loading 
+      <crane-loading 
         wx:if="{{ loadingMore }}"
-        theme="circular" 
-        size="60rpx"
+        visible="{{ loadingMore }}"
         text="加载更多..."
+        size="small"
       />
       <view wx:elif="{{ !hasMore }}" class="no-more-text">
         没有更多啦~

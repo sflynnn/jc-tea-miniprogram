@@ -1,5 +1,5 @@
 // pages/address-edit/address-edit.ts
-import { uiStore } from "../../../../store/index";
+import { uiStore, createStoreBindings } from "../../../../store/index";
 import { userStore } from "../../../../store/user";
 import {
   AddressApi,
@@ -56,6 +56,13 @@ Page({
   },
 
   onLoad(options: any) {
+    // 绑定 ui store（用于全局 loading）
+    (this as any).uiStoreBindings = createStoreBindings(this, {
+      store: uiStore,
+      fields: ["loading"],
+      actions: [],
+    });
+
     // 设置当前页面
     uiStore.setCurrentPage("/pages/address-edit/address-edit");
 
@@ -295,7 +302,7 @@ Page({
     }
 
     try {
-      wx.showLoading({ title: this.data.isEditMode ? "更新中..." : "保存中..." });
+      uiStore.showLoading(this.data.isEditMode ? "更新中..." : "保存中...");
 
       const { formData, isEditMode, addressId } = this.data;
 
@@ -347,7 +354,7 @@ Page({
         icon: "none",
       });
     } finally {
-      wx.hideLoading();
+      uiStore.hideLoading();
     }
   },
 
@@ -363,7 +370,7 @@ Page({
       success: async (res) => {
         if (res.confirm) {
           try {
-            wx.showLoading({ title: "删除中..." });
+            uiStore.showLoading("删除中...");
 
             const response = await AddressApi.deleteAddress(addressId);
             if (response.success) {
@@ -389,7 +396,7 @@ Page({
               icon: "none",
             });
           } finally {
-            wx.hideLoading();
+            uiStore.hideLoading();
           }
         }
       },
