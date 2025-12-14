@@ -207,10 +207,6 @@ Page({
    */
   checkLoginStatus(): boolean {
     // 检查用户登录状态和token
-    // 检查登录状态
-      hasToken: !!userStore.accessToken,
-    });
-
     if (!userStore.isLoggedIn || !userStore.accessToken) {
       wx.showModal({
         title: "提示",
