@@ -1,0 +1,176 @@
+/**
+ * 订单相关API服务
+ * 基于 orders_miniprogram_api_openapi.json 文档实现
+ */
+
+import request from "../request";
+import type { ApiResponse } from "../../types/api";
+
+// ==================== 类型定义 ====================
+
+// 订单状态枚举
+export type OrderStatus =
+  | "pending_payment"
+  | "paid"
+  | "shipped"
+  | "completed"
+  | "cancelled"
+  | "timeout";
+
+// 订单列表项
+export interface MiniProgramOrderListItem {
+  id: number;
+  orderNo: string;
+  status: OrderStatus;
+  statusDisplay: string;
+  totalAmount: string;
+  shippingFee: string;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+// 订单商品项
+export interface MiniProgramOrderItem {
+  id: number;
+  specificationId: number;
+  specName: string;
+  productName: string;
+  quantity: number;
+  unitPrice: string;
+  totalPrice: string;
+}
+
+// 订单详情
+export interface MiniProgramOrderDetail {
+  id: number;
+  orderNo: string;
+  status: OrderStatus;
+  statusDisplay: string;
+  shippingFee: string;
+  discountAmount: string;
+  subtotalAmount: string;
+  totalAmount: string;
+  contactName: string;
+  contactPhone: string;
+  province: string;
+  city: string;
+  district: string;
+  areaCode: string;
+  addressDetail: string;
+  addressFull: string;
+  trackingNo: string;
+  paidAt: string | null;
+  shippedAt: string | null;
+  completedAt: string | null;
+  timeoutAt: string | null;
+  items: MiniProgramOrderItem[];
+  customerNotes: string;
+  adminNotes: string;
+  createdAt: string;
+  updatedAt: string;
+  isActive: number; // 0或1
+  isDeleted: number; // 0或1
+}
+
+// 订单列表响应（非标准分页：orders + total）
+export interface MiniProgramOrderListResponse {
+  orders: MiniProgramOrderListItem[];
+  total: number;
+}
+
+// 订单列表请求参数
+export interface OrderListParams {
+  search?: string; // 搜索：orderNo/contactName/contactPhone
+  ordering?: string; // 排序字段：createdAt,paidAt,status，支持前缀 - 表示倒序
+  status?: OrderStatus; // 订单状态
+  orderNo?: string; // 订单号（模糊）
+  isTimeout?: 0 | 1; // 是否超时订单：1=是，0=否
+  createdAtAfter?: string; // 创建时间（大于等于，date-time格式）
+  createdAtBefore?: string; // 创建时间（小于等于，date-time格式）
+}
+
+// 订单商品项创建
+export interface MiniProgramOrderItemCreate {
+  specificationId: number;
+  quantity: number; // minimum: 1
+}
+
+// 创建订单请求
+export interface MiniProgramOrderCreate {
+  addressId: number; // 必填
+  items: MiniProgramOrderItemCreate[]; // 必填
+  customerNotes?: string;
+  shippingFee?: number;
+  couponId?: number;
+}
+
+// 取消订单请求
+export interface OrderCancel {
+  reason?: string;
+}
+
+// ==================== API 服务类 ====================
+
+class OrdersApi {
+  private readonly BASE_PATH = "/orders/app/orders";
+
+  /**
+   * 获取订单列表
+   * GET /api/orders/app/orders/
+   * 当前实现未启用标准分页，返回 orders + total
+   */
+  public async getOrderList(
+    params?: OrderListParams
+  ): Promise<ApiResponse<MiniProgramOrderListResponse>> {
+    return request.get<MiniProgramOrderListResponse>(`${this.BASE_PATH}/`, params, {
+      useCache: false, // 订单列表不缓存，保证数据实时性
+      showLoading: true,
+    });
+  }
+
+  /**
+   * 获取订单详情
+   * GET /api/orders/app/orders/{id}/
+   */
+  public async getOrderDetail(id: number): Promise<ApiResponse<MiniProgramOrderDetail>> {
+    return request.get<MiniProgramOrderDetail>(`${this.BASE_PATH}/${id}/`, undefined, {
+      useCache: true,
+      cacheTime: 2 * 60 * 1000, // 2分钟缓存
+      showLoading: true,
+    });
+  }
+
+  /**
+   * 创建订单（下单）
+   * POST /api/orders/app/orders/
+   */
+  public async createOrder(
+    data: MiniProgramOrderCreate
+  ): Promise<ApiResponse<MiniProgramOrderDetail>> {
+    return request.post<MiniProgramOrderDetail>(`${this.BASE_PATH}/`, data, {
+      showLoading: true,
+      loadingText: "创建订单中...",
+      showError: false, // 不自动显示错误，由调用方处理
+    });
+  }
+
+  /**
+   * 取消订单
+   * POST /api/orders/app/orders/{id}/cancel/
+   */
+  public async cancelOrder(
+    id: number,
+    data?: OrderCancel
+  ): Promise<ApiResponse<MiniProgramOrderDetail>> {
+    return request.post<MiniProgramOrderDetail>(`${this.BASE_PATH}/${id}/cancel/`, data, {
+      showLoading: true,
+      loadingText: "取消订单中...",
+      showError: false, // 不自动显示错误，由调用方处理
+    });
+  }
+}
+
+// 导出单例实例
+export const ordersApi = new OrdersApi();
+export default ordersApi;
+

@@ -19,6 +19,14 @@ class RequestService {
   private cache: Map<string, CacheItem> = new Map();
   private requestQueue: Map<string, RequestQueueItem[]> = new Map();
   private pendingRequests: Map<string, boolean> = new Map();
+  /**
+   * 标记错误已处理，避免重复弹窗
+   */
+  private markErrorHandled(error: any) {
+    if (error && typeof error === "object") {
+      (error as any).__handled = true;
+    }
+  }
 
   constructor() {
     const config = getCurrentApiConfig();
@@ -59,6 +67,7 @@ class RequestService {
       if (!data.success || data.code !== RESPONSE_CODE.SUCCESS) {
         // Token过期处理
         if (data.code === RESPONSE_CODE.UNAUTHORIZED) {
+          this.markErrorHandled(data);
           this.handleTokenExpired();
           return Promise.reject(new Error(data.message || "登录已过期"));
         }
@@ -109,6 +118,7 @@ class RequestService {
             duration: 3000,
           });
         }
+        this.markErrorHandled(error);
       } else {
         // 没有errMsg的错误
         wx.showToast({
@@ -116,6 +126,7 @@ class RequestService {
           icon: "none",
           duration: 3000,
         });
+        this.markErrorHandled(error);
       }
 
       return Promise.reject(error);
@@ -311,7 +322,8 @@ class RequestService {
       return response;
     } catch (error: any) {
       // 显示错误提示
-      if (config.showError !== false) {
+      const handled = (error as any)?.__handled;
+      if (!handled && config.showError !== false) {
         wx.showToast({
           title: error.message || "请求失败",
           icon: "none",

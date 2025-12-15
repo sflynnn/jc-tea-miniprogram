@@ -43,6 +43,18 @@
       "root": "subpackages/policy",
       "name": "policy",
       "pages": ["pages/policy-detail/policy-detail", "pages/policy-list/policy-list"]
+    },
+    {
+      "root": "subpackages/order",
+      "name": "order",
+      "pages": [
+        "pages/order-list/order-list",
+        "pages/order-detail/order-detail",
+        "pages/order-confirm/order-confirm",
+        "pages/payment/payment",
+        "pages/payment-list/payment-list",
+        "pages/payment-detail/payment-detail"
+      ]
     }
   ],
   "preloadRule": {

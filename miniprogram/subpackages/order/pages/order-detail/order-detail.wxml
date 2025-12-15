@@ -1,0 +1,161 @@
+<!--pages/order-detail/order-detail.wxml-->
+<!-- 全局 loading -->
+<global-loading />
+<navigation-bar title="订单详情" show-back="{{true}}" background="#FEFEFE" />
+
+<view wx:if="{{order}}" class="order-detail-container">
+  <!-- 订单状态卡片 -->
+  <view class="status-card">
+    <view class="status-icon">
+      <t-icon name="check-circle" size="80" color="{{order.status === 'completed' ? '#52c41a' : order.status === 'cancelled' || order.status === 'timeout' ? '#999' : '#1890ff'}}" />
+    </view>
+    <view class="status-text">{{order.statusDisplay}}</view>
+    <view wx:if="{{order.status === 'pending_payment' && order.timeoutAt}}" class="timeout-tip">
+      请在 {{order.timeoutAt}} 前完成支付
+    </view>
+  </view>
+
+  <!-- 收货地址 -->
+  <view class="section address-section">
+    <view class="section-header">
+      <t-icon name="location" size="32" color="#666" />
+      <text class="section-title">收货信息</text>
+    </view>
+    <view class="address-content">
+      <view class="contact-info">
+        <text class="contact-name">{{order.contactName}}</text>
+        <text class="contact-phone">{{order.contactPhone}}</text>
+      </view>
+      <view class="address-text">{{order.addressFull}}</view>
+    </view>
+  </view>
+
+  <!-- 订单商品 -->
+  <view class="section items-section">
+    <view class="section-header">
+      <text class="section-title">商品清单</text>
+    </view>
+    <view class="items-list">
+      <view wx:for="{{order.items}}" wx:key="id" class="item-row">
+        <view class="item-info">
+          <view class="item-name">{{item.productName}}</view>
+          <view class="item-spec">{{item.specName}}</view>
+        </view>
+        <view class="item-quantity">×{{item.quantity}}</view>
+        <view class="item-price">¥{{item.totalPrice}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 订单信息 -->
+  <view class="section info-section">
+    <view class="info-row">
+      <text class="info-label">订单号</text>
+      <text class="info-value">{{order.orderNo}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">下单时间</text>
+      <text class="info-value">{{order.createdAt}}</text>
+    </view>
+    <view wx:if="{{order.paidAt}}" class="info-row">
+      <text class="info-label">支付时间</text>
+      <text class="info-value">{{order.paidAt}}</text>
+    </view>
+    <view wx:if="{{order.shippedAt}}" class="info-row">
+      <text class="info-label">发货时间</text>
+      <text class="info-value">{{order.shippedAt}}</text>
+    </view>
+    <view wx:if="{{order.trackingNo}}" class="info-row">
+      <text class="info-label">物流单号</text>
+      <text class="info-value">{{order.trackingNo}}</text>
+    </view>
+    <view wx:if="{{order.customerNotes}}" class="info-row">
+      <text class="info-label">备注</text>
+      <text class="info-value">{{order.customerNotes}}</text>
+    </view>
+  </view>
+
+  <!-- 费用明细 -->
+  <view class="section amount-section">
+    <view class="amount-row">
+      <text class="amount-label">商品总额</text>
+      <text class="amount-value">¥{{order.subtotalAmount}}</text>
+    </view>
+    <view class="amount-row">
+      <text class="amount-label">运费</text>
+      <text class="amount-value">¥{{order.shippingFee}}</text>
+    </view>
+    <view wx:if="{{order.discountAmount && parseFloat(order.discountAmount) > 0}}" class="amount-row discount">
+      <text class="amount-label">优惠</text>
+      <text class="amount-value">-¥{{order.discountAmount}}</text>
+    </view>
+    <view class="amount-row total">
+      <text class="amount-label">实付金额</text>
+      <text class="amount-value">¥{{order.totalAmount}}</text>
+    </view>
+  </view>
+
+  <!-- 底部操作按钮 -->
+  <view class="actions-bar">
+    <t-button
+      wx:if="{{order.status === 'pending_payment'}}"
+      theme="primary"
+      size="large"
+      bind:tap="onGoToPayment"
+    >
+      去支付
+    </t-button>
+    <t-button
+      wx:if="{{order.status === 'pending_payment'}}"
+      theme="default"
+      size="large"
+      bind:tap="onCancelOrder"
+    >
+      取消订单
+    </t-button>
+    <t-button
+      wx:if="{{order.status === 'shipped'}}"
+      theme="primary"
+      size="large"
+      bind:tap="onConfirmReceive"
+    >
+      确认收货
+    </t-button>
+    <t-button
+      wx:if="{{order.status === 'shipped'}}"
+      theme="default"
+      size="large"
+      bind:tap="onViewLogistics"
+    >
+      查看物流
+    </t-button>
+    <t-button
+      wx:if="{{order.status === 'completed' || order.status === 'cancelled' || order.status === 'timeout'}}"
+      theme="default"
+      size="large"
+      bind:tap="onBuyAgain"
+    >
+      再次购买
+    </t-button>
+  </view>
+</view>
+
+<!-- 取消订单对话框 -->
+<t-dialog
+  visible="{{showCancelDialog}}"
+  title="取消订单"
+  bind:confirm="onConfirmCancel"
+  bind:cancel="onCloseCancelDialog"
+>
+  <view class="cancel-dialog-content">
+    <view class="cancel-tip">确定要取消该订单吗？</view>
+    <textarea
+      class="cancel-reason-input"
+      placeholder="请输入取消原因（选填）"
+      value="{{cancelReason}}"
+      bindinput="onCancelReasonInput"
+      maxlength="200"
+    />
+  </view>
+</t-dialog>
+

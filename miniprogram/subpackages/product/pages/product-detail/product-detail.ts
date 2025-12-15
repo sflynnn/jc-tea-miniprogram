@@ -271,14 +271,19 @@ Page({
       return;
     }
 
-    // TODO: 跳转到订单确认页面
-    wx.showToast({
-      title: "即将跳转到订单页面",
-      icon: "none",
+    // 先跳转到订单确认页面，只传递ID，通过API获取商品信息
+    // 跳转后订单页会显示loading
+    wx.navigateTo({
+      url: `/subpackages/order/pages/order-confirm/order-confirm?productId=${product.id}&specificationId=${selectedSpec.id}&quantity=${quantity}`,
+      success: () => {
+        // 跳转成功后再关闭规格弹窗（避免弹窗关闭动画影响跳转速度）
+        this.hideSpecDialog();
+      },
+      fail: () => {
+        // 跳转失败也关闭弹窗
+        this.hideSpecDialog();
+      },
     });
-
-    // 关闭规格弹窗
-    this.hideSpecDialog();
   },
 
   /**

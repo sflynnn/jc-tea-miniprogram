@@ -1,0 +1,144 @@
+/* pages/payment/payment.scss */
+.payment-container {
+  min-height: 100vh;
+  background-color: #F3F4F6;
+  padding-bottom: 140rpx;
+}
+
+/* 订单信息 */
+.order-info-section {
+  background: linear-gradient(135deg, #114c86 0%, #0d3a66 100%);
+  padding: 60rpx 32rpx;
+  margin-bottom: 20rpx;
+  color: #fff;
+  text-align: center;
+}
+
+.order-no {
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-bottom: 32rpx;
+}
+
+.order-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.amount-label {
+  font-size: 28rpx;
+  opacity: 0.9;
+}
+
+.amount-value {
+  font-size: 64rpx;
+  font-weight: 600;
+}
+
+/* 支付方式选择 */
+.payment-methods-section {
+  background-color: #FEFEFE;
+  margin-bottom: 20rpx;
+  padding: 32rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 32rpx;
+}
+
+.payment-method-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.method-info {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  flex: 1;
+}
+
+.method-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.method-name {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.method-desc {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 支付提示 */
+.payment-tips {
+  background-color: #FEFEFE;
+  padding: 24rpx 32rpx;
+  display: flex;
+  align-items: flex-start;
+  gap: 12rpx;
+}
+
+.tips-text {
+  flex: 1;
+  font-size: 24rpx;
+  color: #999;
+  line-height: 1.6;
+}
+
+/* 底部支付按钮 */
+.pay-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #FEFEFE;
+  padding: 24rpx 32rpx;
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  z-index: 100;
+}
+
+.total-info {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+}
+
+.total-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.total-value {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #ff6b35;
+}
+
+.pay-bar .t-button {
+  flex: 1;
+  max-width: 300rpx;
+}
+

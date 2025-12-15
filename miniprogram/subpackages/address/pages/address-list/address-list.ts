@@ -1,5 +1,5 @@
 // pages/address-list/address-list.ts
-import { uiStore } from "../../../../store/index";
+import { uiStore, createStoreBindings } from "../../../../store/index";
 import { userStore } from "../../../../store/user";
 import { AddressApi, type AddressInfo } from "../../../../services/api/address";
 

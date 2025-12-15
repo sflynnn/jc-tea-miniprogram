@@ -1,0 +1,70 @@
+<!--pages/payment-detail/payment-detail.wxml-->
+<!-- 全局 loading -->
+<global-loading />
+<navigation-bar title="支付详情" show-back="{{true}}" background="#FEFEFE" />
+
+<view wx:if="{{payment}}" class="payment-detail-container">
+  <!-- 支付状态卡片 -->
+  <view class="status-card">
+    <view class="status-icon">
+      <t-icon
+        name="{{payment.status === 'success' ? 'check-circle' : payment.status === 'pending' ? 'time' : payment.status === 'failed' ? 'close-circle' : 'money-circle'}}"
+        size="80"
+        color="{{payment.status === 'success' ? '#52c41a' : payment.status === 'pending' ? '#ff6b35' : payment.status === 'failed' ? '#ff4d4f' : '#999'}}"
+      />
+    </view>
+    <view class="status-text">
+      {{payment.status === 'success' ? '支付成功' : payment.status === 'pending' ? '待支付' : payment.status === 'failed' ? '支付失败' : '已退款'}}
+    </view>
+    <view class="payment-amount">¥{{payment.amount}}</view>
+  </view>
+
+  <!-- 支付信息 -->
+  <view class="section info-section">
+    <view class="section-header">
+      <text class="section-title">支付信息</text>
+    </view>
+    <view class="info-list">
+      <view class="info-row">
+        <text class="info-label">支付单号</text>
+        <text class="info-value">{{payment.paymentNo}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">支付方式</text>
+        <text class="info-value">
+          {{payment.paymentMethod === 'wechat' ? '微信支付' : payment.paymentMethod === 'alipay' ? '支付宝' : '现金支付'}}
+        </text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">支付金额</text>
+        <text class="info-value highlight">¥{{payment.amount}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">支付状态</text>
+        <text class="info-value status-{{payment.status}}">
+          {{payment.status === 'success' ? '支付成功' : payment.status === 'pending' ? '待支付' : payment.status === 'failed' ? '支付失败' : '已退款'}}
+        </text>
+      </view>
+      <view wx:if="{{payment.transactionId}}" class="info-row">
+        <text class="info-label">交易号</text>
+        <text class="info-value">{{payment.transactionId}}</text>
+      </view>
+      <view wx:if="{{payment.orderNo}}" class="info-row">
+        <text class="info-label">关联订单</text>
+        <view class="info-value order-link" bindtap="onViewOrder">
+          <text>{{payment.orderNo}}</text>
+          <t-icon name="chevron-right" size="24" color="#999" />
+        </view>
+      </view>
+      <view class="info-row">
+        <text class="info-label">创建时间</text>
+        <text class="info-value">{{payment.createdAt}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">更新时间</text>
+        <text class="info-value">{{payment.updatedAt}}</text>
+      </view>
+    </view>
+  </view>
+</view>
+

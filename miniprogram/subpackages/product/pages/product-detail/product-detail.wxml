@@ -255,6 +255,13 @@
       <view class="spec-popup-header">
         <view class="spec-popup-info">
           <image 
+            wx:if="{{ productDetail.images && productDetail.images.length > 0 }}"
+            class="spec-popup-image" 
+            src="{{ productDetail.images[0].imageUrl }}" 
+            mode="aspectFill"
+          />
+          <image 
+            wx:else
             class="spec-popup-image" 
             src="{{ productDetail.primaryImage }}" 
             mode="aspectFill"
