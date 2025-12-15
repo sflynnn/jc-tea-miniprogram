@@ -115,8 +115,7 @@
   box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.05);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24rpx;
+  gap: 0;
   z-index: 100;
 }
 
@@ -138,7 +137,7 @@
 }
 
 .pay-bar .t-button {
-  flex: 1;
-  max-width: 300rpx;
+  flex: 0 0 80%;
+  max-width: 640rpx;
 }
 

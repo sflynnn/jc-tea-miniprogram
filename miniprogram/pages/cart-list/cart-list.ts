@@ -2,6 +2,9 @@
 import { updateTabBarSelected } from "../../utils/tabbar";
 import { cartApi } from "../../services/api/index";
 import type { CartItemDetail } from "../../services/api/cart";
+import { AuthApi } from "../../services/api/auth";
+import { userStore, uiStore } from "../../store/index";
+import { couponsStore } from "../../store/coupons";
 
 interface CartItem {
   id: number;
@@ -41,6 +44,10 @@ Page({
       message: "",
       type: "success" as "success" | "error" | "warning" | "info",
     },
+    // 登录引导弹窗
+    showLoginModal: false,
+    // 登录成功后需要执行的回调函数
+    pendingActionAfterLogin: null as (() => void) | null,
   },
 
   // 防抖定时器映射：key 为 cartItemId，value 为定时器ID
@@ -598,5 +605,166 @@ Page({
     this.setData({
       "toastConfig.visible": false,
     });
+  },
+
+  /**
+   * 显示登录引导弹窗
+   * @param pendingAction 登录成功后需要执行的回调函数
+   */
+  showLoginGuide(pendingAction?: () => void) {
+    // 保存待执行的操作
+    if (pendingAction) {
+      this.setData({
+        pendingActionAfterLogin: pendingAction,
+      });
+    }
+
+    // 隐藏自定义 TabBar，避免弹窗被挡住
+    try {
+      // @ts-ignore
+      const tabbar = this.getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: true });
+      }
+    } catch (e) {
+      // 静默处理错误
+    }
+
+    this.setData({
+      showLoginModal: true,
+    });
+  },
+
+  /**
+   * 隐藏登录引导弹窗
+   */
+  hideLoginGuide() {
+    // 恢复显示自定义 TabBar
+    try {
+      // @ts-ignore
+      const tabbar = this.getTabBar?.();
+      if (tabbar && tabbar.setData) {
+        tabbar.setData({ hidden: false });
+      }
+    } catch (e) {
+      // 静默处理错误
+    }
+
+    this.setData({
+      showLoginModal: false,
+    });
+  },
+
+  /**
+   * 处理登录引导弹窗的登录事件
+   */
+  handleLogin(e: any) {
+    // 隐藏弹窗
+    this.hideLoginGuide();
+
+    // 检查事件数据
+    if (!e || !e.detail || !e.detail.phoneAuthData) {
+      this.showToast("登录数据获取失败", "error");
+      return;
+    }
+
+    // 构造正确的事件对象格式给登录处理方法
+    const phoneAuthEvent = {
+      detail: e.detail.phoneAuthData,
+    };
+
+    // 处理登录逻辑
+    this.processLogin(phoneAuthEvent);
+  },
+
+  /**
+   * 处理登录逻辑
+   */
+  async processLogin(e: any) {
+    const that = this as any;
+
+    if (!e || !e.detail) {
+      that.showToast?.("授权数据获取失败", "error");
+      return;
+    }
+
+    if (e.detail.errMsg !== "getPhoneNumber:ok") {
+      that.showToast?.("需要手机号授权", "warning");
+      return;
+    }
+
+    // 显示加载状态（使用全局 loading）
+    uiStore.showLoading("登录中...");
+
+    try {
+      // 获取登录凭证
+      const loginRes = await new Promise<any>((resolve, reject) => {
+        wx.login({
+          success: resolve,
+          fail: reject,
+        });
+      });
+
+      if (!loginRes.code) {
+        throw new Error("登录凭证获取失败");
+      }
+
+      // 调用登录API
+      const response = await AuthApi.wechatLogin({
+        code: loginRes.code,
+        encryptedData: e.detail?.encryptedData,
+        iv: e.detail?.iv,
+        userInfo: e.detail?.userInfo
+          ? {
+              nickName: e.detail.userInfo.nickName,
+              avatarUrl: e.detail.userInfo.avatarUrl,
+              gender: e.detail.userInfo.gender,
+            }
+          : undefined,
+      });
+
+      if (!response.success || !response.data) {
+        throw new Error(response.message || "登录失败");
+      }
+
+      const data = response.data;
+
+      // 设置用户数据
+      userStore.setUser(data.user as any);
+      userStore.setAuth({
+        accessToken: data.accessToken,
+        refreshToken: data.refreshToken,
+      });
+
+      uiStore.hideLoading();
+      that.showToast("登录成功", "success");
+
+      // 登录成功后获取优惠券数量
+      couponsStore.fetchSummary({ skipCache: true }).catch(() => {
+        // 静默处理错误
+      });
+
+      // 执行登录前保存的操作
+      if (that.data.pendingActionAfterLogin) {
+        const action = that.data.pendingActionAfterLogin;
+        // 清空保存的操作
+        that.setData({ pendingActionAfterLogin: null });
+        // 延迟执行，确保登录成功提示显示后再执行
+        setTimeout(() => {
+          try {
+            action();
+          } catch (error) {
+            console.error("执行登录后操作失败:", error);
+          }
+        }, 500);
+      } else {
+        // 如果没有待执行的操作，刷新购物车数据
+        this.loadCartData();
+      }
+
+    } catch (error: any) {
+      uiStore.hideLoading();
+      that.showToast(error?.message || "登录失败", "error");
+    }
   },
 });

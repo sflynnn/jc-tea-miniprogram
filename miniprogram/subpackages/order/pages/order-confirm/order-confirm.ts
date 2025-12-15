@@ -9,8 +9,11 @@ import type {
   MiniProgramOrderItemCreate,
 } from "../../../../services/api/orders";
 import type { ProductSpecification } from "../../../../services/api/products";
+import { couponsStore } from "../../../../store/coupons";
+import type { UserCoupon, ValidateCouponResponse } from "../../../../services/api/coupons";
 
 interface OrderItem {
+  productId?: number;
   specificationId: number;
   quantity: number;
   productName?: string;
@@ -27,18 +30,30 @@ Page({
     selectedAddress: null as AddressInfo | null,
     defaultAddress: null as AddressInfo | null,
     // 优惠券
-    selectedCouponId: undefined as number | undefined,
+    selectedCouponId: null as number | null,
     selectedCouponName: "",
+    selectedCoupon: null as UserCoupon | null,
+    expectedDiscount: "0.00",
+    availableCoupons: [] as UserCoupon[],
+    bestCoupon: null as { couponId: number; maxDiscount: string } | null,
+    couponPopupVisible: false,
+    couponLoading: false,
+    couponError: "",
+    couponValidating: false,
+    couponValidationResult: null as ValidateCouponResponse | null,
     // 费用计算
     subtotalAmount: 0, // 商品总额
     shippingFee: 0, // 运费
     discountAmount: 0, // 优惠金额
     totalAmount: 0, // 实付金额
+    totalQuantity: 0, // 总件数
     // 备注
     customerNotes: "",
     // 状态
     loading: false,
     submitting: false,
+      // 备注弹窗
+      notesPopupVisible: false,
     // 临时存储的待处理商品信息
     _pendingProductId: 0,
     _pendingSpecificationId: 0,
@@ -159,6 +174,7 @@ Page({
         // 构建订单商品项
         const items: OrderItem[] = [
           {
+            productId: product.id,
             specificationId: spec.id,
             quantity,
             productName: product.name,
@@ -229,23 +245,34 @@ Page({
   },
 
   /**
+   * 地址列表页面返回时设置选中地址
+   *（address-list 通过 prevPage.onAddressSelected 回调）
+   */
+  onAddressSelected(address: AddressInfo) {
+    this.setData({ selectedAddress: address });
+    // 如后续需要根据地址计算运费，可在此补充逻辑
+  },
+
+  /**
    * 选择优惠券
    */
   onSelectCoupon() {
-    // TODO: 跳转到优惠券选择页面，传入订单金额用于筛选可用优惠券
-    wx.navigateTo({
-      url: `/subpackages/coupon/pages/coupon-select/coupon-select?amount=${this.data.totalAmount}`,
-      events: {
-        // 接收优惠券选择结果
-        onCouponSelect: (coupon: any) => {
-          this.setData({
-            selectedCouponId: coupon.id,
-            selectedCouponName: coupon.name || coupon.templateName,
-          });
-          this.calculateAmount();
-        },
-      },
-    });
+    this.openCouponPopup();
+  },
+
+  /**
+   * 打开优惠券弹窗并加载列表
+   */
+  async openCouponPopup() {
+    this.setData({ couponPopupVisible: true });
+    await this.loadAvailableCoupons();
+  },
+
+  /**
+   * 关闭优惠券弹窗
+   */
+  closeCouponPopup() {
+    this.setData({ couponPopupVisible: false });
   },
 
   /**
@@ -253,6 +280,27 @@ Page({
    */
   onNotesInput(e: any) {
     this.setData({ customerNotes: e.detail.value });
+  },
+
+  /**
+   * 打开备注弹窗
+   */
+  openNotesPopup() {
+    this.setData({ notesPopupVisible: true });
+  },
+
+  /**
+   * 关闭备注弹窗
+   */
+  closeNotesPopup() {
+    this.setData({ notesPopupVisible: false });
+  },
+
+  /**
+   * 确认备注
+   */
+  onNotesConfirm() {
+    this.closeNotesPopup();
   },
 
   /**
@@ -269,6 +317,34 @@ Page({
   },
 
   /**
+   * 修改单个商品数量
+   */
+  async onItemQuantityChange(e: any) {
+    const index = e.currentTarget.dataset.index;
+    const value = Number(e.detail.value || e.detail);
+
+    if (Number.isNaN(value) || value <= 0) return;
+
+    const items = [...this.data.items];
+    if (!items[index]) return;
+
+    items[index].quantity = value;
+    this.setData({ items });
+
+    // 重新计算金额
+    this.calculateAmount();
+
+    // 如已选择优惠券，静默重新验证优惠券
+    if (this.data.selectedCouponId && this.data.selectedCoupon) {
+      try {
+        await this.validateCoupon(this.data.selectedCoupon, { silent: true });
+      } catch (_e) {
+        // 静默处理
+      }
+    }
+  },
+
+  /**
    * 计算订单金额
    */
   calculateAmount() {
@@ -277,8 +353,12 @@ Page({
       return sum + (item.price || 0) * item.quantity;
     }, 0);
 
-    // TODO: 根据优惠券计算优惠金额
-    const discount = this.data.discountAmount;
+    // 计算总件数
+    const totalQuantity = this.data.items.reduce((sum, item) => {
+      return sum + item.quantity;
+    }, 0);
+
+    const discount = this.data.discountAmount || 0;
 
     // TODO: 计算运费（根据地址或商品重量）
 
@@ -288,6 +368,7 @@ Page({
     this.setData({
       subtotalAmount: subtotal,
       totalAmount: Math.max(0, total),
+      totalQuantity,
     });
   },
 
@@ -319,6 +400,24 @@ Page({
     try {
       this.setData({ submitting: true });
 
+      // 下单前如果选择了优惠券，静默再验证一次
+      if (this.data.selectedCouponId) {
+        const coupon =
+          this.data.availableCoupons.find((c) => c && c.id === this.data.selectedCouponId) ||
+          this.data.selectedCoupon;
+        if (coupon) {
+          const validation = await this.validateCoupon(coupon, { silent: true });
+          if (validation && validation.canUse === 0) {
+            this.setData({ submitting: false });
+            wx.showToast({
+              title: "当前优惠券不可用",
+              icon: "none",
+            });
+            return;
+          }
+        }
+      }
+
       // 构建订单创建请求
       const orderData: MiniProgramOrderCreate = {
         addressId: this.data.selectedAddress!.id,
@@ -330,21 +429,40 @@ Page({
         ),
         customerNotes: this.data.customerNotes || undefined,
         shippingFee: this.data.shippingFee > 0 ? this.data.shippingFee : undefined,
-        couponId: this.data.selectedCouponId,
+        couponId: this.data.selectedCouponId ?? undefined,
       };
 
       const response = await ordersApi.createOrder(orderData);
 
       if (response.success && response.data) {
+        // 使用优惠券（不阻塞下单流程）
+        if (this.data.selectedCouponId) {
+          const orderAmountForUse = Number(response.data.totalAmount || this.data.totalAmount || 0);
+          couponsStore
+            .useCoupon(this.data.selectedCouponId, {
+              orderId: response.data.orderNo,
+              orderAmount: orderAmountForUse,
+              productIds: this.getProductIdsForCoupon(),
+            })
+            .catch((error: any) => {
+              console.warn("useCoupon failed", error);
+            });
+        }
+
         wx.showToast({
           title: "订单创建成功",
           icon: "success",
         });
 
-        // 跳转到支付页面
+        // 使用订单接口返回的金额计算实际支付金额：subtotalAmount - discountAmount
+        const subtotalFromApi = Number(response.data.subtotalAmount || 0);
+        const discountFromApi = Number(response.data.discountAmount || 0);
+        const payAmountFromApi = Math.max(0, subtotalFromApi - discountFromApi);
+
+        // 跳转到支付页面，并将计算后的金额传给支付页
         setTimeout(() => {
           wx.redirectTo({
-            url: `/subpackages/order/pages/payment/payment?orderNo=${response.data.orderNo}`,
+            url: `/subpackages/order/pages/payment/payment?orderNo=${response.data.orderNo}&amount=${payAmountFromApi}`,
           });
         }, 1500);
       } else {
@@ -361,6 +479,180 @@ Page({
       });
       this.setData({ submitting: false });
     }
+  },
+
+  /**
+   * 加载可用优惠券列表
+   */
+  async loadAvailableCoupons() {
+    const orderAmount = this.getOrderAmountForCoupon();
+    const productIds = this.getProductIdsForCoupon();
+
+    if (orderAmount <= 0) {
+      this.setData({ couponError: "订单金额无效" });
+      return;
+    }
+
+    this.setData({ couponLoading: true, couponError: "" });
+
+    try {
+      const result = await couponsStore.getAvailableCoupons({
+        orderAmount,
+        productIds: productIds.length > 0 ? productIds : undefined,
+      });
+
+      const nextSelectedId =
+        this.data.selectedCouponId ??
+        (result.bestCoupon && result.bestCoupon.couponId ? result.bestCoupon.couponId : null);
+
+      this.setData({
+        availableCoupons: result.availableCoupons,
+        bestCoupon: result.bestCoupon || null,
+        selectedCouponId: nextSelectedId ?? null,
+      });
+
+      if (nextSelectedId) {
+        const matched = result.availableCoupons.find((c) => c && c.id === nextSelectedId);
+        if (matched) {
+          this.setData({
+            selectedCouponName: matched.templateName,
+          });
+          await this.validateCoupon(matched, { silent: true });
+        }
+      } else {
+        this.resetCouponSelection();
+      }
+    } catch (error: any) {
+      this.setData({ couponError: error.message || "加载可用优惠券失败" });
+    } finally {
+      this.setData({ couponLoading: false });
+    }
+  },
+
+  /**
+   * 优惠券选择（列表组件触发）
+   */
+  async onPopupCouponSelect(event: any) {
+    const { coupon } = event.detail as { coupon: UserCoupon | null };
+
+    if (!coupon) {
+      this.resetCouponSelection();
+      return;
+    }
+
+    this.setData({
+      selectedCouponId: coupon.id,
+      selectedCouponName: coupon.templateName,
+    });
+
+    await this.validateCoupon(coupon);
+  },
+
+  /**
+   * 不使用优惠券
+   */
+  onSelectNoCoupon() {
+    this.resetCouponSelection();
+  },
+
+  /**
+   * 确认优惠券选择
+   */
+  onCouponConfirm() {
+    if (this.data.selectedCouponId && this.data.couponValidationResult?.canUse === 0) {
+      wx.showToast({
+        title: "当前优惠券不可用",
+        icon: "none",
+      });
+      return;
+    }
+    this.closeCouponPopup();
+  },
+
+  /**
+   * 验证优惠券可用性
+   */
+  async validateCoupon(coupon: UserCoupon, options?: { silent?: boolean }) {
+    const orderAmount = this.getOrderAmountForCoupon();
+    const productIds = this.getProductIdsForCoupon();
+
+    this.setData({ couponValidating: true });
+
+    try {
+      const result = await couponsStore.validateCoupon(coupon.id, {
+        orderAmount,
+        productIds: productIds.length > 0 ? productIds : undefined,
+      });
+
+      this.setData({
+        couponValidationResult: result,
+        selectedCoupon: coupon,
+      });
+
+      if (result.canUse === 1) {
+        const discount = parseFloat(result.expectedDiscount || "0") || 0;
+        this.setData({
+          discountAmount: discount,
+          expectedDiscount: result.expectedDiscount || "0.00",
+        });
+        this.calculateAmount();
+      } else {
+        this.setData({ discountAmount: 0 });
+        this.calculateAmount();
+        if (!options?.silent) {
+          wx.showToast({
+            title: "该优惠券不可用",
+            icon: "none",
+          });
+        }
+      }
+
+      return result;
+    } catch (error: any) {
+      this.resetCouponSelection();
+      if (!options?.silent) {
+        wx.showToast({
+          title: error.message || "优惠券验证失败",
+          icon: "none",
+        });
+      }
+      throw error;
+    } finally {
+      this.setData({ couponValidating: false });
+    }
+  },
+
+  /**
+   * 清空优惠券选择
+   */
+  resetCouponSelection() {
+    this.setData({
+      selectedCouponId: null,
+      selectedCouponName: "",
+      selectedCoupon: null,
+      couponValidationResult: null,
+      discountAmount: 0,
+      expectedDiscount: "0.00",
+    });
+    this.calculateAmount();
+  },
+
+  /**
+   * 计算下单用的金额（不含优惠）
+   */
+  getOrderAmountForCoupon() {
+    return this.data.items.reduce((sum, item) => {
+      return sum + (item.price || 0) * item.quantity;
+    }, 0) + (this.data.shippingFee || 0);
+  },
+
+  /**
+   * 获取商品ID列表（用于优惠券接口）
+   */
+  getProductIdsForCoupon() {
+    return this.data.items
+      .map((item) => item.productId)
+      .filter((id): id is number => typeof id === "number");
   },
 });
 

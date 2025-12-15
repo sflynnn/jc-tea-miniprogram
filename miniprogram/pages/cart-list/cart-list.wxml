@@ -195,4 +195,10 @@
     theme="{{ toastConfig.type }}"
     bind:close="onToastClose"
   />
+
+  <!-- 登录引导弹窗 -->
+  <login-guide 
+    visible="{{showLoginModal}}" 
+    bind:close="hideLoginGuide" 
+    bind:login="handleLogin" />
 </view>

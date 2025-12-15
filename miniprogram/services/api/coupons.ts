@@ -213,20 +213,53 @@ class CouponsApi {
   public async getAvailableCoupons(
     params: AvailableCouponsParams
   ): Promise<ApiResponse<AvailableCouponsResponse>> {
-    // 处理数组参数为查询字符串
-    const queryParams: any = {
-      orderAmount: params.orderAmount,
+    // 规范化数组参数，避免传入字符串时被编码为 ["1","2"]
+    const normalizeList = (value?: number[] | string): number[] | undefined => {
+      if (value === undefined || value === null) return undefined;
+      if (Array.isArray(value)) return value;
+      if (typeof value === "string") {
+        // 尝试解码 URL 编码（如 "%5B80%5D"）
+        let str = value;
+        try {
+          str = decodeURIComponent(value);
+        } catch (_e) {
+          // ignore decode error
+        }
+        try {
+          const parsed = JSON.parse(str);
+          if (Array.isArray(parsed)) {
+            // 将字符串数字转换为 number
+            return parsed.map((item) => Number(item)).filter((n) => !Number.isNaN(n));
+          }
+          return undefined;
+        } catch (_e) {
+          return undefined;
+        }
+      }
+      return undefined;
     };
 
-    if (params.productIds && params.productIds.length > 0) {
-      queryParams.productIds = JSON.stringify(params.productIds);
+    const productIds = normalizeList(params.productIds);
+    const categoryIds = normalizeList(params.categoryIds);
+
+    const queryParts: string[] = [];
+    queryParts.push(`orderAmount=${encodeURIComponent(params.orderAmount)}`);
+    if (productIds && productIds.length > 0) {
+      // 服务端期望同名多值参数，如 productIds=1&productIds=2
+      productIds.forEach((id) => {
+        queryParts.push(`productIds=${encodeURIComponent(id)}`);
+      });
+    }
+    if (categoryIds && categoryIds.length > 0) {
+      categoryIds.forEach((id) => {
+        queryParts.push(`categoryIds=${encodeURIComponent(id)}`);
+      });
     }
 
-    if (params.categoryIds && params.categoryIds.length > 0) {
-      queryParams.categoryIds = JSON.stringify(params.categoryIds);
-    }
+    const urlWithQuery = `${this.baseUrl}/available/${queryParts.length ? "?" + queryParts.join("&") : ""}`;
 
-    return request.get<AvailableCouponsResponse>(`${this.baseUrl}/available/`, queryParams);
+    // 直接构造查询字符串，避免数组被当作字符串编码成 %5B...%5D
+    return request.get<AvailableCouponsResponse>(urlWithQuery, undefined);
   }
 
   /**

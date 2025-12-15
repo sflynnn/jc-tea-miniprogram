@@ -19,6 +19,7 @@ Page({
     bottomSectionHeight: 0, // 浅色区域的动态高度
     memberDiscountText: "八", // 会员折扣文本
     showLoginModal: false, // 控制登录引导弹窗显示
+    pendingActionAfterLogin: null as (() => void) | null, // 登录成功后需要执行的回调函数
     progressPercent: 0, // 经验条百分比（0-100）
     formattedBalance: "¥0.00", // 格式化的账户余额
     availableCouponsCount: 0, // 可用优惠券数量
@@ -231,6 +232,22 @@ Page({
       couponsStore.fetchSummary({ skipCache: true }).catch(() => {
         // 静默处理错误
       });
+
+      // 执行登录前保存的操作
+      const that = this as any;
+      if (that.data.pendingActionAfterLogin) {
+        const action = that.data.pendingActionAfterLogin;
+        // 清空保存的操作
+        that.setData({ pendingActionAfterLogin: null });
+        // 延迟执行，确保登录成功提示显示后再执行
+        setTimeout(() => {
+          try {
+            action();
+          } catch (error) {
+            console.error("执行登录后操作失败:", error);
+          }
+        }, 500);
+      }
     } catch (err: any) {
       uiStore.hideLoading();
       uiStore.showToast(err?.message || "登录失败", "error");
@@ -502,7 +519,15 @@ Page({
   },
 
   // 显示登录引导弹窗
-  showLoginGuide() {
+  // @param pendingAction 登录成功后需要执行的回调函数
+  showLoginGuide(pendingAction?: () => void) {
+    // 保存待执行的操作
+    if (pendingAction) {
+      this.setData({
+        pendingActionAfterLogin: pendingAction,
+      });
+    }
+
     // 隐藏自定义 TabBar，避免弹窗被挡住
     try {
       // @ts-ignore
@@ -701,7 +726,11 @@ Page({
     const isLoggedIn = userStore.isLoggedIn;
 
     if (!isLoggedIn) {
-      this.showLoginGuide();
+      this.showLoginGuide(() => {
+        wx.navigateTo({
+          url: "/subpackages/user/pages/editProfile/editProfile",
+        });
+      });
       return;
     }
 
@@ -715,7 +744,11 @@ Page({
     const isLoggedIn = userStore.isLoggedIn;
 
     if (!isLoggedIn) {
-      this.showLoginGuide();
+      this.showLoginGuide(() => {
+        wx.navigateTo({
+          url: "/subpackages/user/pages/recharge/recharge",
+        });
+      });
       return;
     }
 
@@ -729,7 +762,11 @@ Page({
     const isLoggedIn = userStore.isLoggedIn;
 
     if (!isLoggedIn) {
-      this.showLoginGuide();
+      this.showLoginGuide(() => {
+        wx.navigateTo({
+          url: "/subpackages/coupon/pages/my-coupons/my-coupons",
+        });
+      });
       return;
     }
 

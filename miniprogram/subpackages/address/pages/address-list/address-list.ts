@@ -13,9 +13,11 @@ Page({
     showDeleteConfirm: false,
     deleteAddressId: 0,
     deleteAddressName: "",
+    // 选择模式（从确认订单等页面进入）
+    isSelectMode: false,
   },
 
-  onLoad(_options: any) {
+  onLoad(options: any) {
     // 绑定 ui store（用于全局 loading）
     (this as any).uiStoreBindings = createStoreBindings(this, {
       store: uiStore,
@@ -25,6 +27,10 @@ Page({
 
     // 设置当前页面
     uiStore.setCurrentPage("/pages/address-list/address-list");
+
+    // 选择模式：通过 query select=true 进入
+    const isSelectMode = options?.select === "true" || options?.select === true || options?.select === "1";
+    this.setData({ isSelectMode });
 
     // 检查登录状态
     if (!userStore.isLoggedIn) {
@@ -164,20 +170,20 @@ Page({
   onSelectAddress(e: any) {
     const address = e.currentTarget.dataset.address;
 
-    // 如果是从其他页面跳转过来选择地址，则返回选中的地址
-    const pages = getCurrentPages();
-    const prevPage = pages[pages.length - 2];
+    // 仅在选择模式下回传地址
+    if (this.data.isSelectMode) {
+      // 通过 eventChannel 回传（与 navigateTo events 配合）
+      const eventChannel = (this as any).getOpenerEventChannel?.();
+      eventChannel?.emit("onAddressSelect", address);
 
-    if (prevPage && prevPage.route !== "/pages/index/index") {
-      // 通过事件总线或者页面间通信传递选中的地址
-      wx.navigateBack({
-        success: () => {
-          // 可以通过 getCurrentPages() 获取上一个页面实例并调用方法
-          if (prevPage.onAddressSelected) {
-            prevPage.onAddressSelected(address);
-          }
-        },
-      });
+      // 兼容旧逻辑：直接调用上一页回调
+      const pages = getCurrentPages();
+      const prevPage = pages[pages.length - 2];
+      if (prevPage && typeof (prevPage as any).onAddressSelected === "function") {
+        (prevPage as any).onAddressSelected(address);
+      }
+
+      wx.navigateBack();
     }
   },
 });

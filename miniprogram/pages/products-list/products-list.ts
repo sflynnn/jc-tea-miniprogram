@@ -61,6 +61,9 @@ Page({
     // 登录引导弹窗
     showLoginModal: false,
 
+    // 登录成功后需要执行的回调函数
+    pendingActionAfterLogin: null as (() => void) | null,
+
     // 回到顶部按钮显示状态
     showBackToTop: false,
 
@@ -413,22 +416,22 @@ Page({
   onProductButtonTap(event: any) {
     const { product } = event.detail as { product: Product };
 
-    // 检查登录状态
-    if (!this.checkLoginRequired()) return;
-
-    // 跳转到商品详情页
-    wx.navigateTo({
-      url: `/subpackages/product/pages/product-detail/product-detail?id=${product.id}`,
-    });
+    // 检查登录状态，登录成功后跳转到商品详情页
+    if (!this.checkLoginRequired(() => {
+      wx.navigateTo({
+        url: `/subpackages/product/pages/product-detail/product-detail?id=${product.id}`,
+      });
+    })) return;
   },
 
   /**
    * 检查登录状态
+   * @param pendingAction 登录成功后需要执行的回调函数
    */
-  checkLoginRequired(): boolean {
+  checkLoginRequired(pendingAction?: () => void): boolean {
     const that = this as any;
     if (!that.data.isLoggedIn) {
-      this.showLoginGuide();
+      this.showLoginGuide(pendingAction);
       return false;
     }
     return true;
@@ -436,8 +439,16 @@ Page({
 
   /**
    * 显示登录引导弹窗
+   * @param pendingAction 登录成功后需要执行的回调函数
    */
-  showLoginGuide() {
+  showLoginGuide(pendingAction?: () => void) {
+    // 保存待执行的操作
+    if (pendingAction) {
+      this.setData({
+        pendingActionAfterLogin: pendingAction,
+      });
+    }
+
     // 隐藏自定义 TabBar，避免弹窗被挡住
     try {
       // @ts-ignore
@@ -562,6 +573,21 @@ Page({
         // 静默处理错误
       });
 
+      // 执行登录前保存的操作
+      if (that.data.pendingActionAfterLogin) {
+        const action = that.data.pendingActionAfterLogin;
+        // 清空保存的操作
+        that.setData({ pendingActionAfterLogin: null });
+        // 延迟执行，确保登录成功提示显示后再执行
+        setTimeout(() => {
+          try {
+            action();
+          } catch (error) {
+            console.error("执行登录后操作失败:", error);
+          }
+        }, 500);
+      }
+
     } catch (error: any) {
       uiStore.hideLoading();
       that.showToast(error?.message || "登录失败", "error");
@@ -572,12 +598,12 @@ Page({
    * 跳转到搜索页面
    */
   goToSearch() {
-    // 未登录先弹出登录引导
-    if (!this.checkLoginRequired()) return;
-
-    wx.navigateTo({
-      url: "/subpackages/product/pages/product-search/product-search",
-    });
+    // 未登录先弹出登录引导，登录成功后跳转到搜索页面
+    if (!this.checkLoginRequired(() => {
+      wx.navigateTo({
+        url: "/subpackages/product/pages/product-search/product-search",
+      });
+    })) return;
   },
 
   /**

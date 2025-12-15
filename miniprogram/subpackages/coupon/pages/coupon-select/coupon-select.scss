@@ -10,22 +10,29 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
 .coupon-select {
   min-height: 100vh;
-  background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
-  padding-bottom: 140rpx;
+  background: #f7f8fa;
+  padding: 0 16rpx 140rpx;
 }
 
 // 订单信息栏
 .order-info {
   background: white;
-  padding: 32rpx 24rpx;
-  margin-bottom: 24rpx;
-  border-radius: 0 0 24rpx 24rpx;
-  box-shadow: 0 4rpx 16rpx $shadow-light;
+  padding: 28rpx 24rpx;
+  margin: 0 8rpx 20rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 6rpx 20rpx $shadow-light;
+
+  .order-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16rpx;
+  }
 
   .order-amount {
     display: flex;
     align-items: center;
-    margin-bottom: 16rpx;
+    margin-bottom: 0;
 
     .label {
       font-size: 28rpx;
@@ -41,12 +48,12 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   }
 
   .best-tip {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    padding: 12rpx 16rpx;
-    background: linear-gradient(135deg, #fff2f2, #ffeaea);
-    border-radius: 12rpx;
-    border: 1rpx solid #ffebeb;
+    padding: 8rpx 12rpx;
+    background: rgba(255, 107, 107, 0.08);
+    border-radius: 999rpx;
+    border: 1rpx solid rgba(255, 107, 107, 0.18);
 
     .tip-text {
       font-size: 24rpx;
@@ -72,7 +79,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
 // 优惠券列表容器
 .coupon-list-container {
-  padding: 0 24rpx;
+  padding: 0 8rpx;
 }
 
 // 不使用优惠券选项
@@ -82,10 +89,12 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   margin-bottom: 16rpx;
   overflow: hidden;
   transition: all 0.3s ease;
+  border: 1rpx solid #f0f0f0;
+  min-height: 160rpx;
 
   &.selected {
     border: 2rpx solid #07c160;
-    box-shadow: 0 4rpx 12rpx rgba(7, 193, 96, 0.15);
+    box-shadow: 0 6rpx 16rpx rgba(7, 193, 96, 0.12);
   }
 
   .option-content {
@@ -93,8 +102,12 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     align-items: center;
     justify-content: space-between;
     padding: 32rpx 24rpx;
+    height: 100%;
 
     .option-info {
+      flex: 1;
+      padding-right: 12rpx;
+
       .option-title {
         display: block;
         font-size: 28rpx;
@@ -115,6 +128,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
       justify-content: center;
       width: 48rpx;
       height: 48rpx;
+      margin-left: 12rpx;
     }
   }
 
@@ -129,6 +143,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     display: flex;
     align-items: center;
     margin-bottom: 16rpx;
+    padding: 0 8rpx;
 
     .title-text {
       font-size: 28rpx;
@@ -149,12 +164,13 @@ $shadow-light: rgba(17, 76, 134, 0.08);
       background: white;
       border-radius: 16rpx;
       margin-bottom: 16rpx;
+      border: 1rpx solid #f0f0f0;
       overflow: hidden;
       transition: all 0.3s ease;
 
       &.selected {
         border: 2rpx solid #07c160;
-        box-shadow: 0 4rpx 12rpx rgba(7, 193, 96, 0.15);
+        box-shadow: 0 6rpx 16rpx rgba(7, 193, 96, 0.12);
       }
 
       &.best {
@@ -190,7 +206,8 @@ $shadow-light: rgba(17, 76, 134, 0.08);
       .coupon-content {
         display: flex;
         align-items: center;
-        height: 160rpx;
+        min-height: 160rpx;
+        padding: 20rpx 16rpx;
         position: relative;
 
         .coupon-left {
@@ -198,9 +215,9 @@ $shadow-light: rgba(17, 76, 134, 0.08);
           flex-direction: column;
           justify-content: center;
           align-items: center;
-          width: 200rpx;
+          width: 180rpx;
           height: 100%;
-          background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+          background: linear-gradient(135deg, #ff7c6b, #ffb16b);
           color: white;
 
           .discount-amount {
@@ -238,7 +255,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
           position: relative;
           width: 2rpx;
           height: 120rpx;
-          margin: 0 20rpx;
+          margin: 0 16rpx;
 
           .circle-top,
           .circle-bottom {
@@ -271,10 +288,11 @@ $shadow-light: rgba(17, 76, 134, 0.08);
           display: flex;
           align-items: center;
           justify-content: space-between;
-          padding-right: 24rpx;
+          padding-right: 8rpx;
 
           .coupon-info {
             flex: 1;
+            padding-right: 12rpx;
 
             .coupon-name {
               font-size: 28rpx;
@@ -288,17 +306,28 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
             .coupon-meta {
               display: flex;
-              flex-direction: column;
-              gap: 4rpx;
+              flex-direction: row;
+              align-items: center;
+              gap: 12rpx;
+              flex-wrap: wrap;
 
               .expire-info {
                 font-size: 22rpx;
                 color: #999;
               }
 
-              .expected-discount {
-                font-size: 22rpx;
+              .coupon-tags {
+                display: flex;
+                align-items: center;
+                gap: 8rpx;
+              }
+
+              .expected-pill {
+                background: rgba(255, 107, 107, 0.1);
                 color: #ff6b6b;
+                font-size: 22rpx;
+                padding: 6rpx 12rpx;
+                border-radius: 999rpx;
                 font-weight: 500;
               }
             }
@@ -364,7 +393,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 80rpx 24rpx;
+  padding: 80rpx 24rpx 140rpx;
 
   .t-button {
     margin-top: 24rpx;

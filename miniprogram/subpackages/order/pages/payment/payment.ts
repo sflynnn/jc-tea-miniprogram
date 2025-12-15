@@ -8,6 +8,8 @@ Page({
   data: {
     orderNo: "",
     orderAmount: 0,
+    // 用于在页面上展示的格式化金额（保留两位小数的字符串）
+    orderAmountText: "0.00",
     paymentMethod: "wechat" as PaymentMethod,
     loading: false,
     submitting: false,
@@ -68,9 +70,13 @@ Page({
       // 这里假设有根据订单号获取订单的接口，如果没有则需要从上一页传入订单金额
       // TODO: 实现根据订单号获取订单信息
       // 暂时从页面参数获取金额
-      const amount = parseFloat(this.options.amount || "0");
-      if (amount > 0) {
-        this.setData({ orderAmount: amount });
+      const rawAmount = this.options.amount;
+      const amount = parseFloat(rawAmount || "0");
+      if (!Number.isNaN(amount) && amount > 0) {
+        this.setData({
+          orderAmount: amount,
+          orderAmountText: amount.toFixed(2),
+        });
       } else {
         // 如果没有传入金额，尝试根据订单号查询订单详情
         // 注意：需要先通过订单列表接口查找订单ID

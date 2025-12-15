@@ -85,6 +85,9 @@ Page({
     // 登录引导弹窗
     showLoginModal: false,
 
+    // 登录成功后需要执行的回调函数
+    pendingActionAfterLogin: null as (() => void) | null,
+
     // 消息提醒气泡显示状态
     showMessageBubble: false,
     
@@ -199,12 +202,12 @@ Page({
   },
 
   onBookTeahouse() {
-    if (!this.checkLoginRequired()) return;
-
-    wx.showToast({
-      title: "功能开发中",
-      icon: "none",
-    });
+    if (!this.checkLoginRequired(() => {
+      wx.showToast({
+        title: "功能开发中",
+        icon: "none",
+      });
+    })) return;
   },
 
   // 活动卡片点击事件（保留向后兼容）
@@ -286,23 +289,22 @@ Page({
   onViewStore(e: any) {
     const storeId = e.currentTarget.dataset.id;
     // 即使已登录，目前也只是提示功能开发中，但先做登录检查是好的实践
-    if (!this.checkLoginRequired()) return;
-
-    wx.showToast({
-      title: "功能开发中",
-      icon: "none",
-    });
+    if (!this.checkLoginRequired(() => {
+      wx.showToast({
+        title: "功能开发中",
+        icon: "none",
+      });
+    })) return;
   },
 
   // 会员充值点击事件（仅在已登录时调用）
   onMembershipRecharge() {
-    // 检查登录状态
-    if (!this.checkLoginRequired()) return;
-
-    // 跳转到充值页面
-    wx.navigateTo({
-      url: "/subpackages/user/pages/recharge/recharge",
-    });
+    // 检查登录状态，登录成功后跳转到充值页面
+    if (!this.checkLoginRequired(() => {
+      wx.navigateTo({
+        url: "/subpackages/user/pages/recharge/recharge",
+      });
+    })) return;
   },
 
   // 搜索点击事件
@@ -341,22 +343,22 @@ Page({
 
   // 扫码点击事件
   onScanTap() {
-    if (!this.checkLoginRequired()) return;
-
-    wx.scanCode({
-      success: (res) => {
-        wx.showToast({
-          title: "扫码成功",
-          icon: "success",
-        });
-      },
-      fail: (err) => {
-        wx.showToast({
-          title: "扫码失败",
-          icon: "none",
-        });
-      },
-    });
+    if (!this.checkLoginRequired(() => {
+      wx.scanCode({
+        success: (res) => {
+          wx.showToast({
+            title: "扫码成功",
+            icon: "success",
+          });
+        },
+        fail: (err) => {
+          wx.showToast({
+            title: "扫码失败",
+            icon: "none",
+          });
+        },
+      });
+    })) return;
   },
 
   // 初始化显示商品列表
@@ -887,13 +889,13 @@ Page({
   /**
    * 检查登录状态
    */
-  checkLoginRequired(): boolean {
+  checkLoginRequired(pendingAction?: () => void): boolean {
     const that = this as any;
     // 优先使用 store 中的实时状态，如果没有则回退到页面 data
     const isLoggedIn = userStore.isLoggedIn || that.data.isLoggedIn;
 
     if (!isLoggedIn) {
-      this.showLoginGuide();
+      this.showLoginGuide(pendingAction);
       return false;
     }
     return true;
@@ -901,8 +903,16 @@ Page({
 
   /**
    * 显示登录引导弹窗
+   * @param pendingAction 登录成功后需要执行的回调函数
    */
-  showLoginGuide() {
+  showLoginGuide(pendingAction?: () => void) {
+    // 保存待执行的操作
+    if (pendingAction) {
+      this.setData({
+        pendingActionAfterLogin: pendingAction,
+      });
+    }
+
     // 隐藏自定义 TabBar，避免弹窗被挡住
     try {
       // @ts-ignore
@@ -1090,6 +1100,22 @@ Page({
       couponsStore.fetchSummary({ skipCache: true }).catch(() => {
         // 静默处理错误
       });
+
+      // 执行登录前保存的操作
+      const that = this as any;
+      if (that.data.pendingActionAfterLogin) {
+        const action = that.data.pendingActionAfterLogin;
+        // 清空保存的操作
+        that.setData({ pendingActionAfterLogin: null });
+        // 延迟执行，确保登录成功提示显示后再执行
+        setTimeout(() => {
+          try {
+            action();
+          } catch (error) {
+            console.error("执行登录后操作失败:", error);
+          }
+        }, 500);
+      }
     } catch (error: any) {
       wx.showToast({
         title: error?.message || "登录失败",

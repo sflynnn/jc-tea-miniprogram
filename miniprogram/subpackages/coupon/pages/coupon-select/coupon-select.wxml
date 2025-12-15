@@ -9,13 +9,15 @@
 
   <!-- 订单信息栏 -->
   <view class="order-info">
-    <view class="order-amount">
-      <text class="label">订单金额：</text>
-      <text class="amount">¥{{ orderAmount.toFixed(2) }}</text>
-    </view>
-    <view wx:if="{{ bestCoupon }}" class="best-tip">
-      <t-icon name="discount" size="32rpx" color="#ff6b6b" />
-      <text class="tip-text">为您推荐最优优惠券，可省¥{{ bestCoupon.maxDiscount }}</text>
+    <view class="order-row">
+      <view class="order-amount">
+        <text class="label">订单金额：</text>
+        <text class="amount">¥{{ orderAmount.toFixed(2) }}</text>
+      </view>
+      <view wx:if="{{ bestCoupon }}" class="best-tip">
+        <t-icon name="discount" size="28rpx" color="#ff6b6b" />
+        <text class="tip-text">推荐省¥{{ bestCoupon.maxDiscount }}</text>
+      </view>
     </view>
   </view>
 
@@ -109,15 +111,15 @@
 
             <!-- 右侧信息 -->
             <view class="coupon-right">
-              <view class="coupon-info">
-                <view class="coupon-name">{{ item.templateName }}</view>
-                <view class="coupon-meta">
-                  <text class="expire-info">{{ item.daysRemaining }}天后过期</text>
-                  <text wx:if="{{ item.expectedDiscount }}" class="expected-discount">
-                    预计优惠¥{{ item.expectedDiscount }}
-                  </text>
+                <view class="coupon-info">
+                  <view class="coupon-name">{{ item.templateName }}</view>
+                  <view class="coupon-meta">
+                    <text class="expire-info">{{ item.daysRemaining }}天后过期</text>
+                    <view wx:if="{{ item.expectedDiscount }}" class="coupon-tags">
+                      <text class="expected-pill">预计优惠¥{{ item.expectedDiscount }}</text>
+                    </view>
+                  </view>
                 </view>
-              </view>
 
               <!-- 选择状态 -->
               <view class="coupon-select">

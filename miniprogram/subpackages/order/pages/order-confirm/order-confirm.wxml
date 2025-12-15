@@ -38,14 +38,14 @@
           <text class="contact-name">{{selectedAddress.contactName}}</text>
           <text class="contact-phone">{{selectedAddress.contactPhone}}</text>
         </view>
-        <t-icon name="chevron-right" size="32" color="#999" />
+        <t-icon name="chevron-right" size="18" color="#999" />
       </view>
       <view class="address-text">{{selectedAddress.addressFull || selectedAddress.addressDetail}}</view>
     </view>
     <view wx:else class="address-empty" bindtap="onSelectAddress">
       <t-icon name="add" size="40" color="#999" />
       <text class="empty-text">请选择收货地址</text>
-      <t-icon name="chevron-right" size="32" color="#999" />
+      <t-icon name="chevron-right" size="18" color="#999" />
     </view>
   </view>
 
@@ -72,16 +72,22 @@
         </view>
         <!-- 商品信息 -->
         <view class="item-info">
+          <view class="item-top-right">
+            <view class="quantity-info">
+              <t-stepper
+                value="{{ item.quantity }}"
+                min="1"
+                max="999"
+                size="small"
+                theme="filled"
+                data-index="{{ index }}"
+                bind:change="onItemQuantityChange"
+              />
+            </view>
+          </view>
           <view class="item-name">{{item.productName || '商品'}}</view>
           <view class="item-spec">规格：{{item.specName || '默认规格'}}</view>
           <view class="item-price-row">
-            <view class="price-info">
-              <text class="item-price">¥{{priceFilter.formatPrice(item.price)}}</text>
-              <text class="item-unit-price">单价</text>
-            </view>
-            <view class="quantity-info">
-              <text class="item-quantity">×{{item.quantity}}</text>
-            </view>
             <view class="subtotal-info">
               <text class="item-subtotal">小计：¥{{priceFilter.calculateSubtotal(item.price, item.quantity)}}</text>
             </view>
@@ -91,39 +97,50 @@
     </view>
   </view>
 
+  <!-- 备注 -->
+  <view class="section notes-section" bindtap="openNotesPopup">
+    <view class="notes-row">
+      <view class="notes-label">
+        <view class="notes-icon-circle">
+          <t-icon name="edit" size="18" color="#fff" />
+        </view>
+        <text>备注</text>
+      </view>
+      <view class="notes-value">
+        <text class="{{ customerNotes ? 'notes-text' : 'notes-placeholder' }}">{{ customerNotes || '无备注' }}
+        </text>
+        <t-icon name="chevron-right" size="18" color="#999" />
+      </view>
+    </view>
+  </view>
+
   <!-- 优惠券 -->
   <view class="section coupon-section" bindtap="onSelectCoupon">
     <view class="coupon-row">
       <view class="coupon-label">
-        <t-icon name="coupon" size="32" color="#666" />
+        <view class="coupon-icon-circle">
+          <t-icon name="coupon" size="18" color="#fff" />
+        </view>
         <text>优惠券</text>
       </view>
       <view class="coupon-value">
         <text wx:if="{{selectedCouponName}}" class="coupon-name">{{selectedCouponName}}</text>
         <text wx:else class="coupon-placeholder">选择优惠券</text>
-        <t-icon name="chevron-right" size="32" color="#999" />
+        <t-icon name="chevron-right" size="18" color="#999" />
       </view>
     </view>
   </view>
 
-  <!-- 备注 -->
-  <view class="section notes-section">
-    <view class="notes-header">
-      <text class="notes-label">订单备注</text>
-    </view>
-    <textarea
-      class="notes-input"
-      placeholder="选填：对本次购买的说明"
-      value="{{customerNotes}}"
-      bindinput="onNotesInput"
-      maxlength="200"
-    />
-  </view>
-
   <!-- 费用明细 -->
   <view class="section amount-section">
+    <view class="amount-header">
+      <text class="amount-title">价格明细</text>
+    </view>
     <view class="amount-row">
+      <view class="amount-label-group">
       <text class="amount-label">商品总额</text>
+        <text class="amount-quantity">共{{ totalQuantity }}件宝贝</text>
+      </view>
       <text class="amount-value">¥{{priceFilter.formatPrice(subtotalAmount)}}</text>
     </view>
     <view class="amount-row">
@@ -143,18 +160,140 @@
 
 <!-- 底部提交按钮 -->
 <view class="submit-bar">
-  <view class="total-info">
-    <text class="total-label">实付：</text>
-    <text class="total-value">¥{{priceFilter.formatPrice(totalAmount)}}</text>
-  </view>
   <t-button
     theme="primary"
     size="large"
+    block="{{ true }}"
     loading="{{submitting}}"
     disabled="{{submitting || !selectedAddress || items.length === 0}}"
     bind:tap="onSubmitOrder"
   >
-    提交订单
+    立即支付 ¥{{priceFilter.formatPrice(totalAmount)}}
   </t-button>
 </view>
+
+<!-- 优惠券选择弹窗 -->
+<t-popup
+  visible="{{ couponPopupVisible }}"
+  placement="bottom"
+  bind:visible-change="closeCouponPopup"
+  custom-style="border-radius: 24rpx 24rpx 0 0; overflow: hidden;"
+>
+  <view class="coupon-popup">
+    <view class="coupon-popup__header">
+      <view class="title">选择优惠券</view>
+      <t-icon name="close" size="36" color="#999" bind:tap="closeCouponPopup" />
+    </view>
+
+    <view class="coupon-popup__summary">
+      <view class="summary-amount">订单金额：¥{{ priceFilter.formatPrice(subtotalAmount + shippingFee) }}</view>
+      <view wx:if="{{ bestCoupon }}" class="best-tip">
+        <t-icon name="discount" size="26rpx" color="#ff6b6b" />
+        <text>推荐优惠 ¥{{ bestCoupon.maxDiscount }}</text>
+      </view>
+    </view>
+
+    <view class="coupon-popup__body">
+      <view wx:if="{{ couponLoading }}" class="coupon-popup__loading">
+        <t-loading theme="circular" size="40rpx" text="加载可用优惠券..." />
+      </view>
+
+      <view wx:elif="{{ couponError }}" class="coupon-popup__error">
+        <t-empty icon="error-circle" description="{{ couponError }}" />
+        <t-button theme="primary" size="small" bind:tap="loadAvailableCoupons">重新加载</t-button>
+      </view>
+
+      <view wx:else>
+        <view wx:if="{{ availableCoupons.length > 0 }}" class="coupon-popup__list">
+          <coupon-list
+            coupons="{{ availableCoupons }}"
+            type="user"
+            selectable="{{ true }}"
+            show-action="{{ false }}"
+            selected-id="{{ selectedCouponId || 0 }}"
+            empty-text="暂无可用优惠券"
+            bind:couponSelect="onPopupCouponSelect"
+          />
+        </view>
+
+        <view wx:else class="coupon-popup__empty">
+          <t-empty icon="coupon" description="暂无可用优惠券" />
+        </view>
+
+        <view class="no-coupon-option {{ !selectedCouponId ? 'selected' : '' }}" bindtap="onSelectNoCoupon">
+          <view class="option-content simple">
+            <view class="option-info">
+              <text class="option-title">不使用优惠券</text>
+            </view>
+            <view class="option-select">
+              <t-icon
+                name="{{ !selectedCouponId ? 'check-circle-filled' : 'circle' }}"
+                size="28rpx"
+                color="{{ !selectedCouponId ? '#07c160' : '#dcdcdc' }}"
+              />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="coupon-popup__footer">
+      <view class="discount-info">
+        <text wx:if="{{ selectedCouponId && couponValidationResult && couponValidationResult.canUse === 1 }}">预计优惠¥{{ expectedDiscount || couponValidationResult.expectedDiscount }}
+        </text>
+        <text wx:elif="{{ selectedCouponId && couponValidationResult && couponValidationResult.canUse === 0 }}">当前优惠券不可用
+        </text>
+        <text wx:else>未选择优惠券</text>
+      </view>
+      <view class="footer-actions single">
+        <t-button
+          theme="primary"
+          size="large"
+          block="{{ true }}"
+          loading="{{ couponValidating }}"
+          disabled="{{ couponValidating || (selectedCouponId && couponValidationResult && couponValidationResult.canUse === 0) }}"
+          bind:tap="onCouponConfirm"
+        >
+          确认
+        </t-button>
+      </view>
+    </view>
+  </view>
+</t-popup>
+
+<!-- 备注弹窗 -->
+<t-popup
+  visible="{{ notesPopupVisible }}"
+  placement="center"
+  bind:visible-change="closeNotesPopup"
+>
+  <view class="notes-popup">
+    <view class="notes-popup__header">
+      <text class="title">备注</text>
+      <t-icon name="close" size="36" color="#999" bind:tap="closeNotesPopup" />
+    </view>
+    <view class="notes-popup__body">
+      <textarea
+        class="notes-popup__input"
+        placeholder="选填，请先和商家协商一致，付款后商家可见"
+        value="{{customerNotes}}"
+        bindinput="onNotesInput"
+        maxlength="200"
+      />
+      <view class="notes-popup__counter">
+        <text>{{ (customerNotes && customerNotes.length) || 0 }}/200</text>
+      </view>
+    </view>
+    <view class="notes-popup__footer">
+      <t-button
+        theme="primary"
+        size="large"
+        block="{{ true }}"
+        bind:tap="onNotesConfirm"
+      >
+        确定
+      </t-button>
+    </view>
+  </view>
+</t-popup>
 

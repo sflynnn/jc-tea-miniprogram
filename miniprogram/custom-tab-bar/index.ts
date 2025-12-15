@@ -40,7 +40,12 @@ Component({
             if (pages && pages.length > 0) {
               const currentPage: any = pages[pages.length - 1];
               if (typeof currentPage.showLoginGuide === "function") {
-                currentPage.showLoginGuide();
+                // 传递登录成功后跳转到购物车的回调
+                currentPage.showLoginGuide(() => {
+                  wx.switchTab({
+                    url: "/pages/cart-list/cart-list",
+                  });
+                });
               } else {
                 // 若当前页未实现登录引导，则退化为 Toast 提示
                 wx.showToast({

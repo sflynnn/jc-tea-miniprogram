@@ -30,7 +30,6 @@
       "pages": [
         "pages/coupon-center/coupon-center",
         "pages/my-coupons/my-coupons",
-        "pages/coupon-select/coupon-select",
         "pages/coupon-detail/coupon-detail"
       ]
     },
