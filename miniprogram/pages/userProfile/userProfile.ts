@@ -775,6 +775,50 @@ Page({
     });
   },
 
+  /**
+   * 我的订单 - 跳转全部订单
+   */
+  onOrderAllTap() {
+    const isLoggedIn = userStore.isLoggedIn;
+
+    const navigate = () => {
+      wx.navigateTo({
+        url: "/subpackages/order/pages/order-list/order-list",
+      });
+    };
+
+    if (!isLoggedIn) {
+      // 未登录时先唤起登录，引导成功后再跳转
+      this.showLoginGuide(navigate);
+      return;
+    }
+
+    navigate();
+  },
+
+  /**
+   * 我的订单 - 跳转指定状态的订单列表
+   */
+  onOrderStatusTap(e: any) {
+    const { status } = e.currentTarget.dataset || {};
+    const isLoggedIn = userStore.isLoggedIn;
+
+    const navigate = () => {
+      const query = status ? `?status=${status}` : "";
+      wx.navigateTo({
+        url: `/subpackages/order/pages/order-list/order-list${query}`,
+      });
+    };
+
+    if (!isLoggedIn) {
+      // 未登录时先唤起登录，引导成功后再跳转
+      this.showLoginGuide(navigate);
+      return;
+    }
+
+    navigate();
+  },
+
   // 跳转到优惠券中心
   navigateToCouponCenter() {
     wx.navigateTo({

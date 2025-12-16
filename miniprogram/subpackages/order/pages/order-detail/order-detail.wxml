@@ -3,7 +3,10 @@
 <global-loading />
 <navigation-bar title="订单详情" show-back="{{true}}" background="#FEFEFE" />
 
-<view wx:if="{{order}}" class="order-detail-container">
+<view
+  wx:if="{{order}}"
+  class="order-detail-container {{order && (order.status === 'pending_payment' || order.status === 'shipped' || order.status === 'completed' || order.status === 'cancelled' || order.status === 'timeout') ? 'with-actions' : ''}}"
+>
   <!-- 订单状态卡片 -->
   <view class="status-card">
     <view class="status-icon">
@@ -96,7 +99,10 @@
   </view>
 
   <!-- 底部操作按钮 -->
-  <view class="actions-bar">
+  <view
+    wx:if="{{order && (order.status === 'pending_payment' || order.status === 'shipped' || order.status === 'completed' || order.status === 'cancelled' || order.status === 'timeout')}}"
+    class="actions-bar"
+  >
     <t-button
       wx:if="{{order.status === 'pending_payment'}}"
       theme="primary"

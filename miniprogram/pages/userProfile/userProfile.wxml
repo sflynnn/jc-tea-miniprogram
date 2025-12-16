@@ -131,7 +131,7 @@
     <view class="order-section">
       <view class="order-header">
         <text class="order-title">我的订单</text>
-        <view class="order-all-link" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
+        <view class="order-all-link" bindtap="onOrderAllTap">
           <text class="order-all-text">{{isLoggedIn ? '全部订单' : '登录查看'}}</text>
           <t-icon name="chevron-right" size="14" color="#999999" />
         </view>
@@ -139,31 +139,51 @@
       
       <!-- 已登录：显示订单状态 -->
       <view wx:if="{{isLoggedIn}}" class="order-status-list">
-        <view class="order-status-item">
+        <view
+          class="order-status-item"
+          bindtap="onOrderStatusTap"
+          data-status="pending_payment"
+        >
           <view class="status-icon">
             <t-icon name="wallet" size="24" color="#333333" />
           </view>
           <text class="status-text">待付款</text>
         </view>
-        <view class="order-status-item">
+        <view
+          class="order-status-item"
+          bindtap="onOrderStatusTap"
+          data-status="paid"
+        >
           <view class="status-icon">
             <t-icon name="shop" size="24" color="#333333" />
           </view>
           <text class="status-text">待发货</text>
         </view>
-        <view class="order-status-item">
+        <view
+          class="order-status-item"
+          bindtap="onOrderStatusTap"
+          data-status="shipped"
+        >
           <view class="status-icon">
             <t-icon name="undertake-delivery" size="24" color="#333333" />
           </view>
           <text class="status-text">待收货</text>
         </view>
-        <view class="order-status-item">
+        <view
+          class="order-status-item"
+          bindtap="onOrderStatusTap"
+          data-status="completed"
+        >
           <view class="status-icon">
             <t-icon name="chat" size="24" color="#333333" />
           </view>
           <text class="status-text">待评价</text>
         </view>
-        <view class="order-status-item">
+        <view
+          class="order-status-item"
+          bindtap="onOrderStatusTap"
+          data-status=""
+        >
           <view class="status-icon">
             <t-icon name="rollback" size="24" color="#333333" />
           </view>

@@ -66,6 +66,14 @@ export interface MiniProgramPaymentCreate {
 // 创建支付记录响应
 export interface MiniProgramPaymentCreateResponse {
   payment: MiniProgramPaymentDetail;
+  // 如已接入微信支付，可由后端返回调起微信支付所需参数
+  payInfo?: {
+    timeStamp: string;
+    nonceStr: string;
+    package: string;
+    signType: string;
+    paySign: string;
+  };
   mockParams?: {
     paymentNo: string;
     amount: string;

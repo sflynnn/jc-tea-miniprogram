@@ -10,6 +10,7 @@
   display: flex;
   align-items: center;
   gap: 16rpx;
+  padding: 0 24rpx;
   margin-bottom: 40rpx;
 }
 
@@ -202,9 +203,10 @@
 
 /* 会员权益说明 */
 .member-benefits {
-  width: calc(100% - 35rpx); /* 减去左侧padding的宽度 */
-  padding-left: 35rpx; /* 与会员卡片左侧对齐 */
+  width: 100% ; /* 减去左侧padding的宽度 */
+  padding: 0 75rpx; /* 与会员卡片左侧对齐 */
   transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  box-sizing: border-box;
 }
 
 /* 会员权益显示状态 */

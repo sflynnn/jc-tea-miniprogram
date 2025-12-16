@@ -133,15 +133,44 @@ Page({
         throw new Error(paymentResponse.message || "创建支付记录失败");
       }
 
-      const { payment } = paymentResponse.data;
+      const { payment, payInfo } = paymentResponse.data as any;
       this.setData({ paymentId: payment.id });
 
       // 根据支付方式处理支付
       if (this.data.paymentMethod === "wechat") {
         // 微信支付
-        // TODO: 调用微信支付API
-        // 目前使用模拟支付
-        this.mockPayment(payment.id);
+        if (payInfo) {
+          // 已接入微信支付：调起微信支付
+          wx.showLoading({
+            title: "调起微信支付...",
+            mask: true,
+          });
+
+          try {
+            await this.requestWechatPayment(payInfo);
+            wx.hideLoading();
+            wx.showToast({
+              title: "支付成功",
+              icon: "success",
+            });
+
+            // 支付成功后跳转订单详情/列表
+            setTimeout(() => {
+              this.navigateToOrderDetail();
+            }, 1500);
+          } catch (err: any) {
+            wx.hideLoading();
+            wx.showToast({
+              title: err?.message || "支付失败",
+              icon: "none",
+            });
+          } finally {
+            this.setData({ submitting: false });
+          }
+        } else {
+          // 后端暂未返回微信支付参数，降级为模拟支付（兼容旧逻辑）
+          this.mockPayment(payment.id);
+        }
       } else if (this.data.paymentMethod === "alipay") {
         // 支付宝支付
         // TODO: 调用支付宝支付API
@@ -167,6 +196,33 @@ Page({
       });
       this.setData({ submitting: false });
     }
+  },
+
+  /**
+   * 调起微信支付
+   * payInfo 结构需由后端按微信支付文档返回：
+   * { timeStamp, nonceStr, package, signType, paySign }
+   */
+  async requestWechatPayment(payInfo: any): Promise<void> {
+    return new Promise((resolve, reject) => {
+      wx.requestPayment({
+        timeStamp: payInfo.timeStamp,
+        nonceStr: payInfo.nonceStr,
+        package: payInfo.package,
+        signType: payInfo.signType,
+        paySign: payInfo.paySign,
+        success: () => {
+          resolve();
+        },
+        fail: (error) => {
+          if (error.errMsg === "requestPayment:fail cancel") {
+            reject(new Error("用户取消支付"));
+          } else {
+            reject(new Error("支付失败，请重试"));
+          }
+        },
+      });
+    });
   },
 
   /**

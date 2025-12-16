@@ -1,8 +1,24 @@
 /* pages/order-list/order-list.scss */
 .order-list-container {
-  min-height: 100vh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
   background-color: #F3F4F6;
-  padding-bottom: 40rpx;
+  /* 为自定义导航栏预留空间，防止内容被遮挡 */
+  padding-top: 88px;
+  box-sizing: border-box;
+  overflow: hidden; /* 禁止页面本身滚动 */
+}
+
+/* 导航栏占位 */
+.order-list-container > navigation-bar {
+  flex-shrink: 0;
 }
 
 /* 导航栏右侧 */
@@ -18,12 +34,14 @@
   background-color: #FEFEFE;
   padding: 20rpx 32rpx;
   border-bottom: 1rpx solid #eee;
+  flex-shrink: 0;
 }
 
 /* 标签页 */
 .tabs-container {
   background-color: #FEFEFE;
   margin-bottom: 20rpx;
+  flex-shrink: 0;
 }
 
 /* 加载状态 */
@@ -32,6 +50,7 @@
   justify-content: center;
   align-items: center;
   height: 400rpx;
+  flex-shrink: 0;
 }
 
 .loading-text {
@@ -42,16 +61,19 @@
 /* 空状态 */
 .empty-container {
   padding: 200rpx 40rpx;
+  flex-shrink: 0;
 }
 
 /* 订单列表 */
 .order-list {
-  height: calc(100vh - 200rpx);
-  padding: 0 32rpx;
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
 }
 
 .order-item {
   margin-bottom: 24rpx;
+  padding: 0 24rpx;
 }
 
 .order-card {

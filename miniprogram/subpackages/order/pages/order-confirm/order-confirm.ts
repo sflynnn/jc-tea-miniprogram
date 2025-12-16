@@ -435,29 +435,16 @@ Page({
       const response = await ordersApi.createOrder(orderData);
 
       if (response.success && response.data) {
-        // 使用优惠券（不阻塞下单流程）
-        if (this.data.selectedCouponId) {
-          const orderAmountForUse = Number(response.data.totalAmount || this.data.totalAmount || 0);
-          couponsStore
-            .useCoupon(this.data.selectedCouponId, {
-              orderId: response.data.orderNo,
-              orderAmount: orderAmountForUse,
-              productIds: this.getProductIdsForCoupon(),
-            })
-            .catch((error: any) => {
-              console.warn("useCoupon failed", error);
-            });
-        }
-
         wx.showToast({
           title: "订单创建成功",
           icon: "success",
         });
 
-        // 使用订单接口返回的金额计算实际支付金额：subtotalAmount - discountAmount
+        // 使用订单接口返回的金额计算实际支付金额：subtotalAmount - discountAmount + shippingFee
         const subtotalFromApi = Number(response.data.subtotalAmount || 0);
         const discountFromApi = Number(response.data.discountAmount || 0);
-        const payAmountFromApi = Math.max(0, subtotalFromApi - discountFromApi);
+        const shippingFeeFromApi = Number(response.data.shippingFee || 0);
+        const payAmountFromApi = Math.max(0, subtotalFromApi - discountFromApi + shippingFeeFromApi);
 
         // 跳转到支付页面，并将计算后的金额传给支付页
         setTimeout(() => {

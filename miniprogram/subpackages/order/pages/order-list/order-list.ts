@@ -31,13 +31,21 @@ Page({
     showSearch: false,
   },
 
-  onLoad(_options: any) {
+  onLoad(options: any) {
     // 绑定 ui store
     (this as any).uiStoreBindings = createStoreBindings(this, {
       store: uiStore,
       fields: ["loading"],
       actions: [],
     });
+
+    // 如果从“我的”页带了订单状态参数，优先根据参数设置初始标签
+    if (options && options.status) {
+      const index = this.data.tabs.findIndex((tab) => tab.value === options.status);
+      if (index !== -1) {
+        this.setData({ activeTab: index });
+      }
+    }
 
     // 设置当前页面
     uiStore.setCurrentPage("/subpackages/order/pages/order-list/order-list");
