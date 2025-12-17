@@ -21,15 +21,15 @@ Page({
     submitting: false,
     paymentId: 0,
     // 倒计时相关
-    countdown: 15 * 60, // 15分钟倒计时（秒）
-    countdownText: "15:00", // 倒计时显示文本
+    countdown: 0, // 剩余倒计时（秒），由 timeoutAt 计算
+    countdownText: "00:00", // 倒计时显示文本
     countdownTimer: null as any, // 倒计时定时器
     isCountdownActive: false, // 倒计时是否激活
     // 用户余额
     accountBalance: 0,
     accountBalanceText: "0.00",
-    // 订单创建时间（用于计算倒计时）
-    orderCreatedAt: "",
+    // 订单超时时间（用于计算倒计时）
+    orderTimeoutAt: "",
   },
 
   options: {} as any,
@@ -82,6 +82,11 @@ Page({
     this.clearCountdown();
   },
 
+  onHide() {
+    // 页面隐藏时清除倒计时，避免在后台页面继续自动取消订单
+    this.clearCountdown();
+  },
+
   /**
    * 加载订单信息
    */
@@ -92,26 +97,29 @@ Page({
       // 根据订单号查找订单（需要先通过订单列表或详情接口获取）
       // 这里假设有根据订单号获取订单的接口，如果没有则需要从上一页传入订单金额
       // TODO: 实现根据订单号获取订单信息
-      // 暂时从页面参数获取金额、订单ID和创建时间
+      // 暂时从页面参数获取金额、订单ID和超时时间
       const rawAmount = this.options.amount;
       const amount = parseFloat(rawAmount || "0");
       const orderId = parseInt(this.options.orderId || "0");
-      const createdAt = this.options.createdAt || "";
+      // timeoutAt 通过 URL 传递时会被编码，这里需要先解码
+      const timeoutAt = this.options.timeoutAt
+        ? decodeURIComponent(this.options.timeoutAt)
+        : "";
       
       if (!Number.isNaN(amount) && amount > 0) {
         this.setData({
           orderAmount: amount,
           orderAmountText: amount.toFixed(2),
           orderId: orderId,
-          orderCreatedAt: createdAt,
+          orderTimeoutAt: timeoutAt,
         });
 
-        // 如果有创建时间，启动倒计时
-        if (createdAt) {
-          this.startCountdown(createdAt);
+        // 如果有超时时间，启动倒计时
+        if (timeoutAt) {
+          this.startCountdown(timeoutAt);
         } else {
-          // 如果没有创建时间，使用固定15分钟倒计时（兼容旧逻辑）
-          this.startCountdown();
+          // 如果没有超时时间，不启动倒计时（由后端控制超时与否）
+          this.clearCountdown();
         }
       } else {
         // 如果没有传入金额，尝试根据订单号查询订单详情
@@ -149,27 +157,22 @@ Page({
 
   /**
    * 启动倒计时
-   * @param createdAt 订单创建时间（可选，如果有则基于此计算，否则使用固定15分钟）
+   * @param timeoutAt 订单超时时间（可选）
    */
-  startCountdown(createdAt?: string) {
+  startCountdown(timeoutAt?: string) {
     // 清除之前的倒计时
     this.clearCountdown();
 
     let initialCountdown: number;
-    if (createdAt) {
-      // 基于订单创建时间计算剩余时间
-      initialCountdown = calculateRemainingTime(createdAt);
-    } else {
-      // 兼容旧逻辑：固定15分钟
-      initialCountdown = 15 * 60;
-    }
+    // 基于后端返回的 timeoutAt 计算剩余时间
+    initialCountdown = calculateRemainingTime(timeoutAt);
 
     this.setData({
       countdown: initialCountdown,
       isCountdownActive: true,
     });
 
-    this.updateCountdownText(createdAt);
+    this.updateCountdownText(timeoutAt);
 
     // 如果已超时，立即处理
     if (initialCountdown <= 0) {
@@ -180,17 +183,12 @@ Page({
     // 每秒更新倒计时
     const timer = setInterval(() => {
       let newCountdown: number;
-      if (createdAt) {
-        newCountdown = calculateRemainingTime(createdAt);
-      } else {
-        const { countdown } = this.data;
-        newCountdown = Math.max(0, countdown - 1);
-      }
+      newCountdown = calculateRemainingTime(timeoutAt);
 
       this.setData({
         countdown: newCountdown,
       });
-      this.updateCountdownText(createdAt);
+      this.updateCountdownText(timeoutAt);
 
       if (newCountdown <= 0) {
         this.clearCountdown();
@@ -203,15 +201,11 @@ Page({
 
   /**
    * 更新倒计时显示文本
-   * @param createdAt 订单创建时间（可选）
+   * @param timeoutAt 订单超时时间（可选）
    */
-  updateCountdownText(createdAt?: string) {
+  updateCountdownText(timeoutAt?: string) {
     let countdown: number;
-    if (createdAt) {
-      countdown = calculateRemainingTime(createdAt);
-    } else {
-      countdown = this.data.countdown;
-    }
+    countdown = calculateRemainingTime(timeoutAt);
     const text = formatCountdownText(countdown);
     this.setData({ countdownText: text });
   },

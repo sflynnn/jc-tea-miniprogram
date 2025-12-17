@@ -550,10 +550,12 @@ Page({
           this.setData({ _cartItemIds: [] });
         }
 
-        // 跳转到支付页面，并将计算后的金额传给支付页
+        // 跳转到支付页面，并将计算后的金额和超时时间传给支付页
         setTimeout(() => {
           wx.redirectTo({
-            url: `/subpackages/order/pages/payment/payment?orderNo=${response.data.orderNo}&amount=${payAmountFromApi}&orderId=${response.data.id}&createdAt=${encodeURIComponent(response.data.createdAt)}`,
+            url: `/subpackages/order/pages/payment/payment?orderNo=${response.data.orderNo}&amount=${payAmountFromApi}&orderId=${response.data.id}&timeoutAt=${
+              response.data.timeoutAt || ""
+            }`,
           });
         }, 1500);
       } else {

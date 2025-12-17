@@ -40,6 +40,15 @@ Page({
     orderCountdowns: {} as Record<number, string>, // 每个订单的倒计时文本
   },
 
+  /**
+   * 顶部导航返回按钮：统一返回到“我的”页面
+   */
+  onNavBack() {
+    wx.switchTab({
+      url: "/pages/userProfile/userProfile",
+    });
+  },
+
   onLoad(options: any) {
     // 绑定 ui store
     (this as any).uiStoreBindings = createStoreBindings(this, {
@@ -83,6 +92,11 @@ Page({
   onShow() {
     // 页面显示时刷新订单列表
     this.loadOrderList();
+  },
+
+  onHide() {
+    // 页面隐藏时清除所有倒计时，避免在后台页面继续自动取消订单
+    this.clearAllCountdowns();
   },
 
   /**
@@ -200,14 +214,14 @@ Page({
     const orderCountdowns: Record<number, string> = {};
 
     orders.forEach((order) => {
-      if (order.status === "pending_payment" && order.createdAt) {
-        // 计算剩余时间
-        const remaining = calculateRemainingTime(order.createdAt);
+      if (order.status === "pending_payment" && order.timeoutAt) {
+        // 计算剩余时间（基于 timeoutAt）
+        const remaining = calculateRemainingTime(order.timeoutAt);
         
         console.log("订单倒计时计算:", {
           orderId: order.id,
           orderNo: order.orderNo,
-          createdAt: order.createdAt,
+          timeoutAt: order.timeoutAt,
           remaining,
           remainingText: formatCountdownText(remaining),
         });
@@ -219,7 +233,7 @@ Page({
           console.warn("订单剩余时间为0或负数，准备取消订单:", {
             orderId: order.id,
             orderNo: order.orderNo,
-            createdAt: order.createdAt,
+            timeoutAt: order.timeoutAt,
             remaining,
           });
           // 延迟一下，避免多个订单同时取消导致的问题
@@ -229,9 +243,9 @@ Page({
           return;
         }
 
-        // 启动倒计时
+        // 启动倒计时（基于 timeoutAt）
         const timer = setInterval(() => {
-          const newRemaining = calculateRemainingTime(order.createdAt);
+          const newRemaining = calculateRemainingTime(order.timeoutAt);
           const countdowns = { ...this.data.orderCountdowns };
           countdowns[order.id] = formatCountdownText(newRemaining);
           this.setData({ orderCountdowns: countdowns });
@@ -272,17 +286,17 @@ Page({
   async handleOrderTimeout(orderId: number) {
     // 再次确认订单是否真的超时
     const order = this.data.orders.find((o) => o.id === orderId);
-    if (!order || order.status !== "pending_payment" || !order.createdAt) {
+    if (!order || order.status !== "pending_payment" || !order.timeoutAt) {
       console.warn("订单不存在或状态已改变，跳过取消:", orderId);
       return;
     }
 
-    const remaining = calculateRemainingTime(order.createdAt);
+    const remaining = calculateRemainingTime(order.timeoutAt);
     if (remaining > 0) {
       console.warn("订单剩余时间大于0，不取消:", {
         orderId,
         remaining,
-        createdAt: order.createdAt,
+        timeoutAt: order.timeoutAt,
       });
       return;
     }

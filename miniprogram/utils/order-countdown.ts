@@ -1,40 +1,34 @@
 /**
  * 订单倒计时工具函数
- * 用于处理待付款订单的15分钟倒计时
+ * 使用后端返回的 timeoutAt 绝对超时时间来计算剩余支付时间
  */
 
 /**
  * 计算订单剩余支付时间（秒）
- * @param createdAt 订单创建时间（ISO 8601 格式字符串）
- * @param timeoutMinutes 超时分钟数，默认15分钟
- * @returns 剩余秒数，如果已超时返回0
+ * @param timeoutAt 订单超时时间（ISO 8601 格式字符串，如 2025-12-17T21:10:51.387585+08:00）
+ * @returns 剩余秒数，如果已超时或无效返回0
  */
-export function calculateRemainingTime(
-  createdAt: string,
-  timeoutMinutes: number = 15
-): number {
-  if (!createdAt) {
-    console.warn("订单创建时间为空，无法计算剩余时间");
+export function calculateRemainingTime(timeoutAt: string | null | undefined): number {
+  if (!timeoutAt) {
+    console.warn("订单超时时间为空，无法计算剩余时间");
     return 0;
   }
 
-  const createTime = new Date(createdAt).getTime();
-  
+  const timeoutTime = new Date(timeoutAt).getTime();
+
   // 检查时间解析是否有效
-  if (isNaN(createTime)) {
-    console.error("订单创建时间解析失败:", createdAt);
+  if (isNaN(timeoutTime)) {
+    console.error("订单超时时间解析失败:", timeoutAt);
     return 0;
   }
 
-  const timeoutTime = createTime + timeoutMinutes * 60 * 1000;
   const now = Date.now();
   const remaining = Math.floor((timeoutTime - now) / 1000);
 
   // 添加调试日志
   if (remaining <= 0) {
     console.log("订单已超时:", {
-      createdAt,
-      createTime: new Date(createTime).toLocaleString(),
+      timeoutAt,
       timeoutTime: new Date(timeoutTime).toLocaleString(),
       now: new Date(now).toLocaleString(),
       remaining,
@@ -59,14 +53,12 @@ export function formatCountdownText(seconds: number): string {
 
 /**
  * 检查订单是否已超时
- * @param createdAt 订单创建时间
- * @param timeoutMinutes 超时分钟数，默认15分钟
+ * @param timeoutAt 订单超时时间
  * @returns 是否已超时
  */
 export function isOrderTimeout(
-  createdAt: string,
-  timeoutMinutes: number = 15
+  timeoutAt: string | null | undefined
 ): boolean {
-  return calculateRemainingTime(createdAt, timeoutMinutes) <= 0;
+  return calculateRemainingTime(timeoutAt) <= 0;
 }
 

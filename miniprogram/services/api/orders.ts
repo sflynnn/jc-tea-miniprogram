@@ -26,6 +26,7 @@ export interface MiniProgramOrderListItem {
   totalAmount: string;
   shippingFee: string;
   paidAt: string | null;
+  timeoutAt: string | null;
   createdAt: string;
 }
 

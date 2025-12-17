@@ -3,11 +3,7 @@ import { uiStore, createStoreBindings } from "../../../../store/index";
 import { userStore } from "../../../../store/user";
 import { ordersApi } from "../../../../services/api/index";
 import type { MiniProgramOrderDetail, OrderStatus } from "../../../../services/api/orders";
-import {
-  calculateRemainingTime,
-  formatCountdownText,
-  isOrderTimeout,
-} from "../../../../utils/order-countdown";
+import { calculateRemainingTime, formatCountdownText } from "../../../../utils/order-countdown";
 
 Page({
   data: {
@@ -70,6 +66,11 @@ Page({
     }
   },
 
+  onHide() {
+    // 页面隐藏时清除倒计时，避免在后台页面继续自动取消订单
+    this.clearCountdown();
+  },
+
   /**
    * 加载订单详情
    */
@@ -85,9 +86,9 @@ Page({
           loading: false,
         });
 
-        // 如果是待付款订单，启动倒计时
-        if (response.data.status === "pending_payment" && response.data.createdAt) {
-          this.startCountdown(response.data.createdAt);
+        // 如果是待付款订单，启动倒计时（基于 timeoutAt）
+        if (response.data.status === "pending_payment" && response.data.timeoutAt) {
+          this.startCountdown(response.data.timeoutAt);
         } else {
           this.clearCountdown();
         }
@@ -111,6 +112,8 @@ Page({
    * 取消订单
    */
   onCancelOrder() {
+    // 主动取消时先停止倒计时，避免倒计时回调再次触发自动取消
+    this.clearCountdown();
     this.setData({ showCancelDialog: true });
   },
 
@@ -167,7 +170,9 @@ Page({
   onGoToPayment() {
     if (!this.data.order) return;
     wx.navigateTo({
-      url: `/subpackages/order/pages/payment/payment?orderNo=${this.data.order.orderNo}&orderId=${this.data.order.id}&amount=${this.data.order.totalAmount}&createdAt=${encodeURIComponent(this.data.order.createdAt)}`,
+      url: `/subpackages/order/pages/payment/payment?orderNo=${this.data.order.orderNo}&orderId=${this.data.order.id}&amount=${this.data.order.totalAmount}&timeoutAt=${
+        this.data.order.timeoutAt || ""
+      }`,
     });
   },
 
@@ -223,14 +228,14 @@ Page({
   /**
    * 启动倒计时
    */
-  startCountdown(createdAt: string) {
+  startCountdown(timeoutAt: string) {
     this.clearCountdown();
 
-    const remaining = calculateRemainingTime(createdAt);
+    const remaining = calculateRemainingTime(timeoutAt);
     
     console.log("订单详情倒计时计算:", {
       orderId: this.data.orderId,
-      createdAt,
+      timeoutAt,
       remaining,
       remainingText: formatCountdownText(remaining),
     });
@@ -245,7 +250,7 @@ Page({
     if (remaining <= 0) {
       console.warn("订单详情：剩余时间为0或负数，准备取消订单:", {
         orderId: this.data.orderId,
-        createdAt,
+        timeoutAt,
         remaining,
       });
       // 延迟一下，避免立即取消
@@ -255,9 +260,9 @@ Page({
       return;
     }
 
-    // 每秒更新倒计时
+    // 每秒更新倒计时（基于 timeoutAt）
     const timer = setInterval(() => {
-      const newRemaining = calculateRemainingTime(createdAt);
+      const newRemaining = calculateRemainingTime(timeoutAt);
       this.setData({
         countdown: newRemaining,
         countdownText: formatCountdownText(newRemaining),
@@ -294,7 +299,7 @@ Page({
     if (!this.data.orderId || !this.data.order) return;
 
     // 再次确认订单是否真的超时
-    if (this.data.order.status !== "pending_payment" || !this.data.order.createdAt) {
+    if (this.data.order.status !== "pending_payment" || !this.data.order.timeoutAt) {
       console.warn("订单状态已改变，跳过取消:", {
         orderId: this.data.orderId,
         status: this.data.order.status,
@@ -302,12 +307,12 @@ Page({
       return;
     }
 
-    const remaining = calculateRemainingTime(this.data.order.createdAt);
+    const remaining = calculateRemainingTime(this.data.order.timeoutAt);
     if (remaining > 0) {
       console.warn("订单剩余时间大于0，不取消:", {
         orderId: this.data.orderId,
         remaining,
-        createdAt: this.data.order.createdAt,
+        timeoutAt: this.data.order.timeoutAt,
       });
       return;
     }

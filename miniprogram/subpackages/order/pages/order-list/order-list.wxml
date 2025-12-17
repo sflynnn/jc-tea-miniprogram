@@ -1,7 +1,13 @@
 <!--pages/order-list/order-list.wxml-->
 <!-- 全局 loading -->
 <global-loading />
-<navigation-bar title="我的订单" show-back="{{true}}" background="#FEFEFE">
+<navigation-bar
+  title="我的订单"
+  show-back="{{true}}"
+  background="#FEFEFE"
+  custom-back="{{true}}"
+  bind:back="onNavBack"
+>
 </navigation-bar>
 
 <view class="order-list-container">

@@ -50,6 +50,11 @@ Component({
       type: Number,
       value: 1,
     },
+    // 是否由外部完全接管返回逻辑；为 true 时不执行 wx.navigateBack，只触发 back 事件
+    customBack: {
+      type: Boolean,
+      value: false,
+    },
   },
   /**
    * 组件的初始数据
@@ -99,11 +104,13 @@ Component({
     },
     back() {
       const data = this.data;
-      if (data.delta) {
+      // 如果未启用自定义返回，则走默认的导航返回逻辑
+      if (!data.customBack && data.delta) {
         wx.navigateBack({
           delta: data.delta,
         });
       }
+      // 无论是否自定义返回，都触发 back 事件，便于页面监听
       this.triggerEvent("back", { delta: data.delta }, {});
     },
   },
