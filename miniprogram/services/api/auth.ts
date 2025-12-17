@@ -350,6 +350,36 @@ export class AuthApi {
       showError: false,
     });
   }
+
+  /**
+   * Mock充值成功（仅用于测试）
+   * 调用服务端的确认接口模拟支付成功
+   */
+  static async mockRechargeSuccess(params: {
+    orderNo: string; // 订单号
+    transactionId?: string; // 可选，第三方交易号
+  }): Promise<
+    ApiResponse<{
+      rechargeId: number;
+      orderNo: string;
+      amount: string;
+      originalBalance: string;
+      newBalance: string;
+      processedAt: string;
+    }>
+  > {
+    return request.post<{
+      rechargeId: number;
+      orderNo: string;
+      amount: string;
+      originalBalance: string;
+      newBalance: string;
+      processedAt: string;
+    }>("/miniprogram/app/recharge/confirm/", params, {
+      showLoading: false,
+      showError: false,
+    });
+  }
 }
 
 export default AuthApi;

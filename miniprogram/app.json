@@ -12,7 +12,8 @@
       "pages": [
         "pages/editProfile/editProfile",
         "pages/recharge/recharge",
-        "pages/recharge-history/recharge-history"
+        "pages/recharge-history/recharge-history",
+        "pages/mock-payment/mock-payment"
       ]
     },
     {

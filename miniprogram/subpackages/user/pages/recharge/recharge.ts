@@ -14,6 +14,7 @@ Page({
     selectedAmount: 0, // 选中的充值金额
     selectedBonus: 0, // 选中档位的赠送金额
     agreed: false, // 是否同意协议
+    useMockPayment: true, // 是否使用模拟支付（开发测试用）
     rechargeOptions: [
       { amount: 98, bonus: 5, description: "送5元" },
       { amount: 168, bonus: 12, description: "送12元", recommended: true },
@@ -223,7 +224,7 @@ Page({
 
   // 执行充值操作
   async executeRecharge() {
-    const { selectedAmount } = this.data;
+    const { selectedAmount, selectedBonus, useMockPayment } = this.data;
     let orderNo: string | null = null;
 
     try {
@@ -247,28 +248,38 @@ Page({
         throw new Error("订单号获取失败");
       }
 
-      if (!paymentInfo) {
-        throw new Error("支付信息获取失败");
+      uiStore.hideLoading();
+
+      // 根据配置决定使用真实支付还是模拟支付
+      if (useMockPayment) {
+        // 跳转到模拟支付页面
+        wx.navigateTo({
+          url: `/subpackages/user/pages/mock-payment/mock-payment?orderNo=${orderNo}&amount=${selectedAmount}&bonus=${selectedBonus}`,
+        });
+      } else {
+        // 真实微信支付流程
+        if (!paymentInfo) {
+          throw new Error("支付信息获取失败");
+        }
+
+        uiStore.showLoading("调起微信支付...");
+
+        // 调起微信支付
+        await this.requestWechatPayment(paymentInfo);
+
+        uiStore.hideLoading();
+        uiStore.showToast("充值成功", "success");
+
+        // 刷新用户信息
+        setTimeout(() => {
+          this.fetchUserProfile();
+        }, 1000);
       }
-
-      uiStore.hideLoading();
-      uiStore.showLoading("调起微信支付...");
-
-      // 调起微信支付
-      await this.requestWechatPayment(paymentInfo);
-
-      uiStore.hideLoading();
-      uiStore.showToast("充值成功", "success");
-
-      // 刷新用户信息
-      setTimeout(() => {
-        this.fetchUserProfile();
-      }, 1000);
     } catch (err: any) {
       uiStore.hideLoading();
 
-      // 无论因为何种原因失败，只要有订单号就立即调用取消充值接口
-      if (orderNo) {
+      // 无论因为何种原因失败，只要有订单号就立即调用取消充值接口（仅非mock模式）
+      if (orderNo && !useMockPayment) {
         try {
           await AuthApi.cancelRecharge({ orderNo });
           console.log("订单已取消:", orderNo);
@@ -285,6 +296,15 @@ Page({
         uiStore.showToast(err?.message || "充值失败", "error");
       }
     }
+  },
+
+  // 支付成功回调（从mock-payment页面返回时调用）
+  onPaymentSuccess() {
+    uiStore.showToast("充值成功", "success");
+    // 刷新用户信息
+    setTimeout(() => {
+      this.fetchUserProfile();
+    }, 500);
   },
 
   // 调起微信支付

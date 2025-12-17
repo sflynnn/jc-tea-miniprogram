@@ -1,0 +1,301 @@
+/* 模拟微信支付页面样式 */
+.mock-payment-page {
+  width: 100%;
+  height: 100vh;
+  background-color: transparent;
+}
+
+.status-bar {
+  width: 100%;
+  background-color: transparent;
+}
+
+/* 支付弹窗 */
+.payment-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+/* 遮罩层 */
+.modal-mask {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* 弹窗内容 */
+.modal-content {
+  position: relative;
+  background-color: #fff;
+  border-radius: 24rpx 24rpx 0 0;
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 1001;
+}
+
+/* 顶部标题栏 */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 32rpx 32rpx 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.close-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-icon {
+  font-size: 48rpx;
+  color: #999;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.header-title {
+  font-size: 34rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.header-placeholder {
+  width: 60rpx;
+}
+
+/* 商户信息 */
+.merchant-info {
+  padding: 24rpx 0;
+  text-align: center;
+}
+
+.merchant-name {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 金额显示 */
+.amount-section {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding: 16rpx 0 32rpx;
+}
+
+.currency {
+  font-size: 40rpx;
+  font-weight: 500;
+  color: #333;
+  margin-right: 8rpx;
+}
+
+.amount {
+  font-size: 80rpx;
+  font-weight: 600;
+  color: #333;
+  line-height: 1;
+}
+
+/* 支付方式 */
+.pay-method {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 0 40rpx;
+}
+
+.method-icon-wrapper {
+  width: 40rpx;
+  height: 40rpx;
+  background-color: #07c160;
+  border-radius: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12rpx;
+}
+
+.wechat-icon {
+  font-size: 24rpx;
+  font-weight: bold;
+  color: #fff;
+}
+
+.method-text {
+  font-size: 28rpx;
+  color: #666;
+}
+
+/* 密码输入区 */
+.password-section {
+  padding: 0 48rpx 32rpx;
+}
+
+.password-title {
+  font-size: 26rpx;
+  color: #999;
+  text-align: center;
+  margin-bottom: 24rpx;
+}
+
+.password-input-wrapper {
+  position: relative;
+}
+
+.password-boxes {
+  display: flex;
+  justify-content: center;
+  gap: 16rpx;
+}
+
+.password-box {
+  width: 90rpx;
+  height: 90rpx;
+  border: 2rpx solid #e5e5e5;
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fafafa;
+}
+
+.password-box.filled {
+  border-color: #07c160;
+  background-color: #fff;
+}
+
+.dot {
+  width: 24rpx;
+  height: 24rpx;
+  background-color: #333;
+  border-radius: 50%;
+}
+
+.hidden-input {
+  position: absolute;
+  left: -9999rpx;
+  opacity: 0;
+}
+
+.forget-password {
+  font-size: 24rpx;
+  color: #576b95;
+  text-align: center;
+  margin-top: 24rpx;
+}
+
+/* 数字键盘 */
+.keyboard {
+  background-color: #d1d5db;
+  padding: 8rpx 8rpx 0;
+}
+
+.keyboard-row {
+  display: flex;
+  margin-bottom: 8rpx;
+}
+
+.key {
+  flex: 1;
+  height: 100rpx;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+  font-weight: 500;
+  color: #333;
+  margin-right: 8rpx;
+  border-radius: 10rpx;
+  transition: background-color 0.1s;
+}
+
+.key:last-child {
+  margin-right: 0;
+}
+
+.key:active {
+  background-color: #e5e5e5;
+}
+
+.key-empty {
+  background-color: transparent;
+}
+
+.key-empty:active {
+  background-color: transparent;
+}
+
+.key-delete {
+  background-color: #c9cdd4;
+}
+
+.key-delete:active {
+  background-color: #b0b5bd;
+}
+
+.delete-text {
+  font-size: 28rpx;
+  color: #333;
+}
+
+/* 支付中loading */
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.loading-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60rpx 80rpx;
+  background-color: #fff;
+  border-radius: 16rpx;
+}
+
+.loading-spinner {
+  width: 64rpx;
+  height: 64rpx;
+  border: 4rpx solid #e5e5e5;
+  border-top-color: #07c160;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #333;
+  margin-top: 24rpx;
+}
