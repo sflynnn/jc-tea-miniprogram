@@ -7,6 +7,7 @@ $text-main: #2c2c2c;
 $text-sub: #666666;
 $border-color: #eeeeee;
 $shadow-light: rgba(0, 0, 0, 0.05);
+$price-color: #d4af37; // 价格金色（与商品详情页保持一致）
 
 .cart-page {
   position: fixed;
@@ -58,27 +59,200 @@ $shadow-light: rgba(0, 0, 0, 0.05);
 
 // 空状态
 .cart-empty {
-  margin-top: 200rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20rpx;
+  gap: 0;
   text-align: center;
+  z-index: 2;
+  padding-bottom: 40rpx;
+
+  &__card {
+    width: 100%;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    margin: 80rpx 0 120rpx;
+  }
+
+  &__image-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 40rpx;
+  }
+
+  &__image {
+    width: 500rpx;
+    height: 500rpx;
+  }
+
+  &__texts {
+    display: flex;
+    flex-direction: column;
+    gap: 12rpx;
+    margin-bottom: 32rpx;
+  }
 
   .empty-title {
-    font-size: 30rpx;
+    font-size: 36rpx;
     color: $text-main;
     font-weight: 500;
+    line-height: 1.4;
   }
 
   .empty-subtitle {
     font-size: 26rpx;
     color: $text-sub;
+    line-height: 1.6;
   }
 
   .empty-button {
-    margin-top: 16rpx;
-    width: 260rpx;
+    width: 320rpx;
+    border-radius: 48rpx;
+    font-size: 28rpx;
+  }
+
+  // 覆盖t-button主题色为深绿色
+  .empty-button.t-button--primary,
+  .cart-empty .t-button--primary {
+    background-color: #2d5016 !important;
+    color: #ffffff !important;
+    border-color: #2d5016 !important;
+  }
+}
+
+// 推荐商品区域（参考商品详情页的实现）
+.recommend-section {
+  padding: 0 24rpx 30rpx;
+  box-sizing: border-box;
+
+  .section-title-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 60rpx;
+    gap: 16rpx;
+  }
+
+  .section-title-line {
+    flex: 1;
+    height: 1rpx;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.25) 20%,
+      rgba(0, 0, 0, 0.25) 80%,
+      transparent 100%
+    );
+  }
+
+  .section-title {
+    font-size: 32rpx;
+    color: $text-main;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .recommend-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+    padding-bottom: calc(160rpx + constant(safe-area-inset-bottom));
+    padding-bottom: calc(160rpx + env(safe-area-inset-bottom));
+
+    @media screen and (max-height: 700px) {
+      padding-bottom: calc(200rpx + constant(safe-area-inset-bottom));
+      padding-bottom: calc(200rpx + env(safe-area-inset-bottom));
+    }
+  }
+
+  .recommend-item {
+    display: flex;
+    flex-direction: column;
+    width: 48%; /* 使用百分比确保两列布局 */
+    margin-bottom: 20rpx;
+    background: $card-bg;
+    border-radius: 16rpx;
+    overflow: hidden;
+    box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s;
+
+    &:active {
+      transform: scale(0.98);
+      box-shadow: 0 1rpx 8rpx rgba(0, 0, 0, 0.1);
+    }
+
+    .recommend-image {
+      width: 100%;
+      height: 0;
+      padding-bottom: 100%; /* 保持1:1的宽高比 */
+      background: #f5f5f5;
+      position: relative;
+      overflow: hidden;
+
+      image {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    .recommend-info {
+      padding: 20rpx 16rpx;
+      display: flex;
+      flex-direction: column;
+      gap: 12rpx;
+      min-height: 120rpx;
+      box-sizing: border-box;
+
+      .recommend-name {
+        font-size: 26rpx;
+        color: $text-main;
+        font-weight: 500;
+        line-height: 1.4;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        word-break: break-all;
+      }
+
+      .recommend-price-wrapper {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 4rpx;
+        margin-top: auto;
+        line-height: 1;
+      }
+
+      .recommend-price {
+        font-size: 28rpx;
+        color: $price-color;
+        font-weight: 600;
+        font-family: DINAlternate-Bold, sans-serif;
+
+        &.price-placeholder {
+          color: #999;
+          font-weight: normal;
+          font-family: inherit;
+        }
+      }
+
+      .recommend-price-unit {
+        font-size: 24rpx;
+        color: $text-sub;
+      }
+    }
   }
 }
 

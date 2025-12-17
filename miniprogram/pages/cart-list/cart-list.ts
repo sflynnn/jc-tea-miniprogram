@@ -5,6 +5,7 @@ import type { CartItemDetail } from "../../services/api/cart";
 import { AuthApi } from "../../services/api/auth";
 import { userStore, uiStore } from "../../store/index";
 import { couponsStore } from "../../store/coupons";
+import { productsApi, type Product } from "../../services/api/products";
 
 interface CartItem {
   id: number;
@@ -48,6 +49,8 @@ Page({
     showLoginModal: false,
     // 登录成功后需要执行的回调函数
     pendingActionAfterLogin: null as (() => void) | null,
+    // 推荐商品（使用完整的Product类型）
+    recommendedProducts: [] as Product[],
   },
 
   // 防抖定时器映射：key 为 cartItemId，value 为定时器ID
@@ -97,6 +100,8 @@ Page({
             },
             () => {
               this.recalculateSummary();
+              // 加载推荐商品
+              this.loadRecommendedProducts();
             }
           );
           return;
@@ -158,6 +163,28 @@ Page({
         cartGroups: [],
         invalidCount: 0,
       });
+      
+      // 加载推荐商品
+      this.loadRecommendedProducts();
+    }
+  },
+
+  /**
+   * 加载推荐商品（参考商品详情页的实现）
+   */
+  async loadRecommendedProducts() {
+    try {
+      const response = await productsApi.getFeaturedProducts(2); // 只加载2个推荐商品
+      
+      if (response.success && response.data) {
+        // 直接使用完整的Product对象，与商品详情页保持一致
+        this.setData({
+          recommendedProducts: response.data,
+        });
+      }
+    } catch (error: any) {
+      // 静默处理错误，不影响主流程
+      console.error("加载推荐商品失败:", error);
     }
   },
 

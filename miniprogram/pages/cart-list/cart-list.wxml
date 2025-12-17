@@ -1,11 +1,28 @@
-<view class="cart-page">
-  <!-- 孔雀背景装饰 -->
-  <image class="peacock-bg-decoration" src="/assets/images/孔雀.png" mode="aspectFit"></image>
+<wxs module="priceFilter">
+  var getPriceDisplay = function(product) {
+    if (!product) return "¥0.00";
+    
+    var minPrice = product.minPrice;
+    
+    // 检查价格是否有效
+    if (minPrice === undefined || minPrice === null || minPrice === 0) {
+      return "价格待定";
+    }
+    
+    // 只显示最低价格
+    return "¥" + minPrice.toFixed(2);
+  };
   
+  module.exports = {
+    getPriceDisplay: getPriceDisplay
+  };
+</wxs>
+
+<view class="cart-page">
   <!-- 自定义导航栏 -->
   <navigation-bar 
     title="购物车" 
-    background="#ffffff"
+    background="#e8e3d8"
     color="#000000"
     back="{{false}}"
   />
@@ -19,17 +36,72 @@
   >
     <!-- 空状态 -->
     <view class="cart-empty" wx:if="{{ !isLoading && cartGroups.length === 0 }}">
-      <t-icon name="cart" size="120rpx" color="#cccccc" />
-      <text class="empty-title">购物车还是空的</text>
-      <text class="empty-subtitle">去逛逛，挑几款心仪好茶吧</text>
-      <t-button 
-        theme="primary" 
-        size="large" 
-        class="empty-button"
-        bind:tap="goToProducts"
-      >
-        去逛逛
-      </t-button>
+      <view class="cart-empty__card">
+        <!-- 空状态插画 -->
+        <view class="cart-empty__image-wrapper">
+          <image
+            class="cart-empty__image"
+            src="/assets/images/empty.png"
+            mode="aspectFit"
+          />
+        </view>
+        
+        <!-- 空状态文字 -->
+        <view class="cart-empty__texts">
+          <text class="empty-title">茶席待客,暂缺好茶</text>
+          <text class="empty-subtitle">您的茶杯空着,不妨去挑些新茶来填满。</text>
+        </view>
+        
+        <!-- 去逛逛按钮 -->
+        <t-button 
+          theme="primary" 
+          class="empty-button"
+          bind:tap="goToProducts"
+        >
+          去逛逛,寻好茶
+        </t-button>
+      </view>
+
+      <!-- 精选茗茶推荐 -->
+      <view class="recommend-section" wx:if="{{ recommendedProducts.length > 0 }}">
+        <view class="section-title-wrapper">
+          <view class="section-title-line"></view>
+          <text class="section-title">·     精选茗茶推荐     ·</text>
+          <view class="section-title-line"></view>
+        </view>
+        <view class="recommend-list">
+          <view 
+            wx:for="{{ recommendedProducts }}" 
+            wx:key="id"
+            class="recommend-item"
+            data-id="{{ item.id }}"
+            bindtap="onProductTap"
+            data-product-id="{{ item.id }}"
+          >
+            <view class="recommend-image">
+              <image 
+                src="{{ item.primaryImage || '/assets/images/default-product.png' }}" 
+                mode="aspectFill"
+                lazy-load
+              />
+            </view>
+            <view class="recommend-info">
+              <text class="recommend-name">{{ item.name }}</text>
+              <view class="recommend-price-wrapper">
+                <text 
+                  class="recommend-price {{ priceFilter.getPriceDisplay(item) === '价格待定' ? 'price-placeholder' : '' }}"
+                >{{ priceFilter.getPriceDisplay(item) }}
+                </text>
+                <text 
+                  class="recommend-price-unit"
+                  wx:if="{{ priceFilter.getPriceDisplay(item) !== '价格待定' }}"
+                >/起
+                </text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
 
     <!-- 购物车列表 -->
