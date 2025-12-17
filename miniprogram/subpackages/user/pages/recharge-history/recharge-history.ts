@@ -6,6 +6,7 @@ import {
   type RechargeRecord,
   type RechargeRecordsSummary,
 } from "../../../../services/api/auth";
+import { formatMoney } from "../../../../utils/formatters";
 
 interface RecordItem {
   id: string;
@@ -22,6 +23,7 @@ Page({
     currentType: "recharge" as "recharge" | "consume",
     loading: false,
     loadingMore: false,
+    refreshing: false, // 下拉刷新状态
     records: [] as RecordItem[],
     rechargeRecords: [] as RechargeRecord[], // 新的充值记录数据
     summary: null as RechargeRecordsSummary | null, // 统计信息
@@ -60,9 +62,11 @@ Page({
     // 页面卸载时的清理逻辑（如果需要的话）
   },
 
-  onPullDownRefresh() {
+  // 下拉刷新（页面内部）
+  onRefresh() {
+    this.setData({ refreshing: true });
     this.loadRecords().finally(() => {
-      wx.stopPullDownRefresh();
+      this.setData({ refreshing: false });
     });
   },
 
@@ -118,14 +122,26 @@ Page({
           pageSize: 20,
         });
 
+        console.log("充值记录API响应:", response);
+
         if (response.success && response.data) {
           const { list, page, pageSize, total, summary } = response.data;
 
+          // 确保 list 是数组
+          const recordList = Array.isArray(list) ? list : [];
+
+          console.log("充值记录数据:", {
+            listLength: recordList.length,
+            page,
+            total,
+            summary,
+          });
+
           // 转换充值记录数据格式以兼容UI显示
-          const mappedRecords = list.map((item: RechargeRecord) => ({
+          const mappedRecords = recordList.map((item: RechargeRecord) => ({
             id: item.id.toString(),
             title: "会员充值",
-            description: `${item.rechargeMethodDisplay} ${item.formattedAmount}`,
+            description: `${item.rechargeMethodDisplay || item.rechargeMethod || ""} ${item.formattedAmount || formatMoney(item.amount)}`,
             amount: item.amount,
             createTime: item.createdAt,
             type: "recharge" as const,
@@ -139,16 +155,22 @@ Page({
           if (isLoadMore) {
             // 加载更多时追加数据
             finalRecords = [...this.data.records, ...mappedRecords];
-            finalRechargeRecords = [...this.data.rechargeRecords, ...list];
+            finalRechargeRecords = [...this.data.rechargeRecords, ...recordList];
           } else {
             // 首次加载或刷新时替换数据
             finalRecords = mappedRecords;
-            finalRechargeRecords = list;
+            finalRechargeRecords = recordList;
           }
 
           // 计算总页数和是否有更多数据
           const totalPages = Math.ceil(total / pageSize);
           const hasMore = page < totalPages;
+
+          console.log("设置数据:", {
+            recordsLength: finalRecords.length,
+            hasMore,
+            loading: false,
+          });
 
           this.setData({
             records: finalRecords,
@@ -164,6 +186,11 @@ Page({
             loadingMore: false,
           });
         } else {
+          console.error("获取充值记录失败:", response);
+          this.setData({
+            loading: false,
+            loadingMore: false,
+          });
           throw new Error(response.message || "获取充值记录失败");
         }
       } else {
@@ -203,7 +230,13 @@ Page({
         }
       }
     } catch (err: any) {
-      // 静默处理错误
+      console.error("加载记录失败:", err);
+      
+      // 确保 loading 状态被重置
+      this.setData({
+        loading: false,
+        loadingMore: false,
+      });
 
       // 网络错误时使用模拟数据作为降级（仅在首次加载时）
       if (!isLoadMore) {
@@ -211,17 +244,12 @@ Page({
         const mockRecords = this.generateMockRecords();
         this.setData({
           records: mockRecords,
-          loading: false,
-          loadingMore: false,
           hasMore: false,
         });
         this.calculateSummary();
 
         uiStore.showToast("网络错误，显示示例数据", "warning");
       } else {
-        this.setData({
-          loadingMore: false,
-        });
         uiStore.showToast("加载失败", "error");
       }
     }
@@ -365,23 +393,34 @@ Page({
         content: `确认要取消充值订单 ${record.orderNo} 吗？`,
         success: async (res) => {
           if (res.confirm) {
-            uiStore.showLoading("取消中...");
+            try {
+              uiStore.showLoading("取消中...");
 
-            // 这里可以调用取消充值的API
-            // await AuthApi.cancelRecharge(record.orderNo);
+              // 调用取消充值订单API
+              const cancelResponse = await AuthApi.cancelRecharge({
+                orderNo: record.orderNo,
+              });
 
-            uiStore.hideLoading();
-            uiStore.showToast("订单已取消", "success");
+              uiStore.hideLoading();
 
-            // 刷新列表
-            this.loadRecords();
+              if (cancelResponse.success) {
+                uiStore.showToast(cancelResponse.data?.message || "订单已取消", "success");
+
+                // 刷新列表
+                this.loadRecords();
+              } else {
+                uiStore.showToast(cancelResponse.message || "取消失败", "error");
+              }
+            } catch (error: any) {
+              uiStore.hideLoading();
+              uiStore.showToast(error?.message || "取消失败", "error");
+            }
           }
         },
       });
     } catch (error: any) {
       uiStore.hideLoading();
       uiStore.showToast("取消失败", "error");
-      // 静默处理错误
     }
   },
 

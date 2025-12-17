@@ -11,6 +11,11 @@
       <text class="amount-label">支付金额</text>
       <text class="amount-value">¥{{orderAmountText}}</text>
     </view>
+    <!-- 倒计时提示 -->
+    <view wx:if="{{isCountdownActive}}" class="countdown-section">
+      <t-icon name="time" size="16" color="#ff4d4f" />
+      <text class="countdown-text">请在 {{countdownText}} 内完成支付，超时订单将自动取消</text>
+    </view>
   </view>
 
   <!-- 支付方式选择 -->
@@ -26,6 +31,16 @@
           </view>
         </view>
         <t-radio value="wechat" />
+      </view>
+      <view class="payment-method-item">
+        <view class="method-info">
+          <t-icon name="wallet" size="40" color="#114c86" />
+          <view class="method-details">
+            <text class="method-name">余额支付</text>
+            <text class="method-desc">当前余额：¥{{accountBalanceText}}</text>
+          </view>
+        </view>
+        <t-radio value="balance" />
       </view>
     </t-radio-group>
   </view>

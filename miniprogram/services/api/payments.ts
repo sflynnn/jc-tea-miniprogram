@@ -9,7 +9,7 @@ import type { ApiResponse, PaginationData } from "../../types/api";
 // ==================== 类型定义 ====================
 
 // 支付方式枚举
-export type PaymentMethod = "wechat" | "alipay" | "cash";
+export type PaymentMethod = "wechat" | "alipay" | "cash" | "balance";
 
 // 支付状态枚举
 export type PaymentStatus = "pending" | "success" | "failed" | "refunded";

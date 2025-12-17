@@ -7,6 +7,11 @@ import type {
   OrderStatus,
   OrderListParams,
 } from "../../../../services/api/orders";
+import {
+  calculateRemainingTime,
+  formatCountdownText,
+  isOrderTimeout,
+} from "../../../../utils/order-countdown";
 
 Page({
   data: {
@@ -29,6 +34,10 @@ Page({
     // 搜索
     searchValue: "",
     showSearch: false,
+
+    // 倒计时相关
+    countdownTimers: {} as Record<number, any>, // 每个订单的倒计时定时器
+    orderCountdowns: {} as Record<number, string>, // 每个订单的倒计时文本
   },
 
   onLoad(options: any) {
@@ -106,6 +115,9 @@ Page({
           isEmpty: (orders || []).length === 0,
           loading: false,
         });
+
+        // 为待付款订单启动倒计时
+        this.startOrderCountdowns(orders || []);
       } else {
         wx.showToast({
           title: response.message || "获取订单失败",
@@ -175,6 +187,130 @@ Page({
     this.loadOrderList().finally(() => {
       wx.stopPullDownRefresh();
     });
+  },
+
+  /**
+   * 为待付款订单启动倒计时
+   */
+  startOrderCountdowns(orders: MiniProgramOrderListItem[]) {
+    // 清除所有现有的倒计时
+    this.clearAllCountdowns();
+
+    const countdownTimers: Record<number, any> = {};
+    const orderCountdowns: Record<number, string> = {};
+
+    orders.forEach((order) => {
+      if (order.status === "pending_payment" && order.createdAt) {
+        // 计算剩余时间
+        const remaining = calculateRemainingTime(order.createdAt);
+        
+        console.log("订单倒计时计算:", {
+          orderId: order.id,
+          orderNo: order.orderNo,
+          createdAt: order.createdAt,
+          remaining,
+          remainingText: formatCountdownText(remaining),
+        });
+
+        orderCountdowns[order.id] = formatCountdownText(remaining);
+
+        // 如果已超时，立即取消订单（但需要确认剩余时间确实为0）
+        if (remaining <= 0) {
+          console.warn("订单剩余时间为0或负数，准备取消订单:", {
+            orderId: order.id,
+            orderNo: order.orderNo,
+            createdAt: order.createdAt,
+            remaining,
+          });
+          // 延迟一下，避免多个订单同时取消导致的问题
+          setTimeout(() => {
+            this.handleOrderTimeout(order.id);
+          }, 100);
+          return;
+        }
+
+        // 启动倒计时
+        const timer = setInterval(() => {
+          const newRemaining = calculateRemainingTime(order.createdAt);
+          const countdowns = { ...this.data.orderCountdowns };
+          countdowns[order.id] = formatCountdownText(newRemaining);
+          this.setData({ orderCountdowns: countdowns });
+
+          if (newRemaining <= 0) {
+            clearInterval(timer);
+            this.handleOrderTimeout(order.id);
+          }
+        }, 1000);
+
+        countdownTimers[order.id] = timer;
+      }
+    });
+
+    this.setData({
+      countdownTimers,
+      orderCountdowns,
+    });
+  },
+
+  /**
+   * 清除所有倒计时
+   */
+  clearAllCountdowns() {
+    const { countdownTimers } = this.data;
+    Object.values(countdownTimers).forEach((timer) => {
+      if (timer) clearInterval(timer);
+    });
+    this.setData({
+      countdownTimers: {},
+      orderCountdowns: {},
+    });
+  },
+
+  /**
+   * 处理订单超时
+   */
+  async handleOrderTimeout(orderId: number) {
+    // 再次确认订单是否真的超时
+    const order = this.data.orders.find((o) => o.id === orderId);
+    if (!order || order.status !== "pending_payment" || !order.createdAt) {
+      console.warn("订单不存在或状态已改变，跳过取消:", orderId);
+      return;
+    }
+
+    const remaining = calculateRemainingTime(order.createdAt);
+    if (remaining > 0) {
+      console.warn("订单剩余时间大于0，不取消:", {
+        orderId,
+        remaining,
+        createdAt: order.createdAt,
+      });
+      return;
+    }
+
+    try {
+      uiStore.showLoading("订单超时，正在取消...");
+
+      await ordersApi.cancelOrder(orderId, {
+        reason: "订单超时未支付",
+      });
+
+      uiStore.hideLoading();
+      uiStore.showToast("订单已自动取消", "info");
+
+      // 刷新订单列表
+      setTimeout(() => {
+        this.loadOrderList();
+      }, 1000);
+    } catch (error: any) {
+      uiStore.hideLoading();
+      console.error("自动取消订单失败:", error);
+      // 静默处理，不打扰用户
+    }
+  },
+
+  onUnload() {
+    // 页面卸载时清除所有倒计时
+    this.clearAllCountdowns();
   },
 });
 

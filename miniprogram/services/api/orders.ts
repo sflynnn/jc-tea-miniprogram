@@ -98,7 +98,8 @@ export interface MiniProgramOrderItemCreate {
 // 创建订单请求
 export interface MiniProgramOrderCreate {
   addressId: number; // 必填
-  items: MiniProgramOrderItemCreate[]; // 必填
+  items?: MiniProgramOrderItemCreate[]; // 可选，与 cartItemIds 二选一
+  cartItemIds?: number[]; // 可选，与 items 二选一，用于从购物车结算
   customerNotes?: string;
   shippingFee?: number;
   couponId?: number;

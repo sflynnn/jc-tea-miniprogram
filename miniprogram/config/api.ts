@@ -14,8 +14,8 @@ export const CURRENT_ENV = ENV.DEVELOPMENT;
 // API基础配置
 export const API_CONFIG = {
   [ENV.DEVELOPMENT]: {
-    BASE_URL: "https://jingchangtea.cpolar.top",
-    // BASE_URL: "https://www.jingchang.net.cn",
+    // BASE_URL: "https://jingchangtea.cpolar.top",
+    BASE_URL: "https://www.jingchang.net.cn",
     TIMEOUT: 10000, // 10秒超时
   },
   [ENV.PRODUCTION]: {

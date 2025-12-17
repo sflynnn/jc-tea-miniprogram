@@ -37,6 +37,24 @@
   font-weight: 600;
 }
 
+/* 倒计时提示 */
+.countdown-section {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 16rpx 24rpx;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 8rpx;
+}
+
+.countdown-text {
+  font-size: 24rpx;
+  color: #fff;
+  opacity: 0.95;
+}
+
 /* 支付方式选择 */
 .payment-methods-section {
   background-color: #FEFEFE;

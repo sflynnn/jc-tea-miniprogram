@@ -70,8 +70,7 @@
 /* 提醒标志 */
 .notification-icon {
   position: fixed;
-  top: calc(80rpx + constant(safe-area-inset-top));
-  top: calc(80rpx + env(safe-area-inset-top));
+  top: 80rpx;
   left: 32rpx;
   width: 64rpx;
   height: 64rpx;

@@ -58,10 +58,28 @@
   font-weight: 600;
 }
 
+/* 记录列表包装器 */
+.records-wrapper {
+  flex: 1;
+  height: 0; /* 配合flex使用，确保不会撑破容器 */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* t-pull-down-refresh 需要占据全部空间 */
+.records-wrapper > t-pull-down-refresh {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
 /* 滚动容器 - 占据中间剩余空间 */
 .records-scroll-container {
   flex: 1;
-  height: 0; /* 配合flex使用，确保不会撑破容器 */
+  height: 100%;
   padding: 0 32rpx;
   box-sizing: border-box;
 }

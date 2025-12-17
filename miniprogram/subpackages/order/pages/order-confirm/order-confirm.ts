@@ -1,7 +1,7 @@
 // pages/order-confirm/order-confirm.ts
 import { uiStore, createStoreBindings } from "../../../../store/index";
 import { userStore } from "../../../../store/user";
-import { ordersApi } from "../../../../services/api/index";
+import { ordersApi, cartApi } from "../../../../services/api/index";
 import { productsApi } from "../../../../services/api/index";
 import { AddressApi, type AddressInfo } from "../../../../services/api/address";
 import type {
@@ -58,6 +58,8 @@ Page({
     _pendingProductId: 0,
     _pendingSpecificationId: 0,
     _pendingQuantity: 0,
+    // 从购物车结算的购物车项ID列表
+    _cartItemIds: [] as number[],
   },
 
   onLoad(options: any) {
@@ -134,15 +136,96 @@ Page({
   },
 
   /**
-   * 从购物车加载商品（待实现，需要获取购物车详情）
+   * 从购物车加载商品
+   * @param cartItemIdsStr 购物车项ID字符串，格式：1,2,3
    */
-  loadFromCart(_cartItemIds: string) {
-    // TODO: 根据 cartItemIds 获取购物车商品详情
-    // 暂时使用空数组
-    wx.showToast({
-      title: "功能开发中",
-      icon: "none",
-    });
+  async loadFromCart(cartItemIdsStr: string) {
+    try {
+      this.setData({ loading: true });
+      uiStore.showLoading("加载购物车商品...");
+
+      // 解析购物车项ID
+      const cartItemIds = cartItemIdsStr
+        .split(",")
+        .map((id) => parseInt(id.trim(), 10))
+        .filter((id) => !Number.isNaN(id) && id > 0);
+
+      if (cartItemIds.length === 0) {
+        throw new Error("购物车项ID无效");
+      }
+
+      // 保存购物车项ID，用于后续创建订单
+      this.setData({ _cartItemIds: cartItemIds });
+
+      // 获取购物车列表
+      const response = await cartApi.getCartItems();
+
+      if (!response.success || !response.data) {
+        throw new Error(response.message || "获取购物车失败");
+      }
+
+      const { list } = response.data;
+
+      // 过滤出选中的购物车项
+      const selectedItems = list.filter((item) => cartItemIds.includes(item.id));
+
+      if (selectedItems.length === 0) {
+        throw new Error("未找到选中的购物车商品");
+      }
+
+      // 检查是否有失效的商品
+      const invalidItems = selectedItems.filter((item) => item.status !== "normal");
+      if (invalidItems.length > 0) {
+        wx.showModal({
+          title: "提示",
+          content: `有 ${invalidItems.length} 件商品已失效，将自动移除`,
+          showCancel: false,
+        });
+      }
+
+      // 转换为订单商品项格式（只包含正常状态的商品）
+      const orderItems: OrderItem[] = selectedItems
+        .filter((item) => item.status === "normal")
+        .map((item) => ({
+          productId: item.product.id,
+          specificationId: item.specificationId,
+          quantity: item.quantity,
+          productName: item.product.name,
+          specName: item.specification.specName,
+          price: item.specification.salePrice,
+          image: item.product.primaryImage || "",
+        }));
+
+      if (orderItems.length === 0) {
+        throw new Error("没有可结算的有效商品");
+      }
+
+      // 更新失效的购物车项ID列表（移除失效商品的ID）
+      const validCartItemIds = selectedItems
+        .filter((item) => item.status === "normal")
+        .map((item) => item.id);
+      this.setData({ _cartItemIds: validCartItemIds });
+
+      this.setData({
+        items: orderItems,
+        loading: false,
+      });
+
+      uiStore.hideLoading();
+
+      // 计算金额
+      this.calculateAmount();
+    } catch (error: any) {
+      this.setData({ loading: false });
+      uiStore.hideLoading();
+      wx.showToast({
+        title: error.message || "加载购物车商品失败",
+        icon: "none",
+      });
+      setTimeout(() => {
+        wx.navigateBack();
+      }, 1500);
+    }
   },
 
   /**
@@ -331,6 +414,12 @@ Page({
     items[index].quantity = value;
     this.setData({ items });
 
+    // 如果是从购物车进入且修改了数量，需要清空 cartItemIds，改用 items 方式
+    // 因为修改数量后，购物车项的数量已经改变，不能再使用 cartItemIds
+    if (this.data._cartItemIds && this.data._cartItemIds.length > 0) {
+      this.setData({ _cartItemIds: [] });
+    }
+
     // 重新计算金额
     this.calculateAmount();
 
@@ -419,18 +508,27 @@ Page({
       }
 
       // 构建订单创建请求
+      // 如果是从购物车结算，使用 cartItemIds；否则使用 items
       const orderData: MiniProgramOrderCreate = {
         addressId: this.data.selectedAddress!.id,
-        items: this.data.items.map(
-          (item): MiniProgramOrderItemCreate => ({
-            specificationId: item.specificationId,
-            quantity: item.quantity,
-          })
-        ),
         customerNotes: this.data.customerNotes || undefined,
         shippingFee: this.data.shippingFee > 0 ? this.data.shippingFee : undefined,
         couponId: this.data.selectedCouponId ?? undefined,
       };
+
+      // 根据来源决定使用 cartItemIds 还是 items
+      if (this.data._cartItemIds && this.data._cartItemIds.length > 0) {
+        // 从购物车结算：使用 cartItemIds
+        orderData.cartItemIds = this.data._cartItemIds;
+      } else {
+        // 从商品详情页结算：使用 items
+        orderData.items = this.data.items.map(
+          (item): MiniProgramOrderItemCreate => ({
+            specificationId: item.specificationId,
+            quantity: item.quantity,
+          })
+        );
+      }
 
       const response = await ordersApi.createOrder(orderData);
 
@@ -446,10 +544,16 @@ Page({
         const shippingFeeFromApi = Number(response.data.shippingFee || 0);
         const payAmountFromApi = Math.max(0, subtotalFromApi - discountFromApi + shippingFeeFromApi);
 
+        // 如果是从购物车结算，订单创建成功后购物车项会被后端自动删除
+        // 这里可以清空购物车项ID列表
+        if (this.data._cartItemIds && this.data._cartItemIds.length > 0) {
+          this.setData({ _cartItemIds: [] });
+        }
+
         // 跳转到支付页面，并将计算后的金额传给支付页
         setTimeout(() => {
           wx.redirectTo({
-            url: `/subpackages/order/pages/payment/payment?orderNo=${response.data.orderNo}&amount=${payAmountFromApi}`,
+            url: `/subpackages/order/pages/payment/payment?orderNo=${response.data.orderNo}&amount=${payAmountFromApi}&orderId=${response.data.id}&createdAt=${encodeURIComponent(response.data.createdAt)}`,
           });
         }, 1500);
       } else {

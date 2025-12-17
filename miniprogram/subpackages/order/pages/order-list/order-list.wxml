@@ -61,6 +61,12 @@
           </view>
         </view>
 
+        <!-- 待付款订单倒计时 -->
+        <view wx:if="{{item.status === 'pending_payment' && orderCountdowns[item.id]}}" class="countdown-section">
+          <t-icon name="time" size="16" color="#ff4d4f" />
+          <text class="countdown-text">请在 {{orderCountdowns[item.id]}} 内完成支付，超时订单将自动取消</text>
+        </view>
+
         <!-- 订单商品（预留，订单列表项暂无商品信息） -->
         <view class="order-content">
           <view class="order-amount">

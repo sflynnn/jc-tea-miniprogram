@@ -3,6 +3,11 @@ import { uiStore, createStoreBindings } from "../../../../store/index";
 import { userStore } from "../../../../store/user";
 import { ordersApi } from "../../../../services/api/index";
 import type { MiniProgramOrderDetail, OrderStatus } from "../../../../services/api/orders";
+import {
+  calculateRemainingTime,
+  formatCountdownText,
+  isOrderTimeout,
+} from "../../../../utils/order-countdown";
 
 Page({
   data: {
@@ -11,6 +16,11 @@ Page({
     loading: false,
     showCancelDialog: false,
     cancelReason: "",
+    // 倒计时相关
+    countdown: 0,
+    countdownText: "00:00",
+    countdownTimer: null as any,
+    isCountdownActive: false,
   },
 
   onLoad(options: any) {
@@ -74,6 +84,13 @@ Page({
           order: response.data,
           loading: false,
         });
+
+        // 如果是待付款订单，启动倒计时
+        if (response.data.status === "pending_payment" && response.data.createdAt) {
+          this.startCountdown(response.data.createdAt);
+        } else {
+          this.clearCountdown();
+        }
       } else {
         wx.showToast({
           title: response.message || "获取订单详情失败",
@@ -150,7 +167,7 @@ Page({
   onGoToPayment() {
     if (!this.data.order) return;
     wx.navigateTo({
-      url: `/subpackages/order/pages/payment/payment?orderNo=${this.data.order.orderNo}`,
+      url: `/subpackages/order/pages/payment/payment?orderNo=${this.data.order.orderNo}&orderId=${this.data.order.id}&amount=${this.data.order.totalAmount}&createdAt=${encodeURIComponent(this.data.order.createdAt)}`,
     });
   },
 
@@ -201,6 +218,124 @@ Page({
     this.loadOrderDetail().finally(() => {
       wx.stopPullDownRefresh();
     });
+  },
+
+  /**
+   * 启动倒计时
+   */
+  startCountdown(createdAt: string) {
+    this.clearCountdown();
+
+    const remaining = calculateRemainingTime(createdAt);
+    
+    console.log("订单详情倒计时计算:", {
+      orderId: this.data.orderId,
+      createdAt,
+      remaining,
+      remainingText: formatCountdownText(remaining),
+    });
+
+    this.setData({
+      countdown: remaining,
+      countdownText: formatCountdownText(remaining),
+      isCountdownActive: true,
+    });
+
+    // 如果已超时，立即取消订单（但需要确认剩余时间确实为0）
+    if (remaining <= 0) {
+      console.warn("订单详情：剩余时间为0或负数，准备取消订单:", {
+        orderId: this.data.orderId,
+        createdAt,
+        remaining,
+      });
+      // 延迟一下，避免立即取消
+      setTimeout(() => {
+        this.handleCountdownTimeout();
+      }, 100);
+      return;
+    }
+
+    // 每秒更新倒计时
+    const timer = setInterval(() => {
+      const newRemaining = calculateRemainingTime(createdAt);
+      this.setData({
+        countdown: newRemaining,
+        countdownText: formatCountdownText(newRemaining),
+      });
+
+      if (newRemaining <= 0) {
+        this.clearCountdown();
+        this.handleCountdownTimeout();
+      }
+    }, 1000);
+
+    this.setData({ countdownTimer: timer });
+  },
+
+  /**
+   * 清除倒计时
+   */
+  clearCountdown() {
+    if (this.data.countdownTimer) {
+      clearInterval(this.data.countdownTimer);
+    }
+    this.setData({
+      countdownTimer: null,
+      isCountdownActive: false,
+      countdown: 0,
+      countdownText: "00:00",
+    });
+  },
+
+  /**
+   * 倒计时超时处理
+   */
+  async handleCountdownTimeout() {
+    if (!this.data.orderId || !this.data.order) return;
+
+    // 再次确认订单是否真的超时
+    if (this.data.order.status !== "pending_payment" || !this.data.order.createdAt) {
+      console.warn("订单状态已改变，跳过取消:", {
+        orderId: this.data.orderId,
+        status: this.data.order.status,
+      });
+      return;
+    }
+
+    const remaining = calculateRemainingTime(this.data.order.createdAt);
+    if (remaining > 0) {
+      console.warn("订单剩余时间大于0，不取消:", {
+        orderId: this.data.orderId,
+        remaining,
+        createdAt: this.data.order.createdAt,
+      });
+      return;
+    }
+
+    try {
+      uiStore.showLoading("订单超时，正在取消...");
+
+      await ordersApi.cancelOrder(this.data.orderId, {
+        reason: "订单超时未支付",
+      });
+
+      uiStore.hideLoading();
+      uiStore.showToast("订单已自动取消", "info");
+
+      // 刷新订单详情
+      setTimeout(() => {
+        this.loadOrderDetail();
+      }, 1000);
+    } catch (error: any) {
+      uiStore.hideLoading();
+      console.error("自动取消订单失败:", error);
+      uiStore.showToast("取消订单失败", "error");
+    }
+  },
+
+  onUnload() {
+    // 页面卸载时清除倒计时
+    this.clearCountdown();
   },
 });
 

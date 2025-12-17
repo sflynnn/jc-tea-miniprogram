@@ -181,7 +181,7 @@ Page({
 
   // 执行充值
   proceedRecharge() {
-    const { selectedAmount, selectedBonus, agreed, policyListLoading } = this.data;
+    const { selectedAmount, agreed, policyListLoading } = this.data;
 
     // 协议还在加载中，阻止操作
     if (policyListLoading) {
@@ -193,14 +193,12 @@ Page({
     }
 
     if (!agreed) {
-      const that = this as any;
-      that.showToast("请先同意充值协议", "warning");
+      uiStore.showToast("请先同意充值协议", "warning");
       return;
     }
 
     if (!selectedAmount) {
-      const that = this as any;
-      that.showToast("请选择充值金额", "warning");
+      uiStore.showToast("请选择充值金额", "warning");
       return;
     }
 
@@ -211,11 +209,10 @@ Page({
   // 显示充值确认弹窗
   showRechargeConfirm() {
     const { selectedAmount, selectedBonus } = this.data;
-    const that = this as any;
 
     const content = `确认充值￥${selectedAmount}${selectedBonus > 0 ? `（赠送￥${selectedBonus}）` : ""}？`;
 
-    that.showModal({
+    uiStore.showModal({
       title: "充值确认",
       content: content,
       onConfirm: () => {
@@ -227,97 +224,108 @@ Page({
   // 执行充值操作
   async executeRecharge() {
     const { selectedAmount } = this.data;
-    const that = this as any;
+    let orderNo: string | null = null;
 
     try {
-      that.showLoading("创建充值订单...");
+      uiStore.showLoading("创建充值订单...");
 
       // 创建充值订单
       const rechargeResponse = await AuthApi.createRecharge({
         amount: selectedAmount,
-        payMethod: "wechat_pay",
+        rechargeMethod: "wechat_pay",
       });
 
       if (!rechargeResponse.success || !rechargeResponse.data) {
         throw new Error(rechargeResponse.message || "创建充值订单失败");
       }
 
-      const { orderNo, payInfo, amount, bonus } = rechargeResponse.data;
+      // 根据实际返回的数据结构，orderNo 和 paymentInfo 在 data 的顶层
+      const { orderNo: responseOrderNo, paymentInfo } = rechargeResponse.data;
+      orderNo = responseOrderNo;
 
-      that.hideLoading();
-      that.showLoading("调起微信支付...");
+      if (!orderNo) {
+        throw new Error("订单号获取失败");
+      }
+
+      if (!paymentInfo) {
+        throw new Error("支付信息获取失败");
+      }
+
+      uiStore.hideLoading();
+      uiStore.showLoading("调起微信支付...");
 
       // 调起微信支付
-      await this.requestWechatPayment(payInfo);
+      await this.requestWechatPayment(paymentInfo);
 
-      that.hideLoading();
-      that.showToast("充值成功", "success");
+      uiStore.hideLoading();
+      uiStore.showToast("充值成功", "success");
 
       // 刷新用户信息
       setTimeout(() => {
         this.fetchUserProfile();
       }, 1000);
     } catch (err: any) {
-      // 静默处理错误
-      that.hideLoading();
+      uiStore.hideLoading();
 
-      // 如果是真实API调用失败，降级到模拟充值
-      if (err?.message?.includes("网络") || err?.message?.includes("接口")) {
-        // 静默处理错误
+      // 无论因为何种原因失败，只要有订单号就立即调用取消充值接口
+      if (orderNo) {
         try {
-          that.showLoading("充值中...");
-          await this.simulateRecharge(selectedAmount);
-          that.hideLoading();
-          that.showToast("充值成功（模拟）", "success");
-          setTimeout(() => {
-            this.fetchUserProfile();
-          }, 1000);
-        } catch (simulateErr: any) {
-          that.hideLoading();
-          that.showToast("充值失败", "error");
+          await AuthApi.cancelRecharge({ orderNo });
+          console.log("订单已取消:", orderNo);
+        } catch (cancelErr: any) {
+          // 取消订单失败，静默处理，不影响错误提示
+          console.error("取消订单失败:", cancelErr);
         }
+      }
+
+      // 根据错误类型显示不同的提示
+      if (err?.message === "用户取消支付") {
+        uiStore.showToast("已取消充值", "info");
       } else {
-        that.showToast(err?.message || "充值失败", "error");
+        uiStore.showToast(err?.message || "充值失败", "error");
       }
     }
   },
 
   // 调起微信支付
-  async requestWechatPayment(payInfo: any): Promise<void> {
+  async requestWechatPayment(paymentInfo: any): Promise<void> {
     return new Promise((resolve, reject) => {
+      // 确保支付参数存在
+      // 后端返回的是 packageValue，需要映射为 package
+      const packageValue = paymentInfo.packageValue || paymentInfo.package;
+      const paySign = paymentInfo.paySign || paymentInfo.sign;
+
+      if (!paymentInfo || !paymentInfo.timeStamp || !paymentInfo.nonceStr || !packageValue || !paySign) {
+        console.error("支付参数检查失败:", {
+          timeStamp: paymentInfo?.timeStamp,
+          nonceStr: paymentInfo?.nonceStr,
+          packageValue: packageValue,
+          paySign: paySign,
+          paymentInfo: paymentInfo,
+        });
+        reject(new Error("支付参数不完整"));
+        return;
+      }
+
       wx.requestPayment({
-        timeStamp: payInfo.timeStamp,
-        nonceStr: payInfo.nonceStr,
-        package: payInfo.package,
-        signType: payInfo.signType,
-        paySign: payInfo.paySign,
-        success: (result) => {
+        timeStamp: paymentInfo.timeStamp,
+        nonceStr: paymentInfo.nonceStr,
+        package: packageValue,
+        signType: paymentInfo.signType || "MD5",
+        paySign: paySign,
+        success: () => {
           resolve();
         },
         fail: (error) => {
-          // 静默处理错误
+          // 用户取消支付
           if (error.errMsg === "requestPayment:fail cancel") {
             reject(new Error("用户取消支付"));
           } else {
-            reject(new Error("支付失败，请重试"));
+            reject(new Error(`支付失败：${error.errMsg || "请重试"}`));
           }
         },
       });
     });
   },
 
-  // 模拟充值（作为降级方案）
-  simulateRecharge(amount: number): Promise<void> {
-    return new Promise((resolve, reject) => {
-      // 模拟网络请求延迟
-      setTimeout(() => {
-        // 模拟成功率90%
-        if (Math.random() > 0.1) {
-          resolve();
-        } else {
-          reject(new Error("支付失败，请重试"));
-        }
-      }, 2000);
-    });
-  },
 });

@@ -139,6 +139,32 @@ export interface RechargeRecordsResponse {
   summary: RechargeRecordsSummary;
 }
 
+// 创建充值订单响应数据类型
+export interface CreateRechargeResponse {
+  rechargeRecord: {
+    id: number;
+  };
+  orderNo: string;
+  amount: number;
+  formattedAmount: string;
+  rechargeMethod: string;
+  rechargeMethodDisplay: string;
+  status: number;
+  statusDisplay: string;
+  createdAt: string;
+  expiresAt: string;
+  paymentInfo: any; // 微信支付参数对象
+  message?: string; // 响应消息
+}
+
+// 取消充值订单响应数据类型
+export interface CancelRechargeResponse {
+  orderNo: string;
+  status: number;
+  statusDisplay: string;
+  message: string;
+}
+
 export class AuthApi {
   /**
    * 微信小程序登录
@@ -286,22 +312,29 @@ export class AuthApi {
   }
 
   /**
-   * 发起充值请求
+   * 创建充值订单
    */
   static async createRecharge(params: {
-    amount: number; // 充值金额
-    payMethod: string; // 支付方式：wechat_pay
-  }): Promise<
-    ApiResponse<{
-      orderNo: string;
-      payInfo: any; // 微信支付参数
-      amount: number;
-      bonus: number;
-    }>
-  > {
-    return request.post<any>("/miniprogram/app/user/profile/recharge/", params, {
+    amount: number; // 充值金额（最小值1）
+    rechargeMethod: "wechat_pay" | "alipay"; // 充值方式
+    remark?: string; // 备注（可选）
+  }): Promise<ApiResponse<CreateRechargeResponse>> {
+    return request.post<CreateRechargeResponse>("/miniprogram/app/recharge/records/", params, {
       showLoading: true,
       showError: true,
+    });
+  }
+
+  /**
+   * 取消充值订单
+   * 仅支持待处理订单取消。若订单已超过30分钟未支付，服务端会自动标记为失败
+   */
+  static async cancelRecharge(params: {
+    orderNo: string; // 订单号
+  }): Promise<ApiResponse<CancelRechargeResponse>> {
+    return request.post<CancelRechargeResponse>("/miniprogram/app/recharge/cancel/", params, {
+      showLoading: false,
+      showError: false,
     });
   }
 

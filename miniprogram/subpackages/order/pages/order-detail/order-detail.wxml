@@ -13,7 +13,12 @@
       <t-icon name="check-circle" size="80" color="{{order.status === 'completed' ? '#52c41a' : order.status === 'cancelled' || order.status === 'timeout' ? '#999' : '#1890ff'}}" />
     </view>
     <view class="status-text">{{order.statusDisplay}}</view>
-    <view wx:if="{{order.status === 'pending_payment' && order.timeoutAt}}" class="timeout-tip">
+    <!-- 倒计时提示 -->
+    <view wx:if="{{order.status === 'pending_payment' && isCountdownActive}}" class="countdown-section">
+      <t-icon name="time" size="16" color="#ff4d4f" />
+      <text class="countdown-text">请在 {{countdownText}} 内完成支付，超时订单将自动取消</text>
+    </view>
+    <view wx:elif="{{order.status === 'pending_payment' && order.timeoutAt}}" class="timeout-tip">
       请在 {{order.timeoutAt}} 前完成支付
     </view>
   </view>

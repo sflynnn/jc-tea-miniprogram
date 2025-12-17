@@ -84,6 +84,24 @@ Page({
       if (response.code === "0000" && response.data) {
         const { list, invalidCount } = response.data;
 
+        // 如果后端购物车为空，直接走空状态逻辑
+        if (!list || list.length === 0) {
+          this.setData(
+            {
+              cartGroups: [],
+              invalidCount: 0,
+              totalPrice: "0.00",
+              selectedCount: 0,
+              allChecked: false,
+              isLoading: false,
+            },
+            () => {
+              this.recalculateSummary();
+            }
+          );
+          return;
+        }
+
         // 将接口返回的数据转换为页面需要的格式
         // 由于接口没有店铺信息，将所有商品归到一个默认店铺
         const cartItems: CartItem[] = list.map((item: CartItemDetail) => {
@@ -527,13 +545,34 @@ Page({
       return;
     }
 
-    this.setData({ isSubmitting: true });
+    // 检查登录状态
+    if (!userStore.isLoggedIn) {
+      // 显示登录引导，登录成功后执行结算
+      this.showLoginGuide(() => {
+        this.onCheckout();
+      });
+      return;
+    }
 
-    // TODO: 接入订单确认页
-    setTimeout(() => {
-      this.setData({ isSubmitting: false });
-      this.showToast("暂未接入下单流程", "info");
-    }, 600);
+    // 收集选中的购物车项ID（只收集正常状态的商品）
+    const selectedCartItemIds: number[] = [];
+    this.data.cartGroups.forEach((group) => {
+      group.items.forEach((item) => {
+        if (item.checked && !item.invalid && item.status === "normal") {
+          selectedCartItemIds.push(item.id);
+        }
+      });
+    });
+
+    if (selectedCartItemIds.length === 0) {
+      this.showToast("请选择有效的商品进行结算", "warning");
+      return;
+    }
+
+    // 跳转到订单确认页面，传递购物车项ID
+    wx.navigateTo({
+      url: `/subpackages/order/pages/order-confirm/order-confirm?cartItemIds=${selectedCartItemIds.join(",")}`,
+    });
   },
 
   goToProducts() {

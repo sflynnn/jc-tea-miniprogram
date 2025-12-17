@@ -18,28 +18,35 @@
     </view>
   </view>
 
-  <!-- 记录列表 -->
-  <scroll-view 
-    class="records-scroll-container" 
-    scroll-y="{{true}}"
-    enhanced="{{true}}"
-    show-scrollbar="{{false}}"
-    bindscrolltolower="loadMoreRecords"
-  >
-    <!-- 加载中状态 -->
-    <view wx:if="{{loading}}" class="loading-container">
-      <view class="loading-item" wx:for="{{3}}" wx:key="index">
-        <view class="loading-avatar"></view>
-        <view class="loading-content">
-          <view class="loading-line loading-line-title"></view>
-          <view class="loading-line loading-line-desc"></view>
+  <!-- 记录列表 - 使用下拉刷新组件 -->
+  <view class="records-wrapper">
+    <t-pull-down-refresh
+      value="{{refreshing}}"
+      loading-props="{{ { text: '刷新中...' } }}"
+      bind:refresh="onRefresh"
+    >
+      <!-- 加载中状态 -->
+      <view wx:if="{{loading}}" class="loading-container">
+        <view class="loading-item" wx:for="{{3}}" wx:key="index">
+          <view class="loading-avatar"></view>
+          <view class="loading-content">
+            <view class="loading-line loading-line-title"></view>
+            <view class="loading-line loading-line-desc"></view>
+          </view>
+          <view class="loading-amount"></view>
         </view>
-        <view class="loading-amount"></view>
       </view>
-    </view>
 
-    <!-- 有数据时显示列表 -->
-    <view wx:elif="{{records.length > 0}}" class="records-list">
+      <!-- 有数据时显示列表 -->
+      <scroll-view 
+        wx:elif="{{records.length > 0}}"
+        class="records-scroll-container" 
+        scroll-y="{{true}}"
+        enhanced="{{true}}"
+        show-scrollbar="{{false}}"
+        bindscrolltolower="loadMoreRecords"
+      >
+      <view class="records-list">
       <view 
         class="record-item" 
         wx:for="{{records}}" 
@@ -105,16 +112,18 @@
           <text class="load-more-text">点击加载更多</text>
         </view>
       </view>
-    </view>
+      </view>
+      </scroll-view>
 
-    <!-- 空状态 -->
-    <view wx:else class="empty-container">
-      <t-empty 
-        icon="{{currentType === 'recharge' ? 'wallet' : 'order'}}"
-        description="{{currentType === 'recharge' ? '暂无充值记录' : '暂无消费记录'}}"
-      />
-    </view>
-  </scroll-view>
+      <!-- 空状态 -->
+      <view wx:else class="empty-container">
+        <t-empty 
+          icon="{{currentType === 'recharge' ? 'wallet' : 'order'}}"
+          description="{{currentType === 'recharge' ? '暂无充值记录' : '暂无消费记录'}}"
+        />
+      </view>
+    </t-pull-down-refresh>
+  </view>
 
   <!-- 统计信息 - 固定在底部 -->
   <view wx:if="{{records.length > 0}}" class="summary-container">
