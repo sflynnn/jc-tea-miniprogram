@@ -68,7 +68,7 @@
   position: relative;
   width: 100%;
   background: #e8e3d8;
-  border-radius: 60rpx 60rpx 0px 0px; /* 进一步增大圆角 */
+  border-radius: 40rpx 40rpx 0px 0px; /* Reduced from 60rpx to match button better */
   z-index: 5; /* 确保遮盖住卡片 */
   display: flex;
   flex-direction: column;
@@ -82,7 +82,7 @@
   will-change: transform, margin-top;
 
   &.expanded {
-    margin-top: 40rpx; /* 展开时拉开更多距离，为缩小的3D卡片腾出空间 */
+    margin-top: -90rpx; /* Increased overlap */
   }
 }
 
@@ -159,7 +159,7 @@
 /* 用户信息区域 - 保持原有布局不变 */
 .user-info {
   width: 100%;
-  margin-top: 80rpx; /* 为头像留出空间 */
+  margin-top: 110rpx; /* Increased from 80rpx for more space between avatar and name */
   display: flex;
   flex-direction: column;
   align-items: center;
