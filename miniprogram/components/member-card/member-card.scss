@@ -25,7 +25,7 @@
   border-radius: 32rpx;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.15);
+  // box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.15);
   display: flex;
   flex-direction: column;
   color: #fff;
@@ -39,7 +39,7 @@
     transform: scale(1.05); /* Increased from 1.02 to be noticeable */
     z-index: 100;
     /* Sharper shadow */
-    box-shadow: 0 40rpx 80rpx rgba(0, 0, 0, 0.3);
+    // box-shadow: 0 40rpx 80rpx rgba(0, 0, 0, 0.3);
   }
 
   /* Collapsed State: Standard size */

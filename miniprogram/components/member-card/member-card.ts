@@ -1,4 +1,4 @@
-import { levelsApi, type MemberLevel } from "../../services/api/levels";
+import { levelsApi, type MemberLevel } from "../../services/api/levels.js";
 
 Component({
   /**

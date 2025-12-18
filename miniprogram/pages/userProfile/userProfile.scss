@@ -35,7 +35,7 @@
 .blue-section {
   position: relative;
   z-index: 2; /* 提高层级确保在背景上方 */
-  padding: 80rpx 0rpx 100rpx 0rpx; /* 增加底部内边距确保与下方区域间距 */
+  padding: 100rpx 0rpx 100rpx 0rpx; /* 增加底部内边距确保与下方区域间距 */
   width: 100%;
   box-sizing: border-box;
   transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1); /* 使用更丝滑的ease-out曲线 */
