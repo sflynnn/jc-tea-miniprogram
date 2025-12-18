@@ -178,9 +178,13 @@
       </view>
     </view>
 
-    <!-- 相关商品 -->
+    <!-- 相关推荐 -->
     <view class="related-section" wx:if="{{ relatedProducts.length > 0 }}">
-      <view class="section-title">相关推荐</view>
+      <view class="section-title-wrapper">
+        <view class="section-title-line"></view>
+        <text class="section-title">· 相关推荐 ·</text>
+        <view class="section-title-line"></view>
+      </view>
       <view class="related-list">
         <block wx:for="{{ relatedProducts }}" wx:key="id">
           <view class="related-item-wrapper">
@@ -189,7 +193,7 @@
               data-id="{{ item.id }}"
               bind:cardTap="onRelatedProductTap"
               bind:buttonTap="onRelatedProductTap" 
-              buttonText="查看"
+              showButton="{{ false }}"
             />
           </view>
         </block>
@@ -204,9 +208,10 @@
       <view class="bar-icon" bindtap="goToHome">
         <t-icon name="home" size="44rpx" />
       </view>
-      <view class="bar-icon" bindtap="goToCart">
-        <t-icon name="cart" size="44rpx" id="cart-icon" />
-        <view class="cart-badge" wx:if="{{cartCount > 0}}">{{cartCount}}</view>
+      <view class="bar-icon cart-icon {{ cartShake ? 'shake' : '' }}" bindtap="goToCart" id="cart-icon">
+        <t-icon name="cart" size="40rpx" />
+        <text>购物车</text>
+        <view class="cart-badge" wx:if="{{ cartCount > 0 }}">{{ cartCount }}</view>
       </view>
       <view class="bar-icon" bindtap="contactService">
         <t-icon name="service" size="44rpx" />
@@ -364,6 +369,14 @@
     bindtap="scrollToTop"
   >
     <t-icon name="arrow-up" size="44rpx" color="rgba(255, 255, 255, 0.95)" />
+  </view>
+
+  <!-- 飞入购物车动画元素 (优化版：CSS双轴动画) -->
+  <view 
+    class="fly-container {{ flyBall.show ? 'show' : '' }}" 
+    style="{{ flyBall.styleContainer }}"
+  >
+    <view class="fly-inner" style="{{ flyBall.styleInner }}"></view>
   </view>
 
 </view>
