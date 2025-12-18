@@ -54,6 +54,7 @@ export interface ProductSpecification {
   weight: string;
   packaging: PackagingType;
   packagingDisplay: string;
+  displayName?: string; // 显示名称，如 "50g 袋装"
   salePrice: number;
   marketPrice: number;
   priceStatus: number;
@@ -61,7 +62,8 @@ export interface ProductSpecification {
   isActive: number; // 0或1
   discountRate?: number;
   sortOrder: number;
-  stock?: number;
+  currentStock?: number; // 当前库存
+  availableStock?: number; // 可用库存
 }
 
 // 商品属性

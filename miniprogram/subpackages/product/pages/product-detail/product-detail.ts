@@ -47,9 +47,6 @@ Page({
 
     // 回到顶部按钮显示状态
     showBackToTop: false,
-
-    // 滚动位置（用于控制scroll-view回到顶部）
-    scrollTop: 0,
   },
 
   /**
@@ -268,9 +265,9 @@ Page({
       return;
     }
 
-    // 验证库存
-    if (selectedSpec.stock !== undefined && quantity > selectedSpec.stock) {
-      this.showToast(`库存不足，最多可购买 ${selectedSpec.stock} 件`, "warning");
+    // 验证库存（使用可用库存）
+    if (selectedSpec.availableStock !== undefined && quantity > selectedSpec.availableStock) {
+      this.showToast(`库存不足，最多可购买 ${selectedSpec.availableStock} 件`, "warning");
       return;
     }
 
@@ -331,11 +328,7 @@ Page({
       return;
     }
 
-    // 验证库存（如果规格有库存信息则验证，否则由后端验证）
-    if (selectedSpec.stock !== undefined && quantity > selectedSpec.stock) {
-      this.showToast(`库存不足，最多可购买 ${selectedSpec.stock} 件`, "warning");
-      return;
-    }
+    // 注意：加入购物车不在前端验证库存，由后端统一验证（后端会检查购物车已有数量+新增数量）
 
     try {
       // 调用添加购物车接口
@@ -345,8 +338,19 @@ Page({
       });
 
       if (response.code === "0000") {
-        // 添加成功，显示成功弹窗
-        this.setData({ showAddCartSuccessModal: true });
+        // 执行飞入动画
+        this.startFlyAnimation();
+
+        // 增加购物车计数显示 (或者从后端response获取最新总数)
+        this.setData({
+          cartCount: this.data.cartCount + quantity,
+        });
+
+        // 添加成功，逻辑稍后处理展示
+        setTimeout(() => {
+          this.setData({ showAddCartSuccessModal: true });
+        }, 800);
+
         // 关闭规格弹窗
         this.hideSpecDialog();
         // 重置数量为1
@@ -469,6 +473,70 @@ Page({
     // 当滚动超过 500rpx 时显示回到顶部按钮
     this.setData({
       showBackToTop: scrollTop > 250, // 250px 约等于 500rpx
+    });
+  },
+
+  /**
+   * 执行飞入购物车动画
+   */
+  startFlyAnimation() {
+    const query = wx.createSelectorQuery().in(this);
+
+    // 获取起点（通常是规格弹窗中的确定按钮或详情页按钮，这里假设从底部大概位置开始）
+    // 为了简单且效果统一，我们设定一个相对固定的起点（大约屏幕下部中央）
+    // 或者动态获取按钮位置
+
+    query.select("#cart-icon").boundingClientRect();
+    query.selectViewport().scrollOffset();
+
+    query.exec((res) => {
+      const cartRect = res[0];
+      if (!cartRect) return;
+
+      const windowWidth = wx.getSystemInfoSync().windowWidth;
+      const windowHeight = wx.getSystemInfoSync().windowHeight;
+
+      // 起点：屏幕中间偏下（点击加入购物车后弹窗的大致中心点）
+      const startX = windowWidth / 2;
+      const startY = windowHeight * 0.7;
+
+      // 终点：购物车图标中心
+      const endX = cartRect.left + cartRect.width / 2;
+      const endY = cartRect.top + cartRect.height / 2;
+
+      // 贝塞尔曲线控制点（抛物线顶点）
+      const controlX = (startX + endX) / 2;
+      const controlY = Math.min(startY, endY) - 100;
+
+      this.setData({
+        "flyBall.show": true,
+        "flyBall.x": startX,
+        "flyBall.y": startY,
+      });
+
+      let count = 0;
+      const duration = 20; // 动画帧数
+      const timer = setInterval(() => {
+        count++;
+        const t = count / duration;
+
+        // 二次贝塞尔曲线公式: P = (1-t)^2*P0 + 2t(1-t)*P1 + t^2*P2
+        const x = Math.pow(1 - t, 2) * startX + 2 * t * (1 - t) * controlX + Math.pow(t, 2) * endX;
+        const y = Math.pow(1 - t, 2) * startY + 2 * t * (1 - t) * controlY + Math.pow(t, 2) * endY;
+
+        this.setData({
+          "flyBall.x": x,
+          "flyBall.y": y,
+        });
+
+        if (count >= duration) {
+          clearInterval(timer);
+          this.setData({ "flyBall.show": false });
+
+          // 给购物车图标一个微小的震动效果 (通过 setData 切换 class 实现)
+          // 这里略过 class 切换，直接展示简单的完成落点
+        }
+      }, 30);
     });
   },
 
