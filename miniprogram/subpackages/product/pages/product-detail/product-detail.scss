@@ -338,7 +338,7 @@ $price-color: #d4af37; // 价格金
   .related-list {
     display: flex;
     flex-wrap: wrap;
-    padding: 0 10rpx; // 调整padding以匹配卡片间距
+    padding: 0 20rpx; // 增加padding至20rpx，与上方卡片边距(margin)保持一致
     box-sizing: border-box;
     justify-content: space-between;
   }
