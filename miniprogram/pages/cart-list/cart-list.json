@@ -9,6 +9,7 @@
     "t-stepper": "tdesign-miniprogram/stepper/stepper",
     "t-toast": "tdesign-miniprogram/toast/toast",
     "t-loading": "tdesign-miniprogram/loading/loading",
-    "login-guide": "/components/login-guide/login-guide"
+    "login-guide": "/components/login-guide/login-guide",
+    "product-card": "/components/product-card/product-card"
   }
 }

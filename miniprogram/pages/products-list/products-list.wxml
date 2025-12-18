@@ -79,9 +79,24 @@
       <text class="empty-text">暂无商品</text>
     </view>
 
-    <!-- 加载中 -->
+    <!-- 加载中 - 骨架屏 -->
     <view class="loading-container" wx:if="{{ loading.products && products.length === 0 }}">
-      <crane-loading visible="{{ loading.products }}" text="加载中..." size="medium" />
+      <view class="products-grid">
+        <view class="skeleton-card" wx:for="{{ 6 }}" wx:key="index">
+          <view class="skeleton-image"></view>
+          <view class="skeleton-content">
+            <view class="skeleton-line title"></view>
+            <view class="skeleton-line subtitle"></view>
+            <view class="skeleton-stats">
+              <view class="skeleton-tag"></view>
+              <view class="skeleton-tag"></view>
+            </view>
+            <view class="skeleton-footer">
+              <view class="skeleton-price"></view>
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
 
     <!-- 加载更多 -->

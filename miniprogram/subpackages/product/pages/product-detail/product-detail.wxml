@@ -71,6 +71,9 @@
           新品
         </view>
       </view>
+      
+      <!-- 渐变遮罩，实现无缝融合 -->
+      <view class="swiper-overlay"></view>
     </view>
 
     <!-- 商品基本信息 -->
@@ -175,41 +178,25 @@
       </view>
     </view>
 
-    <!-- 相关商品 -->
+    <!-- 相关推荐 -->
     <view class="related-section" wx:if="{{ relatedProducts.length > 0 }}">
-      <view class="section-title">相关推荐</view>
+      <view class="section-title-wrapper">
+        <view class="section-title-line"></view>
+        <text class="section-title">· 相关推荐 ·</text>
+        <view class="section-title-line"></view>
+      </view>
       <view class="related-list">
-        <view 
-          wx:for="{{ relatedProducts }}" 
-          wx:key="id"
-          class="related-item"
-          data-id="{{ item.id }}"
-          bindtap="onRelatedProductTap"
-        >
-          <view class="related-image">
-            <image 
-              src="{{ item.primaryImage }}" 
-              mode="aspectFill"
-              lazy-load
+        <block wx:for="{{ relatedProducts }}" wx:key="id">
+          <view class="related-item-wrapper">
+            <product-card 
+              product="{{ item }}" 
+              data-id="{{ item.id }}"
+              bind:cardTap="onRelatedProductTap"
+              bind:buttonTap="onRelatedProductTap" 
+              showButton="{{ false }}"
             />
           </view>
-          <view class="related-info">
-            <text class="related-name">{{ item.name }}</text>
-            <view class="related-price-wrapper">
-              <text 
-                class="related-price {{ priceFilter.getPriceDisplay(item) === '价格待定' ? 'price-placeholder' : '' }}"
-              >
-                {{ priceFilter.getPriceDisplay(item) }}
-              </text>
-              <text 
-                class="related-price-unit"
-                wx:if="{{ priceFilter.getPriceDisplay(item) !== '价格待定' }}"
-              >
-                /起
-              </text>
-            </view>
-          </view>
-        </view>
+        </block>
       </view>
     </view>
 
@@ -219,12 +206,15 @@
   <view class="bottom-bar">
     <view class="bar-left">
       <view class="bar-icon" bindtap="goToHome">
-        <t-icon name="home" size="40rpx" />
-        <text>首页</text>
+        <t-icon name="home" size="44rpx" />
+      </view>
+      <view class="bar-icon cart-icon {{ cartShake ? 'shake' : '' }}" bindtap="goToCart" id="cart-icon">
+        <t-icon name="cart" size="40rpx" />
+        <text>购物车</text>
+        <view class="cart-badge" wx:if="{{ cartCount > 0 }}">{{ cartCount }}</view>
       </view>
       <view class="bar-icon" bindtap="contactService">
-        <t-icon name="service" size="40rpx" />
-        <text>客服</text>
+        <t-icon name="service" size="44rpx" />
       </view>
     </view>
     <view class="bar-right">
@@ -262,13 +252,13 @@
           />
           <image 
             wx:else
-            class="spec-popup-image" 
-            src="{{ productDetail.primaryImage }}" 
+            class="spec-popup-image"
+            src="{{ productDetail.primaryImage }}"
             mode="aspectFill"
           />
           <view class="spec-popup-price">
             <text class="spec-popup-price-value">¥{{ selectedSpec ? selectedSpec.salePrice : (productDetail.minPrice || 0) }}</text>
-            <text class="spec-popup-stock" wx:if="{{ selectedSpec && selectedSpec.stock }}">库存：{{ selectedSpec.stock }}</text>
+            <text class="spec-popup-stock" wx:if="{{ selectedSpec && selectedSpec.availableStock }}">库存：{{ selectedSpec.availableStock }}</text>
             <text class="spec-popup-stock" wx:elif="{{ selectedSpec }}">库存：充足</text>
           </view>
         </view>
@@ -280,10 +270,10 @@
           <view class="spec-group">
             <view class="spec-group-title">规格</view>
             <view class="spec-options">
-              <view 
-                wx:for="{{ productDetail.specifications }}" 
+              <view
+                wx:for="{{ productDetail.specifications }}"
                 wx:key="id"
-                class="spec-option {{ selectedSpec && selectedSpec.id === item.id ? 'active' : '' }} {{ item.stock === 0 ? 'disabled' : '' }}"
+                class="spec-option {{ selectedSpec && selectedSpec.id === item.id ? 'active' : '' }} {{ item.availableStock === 0 ? 'disabled' : '' }}"
                 data-spec="{{ item }}"
                 bindtap="onSpecSelect"
               >
@@ -291,17 +281,17 @@
                   <text class="spec-option-name">{{ item.specName }}</text>
                   <text class="spec-option-price">¥{{ item.salePrice }}</text>
                 </view>
-                <view class="spec-option-tag" wx:if="{{ item.stock === 0 }}">缺货</view>
+                <view class="spec-option-tag" wx:if="{{ item.availableStock === 0 }}">缺货</view>
               </view>
             </view>
           </view>
 
           <view class="quantity-group">
             <view class="quantity-title">数量</view>
-            <t-stepper 
+            <t-stepper
               value="{{ quantity }}"
               min="1"
-              max="{{ selectedSpec && selectedSpec.stock ? selectedSpec.stock : 999 }}"
+              max="{{ selectedSpec && selectedSpec.availableStock ? selectedSpec.availableStock : 999 }}"
               bind:change="onQuantityChange"
             />
           </view>
@@ -380,6 +370,15 @@
   >
     <t-icon name="arrow-up" size="44rpx" color="rgba(255, 255, 255, 0.95)" />
   </view>
+
+  <!-- 飞入购物车动画元素 (优化版：CSS双轴动画) -->
+  <view 
+    class="fly-container {{ flyBall.show ? 'show' : '' }}" 
+    style="{{ flyBall.styleContainer }}"
+  >
+    <view class="fly-inner" style="{{ flyBall.styleInner }}"></view>
+  </view>
+
 </view>
 
 <!-- 加载中 -->

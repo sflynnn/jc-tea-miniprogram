@@ -306,9 +306,9 @@ Page({
 
   // 测量蓝色区域的实际高度
   measureBlueSectionHeight() {
-    // 临时显示权益内容来测量完整高度
+    // 临时显示权益内容来测量完整高度（如果有的话）
     this.setData({
-      isExpanded: true, // 临时展开，确保能测量到权益内容高度
+      isExpanded: true,
     });
 
     // 等待DOM更新后再测量
@@ -317,16 +317,9 @@ Page({
       query.select(".blue-section").boundingClientRect((rect) => {
         if (rect) {
           const blueSectionHeight = rect.height;
-          const windowInfo = wx.getWindowInfo();
-          const cardHalfHeight = (windowInfo.windowHeight * 105) / 750;
-          const translateY = blueSectionHeight - cardHalfHeight;
-          const cardtopHalfHeight = (windowInfo.windowHeight * 105) / 750; // 将rpx转换为px
-          const bottomSectionHeight = windowInfo.windowHeight - cardtopHalfHeight;
           this.setData({
-            bottomSectionHeight: bottomSectionHeight,
             blueSectionHeight: blueSectionHeight,
             isExpanded: false, // 测量完成后强制收起
-            translateY: translateY,
           });
         }
       });

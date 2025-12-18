@@ -73,32 +73,14 @@
           <view 
             wx:for="{{ recommendedProducts }}" 
             wx:key="id"
-            class="recommend-item"
-            data-id="{{ item.id }}"
-            bindtap="onProductTap"
-            data-product-id="{{ item.id }}"
+            class="recommend-item-wrapper"
           >
-            <view class="recommend-image">
-              <image 
-                src="{{ item.primaryImage || '/assets/images/default-product.png' }}" 
-                mode="aspectFill"
-                lazy-load
-              />
-            </view>
-            <view class="recommend-info">
-              <text class="recommend-name">{{ item.name }}</text>
-              <view class="recommend-price-wrapper">
-                <text 
-                  class="recommend-price {{ priceFilter.getPriceDisplay(item) === '价格待定' ? 'price-placeholder' : '' }}"
-                >{{ priceFilter.getPriceDisplay(item) }}
-                </text>
-                <text 
-                  class="recommend-price-unit"
-                  wx:if="{{ priceFilter.getPriceDisplay(item) !== '价格待定' }}"
-                >/起
-                </text>
-              </view>
-            </view>
+            <product-card 
+              product="{{ item }}" 
+              showButton="{{ false }}"
+              bind:cardTap="onProductTap"
+              data-id="{{ item.id }}"
+            />
           </view>
         </view>
       </view>
