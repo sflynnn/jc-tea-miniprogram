@@ -1,0 +1,24 @@
+---
+description: TypeScript 类型与语法规范
+globs: ["miniprogram/**/*.ts"]
+---
+
+# TypeScript 规范
+
+## 类型命名
+- API 响应: `*Response` (如 `LoginResponse`)
+- API 参数: `*Params` (如 `ProductListParams`)
+- Store 类型: `*Store` (如 `UserStore`)
+
+## 严格模式
+- 启用 `strict: true`
+- 禁止隐式 `any`
+- 必须处理 `null/undefined`
+
+## `as any` 使用场景
+- 小程序 Component properties: `type: Object as any`
+- Store 绑定 this 访问: `(this as any).storeBindings`
+
+## 禁止
+- 不要用 `@ts-ignore`
+- 不要用裸 `any` 类型定义

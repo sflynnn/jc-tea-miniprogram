@@ -1,0 +1,29 @@
+---
+description: API 调用规范
+globs: ["miniprogram/services/api/**/*.ts"]
+---
+
+# API 调用规范
+
+## 位置
+`services/api/*.ts`
+
+## 方法格式
+```typescript
+static async getProfile(): Promise<ApiResponse<UserProfileResponse>> {
+  return request.get<UserProfileResponse>("/miniprogram/app/user/profile/", undefined, {
+    showLoading: false,
+    showError: false
+  });
+}
+```
+
+## 请求配置
+- `showLoading` - 显示加载
+- `showError` - 自动显示错误
+- `useCache` - GET 缓存
+- `skipDuplicateCheck` - 跳过去重
+
+## 响应码
+- `0000` 成功
+- `0401` Token 过期

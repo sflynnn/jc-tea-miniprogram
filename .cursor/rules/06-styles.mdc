@@ -1,0 +1,35 @@
+---
+description: 样式规范
+globs: ["miniprogram/**/*.scss", "miniprogram/**/*.wxss"]
+---
+
+# 样式规范
+
+## 单位
+- 使用 `rpx` (750rpx = 屏幕宽度)
+- 边框/阴影用 `px`
+
+## 主题色
+```scss
+$brand-primary: #114c86;   // 品牌蓝
+$brand-secondary: #d4af37; // 品牌金
+$text-main: #333333;
+$text-sub: #666666;
+$border-color: #eeeeee;
+```
+
+## 常用模式
+```scss
+// 居中
+display: flex;
+align-items: center;
+justify-content: center;
+
+// 文本截断
+overflow: hidden;
+white-space: nowrap;
+text-overflow: ellipsis;
+
+// 安全区域
+padding-bottom: env(safe-area-inset-bottom);
+```
