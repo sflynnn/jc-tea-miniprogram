@@ -2,20 +2,28 @@
 <global-loading />
 
 <!-- 首页 -->
-<view class="index-page" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
+<scroll-view
+  class="index-page"
+  scroll-y="true"
+  enhanced="true"
+  show-scrollbar="false"
+  upper-threshold="50"
+  style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};"
+  bindscroll="onPageScroll"
+  bindscrolltoupper="onScrollToTop">
   <!-- 顶部图片区域 -->
   <view class="header-section">
     <!-- 背景图片 -->
     <image class="header-bg" src="{{resourceImages.headerBg}}" mode="aspectFill"></image>
-    
+
     <!-- 左上角提醒标志 -->
-    <view class="notification-icon" bindtap="onNotificationTap">
+    <view class="notification-icon {{!showMessageBubble ? 'has-notification' : ''}}" style="top: {{navBarTop}}px; opacity: {{notificationOpacity}};" bindtap="onNotificationTap">
       <t-icon name="notification" size="36rpx" color="#114c86" />
       <view class="notification-dot"></view>
     </view>
-    
+
     <!-- 消息提醒内容 -->
-    <view class="notification-message" wx:if="{{showMessageBubble}}">
+    <view class="notification-message" wx:if="{{showMessageBubble}}" style="top: {{navBarTop + 40}}px; opacity: {{notificationOpacity}};">
       <view class="message-bubble">
         <view class="message-arrow"></view>
         <text class="message-text">🧧 百亿补贴优惠券即将发放，快来抢吧！</text>
@@ -43,26 +51,62 @@
       </view>
     </view>
   </view>
-  
-  <!-- 会员充值卡片 -->
+
+  <!-- 会员卡片 -->
   <view class="membership-section">
-    <view class="membership-card" bindtap="onMembershipCardTap">
+    <!-- 未登录状态 -->
+    <view wx:if="{{!isLoggedIn}}" class="membership-card" bindtap="onMembershipCardTap">
       <view class="membership-left">
         <view class="membership-icon">
           <t-icon name="user-vip" size="40rpx" color="#712702" />
         </view>
         <view class="membership-text">
-          <view class="membership-title">{{isLoggedIn ? '会员充值' : '登录后充值'}}</view>
-          <view class="membership-subtitle">{{isLoggedIn ? '充值会员享专属茶福利' : '充值享受更多优惠'}}</view>
+          <view class="membership-title">登录后充值</view>
+          <view class="membership-subtitle">充值享受更多优惠</view>
         </view>
       </view>
       <view class="membership-button">
-        <text class="button-text">{{isLoggedIn ? '立即充值' : '立即登录'}}</text>
+        <text class="button-text">立即登录</text>
+        <t-icon name="chevron-right" size="24rpx" color="#712702" />
+      </view>
+    </view>
+
+    <!-- 已登录状态 -->
+    <view wx:else class="membership-card logged-in">
+      <!-- 背景装饰 -->
+      <view class="user-card-decoration"></view>
+      
+      <view class="user-info-section" bindtap="navigateToProfile">
+        <!-- 用户头像 -->
+        <view class="user-avatar">
+          <image wx:if="{{user.avatarUrl}}" class="avatar-image" src="{{user.avatarUrl}}" mode="aspectFill"></image>
+          <view wx:else class="avatar-placeholder">
+            <t-icon name="user" size="48rpx" color="#f6e1ab" />
+          </view>
+        </view>
+        <!-- 用户信息 -->
+        <view class="user-details">
+          <view class="user-name">{{user.nickname || '茶友'}}</view>
+          <view class="user-level">
+            <view class="level-badge">
+              <t-icon name="crown" size="20rpx" color="#f6e1ab" />
+              <text class="level-text">{{user.currentLevel.name || '普通会员'}}</text>
+            </view>
+            <view class="user-points">
+              <text class="points-value">{{user.currentPoints || 0}}</text>
+              <text class="points-label">积分</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <!-- 充值按钮 -->
+      <view class="recharge-button" bindtap="onMembershipCardTap">
+        <text class="button-text">充值</text>
         <t-icon name="chevron-right" size="24rpx" color="#712702" />
       </view>
     </view>
   </view>
-  
+
   <!-- 活动卡片区域 -->
   <view class="activity-section">
     <scroll-view class="activity-scroll" scroll-x="true" show-scrollbar="false">
@@ -144,28 +188,7 @@
       </view>
     </scroll-view>
   </view>
-  
-  <!-- 企业文化卡片 -->
-  <view class="culture-section">
-    <view class="culture-card">
-      <!-- 鹤装饰图片 -->
-      <image class="culture-crane-decoration" src="/assets/images/鹤.png" mode="aspectFit"></image>
-      <view class="culture-header">
-        <view class="culture-title">企业文化</view>
-        <view class="culture-divider">
-          <view class="divider-line"></view>
-          <view class="divider-icon">
-            <t-icon name="tea" size="28rpx" color="#114C86" />
-          </view>
-          <view class="divider-line"></view>
-        </view>
-      </view>
-      <view class="culture-content">
-        <text class="culture-text">敬昌号，作为深耕普洱茶领域的百年品牌，自创立以来便以 "敬自然之馈，昌匠心之艺" 为核心理念，坚守普洱茶的本真风味与文化传承。</text>
-      </view>
-    </view>
-  </view>
-  
+
   <!-- 热卖商品卡片 -->
   <view class="hot-products-section">
     <view class="hot-products-card">
@@ -282,12 +305,33 @@
       <text class="empty-subtitle">可能是定位失败或该地区暂无门店</text>
     </view>
   </view>
-  
+
+  <!-- 企业文化卡片 -->
+  <view class="culture-section">
+    <view class="culture-card">
+      <!-- 鹤装饰图片 -->
+      <image class="culture-crane-decoration" src="/assets/images/鹤.png" mode="aspectFit"></image>
+      <view class="culture-header">
+        <view class="culture-title">企业文化</view>
+        <view class="culture-divider">
+          <view class="divider-line"></view>
+          <view class="divider-icon">
+            <t-icon name="tea" size="28rpx" color="#114C86" />
+          </view>
+          <view class="divider-line"></view>
+        </view>
+      </view>
+      <view class="culture-content">
+        <text class="culture-text">敬昌号，作为深耕普洱茶领域的百年品牌，自创立以来便以 "敬自然之馈，昌匠心之艺" 为核心理念，坚守普洱茶的本真风味与文化传承。</text>
+      </view>
+    </view>
+  </view>
+
   <!-- 登录引导弹窗 -->
-  <login-guide 
-    visible="{{showLoginModal}}" 
-    bind:close="hideLoginGuide" 
+  <login-guide
+    visible="{{showLoginModal}}"
+    bind:close="hideLoginGuide"
     bind:login="handleLogin" />
-</view>
+</scroll-view>
 
 
