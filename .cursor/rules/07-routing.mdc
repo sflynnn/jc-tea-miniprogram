@@ -1,0 +1,30 @@
+---
+description: 路由与分包规范
+globs: ["miniprogram/app.json", "miniprogram/**/*.json"]
+---
+
+# 路由与分包规范
+
+## 主包页面 (4个 Tab)
+- `/pages/index/index`
+- `/pages/products-list/products-list`
+- `/pages/cart-list/cart-list`
+- `/pages/userProfile/userProfile`
+
+## 分包结构
+| 分包 | 路径前缀 |
+|------|----------|
+| user | `/subpackages/user/pages/` |
+| address | `/subpackages/address/pages/` |
+| coupon | `/subpackages/coupon/pages/` |
+| product | `/subpackages/product/pages/` |
+| order | `/subpackages/order/pages/` |
+
+## 导航 API
+- Tab 页: `wx.switchTab()`
+- 普通页: `wx.navigateTo()`
+- 返回: `wx.navigateBack()`
+
+## 新增页面
+1. 创建页面目录和 4 个文件
+2. 在 `app.json` 对应分包注册
