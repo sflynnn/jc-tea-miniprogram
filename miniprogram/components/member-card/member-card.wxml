@@ -1,101 +1,76 @@
-<!-- 会员卡组件 -->
+<!-- 会员卡组件 - 3D透视版 -->
 <view class="member-card-container">
-  <!-- 会员等级标题 -->
-  <view class="member-level-header">
-    <text class="level-text">{{(user && user.currentLevel && user.currentLevel.name) || '银卡'}}</text>
+  <!-- 会员等级标题 (在展开时可隐藏或淡出) -->
+  <view class="member-level-header {{isExpanded ? 'hidden' : ''}}">
+    <text class="level-text">{{currentLevel}}会员</text>
     <view class="current-badge">
       <text class="current-text">当前</text>
     </view>
   </view>
   
   <!-- 可滑动的会员卡片 -->
-  <swiper class="member-cards-swiper" 
+  <swiper class="member-cards-swiper {{isExpanded ? 'expanded' : ''}}" 
           indicator-dots="{{false}}" 
           autoplay="{{false}}" 
           circular="{{false}}"
           display-multiple-items="1"
-          next-margin="30rpx"
+          next-margin="0rpx"
           previous-margin="0rpx"
-          skip-hidden-item-layout="{{true}}"
-          item-margin="24rpx"
           current="{{currentCardIndex}}">
-    <!-- 银卡 VIP1 -->
-    <swiper-item class="swiper-item">
-      <view class="member-card {{currentLevel === '银卡' ? 'active' : 'preview'}}" 
-            bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
-        <image class="card-bg-image {{currentLevel === '银卡' ? '' : 'preview-bg'}}" 
-               src="{{silverVipImage}}" mode="aspectFill"></image>
-        <view class="card-content">
-          <view class="card-info">
-            <text class="card-level">银卡会员</text>
-            <text class="card-number">{{silverCardNumber}}</text>
+    
+    <swiper-item wx:for="{{levelList}}" wx:key="*this" class="swiper-item">
+      <!-- 3D 舞台容器 -->
+      <view class="card-stage {{isExpanded && item === currentLevel ? 'is-expanded' : ''}}">
+        
+        <!-- 卡片主体 -->
+        <view class="member-card {{item === currentLevel ? 'active' : 'preview'}} tier-{{tierMap[item]}}" 
+              bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
+          
+          <!-- 视觉丰富层 -->
+          <view class="card-texture-layer"></view>
+          <view class="card-pattern-overlay"></view>
+          
+            <!-- 卡片内容 -->
+          <view class="card-content">
+            <view class="card-header-row">
+              <view class="brand-info">
+                <view class="brand-logo-3d">敬昌号</view>
+                <view class="user-nickname">{{nickname}}</view>
+              </view>
+            </view>
+            
+            <view class="card-stats-row">
+              <view class="stat-item">
+                <text class="stat-label">余额</text>
+                <text class="stat-value">{{formattedBalance}}</text>
+              </view>
+              <view class="stat-itemDivider"></view>
+              <view class="stat-item">
+                <text class="stat-label">积分</text>
+                <text class="stat-value">{{formattedPoints}}</text>
+              </view>
+            </view>
+            
+            <view class="card-footer-row">
+              <view class="card-no-group">
+                <text class="no-label">CARD NO.</text>
+                <text class="card-number-3d">{{item === currentLevel ? '1008 0000 699' : '升级后解锁'}}</text>
+              </view>
+              <view class="tier-label-3d">{{item}}</view>
+            </view>
           </view>
         </view>
-      </view>
-    </swiper-item>
-    
-    <!-- 金卡 VIP2 -->
-    <swiper-item class="swiper-item">
-      <view class="member-card {{currentLevel === '金卡' ? 'active' : 'preview'}}" 
-            bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
-        <image class="card-bg-image {{currentLevel === '金卡' ? '' : 'preview-bg'}}" 
-               src="{{goldVipImage}}" mode="aspectFill"></image>
-        <view class="card-content">
-          <view class="card-info">
-            <text class="card-level">金卡会员</text>
-            <text class="card-number">{{goldCardNumber}}</text>
-          </view>
-        </view>
-      </view>
-    </swiper-item>
-    
-    <!-- 白金卡 VIP3 -->
-    <swiper-item class="swiper-item">
-      <view class="member-card {{currentLevel === '白金' ? 'active' : 'preview'}}" 
-            bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
-        <image class="card-bg-image {{currentLevel === '白金' ? '' : 'preview-bg'}}" 
-               src="{{platinumVipImage}}" mode="aspectFill"></image>
-        <view class="card-content">
-          <view class="card-info">
-            <text class="card-level">白金会员</text>
-            <text class="card-number">{{platinumCardNumber}}</text>
-          </view>
-        </view>
-      </view>
-    </swiper-item>
-    
-    <!-- 钻石卡 VIP4 -->
-    <swiper-item class="swiper-item">
-      <view class="member-card {{currentLevel === '钻石' ? 'active' : 'preview'}}" 
-            bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
-        <image class="card-bg-image {{currentLevel === '钻石' ? '' : 'preview-bg'}}" 
-               src="{{diamondVipImage}}" mode="aspectFill"></image>
-        <view class="card-content">
-          <view class="card-info">
-            <text class="card-level">钻石会员</text>
-            <text class="card-number">{{diamondCardNumber}}</text>
+
+        <!-- 3D 侧出权益板 (仅在当前选中的卡片且展开时显示) -->
+        <view class="member-benefits-3d {{isExpanded && item === currentLevel ? 'visible' : ''}}">
+          <text class="benefits-title-3d">会员权益</text>
+          <view class="benefits-list-3d">
+            <text class="benefit-item-3d">{{item}}专享{{memberDiscountText}}折优惠</text>
+            <text class="benefit-item-3d">下单额外累计20%积分</text>
+            <text class="benefit-item-3d">专属茶道品鉴邀请</text>
           </view>
         </view>
       </view>
     </swiper-item>
   </swiper>
-  
-  <!-- 会员权益说明（仅在登录且展开状态显示） -->
-  <view class="member-benefits {{isExpanded ? 'visible' : 'hidden'}}" wx:if="{{isLoggedIn && isExpanded}}">
-    <view class="benefits-header">
-      <text class="benefits-title">会员权益：</text>
-      <view class="view-all-benefits">
-        <text class="view-all-text">全部订单</text>
-        <view class="arrow-icon">
-          <t-icon name="chevron-right-s" size="18" color="#FFFFFF" />
-        </view>
-      </view>
-    </view>
-    <view class="benefits-list">
-      <text class="benefit-item">· {{(user && user.currentLevel && user.currentLevel.name) || '银卡'}}会员可享{{memberDiscountText}}折优惠</text>
-      <text class="benefit-item">· 下单多累计20%积分，积分可兑换奖品</text>
-      <text class="benefit-item">· {{(user && user.currentLevel && user.currentLevel.name) || '银卡'}}其他权益文案，其他文案</text>
-    </view>
-  </view>
-  
 </view>

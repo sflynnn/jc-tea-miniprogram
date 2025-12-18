@@ -1,302 +1,345 @@
-/* 会员卡组件样式 */
-
+/* 会员卡组件样式 - 3D透视版 */
 .member-card-container {
   width: 100%;
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  perspective: 2000rpx; /* 为3D效果提供透视点 */
+  overflow: visible;
 }
 
 /* 会员等级标题 */
 .member-level-header {
+  padding: 0 40rpx;
   display: flex;
-  align-items: center;
-  gap: 16rpx;
-  padding: 0 24rpx;
-  margin-bottom: 40rpx;
+  align-items: baseline;
+  gap: 12rpx;
+  margin-bottom: 30rpx;
+  transition: all 0.4s ease;
+
+  &.hidden {
+    opacity: 0;
+    transform: translateY(-20rpx);
+  }
 }
 
 .level-text {
   color: #ffffff;
-  font-size: 36rpx;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: 42rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  text-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.3);
 }
 
 .current-badge {
-  border: 1rpx solid #f6e1ab;
+  background: rgba(246, 225, 171, 0.15);
+  border: 1rpx solid rgba(246, 225, 171, 0.3);
+  padding: 4rpx 14rpx;
   border-radius: 8rpx;
-  padding: 2rpx 12rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  backdrop-filter: blur(4rpx);
 }
 
 .current-text {
   color: #f6e1ab;
-  font-size: 24rpx;
-  font-weight: 300;
-  line-height: 1;
+  font-size: 20rpx;
+  font-weight: 500;
 }
 
-/* 会员卡片swiper */
+/* 会员卡片 Swiper */
 .member-cards-swiper {
-  width: calc(100% + 50rpx); /* 扩展宽度突破容器限制 */
-  height: 250rpx;
-  margin-bottom: 60rpx; /* 增加底部间距确保与下方信息区有足够空间 */
-  margin-right: -50rpx; /* 抵消外部容器的右侧padding，让卡片顶到屏幕边缘 */
-}
+  width: 100%;
+  height: 480rpx; /* 增加高度以容纳3D旋转 */
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible !important;
 
-/* 隐藏swiper指示器 */
-.member-cards-swiper .wx-swiper-dots {
-  display: none !important;
-}
+  &.expanded {
+    height: 600rpx;
+  }
 
-.member-cards-swiper .wx-swiper-dot {
-  display: none !important;
+  .wx-swiper-dots {
+    display: none !important;
+  }
 }
 
 .swiper-item {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  box-sizing: border-box;
+  overflow: visible !important;
 }
 
-.member-card {
-  width: 600rpx; /* 增加宽度，更接近屏幕边缘 */
-  height: 250rpx;
-  border-radius: 32rpx; /* 圆角显示 */
-  overflow: hidden;
+/* 3D 舞台容器 */
+.card-stage {
   position: relative;
-  transform-origin: center;
-  transition: transform 0.3s ease;
+  width: 670rpx;
+  height: 380rpx;
+  transform-style: preserve-3d;
+  transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: scale(1); /* 默认保持原大，收起时显得靠前 */
+
+  &.is-expanded {
+    transform: rotateY(-35deg) scale(0.8); /* 展开时缩小并旋转，制造后退空间感 */
+  }
 }
 
-/* 卡片背景图片 */
-.card-bg-image {
+/* 基础卡片样式 */
+.member-card {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 32rpx; /* 与卡片圆角一致 */
+  inset: 0;
+  border-radius: 40rpx; /* 更圆润 */
+  overflow: hidden;
+  box-shadow: 0 40rpx 100rpx rgba(0, 0, 0, 0.6);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  z-index: 2;
+
+  /* 侧边厚度模拟 */
+  &::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 24rpx;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.6));
+    transform: rotateY(-90deg);
+    transform-origin: right;
+  }
+}
+
+/* 富视觉效果层 */
+.card-texture-layer {
+  position: absolute;
+  inset: 0;
   z-index: 1;
+  opacity: 0.6;
 }
 
-/* 预览卡片背景图片半透明效果 */
-.card-bg-image.preview-bg {
-  opacity: 0.8;
+.card-pattern-overlay {
+  position: absolute;
+  inset: 0;
+  opacity: 0.2;
+  background-size: 300rpx 300rpx;
+  z-index: 2;
 }
 
-.member-card.active {
-  opacity: 1;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.15);
-  transform: scale(1); /* 当前等级卡片正常大小 */
-  /* 当前等级卡片高亮效果 */
+/* Tier 视觉系统 */
+
+/* 银卡 - 丝绸银 & 云纹 */
+.tier-silver {
+  background: linear-gradient(135deg, #e0e0e0 0%, #b0b0b0 50%, #808080 100%);
+  color: #2c3e50;
+
+  .card-pattern-overlay {
+    background-image: radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.4) 1rpx,
+      transparent 1rpx
+    );
+  }
 }
 
-.member-card.preview {
-  opacity: 0.8;
-  transform: scale(0.95); /* 非当前等级卡片稍微缩小 */
-  /* 非当前等级卡片半透明效果 */
+/* 金卡 - 金箔 & 卷草纹 */
+.tier-gold {
+  background: linear-gradient(145deg, #f6e1ab 0%, #d4af37 60%, #b8860b 100%);
+  color: #712702;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("https://www.transparenttextures.com/patterns/gold-dust.png");
+    opacity: 0.3;
+    z-index: 1;
+  }
 }
 
-/* 钻石卡片样式通过image标签设置背景图片 */
+/* 白金 - 贝母纹 & 莲花 */
+.tier-platinum {
+  background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
+  color: #4a4a4a;
 
+  .card-texture-layer {
+    background: linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.4) 0%,
+      rgba(220, 180, 255, 0.1) 50%,
+      rgba(180, 220, 255, 0.1) 100%
+    );
+  }
+}
+
+/* 钻石 - 星空曜石 */
+.tier-diamond {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  color: #f6e1ab;
+
+  .card-pattern-overlay {
+    background-image:
+      radial-gradient(1rpx 1rpx at 20rpx 30rpx, #fff, rgba(0, 0, 0, 0)),
+      radial-gradient(1rpx 1rpx at 40rpx 70rpx, #fff, rgba(0, 0, 0, 0));
+    opacity: 0.4;
+  }
+}
+
+/* 3D 侧边滑出权益板 */
+.member-benefits-3d {
+  position: absolute;
+  top: 30rpx;
+  right: -200rpx;
+  width: 280rpx;
+  height: 320rpx;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20rpx);
+  border-radius: 24rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.2);
+  padding: 40rpx 30rpx;
+  z-index: 1;
+  opacity: 0;
+  transform: translate3d(-100rpx, 0, -150rpx);
+  transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 20rpx 40rpx 80rpx rgba(0, 0, 0, 0.4);
+
+  .stat-label,
+  .no-label {
+    color: rgba(246, 225, 171, 0.5);
+  }
+  .stat-itemDivider {
+    background: rgba(246, 225, 171, 0.15);
+  }
+  .tier-label-3d {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(246, 225, 171, 0.2);
+  }
+}
+
+.benefits-title-3d {
+  color: #f6e1ab;
+  font-size: 26rpx;
+  font-weight: 700;
+  margin-bottom: 24rpx;
+  display: block;
+  border-bottom: 1rpx solid rgba(246, 225, 171, 0.3);
+  padding-bottom: 12rpx;
+}
+
+.benefit-item-3d {
+  display: block;
+  color: #ffffff;
+  font-size: 20rpx;
+  line-height: 1.8;
+  margin-bottom: 14rpx;
+  opacity: 0.9;
+
+  &::before {
+    content: "◈";
+    margin-right: 10rpx;
+    color: #f6e1ab;
+    font-size: 16rpx;
+  }
+}
+
+/* 卡片内部内容布局 */
 .card-content {
   position: relative;
-  width: 100%;
+  z-index: 10;
   height: 100%;
-  padding: 24rpx 28rpx;
-  box-sizing: border-box;
-  z-index: 2; /* 确保内容在背景图片之上 */
-}
-
-/* 展开/收起指示器 */
-.expand-indicator {
-  position: absolute;
-  top: 50%;
-  right: 20rpx;
-  transform: translateY(-50%);
-  width: 32rpx;
-  height: 32rpx;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+  padding: 60rpx 50rpx;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
 }
 
-/* VIP图片logo样式 */
-.vip-logo {
-  position: absolute;
-  top: 24rpx;
-  left: 28rpx;
-  width: 80rpx;
-  height: 40rpx;
-  border-radius: 8rpx; /* VIP图片也添加圆角 */
-  overflow: hidden;
-  z-index: 3; /* 确保logo在最上层 */
+.card-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
 }
 
-/* 预览卡片的VIP logo */
-.vip-logo.preview-logo {
-  opacity: 0.9;
+.brand-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
 }
 
-/* 兼容旧的文字logo样式（如果还有地方在使用） */
-.card-logo {
-  position: absolute;
-  top: 24rpx;
-  left: 28rpx;
-  color: #000000;
+.brand-logo-3d {
+  font-family: serif;
+  font-size: 52rpx;
+  font-weight: 800;
+  letter-spacing: 14rpx;
+  line-height: 1;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
+}
+
+.user-nickname {
   font-size: 26rpx;
   font-weight: 500;
-  text-transform: uppercase;
-  line-height: 1.4;
+  opacity: 0.9;
+  letter-spacing: 2rpx;
 }
 
-.member-card.preview .card-logo {
-  color: #ffffff;
+/* 充实的数据行 */
+.card-stats-row {
+  display: flex;
+  align-items: center;
+  gap: 40rpx;
+  margin: 20rpx 0;
 }
 
-.card-info {
-  position: absolute;
-  bottom: 24rpx;
-  left: 28rpx;
-  right: 28rpx;
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.stat-label {
+  font-size: 16rpx;
+  font-weight: 300;
+  letter-spacing: 2rpx;
+}
+
+.stat-value {
+  font-size: 32rpx;
+  font-weight: 700;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.stat-itemDivider {
+  width: 1rpx;
+  height: 40rpx;
+}
+
+.card-footer-row {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
 }
 
-.card-level {
-  color: #ffffff; /* 改为白色，在VIP背景图上更明显 */
-  font-size: 22rpx;
-  font-weight: 500; /* 增加字重 */
-  line-height: 1.4;
-  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.5); /* 添加文字阴影提高可读性 */
-}
-
-.card-number {
-  color: #ffffff; /* 改为白色，在VIP背景图上更明显 */
-  font-size: 20rpx; /* 稍小字号 */
-  font-weight: 400;
-  line-height: 1.4;
-  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.5); /* 添加文字阴影提高可读性 */
-  opacity: 0.9; /* 稍微透明 */
-}
-
-/* 预览卡片的文字样式保持一致 */
-.member-card.preview .card-level,
-.member-card.preview .card-number,
-.member-card.preview.platinum .card-level,
-.member-card.preview.platinum .card-number {
-  color: #ffffff;
-  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.5);
-}
-
-.member-card.preview.platinum .card-logo {
-  color: #ffffff;
-}
-
-/* 会员权益说明 */
-.member-benefits {
-  width: 100% ; /* 减去左侧padding的宽度 */
-  padding: 0 75rpx; /* 与会员卡片左侧对齐 */
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-sizing: border-box;
-}
-
-/* 会员权益显示状态 */
-.member-benefits.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.member-benefits.hidden {
-  opacity: 0;
-  transform: translateY(-20rpx);
-}
-
-.benefits-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20rpx;
-}
-
-.benefits-title {
-  color: #ffffff;
-  font-size: 28rpx;
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-.view-all-benefits {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-}
-
-.view-all-text {
-  color: #f6e1ab;
-  font-size: 24rpx;
-  font-weight: 300;
-  line-height: 1.4;
-}
-
-.arrow-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.benefits-list {
+.card-no-group {
   display: flex;
   flex-direction: column;
-  gap: 16rpx;
+  gap: 4rpx;
 }
 
-.benefit-item {
-  color: #ffffff;
-  font-size: 24rpx;
+.no-label {
+  font-size: 14rpx;
   font-weight: 300;
-  line-height: 1.5;
-  opacity: 0.9;
+  letter-spacing: 4rpx;
 }
 
-/* 未登录时的权益预览 */
-.member-benefits-preview {
-  width: calc(100% - 35rpx);
-  padding-left: 35rpx;
-  transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+.card-number-3d {
+  font-family: monospace;
+  font-size: 34rpx;
+  letter-spacing: 6rpx;
+  font-weight: 600;
 }
 
-.member-benefits-preview.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.member-benefits-preview.hidden {
-  opacity: 0;
-  transform: translateY(-20rpx);
-}
-
-.login-prompt-btn {
-  display: flex;
-  align-items: center;
-  gap: 8rpx;
-  padding: 8rpx 16rpx;
-  border: 1rpx solid #f6e1ab;
-  border-radius: 20rpx;
-  background: rgba(246, 225, 171, 0.1);
-}
-
-.prompt-text {
-  color: #f6e1ab;
-  font-size: 24rpx;
-  font-weight: 300;
-  line-height: 1.4;
+.tier-label-3d {
+  padding: 10rpx 30rpx;
+  border-radius: 40rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+  letter-spacing: 4rpx;
+  backdrop-filter: blur(10rpx);
+  border: 1rpx solid;
 }

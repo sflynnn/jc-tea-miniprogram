@@ -29,29 +29,30 @@ Component({
    * 组件的初始数据
    */
   data: {
-    // VIP等级映射表
-    vipLevelMap: {
-      银卡: "VIP1",
-      金卡: "VIP2",
-      白金: "VIP3",
-      钻石: "VIP4",
+    // VIP等级映射表 (样式类名)
+    tierMap: {
+      银卡: "silver",
+      金卡: "gold",
+      白金: "platinum",
+      钻石: "diamond",
     },
-    // 等级列表
+    // 等级列表 - 保持顺序用于swiper
     levelList: ["银卡", "金卡", "白金", "钻石"],
-    // 当前用户等级
+    // 当前显示的等级标识 (silver, gold, etc.)
+    currentTier: "silver",
+    // 当前用户等级名称
     currentLevel: "银卡",
     // 当前卡片索引（用于swiper定位）
     currentCardIndex: 0,
-    // 所有VIP图片
-    silverVipImage: "/assets/images/VIP1.jpg",
-    goldVipImage: "/assets/images/VIP2.jpg",
-    platinumVipImage: "/assets/images/VIP3.jpg",
-    diamondVipImage: "/assets/images/VIP4.jpg",
     // 卡片号码显示
     silverCardNumber: "点击登录查看",
     goldCardNumber: "点击登录查看",
     platinumCardNumber: "点击登录查看",
     diamondCardNumber: "点击登录查看",
+    // 丰富的数据展示
+    nickname: "尊贵会员",
+    formattedBalance: "¥0.00",
+    formattedPoints: "0",
   },
 
   /**
@@ -101,22 +102,6 @@ Component({
       this.triggerEvent("loginprompt");
     },
 
-    // 获取VIP图片路径
-    getVipImagePath(levelName: string) {
-      const vipLevel =
-        this.data.vipLevelMap[levelName as keyof typeof this.data.vipLevelMap] || "VIP1";
-      // 小程序中尝试不同的路径格式
-      const paths = [
-        `/assets/images/${vipLevel}.jpg`, // 绝对路径
-        `../../assets/images/${vipLevel}.jpg`, // 相对路径
-        `./assets/images/${vipLevel}.jpg`, // 当前目录
-        `assets/images/${vipLevel}.jpg`, // 无前缀
-      ];
-
-      // 优先使用绝对路径，但也记录其他选项用于调试
-      return paths[0];
-    },
-
     // 获取当前用户等级名称
     getCurrentLevelName() {
       const user = this.properties.user as any;
@@ -127,23 +112,41 @@ Component({
 
     // 更新当前等级和卡片索引
     updateCurrentLevel() {
+      const user = this.properties.user as any;
+      const isLoggedIn = this.properties.isLoggedIn as boolean;
       const currentLevel = this.getCurrentLevelName();
       const levelList = this.data.levelList;
       let currentCardIndex = levelList.indexOf(currentLevel);
-      const isLoggedIn = this.properties.isLoggedIn as boolean;
 
       // 如果找不到匹配的等级，默认为银卡（索引0）
       if (currentCardIndex === -1) {
         currentCardIndex = 0;
       }
 
+      // 根据等级名称映射到样式 Tier
+      const currentTier =
+        this.data.tierMap[currentLevel as keyof typeof this.data.tierMap] || "silver";
+
       // 计算所有卡片的号码显示
       const cardNumbers = this.calculateAllCardNumbers(currentLevel, isLoggedIn);
+
+      // 格式化丰富数据
+      const nickname = (user && user.nickname) || (isLoggedIn ? "茶友" : "尊贵会员");
+      const balance =
+        user && user.accountBalance !== undefined && user.accountBalance !== null
+          ? Number(user.accountBalance).toFixed(2)
+          : "0.00";
+      const formattedBalance = `¥${balance}`;
+      const formattedPoints = String((user && user.currentPoints) || 0);
 
       // 强制更新数据
       this.setData({
         currentLevel,
+        currentTier,
         currentCardIndex,
+        nickname,
+        formattedBalance,
+        formattedPoints,
         silverCardNumber: cardNumbers.silverCardNumber,
         goldCardNumber: cardNumbers.goldCardNumber,
         platinumCardNumber: cardNumbers.platinumCardNumber,
