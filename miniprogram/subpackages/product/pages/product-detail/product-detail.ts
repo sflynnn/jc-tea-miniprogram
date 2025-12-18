@@ -42,6 +42,9 @@ Page({
       type: "success" as "success" | "error" | "warning" | "info",
     },
 
+    // 成功加入购物车弹窗
+    showAddCartSuccessModal: false,
+
     // 回到顶部按钮显示状态
     showBackToTop: false,
 
@@ -342,8 +345,8 @@ Page({
       });
 
       if (response.code === "0000") {
-        // 添加成功
-        this.showToast("已添加到购物车", "success");
+        // 添加成功，显示成功弹窗
+        this.setData({ showAddCartSuccessModal: true });
         // 关闭规格弹窗
         this.hideSpecDialog();
         // 重置数量为1
@@ -426,6 +429,35 @@ Page({
   onToastClose() {
     this.setData({
       "toastConfig.visible": false,
+    });
+  },
+
+  /**
+   * 关闭成功加入购物车弹窗
+   */
+  hideAddCartSuccessModal(event?: any) {
+    // 处理 t-popup 的 visible-change 事件
+    if (event && event.detail && event.detail.visible === false) {
+      this.setData({ showAddCartSuccessModal: false });
+    } else {
+      this.setData({ showAddCartSuccessModal: false });
+    }
+  },
+
+  /**
+   * 再逛逛 - 关闭弹窗继续浏览
+   */
+  onContinueShopping() {
+    this.hideAddCartSuccessModal();
+  },
+
+  /**
+   * 前往购物车
+   */
+  goToCart() {
+    this.hideAddCartSuccessModal();
+    wx.switchTab({
+      url: "/pages/cart-list/cart-list",
     });
   },
 

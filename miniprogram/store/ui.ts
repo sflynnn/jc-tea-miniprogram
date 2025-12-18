@@ -49,38 +49,26 @@ export const uiStore = observable({
     this.loadingText = "加载中...";
   }),
 
-  // Toast消息管理
+  // Toast消息管理（使用tdesign的t-toast组件）
   showToast: action(function (
     this: any,
     message: string,
     type: "success" | "error" | "warning" | "info" = "success",
     duration: number = 2000
   ) {
-    this.toast = { visible: true, message, type, duration };
-
-    const iconMap = {
-      success: "success",
-      error: "error",
-      warning: "none",
-      info: "none",
-    };
-
-    wx.showToast({
-      title: message,
-      icon: iconMap[type] as any,
-      duration,
-      mask: true,
-    });
+    // 根据消息长度自动调整显示时长，确保长消息有足够时间显示
+    const autoDuration = message.length > 30 ? 4000 : message.length > 15 ? 3000 : duration;
+    
+    this.toast = { visible: true, message, type, duration: autoDuration };
 
     // 自动隐藏
     setTimeout(() => {
       this.hideToast();
-    }, duration);
+    }, autoDuration);
   }),
 
   hideToast: action(function (this: any) {
     this.toast = { visible: false, message: "", type: "success", duration: 2000 };
-    wx.hideToast();
   }),
 
   // 模态框管理

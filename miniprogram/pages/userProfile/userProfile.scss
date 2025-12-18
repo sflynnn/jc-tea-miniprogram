@@ -26,20 +26,6 @@
   box-sizing: border-box;
 }
 
-/* 孔雀背景装饰 */
-.peacock-bg-decoration {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  
-  width: 800rpx;
-  height: 800rpx;
-  opacity: 0.15;
-  z-index: 4;
-  pointer-events: none;
-}
-
 /* 顶部安全区 + 额外偏移，避免刘海遮挡 */
 .safe-top {
   padding-top: 20rpx; /* 统一采用安卓预留方式 */

@@ -44,7 +44,7 @@
     <!-- 充值选项 -->
     <view class="recharge-options">
       <view 
-        class="recharge-option {{selectedAmount === 98 ? 'selected' : ''}}" 
+        class="recharge-option {{selectedAmount === 98 && !customAmountSelected ? 'selected' : ''}}" 
         bindtap="selectAmount" 
         data-amount="98" 
         data-bonus="5"
@@ -54,7 +54,7 @@
       </view>
       
       <view 
-        class="recharge-option recommended {{selectedAmount === 168 ? 'selected' : ''}}" 
+        class="recharge-option recommended {{selectedAmount === 168 && !customAmountSelected ? 'selected' : ''}}" 
         bindtap="selectAmount" 
         data-amount="168" 
         data-bonus="12"
@@ -65,7 +65,7 @@
       </view>
       
       <view 
-        class="recharge-option {{selectedAmount === 328 ? 'selected' : ''}}" 
+        class="recharge-option {{selectedAmount === 328 && !customAmountSelected ? 'selected' : ''}}" 
         bindtap="selectAmount" 
         data-amount="328" 
         data-bonus="28"
@@ -75,7 +75,7 @@
       </view>
       
       <view 
-        class="recharge-option {{selectedAmount === 648 ? 'selected' : ''}}" 
+        class="recharge-option {{selectedAmount === 648 && !customAmountSelected ? 'selected' : ''}}" 
         bindtap="selectAmount" 
         data-amount="648" 
         data-bonus="78"
@@ -85,12 +85,33 @@
       </view>
     </view>
     
+    <!-- 自定义金额输入 -->
+    <view class="custom-amount-section">
+      <view class="custom-amount-label">自定义金额</view>
+      <view class="custom-amount-input-wrapper">
+        <text class="currency-symbol">¥</text>
+        <input 
+          class="custom-amount-input {{customAmountSelected ? 'selected' : ''}}"
+          type="digit" 
+          placeholder="请输入充值金额"
+          value="{{customAmount}}"
+          bindinput="onCustomAmountInput"
+          bindfocus="onCustomAmountFocus"
+          bindblur="onCustomAmountBlur"
+          maxlength="8"
+        />
+      </view>
+      <view wx:if="{{customAmountSelected && customAmount > 0 && calculatedBonus > 0}}" class="custom-bonus-display">
+        <text class="bonus-label">赠送：</text>
+        <text class="bonus-value">¥{{calculatedBonus}}</text>
+      </view>
+    </view>
+    
     <!-- 充值说明 -->
     <view class="recharge-description">
       <view class="description-title">充值说明</view>
       <scroll-view class="description-scroll" scroll-y="{{true}}" enhanced="{{true}}" show-scrollbar="{{false}}">
         <view class="description-content">
-          <view class="description-item">充168送茶叶优惠券，券领取后当日有效，有效期60天。</view>
           <view class="description-item">1、储值余额不可提现、不计利息、不可转赠；</view>
           <view class="description-item">2、储值时不累计成长值、积分，当订单结算由储值卡支付时，会根据储值卡实付金额累计相应的成长值和积分；</view>
           <view class="description-item">3、敬昌号储值卡仅通过官方运营的"敬昌号茶业"小程序进行充值，请勿购买任何第三方优惠或折扣，避免上当受骗；</view>
@@ -142,4 +163,15 @@
       </view>
     </view>
   </view>
+
+  <!-- 充值确认对话框 -->
+  <t-dialog
+    visible="{{showRechargeDialog}}"
+    title="充值确认"
+    content="{{rechargeDialogContent}}"
+    confirm-btn="{{rechargeDialogConfirmBtn}}"
+    cancel-btn="{{rechargeDialogCancelBtn}}"
+    bind:confirm="onConfirmRecharge"
+    bind:cancel="onCancelRecharge"
+  />
 </view>

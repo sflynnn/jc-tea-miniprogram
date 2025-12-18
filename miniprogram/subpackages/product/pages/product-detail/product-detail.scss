@@ -441,7 +441,7 @@ $price-color: #d4af37; // 价格金
 
     t-button {
       flex: 1;
-      border-radius: 40rpx;
+      border-radius: 8rpx;
       font-weight: 500;
       font-size: 26rpx !important;
       height: 72rpx !important;
@@ -643,7 +643,7 @@ $price-color: #d4af37; // 价格金
 
     t-button {
       flex: 1;
-      border-radius: 40rpx;
+      border-radius: 8rpx;
       font-weight: 500;
       font-size: 28rpx !important;
       height: 88rpx !important;
@@ -739,5 +739,73 @@ $price-color: #d4af37; // 价格金
   /* 图标容器，添加微妙的发光效果 */
   t-icon {
     filter: drop-shadow(0 2rpx 4rpx rgba(255, 255, 255, 0.3));
+  }
+}
+
+// 成功加入购物车弹窗
+.add-cart-success-modal {
+  width: 600rpx;
+  max-width: 90vw;
+  box-sizing: border-box;
+
+  .modal-content {
+    background: #fff;
+    border-radius: 24rpx;
+    padding: 60rpx 40rpx 40rpx;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32rpx;
+    box-sizing: border-box;
+
+    .success-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8rpx;
+    }
+
+    .success-title {
+      font-size: 32rpx;
+      font-weight: 600;
+      color: $text-main;
+      text-align: center;
+    }
+
+    .modal-buttons {
+      width: 100%;
+      display: flex;
+      gap: 20rpx;
+      margin-top: 8rpx;
+
+      .modal-btn {
+        flex: 1;
+        border-radius: 8rpx;
+        font-weight: 500;
+        font-size: 28rpx !important;
+        height: 88rpx !important;
+        line-height: 88rpx !important;
+        padding: 0 16rpx !important;
+        min-width: 0;
+
+        .t-button__text {
+          font-size: 28rpx;
+          white-space: nowrap;
+        }
+      }
+
+      // 强制覆盖TDesign按钮颜色
+      .t-button--default {
+        background: #f2f3f5;
+        color: $text-main;
+        border: none;
+      }
+
+      .t-button--primary {
+        background: $brand-primary;
+        color: #fff;
+        border: none;
+      }
+    }
   }
 }

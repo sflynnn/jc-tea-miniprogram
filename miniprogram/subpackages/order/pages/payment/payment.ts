@@ -507,12 +507,19 @@ Page({
    * 跳转到订单详情
    */
   navigateToOrderDetail() {
-    // 需要先根据订单号获取订单ID
-    // TODO: 优化：从支付响应中获取订单ID
-    // 暂时跳转到订单列表
-    wx.redirectTo({
-      url: "/subpackages/order/pages/order-list/order-list",
-    });
+    const { orderId } = this.data;
+    
+    if (orderId) {
+      // 如果有订单ID，直接跳转到订单详情页
+      wx.redirectTo({
+        url: `/subpackages/order/pages/order-detail/order-detail?id=${orderId}`,
+      });
+    } else {
+      // 如果没有订单ID，跳转到订单列表页
+      wx.redirectTo({
+        url: "/subpackages/order/pages/order-list/order-list",
+      });
+    }
   },
 });
 

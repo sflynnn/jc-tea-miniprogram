@@ -5,7 +5,7 @@
   title="我的订单"
   show-back="{{true}}"
   background="#FEFEFE"
-  custom-back="{{true}}"
+  customBack="{{true}}"
   bind:back="onNavBack"
 >
 </navigation-bar>

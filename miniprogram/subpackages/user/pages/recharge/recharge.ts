@@ -11,8 +11,11 @@ import { formatMoney } from "../../../../utils/formatters";
 Page({
   data: {
     formattedBalance: "¥0.00", // 格式化的账户余额
-    selectedAmount: 0, // 选中的充值金额
+    selectedAmount: 0, // 选中的充值金额（支付金额）
     selectedBonus: 0, // 选中档位的赠送金额
+    customAmount: "", // 自定义金额输入
+    customAmountSelected: false, // 是否选择了自定义金额
+    calculatedBonus: 0, // 计算出的赠送金额（用于自定义金额）
     agreed: false, // 是否同意协议
     useMockPayment: true, // 是否使用模拟支付（开发测试用）
     rechargeOptions: [
@@ -24,6 +27,11 @@ Page({
     // 充值协议相关
     policyList: [] as PolicyListItem[], // 充值协议列表
     policyListLoading: false, // 协议加载状态
+    // 充值确认对话框
+    showRechargeDialog: false, // 是否显示充值确认对话框
+    rechargeDialogContent: "", // 对话框内容
+    rechargeDialogConfirmBtn: "确认充值",
+    rechargeDialogCancelBtn: "取消",
   },
 
   onLoad() {
@@ -97,14 +105,93 @@ Page({
     }
   },
 
-  // 选择充值金额
+  // 选择充值金额（固定档位）
   selectAmount(e: any) {
     const { amount, bonus } = e.currentTarget.dataset;
 
     this.setData({
       selectedAmount: parseInt(amount),
       selectedBonus: parseInt(bonus),
+      customAmount: "",
+      customAmountSelected: false,
+      calculatedBonus: 0,
     });
+  },
+
+  // 自定义金额输入
+  onCustomAmountInput(e: any) {
+    const value = e.detail.value;
+    // 只允许输入数字和小数点
+    const numericValue = value.replace(/[^\d.]/g, "");
+    // 限制小数点后两位
+    const parts = numericValue.split(".");
+    let formattedValue = parts[0];
+    if (parts.length > 1) {
+      formattedValue += "." + parts[1].slice(0, 2);
+    }
+
+    const amount = parseFloat(formattedValue) || 0;
+    const bonus = this.calculateBonus(amount);
+
+    this.setData({
+      customAmount: formattedValue,
+      customAmountSelected: formattedValue !== "",
+      calculatedBonus: bonus,
+    });
+
+    // 如果输入了自定义金额，更新选中的金额
+    if (amount > 0) {
+      this.setData({
+        selectedAmount: amount,
+        selectedBonus: bonus,
+      });
+    } else {
+      this.setData({
+        selectedAmount: 0,
+        selectedBonus: 0,
+      });
+    }
+  },
+
+  // 自定义金额输入框获得焦点
+  onCustomAmountFocus() {
+    // 不需要清除固定档位的选中状态，等用户输入后再更新
+  },
+
+  // 自定义金额输入框失去焦点
+  onCustomAmountBlur() {
+    const { customAmount } = this.data;
+    const amount = parseFloat(customAmount) || 0;
+    
+    // 验证金额
+    if (amount > 0 && amount < 1) {
+      uiStore.showToast("充值金额不能小于1元", "warning");
+      this.setData({
+        customAmount: "",
+        customAmountSelected: false,
+        selectedAmount: 0,
+        selectedBonus: 0,
+        calculatedBonus: 0,
+      });
+      return;
+    }
+
+    if (amount > 0) {
+      const bonus = this.calculateBonus(amount);
+      this.setData({
+        selectedAmount: amount,
+        selectedBonus: bonus,
+        calculatedBonus: bonus,
+      });
+    }
+  },
+
+  // 根据充值金额计算赠送金额
+  // 如果匹配固定档位，返回对应的赠送金额；否则返回0（自定义金额无赠送）
+  calculateBonus(amount: number): number {
+    const { rechargeOptions } = this.data;
+    const option = rechargeOptions.find((opt) => opt.amount === amount);
+    return option ? option.bonus : 0;
   },
 
   // 加载充值协议
@@ -137,11 +224,7 @@ Page({
       // 显示默认协议文本，不影响用户操作
       // 静默处理错误
       // 统一错误提示，与登录引导页保持一致
-      wx.showToast({
-        title: "协议加载失败",
-        icon: "none",
-        duration: 2000,
-      });
+      uiStore.showToast("协议加载失败", "error");
     }
   },
 
@@ -186,10 +269,7 @@ Page({
 
     // 协议还在加载中，阻止操作
     if (policyListLoading) {
-      wx.showToast({
-        title: "协议加载中，请稍候",
-        icon: "none",
-      });
+      uiStore.showToast("协议加载中，请稍候", "info");
       return;
     }
 
@@ -198,8 +278,8 @@ Page({
       return;
     }
 
-    if (!selectedAmount) {
-      uiStore.showToast("请选择充值金额", "warning");
+    if (!selectedAmount || selectedAmount < 1) {
+      uiStore.showToast("请选择充值金额（最低1元）", "warning");
       return;
     }
 
@@ -210,15 +290,33 @@ Page({
   // 显示充值确认弹窗
   showRechargeConfirm() {
     const { selectedAmount, selectedBonus } = this.data;
+    const totalAmount = selectedAmount + selectedBonus; // 实际到账金额
 
-    const content = `确认充值￥${selectedAmount}${selectedBonus > 0 ? `（赠送￥${selectedBonus}）` : ""}？`;
+    let content = "";
+    if (selectedBonus > 0) {
+      content = `支付金额：￥${selectedAmount.toFixed(2)}\n\n赠送金额：￥${selectedBonus.toFixed(2)}\n\n实际到账：￥${totalAmount.toFixed(2)}`;
+    } else {
+      content = `充值金额：￥${selectedAmount.toFixed(2)}`;
+    }
 
-    uiStore.showModal({
-      title: "充值确认",
-      content: content,
-      onConfirm: () => {
-        this.executeRecharge();
-      },
+    this.setData({
+      showRechargeDialog: true,
+      rechargeDialogContent: content,
+    });
+  },
+
+  // 确认充值
+  onConfirmRecharge() {
+    this.setData({
+      showRechargeDialog: false,
+    });
+    this.executeRecharge();
+  },
+
+  // 取消充值确认
+  onCancelRecharge() {
+    this.setData({
+      showRechargeDialog: false,
     });
   },
 
@@ -230,9 +328,13 @@ Page({
     try {
       uiStore.showLoading("创建充值订单...");
 
+      // 实际到账金额 = 支付金额 + 赠送金额
+      // 传递给后端的amount应该是用户实际到账的金额（包含赠送）
+      const totalAmount = selectedAmount + selectedBonus;
+
       // 创建充值订单
       const rechargeResponse = await AuthApi.createRecharge({
-        amount: selectedAmount,
+        amount: totalAmount,
         rechargeMethod: "wechat_pay",
       });
 
@@ -252,9 +354,9 @@ Page({
 
       // 根据配置决定使用真实支付还是模拟支付
       if (useMockPayment) {
-        // 跳转到模拟支付页面
+        // 跳转到模拟支付页面（传递支付金额和赠送金额）
         wx.navigateTo({
-          url: `/subpackages/user/pages/mock-payment/mock-payment?orderNo=${orderNo}&amount=${selectedAmount}&bonus=${selectedBonus}`,
+          url: `/subpackages/user/pages/mock-payment/mock-payment?orderNo=${orderNo}&amount=${selectedAmount}&bonus=${selectedBonus}&totalAmount=${totalAmount}`,
         });
       } else {
         // 真实微信支付流程

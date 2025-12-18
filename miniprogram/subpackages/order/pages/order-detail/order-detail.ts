@@ -12,11 +12,22 @@ Page({
     loading: false,
     showCancelDialog: false,
     cancelReason: "",
+    selectedCancelReasonIndex: -1, // 选中的取消原因索引
+    cancelReasonOptions: [
+      "不想要了",
+      "商品信息填错了",
+      "重复下单",
+      "地址信息填错了",
+      "发现更好的优惠",
+      "其他原因",
+    ],
     // 倒计时相关
     countdown: 0,
     countdownText: "00:00",
     countdownTimer: null as any,
     isCountdownActive: false,
+    // 防止重复调用取消接口
+    isCancelling: false,
   },
 
   onLoad(options: any) {
@@ -86,6 +97,11 @@ Page({
           loading: false,
         });
 
+        // 如果订单状态已改变（不再是待付款），重置取消中标志
+        if (response.data.status !== "pending_payment") {
+          this.setData({ isCancelling: false });
+        }
+
         // 如果是待付款订单，启动倒计时（基于 timeoutAt）
         if (response.data.status === "pending_payment" && response.data.timeoutAt) {
           this.startCountdown(response.data.timeoutAt);
@@ -112,8 +128,7 @@ Page({
    * 取消订单
    */
   onCancelOrder() {
-    // 主动取消时先停止倒计时，避免倒计时回调再次触发自动取消
-    this.clearCountdown();
+    // 显示取消订单对话框，但不清除倒计时（倒计时应该在确认取消后才清除）
     this.setData({ showCancelDialog: true });
   },
 
@@ -123,45 +138,126 @@ Page({
   async onConfirmCancel() {
     if (!this.data.order) return;
 
+    // 防止重复调用
+    if (this.data.isCancelling) {
+      console.warn("取消订单请求正在进行中，忽略重复调用");
+      return;
+    }
+
+    // 先关闭对话框
+    this.setData({ showCancelDialog: false });
+    // 获取选中的取消原因
+    const cancelReason = 
+      this.data.selectedCancelReasonIndex >= 0 
+        ? this.data.cancelReasonOptions[this.data.selectedCancelReasonIndex]
+        : this.data.cancelReason;
+    // 重置选择状态
+    this.setData({ cancelReason: "", selectedCancelReasonIndex: -1 });
+    
+    // 临时停止倒计时，避免在 API 调用期间倒计时触发自动取消
+    // 但先保存倒计时状态，如果取消失败可以恢复
+    const wasCountdownActive = this.data.isCountdownActive;
+    const timeoutAt = this.data.order.timeoutAt;
+    this.clearCountdown();
+
+    // 设置取消中标志，防止重复调用
+    this.setData({ isCancelling: true });
+
     try {
       const response = await ordersApi.cancelOrder(this.data.orderId, {
-        reason: this.data.cancelReason || undefined,
+        reason: cancelReason || undefined,
       });
 
       if (response.success) {
+        // 立即清除倒计时和状态
+        this.clearCountdown();
+        this.setData({ 
+          isCancelling: false,
+          isCountdownActive: false, // 确保倒计时不显示
+        });
+        
+        // 立即更新订单状态为已取消，避免倒计时继续显示
+        if (this.data.order) {
+          this.setData({
+            order: {
+              ...this.data.order,
+              status: "cancelled",
+              statusDisplay: "已取消",
+            },
+          });
+        }
+        
         wx.showToast({
           title: "订单已取消",
           icon: "success",
         });
-        this.setData({ showCancelDialog: false, cancelReason: "" });
-        // 刷新订单详情
-        this.loadOrderDetail();
+        
+        // 取消成功后，延迟返回订单列表页
+        // 给用户看到成功提示的时间
+        setTimeout(() => {
+          wx.redirectTo({
+            url: "/subpackages/order/pages/order-list/order-list",
+          });
+        }, 1500);
       } else {
         wx.showToast({
           title: response.message || "取消订单失败",
           icon: "none",
         });
+        // 如果取消失败，且订单状态还是待付款，重新启动倒计时
+        if (this.data.order.status === "pending_payment" && timeoutAt && wasCountdownActive) {
+          this.startCountdown(timeoutAt);
+        }
       }
     } catch (error: any) {
       wx.showToast({
         title: error.message || "取消订单失败",
         icon: "none",
       });
+      // 如果取消失败，且订单状态还是待付款，重新启动倒计时
+      if (this.data.order.status === "pending_payment" && timeoutAt && wasCountdownActive) {
+        this.startCountdown(timeoutAt);
+      }
+    } finally {
+      // 无论成功或失败，都要重置取消中标志
+      this.setData({ isCancelling: false });
     }
+  },
+
+  /**
+   * 导航栏返回按钮点击事件
+   */
+  onNavigationBack() {
+    // 返回订单列表页
+    wx.redirectTo({
+      url: "/subpackages/order/pages/order-list/order-list",
+    });
   },
 
   /**
    * 关闭取消对话框
    */
   onCloseCancelDialog() {
-    this.setData({ showCancelDialog: false, cancelReason: "" });
+    this.setData({ 
+      showCancelDialog: false, 
+      cancelReason: "",
+      selectedCancelReasonIndex: -1,
+    });
+    // 关闭对话框时，如果订单还是待付款状态且有倒计时，确保倒计时继续运行
+    if (this.data.order?.status === "pending_payment" && this.data.order?.timeoutAt && !this.data.isCountdownActive) {
+      this.startCountdown(this.data.order.timeoutAt);
+    }
   },
 
   /**
-   * 输入取消原因
+   * 选择取消原因
    */
-  onCancelReasonInput(e: any) {
-    this.setData({ cancelReason: e.detail.value });
+  onSelectCancelReason(e: any) {
+    const index = e.currentTarget.dataset.index;
+    this.setData({ 
+      selectedCancelReasonIndex: index,
+      cancelReason: "", // 清空自定义输入
+    });
   },
 
   /**
@@ -298,6 +394,12 @@ Page({
   async handleCountdownTimeout() {
     if (!this.data.orderId || !this.data.order) return;
 
+    // 防止重复调用：如果正在手动取消，则跳过自动取消
+    if (this.data.isCancelling) {
+      console.warn("订单正在手动取消中，跳过自动取消");
+      return;
+    }
+
     // 再次确认订单是否真的超时
     if (this.data.order.status !== "pending_payment" || !this.data.order.timeoutAt) {
       console.warn("订单状态已改变，跳过取消:", {
@@ -317,6 +419,9 @@ Page({
       return;
     }
 
+    // 设置取消中标志，防止重复调用
+    this.setData({ isCancelling: true });
+
     try {
       uiStore.showLoading("订单超时，正在取消...");
 
@@ -327,14 +432,40 @@ Page({
       uiStore.hideLoading();
       uiStore.showToast("订单已自动取消", "info");
 
-      // 刷新订单详情
-      setTimeout(() => {
-        this.loadOrderDetail();
+      // 立即清除倒计时和状态
+      this.clearCountdown();
+      this.setData({ 
+        isCountdownActive: false, // 确保倒计时不显示
+      });
+      
+      // 立即更新订单状态为已取消，避免倒计时继续显示
+      if (this.data.order) {
+        this.setData({
+          order: {
+            ...this.data.order,
+            status: "cancelled",
+            statusDisplay: "已取消",
+          },
+        });
+      }
+      
+      // 刷新订单详情，确保状态更新
+      setTimeout(async () => {
+        await this.loadOrderDetail();
+        // 刷新后返回订单列表页
+        setTimeout(() => {
+          wx.redirectTo({
+            url: "/subpackages/order/pages/order-list/order-list",
+          });
+        }, 500);
       }, 1000);
     } catch (error: any) {
       uiStore.hideLoading();
       console.error("自动取消订单失败:", error);
       uiStore.showToast("取消订单失败", "error");
+    } finally {
+      // 无论成功或失败，都要重置取消中标志
+      this.setData({ isCancelling: false });
     }
   },
 

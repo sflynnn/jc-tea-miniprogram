@@ -3,9 +3,6 @@
 
 <!-- 首页 -->
 <view class="index-page" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
-  <!-- 孔雀背景装饰 -->
-  <image class="peacock-bg-decoration" src="/assets/images/孔雀.png" mode="aspectFit"></image>
-  
   <!-- 顶部图片区域 -->
   <view class="header-section">
     <!-- 背景图片 -->
@@ -49,7 +46,7 @@
   
   <!-- 会员充值卡片 -->
   <view class="membership-section">
-    <view class="membership-card" bindtap="{{isLoggedIn ? 'onMembershipRecharge' : 'showLoginGuide'}}">
+    <view class="membership-card" bindtap="onMembershipCardTap">
       <view class="membership-left">
         <view class="membership-icon">
           <t-icon name="user-vip" size="40rpx" color="#712702" />

@@ -10,9 +10,6 @@
   show-scrollbar="{{false}}"
 >
   <view class="user-profile" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
-    <!-- 孔雀背景装饰 -->
-    <image class="peacock-bg-decoration" src="/assets/images/孔雀.png" mode="aspectFit"></image>
-    
     <view class="safe-top" />
     
     <view class="bottom-background"></view>

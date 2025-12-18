@@ -3,9 +3,6 @@
 <global-loading />
 
 <view class="products-list" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
-  <!-- 孔雀背景装饰 -->
-  <image class="peacock-bg-decoration" src="/assets/images/孔雀.png" mode="aspectFit"></image>
-  
   <!-- 自定义导航栏 -->
   <navigation-bar 
     title="商品列表" 

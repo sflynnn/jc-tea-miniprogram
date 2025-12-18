@@ -198,6 +198,13 @@ Page({
     // 使用 switchTab 跳转到商城页面（tabBar 页面）
     wx.switchTab({
       url: "/pages/products-list/products-list",
+      fail: (err) => {
+        console.error("跳转到商城页面失败:", err);
+        wx.showToast({
+          title: "页面跳转失败",
+          icon: "none",
+        });
+      },
     });
   },
 
@@ -295,6 +302,40 @@ Page({
         icon: "none",
       });
     })) return;
+  },
+
+  // 会员充值卡片点击事件（统一处理登录和未登录状态）
+  onMembershipCardTap() {
+    const that = this as any;
+    // 优先使用 store 中的实时状态
+    const isLoggedIn = userStore.isLoggedIn || that.data.isLoggedIn;
+
+    if (isLoggedIn) {
+      // 已登录，直接跳转到充值页面
+      wx.navigateTo({
+        url: "/subpackages/user/pages/recharge/recharge",
+        fail: (err) => {
+          wx.showToast({
+            title: "页面跳转失败",
+            icon: "none",
+          });
+        },
+      });
+    } else {
+      // 未登录，显示登录引导
+      this.showLoginGuide(() => {
+        // 登录成功后跳转到充值页面
+        wx.navigateTo({
+          url: "/subpackages/user/pages/recharge/recharge",
+          fail: (err) => {
+            wx.showToast({
+              title: "页面跳转失败",
+              icon: "none",
+            });
+          },
+        });
+      });
+    }
   },
 
   // 会员充值点击事件（仅在已登录时调用）

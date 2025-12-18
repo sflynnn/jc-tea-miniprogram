@@ -339,6 +339,40 @@
     bind:close="onToastClose"
   />
 
+  <!-- 成功加入购物车弹窗 -->
+  <t-popup
+    visible="{{ showAddCartSuccessModal }}"
+    placement="center"
+    bind:visible-change="hideAddCartSuccessModal"
+  >
+    <view class="add-cart-success-modal">
+      <view class="modal-content">
+        <view class="success-icon">
+          <t-icon name="check-circle" size="120rpx" color="#52c41a" />
+        </view>
+        <view class="success-title">成功加入购物车</view>
+        <view class="modal-buttons">
+          <t-button 
+            theme="default" 
+            size="medium"
+            bindtap="onContinueShopping"
+            class="modal-btn"
+          >
+            再逛逛
+          </t-button>
+          <t-button 
+            theme="primary" 
+            size="medium"
+            bindtap="goToCart"
+            class="modal-btn"
+          >
+            前往购物车
+          </t-button>
+        </view>
+      </view>
+    </view>
+  </t-popup>
+
   <!-- 回到顶部按钮 -->
   <view 
     class="back-to-top {{ showBackToTop ? 'show' : '' }}"

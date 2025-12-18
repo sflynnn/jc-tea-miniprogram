@@ -1,0 +1,8 @@
+<!-- 全局 toast 组件 -->
+<t-toast
+  visible="{{toast.visible}}"
+  message="{{toast.message}}"
+  theme="{{toast.type}}"
+  bind:close="onToastClose"
+/>
+

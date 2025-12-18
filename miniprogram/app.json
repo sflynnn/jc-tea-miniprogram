@@ -71,6 +71,9 @@
     "navigationBarTextStyle": "black",
     "navigationStyle": "custom"
   },
+  "usingComponents": {
+    "global-toast": "/components/global-toast/global-toast"
+  },
   "style": "v2",
   "rendererOptions": {
     "skyline": {

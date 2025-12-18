@@ -1,7 +1,7 @@
 <!--pages/order-detail/order-detail.wxml-->
 <!-- 全局 loading -->
 <global-loading />
-<navigation-bar title="订单详情" show-back="{{true}}" background="#FEFEFE" />
+<navigation-bar title="订单详情" show-back="{{true}}" background="#FEFEFE" custom-back="{{true}}" bind:back="onNavigationBack" />
 
 <view
   wx:if="{{order}}"
@@ -155,18 +155,26 @@
 <t-dialog
   visible="{{showCancelDialog}}"
   title="取消订单"
+  placement="center"
+  confirm-btn="确认取消"
+  cancel-btn="取消"
   bind:confirm="onConfirmCancel"
   bind:cancel="onCloseCancelDialog"
+  bind:close="onCloseCancelDialog"
 >
-  <view class="cancel-dialog-content">
-    <view class="cancel-tip">确定要取消该订单吗？</view>
-    <textarea
-      class="cancel-reason-input"
-      placeholder="请输入取消原因（选填）"
-      value="{{cancelReason}}"
-      bindinput="onCancelReasonInput"
-      maxlength="200"
-    />
+  <view slot="content" class="cancel-dialog-content">
+    <view class="cancel-tip">请选择取消原因（选填）</view>
+    <view class="cancel-reason-tags">
+      <view
+        wx:for="{{cancelReasonOptions}}"
+        wx:key="index"
+        class="cancel-reason-tag {{selectedCancelReasonIndex === index ? 'active' : ''}}"
+        data-index="{{index}}"
+        bind:tap="onSelectCancelReason"
+      >
+        {{item}}
+      </view>
+    </view>
   </view>
 </t-dialog>
 
