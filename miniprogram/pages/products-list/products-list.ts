@@ -26,14 +26,15 @@ Page({
     },
 
     // 排序方式
-    ordering: "-created_at",
+    ordering: "-sortOrder",
 
-    // 排序选项
+    // 排序选项（后端支持：createdAt, sortOrder, viewCount, minPrice）
     orderingOptions: [
-      { label: "最新", value: "-created_at" },
-      { label: "销量", value: "-sale_count" },
+      { label: "推荐", value: "-sortOrder" },
+      { label: "最新", value: "-createdAt" },
+      { label: "热门", value: "-viewCount" },
       { label: "价格升序", value: "minPrice" },
-      { label: "价格降序", value: "-maxPrice" },
+      { label: "价格降序", value: "-minPrice" },
     ],
 
     // 当前选中的排序索引
