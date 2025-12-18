@@ -26,12 +26,9 @@
 
           <!-- Card Header (Always Visible) -->
           <view class="card-header">
-            <view class="brand-container">
-              <image class="brand-icon" src="/assets/images/logo.png" mode="aspectFit" />
-              <view class="brand-text-group">
-                <text class="brand-logo">敬昌号</text>
-                <text class="brand-en">JING CHANG HAO</text>
-              </view>
+            <view class="brand-group">
+              <text class="brand-logo">敬昌号</text>
+              <text class="brand-en">JING CHANG HAO</text>
             </view>
             <view class="tier-badge">
               <text>{{item.name}}</text>

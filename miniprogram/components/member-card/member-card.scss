@@ -93,22 +93,7 @@
   margin-top: 20rpx; /* Reduced from 24rpx */
 }
 
-.brand-container {
-  display: flex;
-  align-items: center;
-  gap: 12rpx; /* Tightened gap */
-}
-
-.brand-icon {
-  width: 40rpx; /* Reduced from 48rpx */
-  height: 40rpx;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.15);
-  padding: 4rpx;
-  backdrop-filter: blur(4rpx);
-}
-
-.brand-text-group {
+.brand-group {
   display: flex;
   flex-direction: column;
 }
