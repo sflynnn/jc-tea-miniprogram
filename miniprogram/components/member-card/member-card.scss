@@ -1,345 +1,421 @@
-/* 会员卡组件样式 - 3D透视版 */
-.member-card-container {
+/* 会员卡组件样式 - 尊贵版 */
+.member-cards-group {
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  perspective: 2000rpx; /* 为3D效果提供透视点 */
-  overflow: visible;
+  padding: 20rpx 0;
 }
 
-/* 会员等级标题 */
-.member-level-header {
-  padding: 0 40rpx;
-  display: flex;
-  align-items: baseline;
-  gap: 12rpx;
-  margin-bottom: 30rpx;
-  transition: all 0.4s ease;
+.member-swiper {
+  height: 420rpx;
+  overflow: visible !important;
+}
 
-  &.hidden {
-    opacity: 0;
-    transform: translateY(-20rpx);
+.card-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 16rpx;
+  overflow: visible !important;
+}
+
+.member-card {
+  width: 100%;
+  /* STRICT Fixed Height: 380rpx for ALL states */
+  height: 380rpx !important;
+  border-radius: 32rpx;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 16rpx 40rpx rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  transition: all 0.3s ease;
+
+  /* 默认背景 (Fallback) */
+  background: #333;
+
+  /* Expanded State: Distinct Scale (1.05) to be visible */
+  &.expanded {
+    transform: scale(1.05); /* Increased from 1.02 to be noticeable */
+    z-index: 100;
+    /* Sharper shadow */
+    box-shadow: 0 40rpx 80rpx rgba(0, 0, 0, 0.3);
+  }
+
+  /* Collapsed State: Standard size */
+  &.collapsed {
+    transform: none;
+    height: 380rpx !important;
   }
 }
 
-.level-text {
-  color: #ffffff;
-  font-size: 42rpx;
-  font-weight: 700;
-  letter-spacing: 4rpx;
-  text-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.3);
+/* 纹理层 */
+.texture-noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  z-index: 1;
+  mix-blend-mode: overlay;
 }
 
-.current-badge {
-  background: rgba(246, 225, 171, 0.15);
-  border: 1rpx solid rgba(246, 225, 171, 0.3);
-  padding: 4rpx 14rpx;
-  border-radius: 8rpx;
+.texture-gradient {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  mix-blend-mode: overlay;
+}
+
+.texture-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0.1;
+  background-size: 60rpx 60rpx;
+  background-image: radial-gradient(circle, #fff 1rpx, transparent 1rpx);
+}
+
+/* 内容布局 */
+.card-header,
+.card-collapsible-content {
+  position: relative;
+  z-index: 10;
+  padding: 0 40rpx;
+}
+
+/* 顶部：Logo 与 等级名 */
+.card-header {
+  height: 70rpx; /* Reduced from 80rpx */
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20rpx; /* Reduced from 24rpx */
+}
+
+.brand-container {
+  display: flex;
+  align-items: center;
+  gap: 12rpx; /* Tightened gap */
+}
+
+.brand-icon {
+  width: 40rpx; /* Reduced from 48rpx */
+  height: 40rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  padding: 4rpx;
   backdrop-filter: blur(4rpx);
 }
 
-.current-text {
-  color: #f6e1ab;
-  font-size: 20rpx;
+.brand-text-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-logo {
+  font-size: 30rpx; /* Reduced from 34rpx */
+  font-weight: bold;
+  letter-spacing: 4rpx;
+}
+
+.brand-en {
+  font-size: 12rpx; /* Reduced from 14rpx */
+  opacity: 0.7;
+  letter-spacing: 6rpx;
+  margin-top: 2rpx;
+}
+
+.tier-badge {
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10rpx);
+  padding: 4rpx 16rpx; /* Reduced padding */
+  border-radius: 30rpx;
+  font-size: 20rpx; /* Reduced from 22rpx */
   font-weight: 500;
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
 }
 
-/* 会员卡片 Swiper */
-.member-cards-swiper {
+/* Collapsible Content Wrapper */
+.card-collapsible-content {
+  flex: 1;
+  overflow: hidden;
+  transition: opacity 0.3s ease;
+  opacity: 0;
+  padding-bottom: 16rpx; /* Reduced padding */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* When parent is expanded, show content */
+.member-card.expanded .card-collapsible-content {
+  opacity: 1;
+}
+
+/* Card Body Layout */
+.card-body {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  flex: 1;
+  justify-content: center;
+}
+
+.user-info-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8rpx; /* Reduced from 12rpx */
+}
+
+.info-label {
+  font-size: 20rpx; /* Reduced from 22rpx */
+  opacity: 0.8;
+  letter-spacing: 2rpx;
+  margin-bottom: 2rpx;
+}
+
+.info-value-big {
+  font-size: 56rpx; /* Reduced from 64rpx */
+  font-weight: 700;
+  font-family: "DINAlternate-Bold", sans-serif;
+  line-height: 1;
+  text-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.15);
+  background: linear-gradient(to right, #f6e1ab, #fff5d6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Locked Info Group */
+.locked-info-group {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  background: rgba(0, 0, 0, 0.15);
+  padding: 12rpx 20rpx; /* Reduced compact padding */
+  border-radius: 16rpx;
+  backdrop-filter: blur(8rpx);
   width: 100%;
-  height: 480rpx; /* 增加高度以容纳3D旋转 */
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: visible !important;
-
-  &.expanded {
-    height: 600rpx;
-  }
-
-  .wx-swiper-dots {
-    display: none !important;
-  }
+  box-sizing: border-box;
+  margin-bottom: 12rpx; /* Reduced margin */
 }
 
-.swiper-item {
+.lock-icon-wrapper {
+  width: 52rpx; /* Reduced from 60rpx */
+  height: 52rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: visible !important;
 }
 
-/* 3D 舞台容器 */
-.card-stage {
-  position: relative;
-  width: 670rpx;
-  height: 380rpx;
-  transform-style: preserve-3d;
-  transition: all 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
-  transform: scale(1); /* 默认保持原大，收起时显得靠前 */
+.locked-text-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0; /* Tightest gap */
+}
 
-  &.is-expanded {
-    transform: rotateY(-35deg) scale(0.8); /* 展开时缩小并旋转，制造后退空间感 */
+.locked-title {
+  font-size: 24rpx; /* Reduced from 26rpx */
+  font-weight: 600;
+  color: #fff;
+  letter-spacing: 1rpx;
+}
+
+.locked-subtitle {
+  font-size: 18rpx; /* Reduced from 20rpx */
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Footer Layout (Benefits) */
+.card-footer {
+  width: 100%;
+  border-top: 1rpx solid rgba(255, 255, 255, 0.15);
+  padding-top: 12rpx; /* Reduced padding */
+  margin-top: auto;
+}
+
+.benefits-title {
+  font-size: 20rpx; /* Reduced from 22rpx */
+  font-weight: 600;
+  margin-bottom: 8rpx;
+  opacity: 0.9;
+}
+
+.benefits-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx; /* Reduced gap */
+  max-height: 110rpx; /* Limit height to prevent overflow out of card */
+  overflow: hidden; /* Hide excess tags */
+}
+
+.benefit-tag {
+  font-size: 18rpx; /* Compact font size */
+  padding: 2rpx 10rpx; /* Compact padding */
+  background: rgba(255, 255, 255, 0.15);
+  border: 1rpx solid rgba(255, 255, 255, 0.3);
+  border-radius: 6rpx;
+  backdrop-filter: blur(4rpx);
+  white-space: nowrap; /* Prevent breaking inside tags */
+}
+
+/* ==================
+   Tier Visual Styles
+   ================== */
+
+/* 1. Normal - 深岩灰/黑金 (Deep Slate) */
+.tier-normal {
+  background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+  color: #e0e0e0;
+
+  .texture-gradient {
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), transparent);
+  }
+
+  .tier-badge {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
   }
 }
 
-/* 基础卡片样式 */
-.member-card {
-  position: absolute;
-  inset: 0;
-  border-radius: 40rpx; /* 更圆润 */
-  overflow: hidden;
-  box-shadow: 0 40rpx 100rpx rgba(0, 0, 0, 0.6);
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
-  z-index: 2;
+/* 2. Bronze - 古铜金 (Bronze) */
+.tier-bronze {
+  background: linear-gradient(135deg, #e6a26b 0%, #b87c4c 100%);
+  color: #ffffff;
 
-  /* 侧边厚度模拟 */
-  &::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    top: 0;
-    bottom: 0;
-    width: 24rpx;
-    background: linear-gradient(to right, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.6));
-    transform: rotateY(-90deg);
-    transform-origin: right;
+  .brand-logo,
+  .info-value-big {
+    color: #5d2e14; /* 深褐文字增加对比度 */
+    background: none;
+    -webkit-text-fill-color: initial;
+  }
+
+  .tier-badge {
+    background: rgba(93, 46, 20, 0.15);
+    color: #5d2e14;
+    border-color: rgba(93, 46, 20, 0.3);
+  }
+
+  .brand-en {
+    color: #5d2e14;
+    opacity: 0.8;
+  }
+
+  .texture-pattern {
+    opacity: 0.15;
+    background-image: radial-gradient(circle, #5d2e14 1rpx, transparent 1rpx);
   }
 }
 
-/* 富视觉效果层 */
-.card-texture-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  opacity: 0.6;
-}
-
-.card-pattern-overlay {
-  position: absolute;
-  inset: 0;
-  opacity: 0.2;
-  background-size: 300rpx 300rpx;
-  z-index: 2;
-}
-
-/* Tier 视觉系统 */
-
-/* 银卡 - 丝绸银 & 云纹 */
+/* 3. Silver - 铂金银 (Titanium Silver) */
 .tier-silver {
-  background: linear-gradient(135deg, #e0e0e0 0%, #b0b0b0 50%, #808080 100%);
-  color: #2c3e50;
+  background: linear-gradient(135deg, #e8e9ea 0%, #a6abb3 100%);
+  color: #2c3e50; /* 深蓝灰文字 */
 
-  .card-pattern-overlay {
-    background-image: radial-gradient(
-      circle at 50% 50%,
-      rgba(255, 255, 255, 0.4) 1rpx,
-      transparent 1rpx
-    );
+  .info-value-big,
+  .brand-logo {
+    text-shadow: 0 1rpx 0 rgba(255, 255, 255, 0.5);
+    background: none;
+    -webkit-text-fill-color: initial;
+  }
+
+  .tier-badge {
+    background: rgba(44, 62, 80, 0.1);
+    border-color: rgba(44, 62, 80, 0.3);
+    color: #2c3e50;
+  }
+
+  .benefit-tag {
+    border-color: rgba(44, 62, 80, 0.3);
+    background: rgba(44, 62, 80, 0.05);
+    color: #2c3e50;
   }
 }
 
-/* 金卡 - 金箔 & 卷草纹 */
+/* 4. Gold - 奢华黑金 (Luxury Gold) */
 .tier-gold {
-  background: linear-gradient(145deg, #f6e1ab 0%, #d4af37 60%, #b8860b 100%);
-  color: #712702;
+  background: linear-gradient(135deg, #fad961 0%, #f76b1c 100%);
+  color: #582e00;
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("https://www.transparenttextures.com/patterns/gold-dust.png");
+  .brand-logo,
+  .info-value-big {
+    color: #4a2700;
+    background: none;
+    -webkit-text-fill-color: initial;
+  }
+
+  .tier-badge {
+    background: rgba(74, 39, 0, 0.15);
+    border-color: rgba(74, 39, 0, 0.3);
+    color: #4a2700;
+  }
+
+  .benefit-tag {
+    border-color: rgba(74, 39, 0, 0.3);
+    color: #4a2700;
+  }
+
+  .texture-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z' fill='%239e7208' fill-opacity='0.1'/%3E%3C/svg%3E");
+    background-size: 40rpx 40rpx;
     opacity: 0.3;
-    z-index: 1;
   }
 }
 
-/* 白金 - 贝母纹 & 莲花 */
-.tier-platinum {
-  background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%);
-  color: #4a4a4a;
-
-  .card-texture-layer {
-    background: linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.4) 0%,
-      rgba(220, 180, 255, 0.1) 50%,
-      rgba(180, 220, 255, 0.1) 100%
-    );
-  }
-}
-
-/* 钻石 - 星空曜石 */
+/* 5. Diamond - 曜石蓝 (Obsidian) */
 .tier-diamond {
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
-  color: #f6e1ab;
+  background: linear-gradient(135deg, #141e30 0%, #243b55 100%);
+  color: #f6e1ab; /* 香槟金文字 */
 
-  .card-pattern-overlay {
-    background-image:
-      radial-gradient(1rpx 1rpx at 20rpx 30rpx, #fff, rgba(0, 0, 0, 0)),
-      radial-gradient(1rpx 1rpx at 40rpx 70rpx, #fff, rgba(0, 0, 0, 0));
+  .brand-logo,
+  .info-value-big {
+    background: linear-gradient(to right, #f6e1ab, #fff5d6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  .tier-badge {
+    background: linear-gradient(90deg, rgba(246, 225, 171, 0.2), rgba(246, 225, 171, 0.1));
+    border-color: rgba(246, 225, 171, 0.4);
+    color: #f6e1ab;
+  }
+
+  .benefit-tag {
+    border-color: rgba(246, 225, 171, 0.3);
+    color: #f6e1ab;
+  }
+
+  .texture-pattern {
+    background-image: radial-gradient(circle, rgba(246, 225, 171, 0.4) 1rpx, transparent 1rpx);
+    background-size: 80rpx 80rpx;
     opacity: 0.4;
   }
 }
 
-/* 3D 侧边滑出权益板 */
-.member-benefits-3d {
-  position: absolute;
-  top: 30rpx;
-  right: -200rpx;
-  width: 280rpx;
-  height: 320rpx;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20rpx);
-  border-radius: 24rpx;
-  border: 1rpx solid rgba(255, 255, 255, 0.2);
-  padding: 40rpx 30rpx;
-  z-index: 1;
-  opacity: 0;
-  transform: translate3d(-100rpx, 0, -150rpx);
-  transition: all 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 20rpx 40rpx 80rpx rgba(0, 0, 0, 0.4);
+/* 指示器 */
+.swiper-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 12rpx;
+  margin-top: 20rpx;
+}
 
-  .stat-label,
-  .no-label {
-    color: rgba(246, 225, 171, 0.5);
+.indicator {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4); /* Inactive: Semi-transparent white */
+  transition: all 0.3s;
+
+  &.active {
+    width: 30rpx;
+    border-radius: 12rpx;
+    background: #ffffff; /* Active: Pure white */
   }
-  .stat-itemDivider {
-    background: rgba(246, 225, 171, 0.15);
-  }
-  .tier-label-3d {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(246, 225, 171, 0.2);
-  }
-}
-
-.benefits-title-3d {
-  color: #f6e1ab;
-  font-size: 26rpx;
-  font-weight: 700;
-  margin-bottom: 24rpx;
-  display: block;
-  border-bottom: 1rpx solid rgba(246, 225, 171, 0.3);
-  padding-bottom: 12rpx;
-}
-
-.benefit-item-3d {
-  display: block;
-  color: #ffffff;
-  font-size: 20rpx;
-  line-height: 1.8;
-  margin-bottom: 14rpx;
-  opacity: 0.9;
-
-  &::before {
-    content: "◈";
-    margin-right: 10rpx;
-    color: #f6e1ab;
-    font-size: 16rpx;
-  }
-}
-
-/* 卡片内部内容布局 */
-.card-content {
-  position: relative;
-  z-index: 10;
-  height: 100%;
-  padding: 60rpx 50rpx;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-sizing: border-box;
-}
-
-.card-header-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.brand-info {
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-
-.brand-logo-3d {
-  font-family: serif;
-  font-size: 52rpx;
-  font-weight: 800;
-  letter-spacing: 14rpx;
-  line-height: 1;
-  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.1);
-}
-
-.user-nickname {
-  font-size: 26rpx;
-  font-weight: 500;
-  opacity: 0.9;
-  letter-spacing: 2rpx;
-}
-
-/* 充实的数据行 */
-.card-stats-row {
-  display: flex;
-  align-items: center;
-  gap: 40rpx;
-  margin: 20rpx 0;
-}
-
-.stat-item {
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-}
-
-.stat-label {
-  font-size: 16rpx;
-  font-weight: 300;
-  letter-spacing: 2rpx;
-}
-
-.stat-value {
-  font-size: 32rpx;
-  font-weight: 700;
-  font-family: "Courier New", Courier, monospace;
-}
-
-.stat-itemDivider {
-  width: 1rpx;
-  height: 40rpx;
-}
-
-.card-footer-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-}
-
-.card-no-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-}
-
-.no-label {
-  font-size: 14rpx;
-  font-weight: 300;
-  letter-spacing: 4rpx;
-}
-
-.card-number-3d {
-  font-family: monospace;
-  font-size: 34rpx;
-  letter-spacing: 6rpx;
-  font-weight: 600;
-}
-
-.tier-label-3d {
-  padding: 10rpx 30rpx;
-  border-radius: 40rpx;
-  font-size: 22rpx;
-  font-weight: 800;
-  letter-spacing: 4rpx;
-  backdrop-filter: blur(10rpx);
-  border: 1rpx solid;
 }

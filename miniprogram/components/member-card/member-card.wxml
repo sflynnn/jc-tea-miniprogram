@@ -1,76 +1,92 @@
-<!-- 会员卡组件 - 3D透视版 -->
+<!-- 会员卡组件 - 仅展示接口数据 -->
 <view class="member-card-container">
-  <!-- 会员等级标题 (在展开时可隐藏或淡出) -->
-  <view class="member-level-header {{isExpanded ? 'hidden' : ''}}">
-    <text class="level-text">{{currentLevel}}会员</text>
-    <view class="current-badge">
-      <text class="current-text">当前</text>
-    </view>
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-state">
+    <text>加载中...</text>
   </view>
-  
-  <!-- 可滑动的会员卡片 -->
-  <swiper class="member-cards-swiper {{isExpanded ? 'expanded' : ''}}" 
-          indicator-dots="{{false}}" 
-          autoplay="{{false}}" 
-          circular="{{false}}"
-          display-multiple-items="1"
-          next-margin="0rpx"
-          previous-margin="0rpx"
-          current="{{currentCardIndex}}">
-    
-    <swiper-item wx:for="{{levelList}}" wx:key="*this" class="swiper-item">
-      <!-- 3D 舞台容器 -->
-      <view class="card-stage {{isExpanded && item === currentLevel ? 'is-expanded' : ''}}">
-        
-        <!-- 卡片主体 -->
-        <view class="member-card {{item === currentLevel ? 'active' : 'preview'}} tier-{{tierMap[item]}}" 
+
+  <!-- Swiper Layout for Cards -->
+  <view wx:else class="member-cards-group">
+    <swiper 
+      class="member-swiper" 
+      previous-margin="40rpx" 
+      next-margin="40rpx" 
+      bindchange="onSwiperChange"
+      current="{{currentCardIndex}}"
+    >
+      <swiper-item wx:for="{{levels}}" wx:key="code" class="card-wrapper">
+        <!-- Card Container: Only expand if it is the CURRENT active card -->
+        <view class="member-card tier-{{item.code}} {{isExpanded && index === currentCardIndex ? 'expanded' : 'collapsed'}}"
               bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
           
-          <!-- 视觉丰富层 -->
-          <view class="card-texture-layer"></view>
-          <view class="card-pattern-overlay"></view>
-          
-            <!-- 卡片内容 -->
-          <view class="card-content">
-            <view class="card-header-row">
-              <view class="brand-info">
-                <view class="brand-logo-3d">敬昌号</view>
-                <view class="user-nickname">{{nickname}}</view>
-              </view>
-            </view>
-            
-            <view class="card-stats-row">
-              <view class="stat-item">
-                <text class="stat-label">余额</text>
-                <text class="stat-value">{{formattedBalance}}</text>
-              </view>
-              <view class="stat-itemDivider"></view>
-              <view class="stat-item">
-                <text class="stat-label">积分</text>
-                <text class="stat-value">{{formattedPoints}}</text>
-              </view>
-            </view>
-            
-            <view class="card-footer-row">
-              <view class="card-no-group">
-                <text class="no-label">CARD NO.</text>
-                <text class="card-number-3d">{{item === currentLevel ? '1008 0000 699' : '升级后解锁'}}</text>
-              </view>
-              <view class="tier-label-3d">{{item}}</view>
-            </view>
-          </view>
-        </view>
+          <!-- Background Textures -->
+          <view class="texture-noise"></view>
+          <view class="texture-gradient"></view>
+          <view class="texture-pattern"></view>
 
-        <!-- 3D 侧出权益板 (仅在当前选中的卡片且展开时显示) -->
-        <view class="member-benefits-3d {{isExpanded && item === currentLevel ? 'visible' : ''}}">
-          <text class="benefits-title-3d">会员权益</text>
-          <view class="benefits-list-3d">
-            <text class="benefit-item-3d">{{item}}专享{{memberDiscountText}}折优惠</text>
-            <text class="benefit-item-3d">下单额外累计20%积分</text>
-            <text class="benefit-item-3d">专属茶道品鉴邀请</text>
+          <!-- Card Header (Always Visible) -->
+          <view class="card-header">
+            <view class="brand-container">
+              <image class="brand-icon" src="/assets/images/logo.png" mode="aspectFit" />
+              <view class="brand-text-group">
+                <text class="brand-logo">敬昌号</text>
+                <text class="brand-en">JING CHANG HAO</text>
+              </view>
+            </view>
+            <view class="tier-badge">
+              <text>{{item.name}}</text>
+            </view>
           </view>
+
+          <!-- Collapsible Content Area (Hidden when collapsed) -->
+          <view class="card-collapsible-content">
+            
+            <!-- Card Body: Status or Lock Info -->
+            <view class="card-body">
+              <block wx:if="{{item.code === currentLevelCode}}">
+                 <view class="user-info-group">
+                   <view class="info-label">当前积分</view>
+                   <view class="info-value-big">{{formattedPoints}}</view>
+                 </view>
+              </block>
+              <block wx:else>
+                 <view class="locked-info-group">
+                   <view class="lock-icon-wrapper">
+                      <t-icon name="lock-on" size="32rpx" color="rgba(255,255,255,0.8)" />
+                   </view>
+                   <view class="locked-text-group">
+                     <text class="locked-title">{{item.levelOrder > currentLevelInfo.levelOrder ? '升级解锁权益' : '已解锁权益'}}</text>
+                     <text wx:if="{{item.upgradeAmount > 0}}" class="locked-subtitle">再消费 ¥{{item.upgradeAmount}} 即可升级</text>
+                   </view>
+                 </view>
+              </block>
+            </view>
+
+            <!-- Card Footer: Benefits List -->
+            <view class="card-footer">
+              <view class="benefits-section">
+                <view class="benefits-title">会员权益</view>
+                <view class="benefits-grid">
+                  <view class="benefit-tag" wx:if="{{item.discountRate < 1}}">{{item.discountText}}折优惠</view>
+                  <block wx:for="{{item.benefits}}" wx:key="*this" wx:for-item="benefit">
+                    <view class="benefit-tag">{{benefit}}</view>
+                  </block>
+                </view>
+              </view>
+            </view>
+          </view>
+          
         </view>
-      </view>
-    </swiper-item>
-  </swiper>
+      </swiper-item>
+    </swiper>
+    
+    <!-- Level Indicators -->
+    <view class="swiper-indicators">
+      <view 
+        wx:for="{{levels}}" 
+        wx:key="code" 
+        class="indicator {{index === currentCardIndex ? 'active' : ''}}"
+      ></view>
+    </view>
+  </view>
 </view>
