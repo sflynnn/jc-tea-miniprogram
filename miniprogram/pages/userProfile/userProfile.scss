@@ -65,22 +65,25 @@
 
 /* 下方浅色区域内容容器 */
 .bottom-section {
-  position: absolute;
-  left: 0;
-  bottom: -340rpx;
+  position: relative;
   width: 100%;
   background: #e8e3d8;
-  border-radius: 16rpx 16rpx 0px 0px;
-  z-index: 3;
+  border-radius: 40rpx 40rpx 0px 0px; /* Reduced from 60rpx to match button better */
+  z-index: 5; /* 确保遮盖住卡片 */
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  /* 使用弹性过渡曲线，提供丝滑的展开/收起体验 */
-  transition:
-    transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    min-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  will-change: transform;
+  margin-top: -320rpx; /* 极深重叠，几乎遮挡住整个卡面，仅露出一角 */
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+  /* 弹性过渡曲线 */
+  transition: all 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform, margin-top;
+
+  &.expanded {
+    margin-top: -90rpx; /* Increased overlap */
+  }
 }
 
 /* 跨越边界的圆形头像 */
@@ -156,7 +159,7 @@
 /* 用户信息区域 - 保持原有布局不变 */
 .user-info {
   width: 100%;
-  margin-top: 80rpx; /* 为头像留出空间 */
+  margin-top: 110rpx; /* Increased from 80rpx for more space between avatar and name */
   display: flex;
   flex-direction: column;
   align-items: center;

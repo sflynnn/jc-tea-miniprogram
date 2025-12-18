@@ -93,9 +93,16 @@ Page({
     
     // 消息自动隐藏定时器
     messageHideTimer: null as number | null,
+
+    // 导航栏相关
+    statusBarHeight: 0,
+    navBarTop: 0, // 通知图标顶部位置
+    notificationOpacity: 1, // 通知图标透明度（随滚动渐隐）
   },
 
   onLoad() {
+    // 获取胶囊按钮位置信息，计算通知图标对齐位置
+    this.initNavBarPosition();
     // 绑定Store
     (this as any).storeBindings = StoreUtils.createPageStoreBindings(this, {
       user: ["user", "isLoggedIn"],
@@ -352,6 +359,13 @@ Page({
   onSearchTap() {
     wx.navigateTo({
       url: "/subpackages/product/pages/product-search/product-search",
+    });
+  },
+
+  // 跳转到个人中心
+  navigateToProfile() {
+    wx.switchTab({
+      url: "/pages/userProfile/userProfile",
     });
   },
 
@@ -1068,6 +1082,81 @@ Page({
   },
 
   // Removed updateStoreImages as it depended on StaticResource array from ResourcesAPI
+
+  /**
+   * 初始化导航栏位置
+   * 获取胶囊按钮位置，计算通知图标的对齐位置
+   */
+  initNavBarPosition() {
+    try {
+      // 获取系统信息
+      const systemInfo = wx.getWindowInfo();
+      const statusBarHeight = systemInfo.statusBarHeight || 20;
+
+      // 获取胶囊按钮位置
+      const menuButtonInfo = wx.getMenuButtonBoundingClientRect();
+
+      // 计算通知图标顶部位置，使其与胶囊按钮垂直居中对齐
+      // 胶囊按钮的垂直中心位置 - 通知图标高度的一半(32rpx ≈ 16px)
+      const iconHeight = 32; // 通知图标高度 64rpx / 2
+      const navBarTop = menuButtonInfo.top + (menuButtonInfo.height - iconHeight) / 2;
+
+      this.setData({
+        statusBarHeight,
+        navBarTop,
+      });
+    } catch (error) {
+      // 降级处理：使用默认值
+      this.setData({
+        statusBarHeight: 20,
+        navBarTop: 48,
+      });
+    }
+  },
+
+  /**
+   * 页面滚动事件处理
+   * 根据滚动位置计算通知图标透明度
+   */
+  onPageScroll(e: any) {
+    // 获取滚动位置
+    const scrollTop = e.detail?.scrollTop || 0;
+
+    // 定义渐隐的滚动范围（0-100px内完成渐隐）
+    const fadeStartY = 10; // 开始渐隐的位置（留出缓冲区）
+    const fadeEndY = 100; // 完全隐藏的位置
+
+    // 计算透明度
+    let opacity = 1;
+    if (scrollTop > fadeStartY) {
+      opacity = Math.max(0, 1 - (scrollTop - fadeStartY) / (fadeEndY - fadeStartY));
+    }
+
+    // 滚动到顶部附近时，确保完全显示
+    if (scrollTop < fadeStartY) {
+      opacity = 1;
+    }
+
+    // 只有透明度变化较大时才更新，避免频繁setData
+    const currentOpacity = this.data.notificationOpacity;
+    if (Math.abs(opacity - currentOpacity) > 0.05 || (opacity === 0 && currentOpacity !== 0) || (opacity === 1 && currentOpacity !== 1)) {
+      this.setData({
+        notificationOpacity: opacity,
+      });
+    }
+  },
+
+  /**
+   * 滚动到顶部事件处理
+   * 确保通知图标完全显示
+   */
+  onScrollToTop() {
+    if (this.data.notificationOpacity !== 1) {
+      this.setData({
+        notificationOpacity: 1,
+      });
+    }
+  },
 
   /**
    * 处理登录逻辑
