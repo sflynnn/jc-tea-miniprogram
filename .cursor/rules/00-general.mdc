@@ -1,0 +1,26 @@
+---
+description: 项目通用规范
+globs: ["**/*"]
+---
+
+# 通用规范
+
+## 技术栈
+- TypeScript + MobX + TDesign
+- 微信小程序原生开发
+
+## 文件命名
+- 目录和文件: `kebab-case` (如 `product-card/product-card.ts`)
+- 类型定义: `PascalCase` (如 `LoginResponse`)
+
+## 代码风格
+- 双引号、末尾分号、2空格缩进
+- 行宽 100 字符
+- 遵循 `.prettierrc.json` 配置
+
+## 提交格式
+```
+<type>: <description>
+
+feat/fix/docs/style/refactor/perf/test/chore
+```

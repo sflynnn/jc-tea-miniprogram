@@ -1,0 +1,31 @@
+---
+description: 页面开发规范
+globs: ["miniprogram/pages/**/*", "miniprogram/subpackages/*/pages/**/*"]
+---
+
+# 页面开发规范
+
+## 文件结构
+每个页面 4 个文件: `.ts` `.wxml` `.scss` `.json`
+
+## Store 绑定
+```typescript
+onLoad() {
+  (this as any).storeBindings = createStoreBindings(this, {
+    store: userStore,
+    fields: ["user", "isLoggedIn"],
+    actions: ["setUser"]
+  });
+}
+
+onUnload() {
+  (this as any).storeBindings?.destroyStoreBindings();
+}
+```
+
+## 事件命名
+- `on<Action>` (如 `onCardTap`, `onSubmit`)
+- `navigateTo<Page>` (如 `navigateToDetail`)
+
+## 注意
+- `setData` 不支持函数，回调放模块级变量

@@ -1,0 +1,31 @@
+---
+description: 组件开发规范
+globs: ["miniprogram/components/**/*"]
+---
+
+# 组件开发规范
+
+## 属性定义
+```typescript
+properties: {
+  product: { type: Object as any, value: null },
+  showTags: { type: Boolean, value: true }
+}
+```
+
+## 事件通信
+```typescript
+// 子组件
+this.triggerEvent("cardTap", { product });
+
+// 父组件
+<product-card bind:cardTap="onProductTap" />
+```
+
+## 生命周期
+- `lifetimes.attached` - 组件创建
+- `lifetimes.detached` - 组件销毁
+
+## TDesign
+- `<t-icon name="search" size="40rpx" />`
+- `<t-button theme="primary">确定</t-button>`

@@ -1,0 +1,26 @@
+---
+description: 状态管理规范
+globs: ["miniprogram/stores/**/*.ts"]
+---
+
+# 状态管理规范
+
+## Store 划分
+| Store | 职责 |
+|-------|------|
+| `userStore` | 用户、登录、Token |
+| `uiStore` | Loading、Toast、Modal |
+| `appStore` | 系统信息、权限 |
+
+## Action 命名
+- `set*` - 设置 (setUser)
+- `update*` - 更新 (updateUser)
+- `clear*` - 清除 (clearUser)
+- `fetch*` - 获取 (fetchProducts)
+- `show*/hide*` - UI 控制
+
+## 持久化
+```typescript
+wx.setStorageSync("accessToken", token);
+wx.getStorageSync("accessToken");
+```
