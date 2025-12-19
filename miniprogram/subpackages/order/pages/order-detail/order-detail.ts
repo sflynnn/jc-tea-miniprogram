@@ -228,10 +228,8 @@ Page({
    * 导航栏返回按钮点击事件
    */
   onNavigationBack() {
-    // 返回订单列表页
-    wx.redirectTo({
-      url: "/subpackages/order/pages/order-list/order-list",
-    });
+    // 返回上一页
+    wx.navigateBack({ delta: 1 });
   },
 
   /**
