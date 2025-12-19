@@ -241,18 +241,10 @@
   <view class="nearby-stores-section">
     <view class="section-header">
       <view class="section-title">附近的店铺</view>
-      <view wx:if="{{isLoadingStores}}" class="loading-indicator">
-        <text class="loading-text">加载中...</text>
-      </view>
     </view>
-    
-    <!-- 加载中状态 -->
-    <view wx:if="{{isLoadingStores}}" class="stores-loading">
-      <crane-loading visible="{{isLoadingStores}}" text="正在加载附近店铺..." size="medium" />
-    </view>
-    
+
     <!-- 店铺列表 -->
-    <swiper wx:if="{{!isLoadingStores && nearbyStores.length > 0}}"
+    <swiper wx:if="{{nearbyStores.length > 0}}"
       class="stores-swiper" 
       display-multiple-items="1"
       previous-margin="32rpx"
@@ -299,7 +291,7 @@
     </swiper>
     
     <!-- 空状态 -->
-    <view wx:if="{{!isLoadingStores && nearbyStores.length === 0}}" class="stores-empty">
+    <view wx:if="{{nearbyStores.length === 0}}" class="stores-empty">
       <t-icon name="location" size="80rpx" color="#cccccc" />
       <text class="empty-text">附近暂无店铺</text>
       <text class="empty-subtitle">可能是定位失败或该地区暂无门店</text>
@@ -322,7 +314,7 @@
         </view>
       </view>
       <view class="culture-content">
-        <text class="culture-text">敬昌号，作为深耕普洱茶领域的百年品牌，自创立以来便以 "敬自然之馈，昌匠心之艺" 为核心理念，坚守普洱茶的本真风味与文化传承。</text>
+        <text class="culture-text">{{cultureText || '敬昌号，作为深耕普洱茶领域的百年品牌，自创立以来便以 "敬自然之馈，昌匠心之艺" 为核心理念，坚守普洱茶的本真风味与文化传承。'}}</text>
       </view>
     </view>
   </view>
