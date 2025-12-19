@@ -33,6 +33,11 @@ Page({
     currentPage: 1, // 当前页码
     totalPages: 0, // 总页数
     totalCount: 0, // 总记录数
+    // 筛选条件（仅对充值历史生效）
+    filterDays: 30,
+    filterStatus: 0 as 0 | 1 | 2 | 3 | 4 | 5, // 0 表示全部
+    filterRechargeMethod: "" as "" | "wechat_pay" | "alipay" | "bank_card" | "manual" | "gift" | "system",
+    showFilterBar: false, // 充值筛选折叠状态
   },
 
   onLoad(options: any) {
@@ -94,11 +99,81 @@ Page({
         currentPage: 1,
         totalPages: 0,
         totalCount: 0,
+        // 切换到充值时重置筛选条件；切到消费时收起筛选
+        ...(type === "recharge"
+          ? {
+              filterDays: 30,
+              filterStatus: 0,
+              filterRechargeMethod: "",
+            }
+          : {
+              showFilterBar: false,
+            }),
       });
 
       this.updatePageTitle();
       this.loadRecords();
     }
+  },
+
+  // 切换筛选栏展开/收起（仅充值）
+  toggleFilterBar() {
+    if (this.data.currentType !== "recharge") return;
+    this.setData({
+      showFilterBar: !this.data.showFilterBar,
+    });
+  },
+
+  // 修改筛选：时间范围
+  onFilterDaysChange(e: any) {
+    const days = Number(e.currentTarget.dataset.days);
+    if (!days || days === this.data.filterDays) return;
+    this.setData(
+      {
+        filterDays: days,
+        currentPage: 1,
+      },
+      () => {
+        this.loadRecords();
+      }
+    );
+  },
+
+  // 修改筛选：状态
+  onFilterStatusChange(e: any) {
+    const status = Number(e.currentTarget.dataset.status) as 0 | 1 | 2 | 3 | 4 | 5;
+    if (status === this.data.filterStatus) return;
+    this.setData(
+      {
+        filterStatus: status,
+        currentPage: 1,
+      },
+      () => {
+        this.loadRecords();
+      }
+    );
+  },
+
+  // 修改筛选：充值方式
+  onFilterRechargeMethodChange(e: any) {
+    const method = (e.currentTarget.dataset.method || "") as
+      | ""
+      | "wechat_pay"
+      | "alipay"
+      | "bank_card"
+      | "manual"
+      | "gift"
+      | "system";
+    if (method === this.data.filterRechargeMethod) return;
+    this.setData(
+      {
+        filterRechargeMethod: method,
+        currentPage: 1,
+      },
+      () => {
+        this.loadRecords();
+      }
+    );
   },
 
   // 加载记录数据
@@ -110,7 +185,13 @@ Page({
     }
 
     try {
-      const { currentType, currentPage: dataCurrentPage } = this.data;
+      const {
+        currentType,
+        currentPage: dataCurrentPage,
+        filterDays,
+        filterStatus,
+        filterRechargeMethod,
+      } = this.data;
       const currentPage = isLoadMore ? dataCurrentPage + 1 : 1;
       let response;
 
@@ -120,6 +201,9 @@ Page({
         response = await AuthApi.getRechargeRecords({
           page: currentPage,
           pageSize: 20,
+          days: filterDays,
+          status: filterStatus || undefined,
+          rechargeMethod: filterRechargeMethod || undefined,
         });
 
         console.log("充值记录API响应:", response);

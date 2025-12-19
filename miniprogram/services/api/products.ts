@@ -143,8 +143,8 @@ export interface ProductListParams {
 export interface ProductSearchParams {
   keyword: string;
   teaType?: TeaType;
-  brand?: number;
-  origin?: number;
+  brandId?: number;
+  originId?: number;
   minPrice?: number;
   maxPrice?: number;
   page?: number;
@@ -219,14 +219,10 @@ class ProductsApi {
    * GET /api/miniprogram/products/featured/
    */
   public async getFeaturedProducts(limit: number = 10): Promise<ApiResponse<Product[]>> {
-    return request.get<Product[]>(
-      `${this.BASE_PATH}/featured/`,
-      { limit },
-      {
-        useCache: true,
-        cacheTime: 10 * 60 * 1000, // 10分钟缓存
-      }
-    );
+    return request.get<Product[]>(`${this.BASE_PATH}/featured/`, undefined, {
+      useCache: true,
+      cacheTime: 10 * 60 * 1000, // 10分钟缓存
+    });
   }
 
   /**
@@ -234,14 +230,10 @@ class ProductsApi {
    * GET /api/miniprogram/products/new_arrivals/
    */
   public async getNewArrivals(limit: number = 10): Promise<ApiResponse<Product[]>> {
-    return request.get<Product[]>(
-      `${this.BASE_PATH}/new_arrivals/`,
-      { limit },
-      {
-        useCache: true,
-        cacheTime: 10 * 60 * 1000, // 10分钟缓存
-      }
-    );
+    return request.get<Product[]>(`${this.BASE_PATH}/new_arrivals/`, undefined, {
+      useCache: true,
+      cacheTime: 10 * 60 * 1000, // 10分钟缓存
+    });
   }
 
   /**
@@ -249,14 +241,10 @@ class ProductsApi {
    * GET /api/miniprogram/products/hot_sales/
    */
   public async getHotSales(limit: number = 10): Promise<ApiResponse<Product[]>> {
-    return request.get<Product[]>(
-      `${this.BASE_PATH}/hot_sales/`,
-      { limit },
-      {
-        useCache: true,
-        cacheTime: 10 * 60 * 1000, // 10分钟缓存
-      }
-    );
+    return request.get<Product[]>(`${this.BASE_PATH}/hot_sales/`, undefined, {
+      useCache: true,
+      cacheTime: 10 * 60 * 1000, // 10分钟缓存
+    });
   }
 
   /**
@@ -300,7 +288,15 @@ class ProductsApi {
   public async searchProducts(
     params: ProductSearchParams
   ): Promise<ApiResponse<PaginationResponse<Product>>> {
-    return request.get<PaginationResponse<Product>>(`${this.BASE_PATH}/search/`, params, {
+    // 兼容旧字段：brand/origin -> brandId/originId
+    const { brandId, originId, ...rest } = params;
+    const normalizedParams = {
+      ...rest,
+      brandId: brandId ?? (params as any).brand,
+      originId: originId ?? (params as any).origin,
+    };
+
+    return request.get<PaginationResponse<Product>>(`${this.BASE_PATH}/search/`, normalizedParams, {
       useCache: true,
       cacheTime: 2 * 60 * 1000, // 2分钟缓存
     });

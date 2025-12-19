@@ -70,7 +70,11 @@ export const PolicyApi = {
    * @param categoryNames 协议类别，支持多个类别用逗号分隔或传入数组
    */
   getPolicyList(
-    categoryNames?: PolicyCategory | PolicyCategory[]
+    categoryNames?: PolicyCategory | PolicyCategory[],
+    options?: {
+      policyType?: string; // OpenAPI: 具体协议类型
+      categoriesFlag?: string; // OpenAPI: categories=true 返回分类信息
+    }
   ): Promise<ApiResponse<PolicyListResponse>> {
     let params: Record<string, any> = {};
 
@@ -78,6 +82,13 @@ export const PolicyApi = {
       // 支持单个类别或多个类别数组
       const categories = Array.isArray(categoryNames) ? categoryNames : [categoryNames];
       params.category = categories.join(",");
+    }
+
+    if (options?.policyType) {
+      params.policyType = options.policyType;
+    }
+    if (options?.categoriesFlag) {
+      params.categories = options.categoriesFlag;
     }
 
     return request.get<PolicyListResponse>("/miniprogram/app/privacy/policies/", params, {

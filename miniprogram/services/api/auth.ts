@@ -342,6 +342,9 @@ export class AuthApi {
    * 获取充值记录列表（新接口）
    */
   static async getRechargeRecords(params?: {
+    days?: number; // 默认30
+    status?: number; // 1待处理 2成功 3失败 4已取消 5已退款
+    rechargeMethod?: "wechat_pay" | "alipay" | "bank_card" | "manual" | "gift" | "system";
     page?: number; // 页码，默认1
     pageSize?: number; // 每页数量，默认20
   }): Promise<ApiResponse<RechargeRecordsResponse>> {

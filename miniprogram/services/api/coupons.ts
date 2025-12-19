@@ -103,7 +103,6 @@ export interface ExpiringSoonResponse {
 // 我的优惠券查询参数
 export interface MyCouponsParams {
   status?: number; // 1=可使用，2=已使用，3=已过期
-  includeExpired?: string; // 1=包含，0=不包含
 }
 
 // 可用优惠券查询参数

@@ -19,6 +19,83 @@
   flex-shrink: 0;
 }
 
+/* 筛选头部：位于 Tab 下方一行，用于展示“充值筛选”和展开/收起按钮 */
+.filter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12rpx 32rpx;
+  background: #ffffff;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.filter-header-left {
+  display: flex;
+  align-items: center;
+}
+
+.filter-header-title {
+  font-size: 26rpx;
+  color: #333333;
+  font-weight: 500;
+}
+
+.filter-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.filter-toggle-text {
+  font-size: 24rpx;
+}
+
+/* 筛选条 */
+.filter-bar {
+  padding: 16rpx 32rpx 8rpx 32rpx;
+  background: #ffffff;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.filter-label {
+  font-size: 24rpx;
+  color: #999999;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.filter-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.filter-chip {
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid #e0e0e0;
+  font-size: 22rpx;
+  color: #666666;
+  background: #ffffff;
+  max-width: 200rpx;
+  white-space: nowrap;
+}
+
+.filter-chip.active {
+  border-color: #114c86;
+  background: rgba(17, 76, 134, 0.06);
+  color: #114c86;
+  font-weight: 500;
+}
+
 .tab-item {
   flex: 1;
   padding: 32rpx 0;
