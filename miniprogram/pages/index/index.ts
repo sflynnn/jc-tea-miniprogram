@@ -1,7 +1,7 @@
 // index.ts
 import { updateTabBarSelected } from "../../utils/tabbar";
 import { StoreUtils } from "../../store/utils";
-import { uiStore, appStore, userStore, productsStore } from "../../store/index";
+import { uiStore, appStore, userStore } from "../../store/index";
 import { couponsStore } from "../../store/coupons";
 // import { resourcesApi } from "../../services/api/resources"; // Removed as requested
 import { AuthApi } from "../../services/api/auth";
@@ -79,7 +79,6 @@ Page({
 
     // 加载状态
     isLoadingProducts: false,
-    isLoadingStores: false,
     isLoadingResources: false,
 
     // 登录引导弹窗
@@ -92,7 +91,7 @@ Page({
     showMessageBubble: false,
     
     // 消息自动隐藏定时器
-    messageHideTimer: null as number | null,
+    messageHideTimer: null as ReturnType<typeof setTimeout> | null,
 
     // 导航栏相关
     statusBarHeight: 0,
@@ -172,7 +171,7 @@ Page({
       });
     }, 15000); // 15秒
 
-    this.setData({ messageHideTimer: timer as any });
+    this.setData({ messageHideTimer: timer });
   },
 
   onHide() {
@@ -197,7 +196,7 @@ Page({
     }
 
     // 销毁Store绑定
-    (this as any).storeBindings?.storeBindings?.destroy();
+    (this as any).storeBindings?.destroy();
   },
 
   // 功能卡片点击事件
@@ -205,8 +204,7 @@ Page({
     // 使用 switchTab 跳转到商城页面（tabBar 页面）
     wx.switchTab({
       url: "/pages/products-list/products-list",
-      fail: (err) => {
-        console.error("跳转到商城页面失败:", err);
+      fail: () => {
         wx.showToast({
           title: "页面跳转失败",
           icon: "none",
@@ -274,7 +272,7 @@ Page({
     // 如果 linkUrl 已经包含查询参数，直接使用
     wx.navigateTo({
       url: url,
-      fail: (err) => {
+      fail: () => {
         wx.showToast({
           title: "页面跳转失败",
           icon: "none",
@@ -300,8 +298,7 @@ Page({
   },
 
   // 店铺查看事件
-  onViewStore(e: any) {
-    const storeId = e.currentTarget.dataset.id;
+  onViewStore(_e: any) {
     // 即使已登录，目前也只是提示功能开发中，但先做登录检查是好的实践
     if (!this.checkLoginRequired(() => {
       wx.showToast({
@@ -321,7 +318,7 @@ Page({
       // 已登录，直接跳转到充值页面
       wx.navigateTo({
         url: "/subpackages/user/pages/recharge/recharge",
-        fail: (err) => {
+        fail: () => {
           wx.showToast({
             title: "页面跳转失败",
             icon: "none",
@@ -392,7 +389,7 @@ Page({
         });
       }, 15000); // 15秒
 
-      this.setData({ messageHideTimer: timer as any });
+      this.setData({ messageHideTimer: timer });
     }
   },
 
@@ -400,13 +397,13 @@ Page({
   onScanTap() {
     if (!this.checkLoginRequired(() => {
       wx.scanCode({
-        success: (res) => {
+        success: () => {
           wx.showToast({
             title: "扫码成功",
             icon: "success",
           });
         },
-        fail: (err) => {
+        fail: () => {
           wx.showToast({
             title: "扫码失败",
             icon: "none",
@@ -910,7 +907,7 @@ Page({
             wx.setStorageSync("userLocation", locationData);
             return cityInfo.city;
           }
-        } catch (error) {
+        } catch {
           // 静默处理错误
         }
       }
@@ -1232,11 +1229,10 @@ Page({
       });
 
       // 执行登录前保存的操作
-      const that = this as any;
-      if (that.data.pendingActionAfterLogin) {
-        const action = that.data.pendingActionAfterLogin;
+      if (this.data.pendingActionAfterLogin) {
+        const action = this.data.pendingActionAfterLogin;
         // 清空保存的操作
-        that.setData({ pendingActionAfterLogin: null });
+        this.setData({ pendingActionAfterLogin: null });
         // 延迟执行，确保登录成功提示显示后再执行
         setTimeout(() => {
           try {
