@@ -68,7 +68,8 @@
 
     .t-button {
       width: 100%;
-      border-radius: 48rpx;
+      --td-button-border-radius: 24rpx;
+      border-radius: 24rpx;
       height: 88rpx;
       font-size: 28rpx;
       font-weight: 500;

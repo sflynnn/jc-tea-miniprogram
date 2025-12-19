@@ -377,7 +377,7 @@
   position: relative;
   z-index: 1;
   background: linear-gradient(135deg, #fcebc0 0%, #f6e1ab 100%);
-  border-radius: 32rpx;
+  border-radius: 24rpx;
   padding: 10rpx 28rpx;
   display: flex;
   align-items: center;
@@ -519,7 +519,7 @@
   position: relative;
   z-index: 1;
   background: linear-gradient(135deg, #fcebc0 0%, #f6e1ab 100%);
-  border-radius: 32rpx;
+  border-radius: 24rpx;
   padding: 12rpx 32rpx;
   display: flex;
   align-items: center;
@@ -1118,7 +1118,7 @@
 /* 查看按钮 */
 .view-button {
   background-color: #114c86;
-  border-radius: 8rpx; /* 4px * 2 */
+  border-radius: 24rpx; /* 12px * 2 */
   padding: 8rpx 16rpx; /* 4px 8px * 2 */
   display: flex;
   flex-direction: row; /* 确保横向显示 */

@@ -111,7 +111,8 @@ $price-color: #d4af37; // 价格金色（与商品详情页保持一致）
 
   .empty-button {
     width: 320rpx;
-    border-radius: 48rpx;
+    --td-button-border-radius: 24rpx;
+    border-radius: 24rpx;
     font-size: 28rpx;
   }
 
