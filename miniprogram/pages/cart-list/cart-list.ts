@@ -146,6 +146,7 @@ Page({
             cartGroups,
             invalidCount,
             isLoading: false,
+            recommendedProducts: [], // 有商品时清空推荐商品
           },
           () => {
             this.recalculateSummary();
@@ -420,6 +421,10 @@ Page({
                 () => {
                   this.recalculateSummary();
                   this.showToast("已删除商品", "success");
+                  // 如果购物车为空，加载推荐商品
+                  if (cartGroups.length === 0) {
+                    this.loadRecommendedProducts();
+                  }
                 }
               );
             } else {
@@ -469,7 +474,7 @@ Page({
             let successCount = 0;
             let failCount = 0;
 
-            results.forEach((result, index) => {
+            results.forEach((result) => {
               if (result.status === "fulfilled" && result.value.code === "0000") {
                 successCount++;
               } else {
@@ -496,20 +501,62 @@ Page({
     });
   },
 
-  onClearInvalid() {
-    const cartGroups = this.data.cartGroups
-      .map((group) => ({
-        ...group,
-        items: group.items.filter((item) => !item.invalid),
-      }))
-      .filter((group) => group.items.length > 0);
+  async onClearInvalid() {
+    // 收集所有失效商品的ID
+    const invalidItemIds: number[] = [];
+    this.data.cartGroups.forEach((group) => {
+      group.items.forEach((item) => {
+        if (item.invalid) {
+          invalidItemIds.push(item.id);
+        }
+      });
+    });
 
-    this.setData(
-      {
-        cartGroups,
+    if (invalidItemIds.length === 0) {
+      this.showToast("没有失效商品", "info");
+      return;
+    }
+
+    // 确认删除
+    wx.showModal({
+      title: "确认清空",
+      content: `确定要清空 ${invalidItemIds.length} 件失效商品吗？`,
+      success: async (res) => {
+        if (res.confirm) {
+          try {
+            // 批量删除：并发调用删除接口
+            const deletePromises = invalidItemIds.map((id) => cartApi.deleteCartItem(id));
+            const results = await Promise.allSettled(deletePromises);
+
+            // 统计成功和失败的数量
+            let successCount = 0;
+            let failCount = 0;
+
+            results.forEach((result) => {
+              if (result.status === "fulfilled" && result.value.code === "0000") {
+                successCount++;
+              } else {
+                failCount++;
+              }
+            });
+
+            // 重新加载购物车数据
+            await this.loadCartData();
+
+            // 显示结果提示
+            if (failCount === 0) {
+              this.showToast(`已清空 ${successCount} 件失效商品`, "success");
+            } else {
+              this.showToast(`成功删除 ${successCount} 件，${failCount} 件失败`, "warning");
+            }
+          } catch (error: any) {
+            this.showToast("清空失败，请重试", "error");
+            // 重新加载购物车数据
+            this.loadCartData();
+          }
+        }
       },
-      () => this.recalculateSummary()
-    );
+    });
   },
 
   /**
@@ -544,6 +591,8 @@ Page({
                 },
                 () => {
                   this.showToast("购物车已清空", "success");
+                  // 加载推荐商品
+                  this.loadRecommendedProducts();
                 }
               );
             } else {

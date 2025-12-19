@@ -348,7 +348,7 @@
   width: 100%;
   height: 140rpx;
   border-radius: 16rpx 16rpx 0 0;
-  overflow: hidden;
+  overflow: visible; /* 改为 visible 以允许气泡显示 */
 }
 
 /* 投票箱底层蓝色背景 - 30°角立体效果 */
@@ -390,6 +390,7 @@
   align-items: flex-end;
   gap: 12rpx; /* 卡片之间的间距 */
   z-index: 3; /* 卡片在槽带上方 */
+  overflow: visible; /* 允许气泡超出容器边界 */
 }
 
 .stats-item {
@@ -409,6 +410,55 @@
 
   /* 添加轻微的动画效果，增强"即将投入"的感觉 */
   transition: transform 0.3s ease;
+}
+
+/* 积分卡片特殊样式 */
+.stats-item-points {
+  overflow: visible; /* 允许气泡超出卡片边界 */
+}
+
+/* 签到有礼气泡 */
+.sign-in-badge {
+  position: absolute;
+  top: -30rpx;
+  right: -18rpx;
+  background: #114c86;
+  border-radius: 20rpx;
+  padding: 6rpx 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.4);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 80rpx;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  /* 对话气泡的小三角形尾巴 - 在左下角 */
+  &::after {
+    content: "";
+    position: absolute;
+    left: 16rpx;
+    bottom: -6rpx;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 6rpx 8rpx 6rpx;
+    border-color: transparent transparent #114c86 transparent;
+    transform: rotate(-45deg);
+  }
+
+  &:active {
+    transform: scale(0.95);
+    box-shadow: 0 1rpx 4rpx rgba(17, 76, 134, 0.3);
+  }
+}
+
+.sign-in-text {
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 /* 卡片hover效果，模拟投票动作 */

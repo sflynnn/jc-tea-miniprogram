@@ -1,0 +1,178 @@
+<!--pages/points-checkin/points-checkin.wxml-->
+<global-loading />
+
+<!-- 自定义导航栏 -->
+<navigation-bar 
+  title="积分乐园" 
+  background="#ffffff"
+  color="#000000"
+  back="{{true}}"
+/>
+
+<scroll-view class="points-checkin-page" scroll-y="{{true}}" enhanced="{{true}}">
+  <view class="points-checkin-container">
+    <!-- 积分汇总卡片 -->
+    <view class="points-summary-card">
+      <view class="summary-header">
+        <text class="summary-title">我的积分</text>
+        <text class="summary-subtitle">当前可用积分</text>
+      </view>
+      <view class="summary-content">
+        <text class="current-points">{{user ? (user.currentPoints || 0) : 0}}</text>
+        <view class="summary-stats">
+          <view class="summary-stat-item">
+            <text class="stat-label">累计获得</text>
+            <text class="stat-value">{{pointsSummary ? pointsSummary.totalEarned : 0}}</text>
+          </view>
+          <view class="summary-stat-item">
+            <text class="stat-label">累计消费</text>
+            <text class="stat-value">{{pointsSummary ? pointsSummary.totalSpent : 0}}</text>
+          </view>
+          <view class="summary-stat-item">
+            <text class="stat-label">净积分</text>
+            <text class="stat-value">{{pointsSummary ? pointsSummary.netPoints : 0}}</text>
+          </view>
+        </view>
+        <view class="summary-actions">
+          <view class="action-btn" bindtap="onViewPointsHistory">
+            <text class="action-text">积分明细</text>
+            <text class="action-arrow">></text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 签到按钮区域 -->
+    <view class="checkin-section">
+      <view class="checkin-card">
+        <view class="checkin-header">
+          <text class="checkin-title">每日签到</text>
+        </view>
+
+        <!-- 一周七天签到 -->
+        <view class="week-checkin">
+          <view
+            wx:for="{{weekData}}"
+            wx:key="date"
+            class="week-day {{item.isToday ? 'today' : ''}} {{item.isToday && !todayChecked ? 'clickable' : ''}}"
+            bindtap="onWeekDayTap"
+            data-item="{{item}}"
+          >
+            <image
+              class="day-icon"
+              src="{{item.checked ? '/assets/images/checkin-days-seven.png' : '/assets/images/checkin-days-normal.png'}}"
+              mode="aspectFit"
+            />
+            <text class="day-name">{{item.dayName}}</text>
+            <text class="day-date">{{item.isToday ? (todayChecked ? item.date : '立即签到') : item.date}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{stats && stats.todayPoints > 0}}" class="points-info">
+          <text class="points-text">今日可获得 {{stats.todayPoints}} 积分</text>
+        </view>
+
+        <!-- 展开整月日历按钮 -->
+        <view class="expand-calendar-btn" bindtap="onShowMonthCalendar">
+          <text class="expand-text">展开</text>
+          <text class="expand-icon">▼</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 签到统计卡片 -->
+    <view class="stats-card">
+      <view class="stats-header">
+        <text class="stats-title">签到统计</text>
+        <text class="stats-period">最近30天</text>
+      </view>
+
+      <view class="stats-content">
+        <view class="stat-item">
+          <text class="stat-value">{{stats ? stats.totalCheckins : 0}}</text>
+          <text class="stat-label">总签到</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{stats ? stats.totalPoints : 0}}</text>
+          <text class="stat-label">总积分</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{stats ? stats.maxContinuous : 0}}</text>
+          <text class="stat-label">最长连续</text>
+        </view>
+        <view class="stat-item">
+          <text class="stat-value">{{checkinRatePercent}}%</text>
+          <text class="stat-label">签到率</text>
+        </view>
+      </view>
+    </view>
+
+  </view>
+</scroll-view>
+
+<!-- 签到成功弹窗 -->
+<view wx:if="{{showSuccessModal}}" class="success-modal-mask" bindtap="onCloseSuccessModal">
+  <view class="success-modal-content" catchtap="preventClose">
+    <image
+      class="success-image"
+      src="/assets/images/checkin-success.png"
+      mode="aspectFit"
+    />
+    <view wx:if="{{successInfo}}" class="success-info">
+      <text class="success-title">签到成功！</text>
+      <text class="success-points">获得 {{successInfo.totalPoints}} 积分</text>
+      <text wx:if="{{successInfo.continuousDays > 1}}" class="success-days">
+        连续签到 {{successInfo.continuousDays}} 天
+      </text>
+      <text wx:if="{{successInfo.bonusPoints > 0}}" class="success-bonus">
+        奖励 {{successInfo.bonusPoints}} 积分
+      </text>
+      <text wx:if="{{successInfo.hasSpecialReward && successInfo.specialRewardDesc}}" class="success-special">
+        {{successInfo.specialRewardDesc}}
+      </text>
+    </view>
+    <button class="success-close-btn" bindtap="onCloseSuccessModal">知道了</button>
+  </view>
+</view>
+
+<!-- 整月签到日历弹窗 -->
+<view wx:if="{{showMonthCalendar}}" class="month-calendar-mask" bindtap="onCloseMonthCalendar">
+  <view class="month-calendar-popup" catchtap="preventClose">
+    <view class="month-calendar-header">
+      <text class="month-calendar-title">签到日历</text>
+      <view class="month-calendar-close" bindtap="onCloseMonthCalendar">
+        <text class="close-icon">✕</text>
+      </view>
+    </view>
+    <view class="month-calendar-content">
+      <!-- 星期标题 -->
+      <view class="month-calendar-weekdays">
+        <view class="weekday-item" wx:for="{{['日', '一', '二', '三', '四', '五', '六']}}" wx:key="*this">
+          <text class="weekday-text">{{item}}</text>
+        </view>
+      </view>
+      <!-- 日期网格 -->
+      <view class="month-calendar-grid">
+        <view
+          wx:for="{{monthCalendarData}}"
+          wx:key="index"
+          class="month-calendar-day {{item.day === 0 ? 'empty' : ''}} {{item.isToday ? 'today' : ''}} {{item.checked ? 'checked' : ''}}"
+        >
+          <image
+            wx:if="{{item.day > 0 && item.checked}}"
+            class="month-day-icon"
+            src="/assets/images/checkin-days-seven.png"
+            mode="aspectFit"
+          />
+          <image
+            wx:elif="{{item.day > 0 && !item.checked}}"
+            class="month-day-icon"
+            src="/assets/images/checkin-days-normal.png"
+            mode="aspectFit"
+          />
+          <text wx:if="{{item.day > 0}}" class="month-day-text">{{item.day}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

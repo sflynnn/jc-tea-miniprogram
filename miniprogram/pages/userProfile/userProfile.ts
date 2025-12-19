@@ -864,4 +864,32 @@ Page({
       }, 200);
     }
   },
+
+  // 签到有礼点击事件
+  onSignInTap(e: any) {
+    // catchtap 已经阻止了事件冒泡，不需要额外处理
+    const isLoggedIn = userStore.isLoggedIn;
+    if (!isLoggedIn) {
+      this.showLoginGuide();
+      return;
+    }
+
+    // 跳转到积分签到页面
+    wx.navigateTo({
+      url: "/subpackages/user/pages/points-checkin/points-checkin",
+    });
+  },
+
+  // 跳转到积分签到页面
+  navigateToPointsCheckin() {
+    const isLoggedIn = userStore.isLoggedIn;
+    if (!isLoggedIn) {
+      this.showLoginGuide();
+      return;
+    }
+
+    wx.navigateTo({
+      url: "/subpackages/user/pages/points-checkin/points-checkin",
+    });
+  },
 });

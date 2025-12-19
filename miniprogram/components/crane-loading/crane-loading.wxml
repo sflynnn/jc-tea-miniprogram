@@ -8,7 +8,7 @@
     <view class="crane-container">
       <image 
         class="crane-image {{rotating ? 'rotating' : ''}}" 
-        src="/assets/images/鹤.png" 
+        src="/assets/images/crane.png" 
         mode="aspectFit">
       </image>
       

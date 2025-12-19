@@ -1,0 +1,62 @@
+<!--pages/checkin-history/checkin-history.wxml-->
+<global-loading />
+
+<!-- 自定义导航栏 -->
+<navigation-bar 
+  title="签到历史" 
+  background="#ffffff"
+  color="#000000"
+  back="{{true}}"
+/>
+
+<scroll-view
+  class="history-page"
+  scroll-y="{{true}}"
+  enhanced="{{true}}"
+  refresher-enabled="{{true}}"
+  refresher-triggered="{{loading}}"
+  bindrefresherrefresh="onRefresh"
+  bindscrolltolower="onLoadMore"
+>
+  <view class="history-container">
+    <view class="history-header">
+      <text class="history-title">签到历史</text>
+      <text class="history-count">共{{total}}条记录</text>
+    </view>
+
+    <view wx:if="{{checkinList.length > 0}}" class="history-list">
+      <view wx:for="{{checkinList}}" wx:key="id" class="history-item">
+        <view class="item-left">
+          <view class="item-date">
+            <text class="date-text">{{formatDate(item.checkinDate)}}</text>
+            <text class="time-text">{{formatTime(item.checkinTime)}}</text>
+          </view>
+          <view class="item-info">
+            <text class="continuous-days">连续签到{{item.continuousDays}}天</text>
+            <text wx:if="{{item.hasSpecialReward && item.specialRewardDesc}}" class="special-reward">
+              {{item.specialRewardDesc}}
+            </text>
+          </view>
+        </view>
+        <view class="item-right">
+          <view class="points-container">
+            <text class="points-value">+{{item.totalPoints}}</text>
+            <text class="points-label">积分</text>
+          </view>
+          <view wx:if="{{item.bonusPoints > 0}}" class="bonus-points">
+            奖励{{item.bonusPoints}}
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="empty-state">
+      <text class="empty-text">暂无签到记录</text>
+    </view>
+
+    <view wx:if="{{hasNext}}" class="load-more">
+      <text class="load-more-text">加载更多...</text>
+    </view>
+  </view>
+</scroll-view>
+

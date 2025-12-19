@@ -20,7 +20,7 @@
           src="{{userInfo.avatarUrl || defaultAvatar}}" 
           mode="aspectFill"
         />
-        <image class="avatar-frame" src="/assets/images/头像框.png" mode="aspectFit"></image>
+        <image class="avatar-frame" src="/assets/images/avatar-frame.png" mode="aspectFit"></image>
         <view class="avatar-refresh-icon">
           <t-icon name="refresh" size="13" color="#fff" />
         </view>

@@ -13,7 +13,10 @@
         "pages/editProfile/editProfile",
         "pages/recharge/recharge",
         "pages/recharge-history/recharge-history",
-        "pages/mock-payment/mock-payment"
+        "pages/mock-payment/mock-payment",
+        "pages/checkin-history/checkin-history",
+        "pages/points-history/points-history",
+        "pages/points-checkin/points-checkin"
       ]
     },
     {

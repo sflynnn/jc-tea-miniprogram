@@ -41,11 +41,11 @@
     <view class="center-avatar">
       <view wx:if="{{isLoggedIn}}" class="avatar-container" bindtap="onEditProfile">
         <image class="avatar-image" src="{{(user && user.avatarUrl && user.avatarUrl !== '') ? user.avatarUrl : defaultAvatar}}" mode="aspectFill" />
-        <image class="avatar-frame" src="/assets/images/头像框.png" mode="aspectFit"></image>
+        <image class="avatar-frame" src="/assets/images/avatar-frame.png" mode="aspectFit"></image>
       </view>
       <view wx:else class="avatar-container" bindtap="showLoginGuide">
         <image class="avatar-image" src="{{defaultAvatar}}" mode="aspectFill" />
-        <image class="avatar-frame" src="/assets/images/头像框.png" mode="aspectFit"></image>
+        <image class="avatar-frame" src="/assets/images/avatar-frame.png" mode="aspectFit"></image>
       </view>
     </view>
     
@@ -97,7 +97,10 @@
               <text class="stats-value">{{isLoggedIn ? availableCouponsCount : '--'}}</text>
               <text class="stats-label">优惠券数量</text>
             </view>
-            <view class="stats-item" bindtap="{{isLoggedIn ? '' : 'showLoginGuide'}}">
+            <view class="stats-item stats-item-points" bindtap="{{isLoggedIn ? 'navigateToPointsCheckin' : 'showLoginGuide'}}">
+              <view wx:if="{{isLoggedIn}}" class="sign-in-badge" catchtap="onSignInTap">
+                <text class="sign-in-text">签到有礼</text>
+              </view>
               <text class="stats-value">{{isLoggedIn ? ((user && user.currentPoints) || 0) : '--'}}</text>
               <text class="stats-label">积分</text>
             </view>

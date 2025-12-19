@@ -1,0 +1,84 @@
+<!--pages/points-history/points-history.wxml-->
+<global-loading />
+
+<!-- 自定义导航栏 -->
+<navigation-bar 
+  title="积分历史" 
+  background="#ffffff"
+  color="#000000"
+  back="{{true}}"
+/>
+
+<scroll-view
+  class="history-page"
+  scroll-y="{{true}}"
+  enhanced="{{true}}"
+  refresher-enabled="{{true}}"
+  refresher-triggered="{{loading}}"
+  bindrefresherrefresh="onRefresh"
+  bindscrolltolower="onLoadMore"
+>
+  <view class="history-container">
+    <view class="history-header">
+      <text class="history-title">积分历史</text>
+      <view class="header-actions">
+        <text class="history-count">共{{total}}条</text>
+        <text class="filter-btn" bindtap="onShowFilter">筛选</text>
+      </view>
+    </view>
+
+    <view wx:if="{{pointsList.length > 0}}" class="history-list">
+      <view wx:for="{{pointsList}}" wx:key="id" class="history-item">
+        <view class="item-left">
+          <view class="item-type">
+            <text class="type-text">{{item.pointsTypeDisplay}}</text>
+            <text wx:if="{{item.reason}}" class="reason-text">{{item.reason}}</text>
+          </view>
+          <text class="item-time">{{formatDateTime(item.createdAt)}}</text>
+        </view>
+        <view class="item-right">
+          <text class="points-value {{item.points > 0 ? 'earn' : 'spend'}}">
+            {{item.points > 0 ? '+' : ''}}{{item.points}}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:else class="empty-state">
+      <text class="empty-text">暂无积分记录</text>
+    </view>
+  </view>
+</scroll-view>
+
+<!-- 筛选弹窗 -->
+<view wx:if="{{showFilter}}" class="filter-mask" bindtap="onHideFilter">
+  <view class="filter-content" catchtap="preventClose">
+    <view class="filter-header">
+      <text class="filter-title">筛选</text>
+      <text class="filter-close" bindtap="onHideFilter">×</text>
+    </view>
+    <view class="filter-body">
+      <view class="filter-item">
+        <text class="filter-label">积分类型</text>
+        <view class="filter-options">
+          <view
+            class="filter-option {{selectedType === '' ? 'active' : ''}}"
+            bindtap="onClearFilter"
+          >
+            <text>全部</text>
+          </view>
+          <view
+            wx:for="{{pointsTypes}}"
+            wx:key="value"
+            class="filter-option {{selectedType === item.value ? 'active' : ''}}"
+            bindtap="onSelectType"
+            data-type="{{item.value}}"
+          >
+            <text>{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+

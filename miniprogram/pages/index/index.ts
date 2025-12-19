@@ -63,8 +63,8 @@ Page({
     // 图片资源映射
     resourceImages: {
       headerBg: "",
-      browseProductsBg: "/assets/images/browse-products-bg-3886b2.png",
-      bookTeahouseBg: "/assets/images/book-teahouse-bg-4d5b4c.png",
+      browseProductsBg: "/assets/images/browse-products-bg.png",
+      bookTeahouseBg: "/assets/images/book-teahouse-bg.png",
       activityNewBg: "",
       activityFlashBg: "",
       activitySpecialBg: "",

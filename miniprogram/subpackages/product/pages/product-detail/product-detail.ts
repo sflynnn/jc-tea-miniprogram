@@ -47,6 +47,9 @@ Page({
 
     // 回到顶部按钮显示状态
     showBackToTop: false,
+
+    // 购物车数量
+    cartCount: 0,
   },
 
   /**

@@ -310,7 +310,7 @@
   <view class="culture-section">
     <view class="culture-card">
       <!-- 鹤装饰图片 -->
-      <image class="culture-crane-decoration" src="/assets/images/鹤.png" mode="aspectFit"></image>
+      <image class="culture-crane-decoration" src="/assets/images/crane.png" mode="aspectFit"></image>
       <view class="culture-header">
         <view class="culture-title">企业文化</view>
         <view class="culture-divider">

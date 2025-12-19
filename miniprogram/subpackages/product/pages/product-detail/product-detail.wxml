@@ -206,15 +206,17 @@
   <view class="bottom-bar">
     <view class="bar-left">
       <view class="bar-icon" bindtap="goToHome">
-        <t-icon name="home" size="44rpx" />
+        <image class="bar-icon-image" src="/assets/images/home-tab-selected-blue.png" mode="aspectFit" />
+        <text class="bar-icon-text">首页</text>
       </view>
       <view class="bar-icon cart-icon {{ cartShake ? 'shake' : '' }}" bindtap="goToCart" id="cart-icon">
-        <t-icon name="cart" size="40rpx" />
-        <text>购物车</text>
+        <image class="bar-icon-image" src="/assets/images/cart-tab-selected-blue.png" mode="aspectFit" />
+        <text class="bar-icon-text">购物车</text>
         <view class="cart-badge" wx:if="{{ cartCount > 0 }}">{{ cartCount }}</view>
       </view>
       <view class="bar-icon" bindtap="contactService">
-        <t-icon name="service" size="44rpx" />
+        <image class="bar-icon-image" src="/assets/images/customer-service.png" mode="aspectFit" />
+        <text class="bar-icon-text">客服</text>
       </view>
     </view>
     <view class="bar-right">

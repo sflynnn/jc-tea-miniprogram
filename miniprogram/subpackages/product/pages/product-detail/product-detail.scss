@@ -464,14 +464,18 @@ $price-color: #d4af37; // 价格金
         border: none;
       }
 
-      t-icon {
+      .bar-icon-image {
+        width: 44rpx;
+        height: 44rpx;
         margin-bottom: 6rpx;
       }
 
-      text {
+      .bar-icon-text {
         white-space: nowrap;
         font-weight: 500;
         letter-spacing: 1rpx;
+        font-size: 20rpx;
+        color: $text-main;
       }
 
       .cart-badge {

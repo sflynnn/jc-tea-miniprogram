@@ -12,6 +12,8 @@ export { default as ResourcesApi, resourcesApi } from "./resources.js";
 export { default as CartApi, cartApi } from "./cart.js";
 export { default as OrdersApi, ordersApi } from "./orders.js";
 export { default as PaymentsApi, paymentsApi } from "./payments.js";
+export * as CheckinApi from "./checkin.js";
+export * as PointsApi from "./points.js";
 
 // 导出核心请求服务
 export { default as request } from "../request.js";
