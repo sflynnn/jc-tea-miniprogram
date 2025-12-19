@@ -52,7 +52,7 @@
           <text class="valid-days">{{ coupon.validDays }}天有效</text>
         </view>
         <!-- 操作按钮区域（右下角） -->
-    <view wx:if="{{ showAction && !selectable }}" class="coupon-action" catchtap="stopPropagation">
+    <view wx:if="{{ showAction && !selectable && statusClass !== 'used' }}" class="coupon-action" catchtap="stopPropagation">
       <!-- 模板卡片显示领取按钮 -->
       <t-button 
         wx:if="{{ type === 'template' }}"
@@ -92,6 +92,11 @@
         color="#dcdcdc"
       />
     </view>
+  </view>
+
+  <!-- 已使用印章 -->
+  <view wx:if="{{ statusClass === 'used' }}" class="coupon-watermark">
+    <text>已使用</text>
   </view>
 
   <!-- 不可用遮罩 -->

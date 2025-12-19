@@ -217,8 +217,9 @@ $shadow-light: rgba(17, 76, 134, 0.08);
           align-items: center;
           width: 180rpx;
           height: 100%;
-          background: linear-gradient(135deg, #ff7c6b, #ffb16b);
           color: white;
+          position: relative;
+          z-index: 1;
 
           .discount-amount {
             display: flex;
@@ -251,35 +252,82 @@ $shadow-light: rgba(17, 76, 134, 0.08);
           }
         }
 
+        // 品牌蓝系配色同步
+        &.full-reduction {
+          .coupon-left {
+            background: linear-gradient(135deg, #114c86 0%, #2c5e8b 100%);
+          }
+        }
+
+        &.discount {
+          .coupon-left {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+          }
+        }
+
+        &.newbie {
+          border-left: 8rpx solid #d4af37;
+          .coupon-left {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+          }
+          .newbie-amount {
+            .amount,
+            .currency {
+              color: #d4af37;
+              text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
+            }
+          }
+        }
+
         .coupon-divider {
           position: relative;
-          width: 2rpx;
+          width: 0;
           height: 120rpx;
-          margin: 0 16rpx;
+          margin: 0;
+          flex: 0 0 0;
+          z-index: 3;
+          pointer-events: none;
 
           .circle-top,
           .circle-bottom {
             position: absolute;
-            left: 50%;
-            width: 16rpx;
-            height: 16rpx;
-            background: #f8f9fa;
+            left: 0;
+            width: 20rpx;
+            height: 20rpx;
+            background: #f2f3f5;
             border-radius: 50%;
             transform: translateX(-50%);
+            border: 2rpx solid rgba(0, 0, 0, 0.06);
+            box-shadow: inset 0 2rpx 6rpx rgba(0, 0, 0, 0.08);
+            z-index: 2;
           }
 
           .circle-top {
-            top: -8rpx;
+            top: 0;
           }
 
           .circle-bottom {
-            bottom: -8rpx;
+            bottom: 0;
           }
 
           .dashed-line {
-            width: 100%;
-            height: 100%;
-            border-left: 2rpx dashed #e9ecef;
+            position: absolute;
+            left: 0;
+            top: 24rpx;
+            bottom: 24rpx;
+            width: 2rpx;
+            transform: translateX(0);
+            background-color: transparent;
+            background-image: linear-gradient(
+              180deg,
+              rgba(0, 0, 0, 0.18) 0,
+              rgba(0, 0, 0, 0.18) 10rpx,
+              rgba(0, 0, 0, 0) 10rpx,
+              rgba(0, 0, 0, 0) 18rpx
+            );
+            background-size: 2rpx 18rpx;
+            background-repeat: repeat-y;
+            z-index: 1;
           }
         }
 
@@ -289,6 +337,9 @@ $shadow-light: rgba(17, 76, 134, 0.08);
           align-items: center;
           justify-content: space-between;
           padding-right: 8rpx;
+          padding-left: 32rpx;
+          position: relative;
+          z-index: 1;
 
           .coupon-info {
             flex: 1;

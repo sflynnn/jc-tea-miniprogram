@@ -68,8 +68,8 @@ export interface CouponSummary {
   availableCount: number;
   usedCount: number;
   expiredCount: number;
-  totalSavedAmount: string;
-  nearExpireCount?: number;
+  expiringSoonCount: number;
+  totalSaved: string;
 }
 
 // 可领取优惠券列表响应

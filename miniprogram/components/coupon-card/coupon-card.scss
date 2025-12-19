@@ -14,6 +14,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   height: 200rpx;
   margin-bottom: 20rpx;
   background: white;
+  --coupon-hole-bg: #f2f3f5;
   border-radius: 24rpx;
   border: 2rpx solid $border-color;
   overflow: hidden;
@@ -25,46 +26,57 @@ $shadow-light: rgba(17, 76, 134, 0.08);
     transform: translateY(2rpx);
   }
 
-  // 优惠券类型样式 - 统一使用蓝色主题
+  // 优惠券类型样式 - 采用更高级的品牌蓝系配色 (靛蓝/宝石蓝/午夜蓝)
   &.full-reduction {
-
     .coupon-left {
-      background: linear-gradient(135deg, $secondary-color 0%, #2d6ba8 100%);
+      background: linear-gradient(135deg, #114c86 0%, #2c5e8b 100%);
     }
   }
 
   &.discount {
-
     .coupon-left {
-      background: linear-gradient(135deg, #1565b8 0%, #42a5f5 100%);
+      background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
     }
   }
 
   &.newbie {
-    border-left: 8rpx solid #0d4275;
+    border-left: 10rpx solid #d4af37;
 
     .coupon-left {
-      background: linear-gradient(135deg, #0d4275 0%, #1976b8 50%, #2d8fb8 100%);
+      background: linear-gradient(135deg, #1a1a1a 0%, #3d3d3d 100%);
+
+      .discount-amount {
+        .amount,
+        .currency {
+          color: #d4af37;
+          text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+        }
+      }
     }
 
     // 新人券特殊装饰 - 金色点缀
     .coupon-left::before {
-      background: rgba($accent-color, 0.2);
+      background: rgba($accent-color, 0.25);
+      opacity: 0.8;
     }
   }
 
   // 状态样式
   &.used {
     background: #f8f9fa;
+    --coupon-hole-bg: #f2f3f5;
     border-color: #dee2e6;
+    filter: grayscale(0.6);
 
     .coupon-left {
       background: linear-gradient(135deg, #7a8a9a 0%, #5d6d7d 100%);
+      opacity: 0.5;
     }
   }
 
   &.expired {
     background: #f8f9fa;
+    --coupon-hole-bg: #f2f3f5;
     border-color: #dee2e6;
     opacity: 0.7;
 
@@ -100,6 +112,7 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   width: 240rpx;
   min-width: 240rpx;
   position: relative;
+  z-index: 1;
   background: linear-gradient(135deg, $secondary-color 0%, #2d6ba8 100%);
   padding: 28rpx 24rpx;
 
@@ -173,37 +186,41 @@ $shadow-light: rgba(17, 76, 134, 0.08);
 
 .coupon-divider {
   position: relative;
-  width: 1rpx;
-  margin: 30rpx 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 0;
+  height: 100%;
+  flex: 0 0 0;
+  z-index: 3;
+  pointer-events: none;
 
   .circle-top,
   .circle-bottom {
     position: absolute;
-    left: 50%;
+    left: 0;
     width: 24rpx;
     height: 24rpx;
-    background: $primary-color;
+    background: var(--coupon-hole-bg);
     border-radius: 50%;
     transform: translateX(-50%);
-    border: 2rpx solid white;
-    box-shadow: 0 2rpx 8rpx rgba(17, 76, 134, 0.1);
+    border: none;
+    z-index: 2;
   }
 
   .circle-top {
-    top: -12rpx;
+    top: 24rpx;
   }
 
   .circle-bottom {
-    bottom: -12rpx;
+    bottom: 24rpx;
   }
 
   .dashed-line {
-    width: 100%;
-    height: 100%;
-    border-left: 2rpx dashed rgba(17, 76, 134, 0.2);
+    position: absolute;
+    left: 0;
+    top: 40rpx;
+    bottom: 40rpx;
+    width: 2rpx;
+    border-left: 3rpx dashed rgba(0, 0, 0, 0.35);
+    z-index: 1;
   }
 }
 
@@ -212,9 +229,10 @@ $shadow-light: rgba(17, 76, 134, 0.08);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 28rpx 32rpx;
+  padding: 28rpx 32rpx 28rpx 44rpx;
   background: white;
   position: relative;
+  z-index: 1;
   overflow: hidden;
 
   // 右侧装饰元素
@@ -499,6 +517,33 @@ $shadow-light: rgba(17, 76, 134, 0.08);
         }
       }
     }
+  }
+}
+
+// 已使用印章样式
+.coupon-watermark {
+  position: absolute;
+  top: 10rpx;
+  right: 60rpx;
+  width: 140rpx;
+  height: 140rpx;
+  border: 4rpx solid rgba(122, 138, 154, 0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-25deg);
+  z-index: 10;
+  pointer-events: none;
+
+  text {
+    font-size: 26rpx;
+    font-weight: 700;
+    color: rgba(122, 138, 154, 0.5);
+    border: 3rpx solid rgba(122, 138, 154, 0.4);
+    padding: 2rpx 10rpx;
+    border-radius: 6rpx;
+    letter-spacing: 2rpx;
   }
 }
 

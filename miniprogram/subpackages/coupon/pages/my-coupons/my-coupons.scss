@@ -121,6 +121,22 @@ $shadow-light: rgba(17, 76, 134, 0.08);
           background: #e9ecef;
         }
 
+        // 领券中心按钮样式
+        &.coupon-center-btn {
+          background: linear-gradient(135deg, $secondary-color, lighten($secondary-color, 10%));
+          box-shadow: 0 4rpx 12rpx rgba(17, 76, 134, 0.2);
+
+          .action-text {
+            color: white;
+            font-weight: 600;
+          }
+
+          &:active {
+            opacity: 0.8;
+            transform: translateY(1rpx);
+          }
+        }
+
         &.expire-btn {
           background: linear-gradient(135deg, $secondary-color, lighten($secondary-color, 10%));
           box-shadow: 0 4rpx 12rpx rgba(17, 76, 134, 0.2);

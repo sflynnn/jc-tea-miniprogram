@@ -15,7 +15,7 @@
     <view class="stats-container">
       <view class="stats-main">
         <view class="total-saved">
-          <text class="saved-amount">¥{{ summary.totalSavedAmount || '0.00' }}</text>
+          <text class="saved-amount">¥{{ summary.totalSaved || '0.00' }}</text>
           <text class="saved-label">累计节省</text>
         </view>
         <view class="stats-grid">
@@ -36,18 +36,20 @@
       
       <!-- 快捷操作 -->
       <view class="quick-actions">
-        <view class="action-btn" bindtap="goToCouponCenter">
+        <view class="action-btn coupon-center-btn" bindtap="goToCouponCenter">
           <text class="action-text">领券中心</text>
         </view>
-        <view 
-          class="action-btn expire-btn" 
+        <!-- TODO: 即将过期功能暂时屏蔽，待优化后开启
+        <view
+          class="action-btn expire-btn"
           bindtap="goToExpiringSoon"
-          wx:if="{{ summary.nearExpireCount > 0 }}"
+          wx:if="{{ summary.expiringSoonCount > 0 }}"
         >
-          <t-badge count="{{ summary.nearExpireCount }}" offset="{{ [10, -2] }}">
+          <t-badge count="{{ summary.expiringSoonCount }}" offset="{{ [10, -2] }}">
             <text class="action-text">即将过期</text>
           </t-badge>
         </view>
+        -->
       </view>
     </view>
   </view>
