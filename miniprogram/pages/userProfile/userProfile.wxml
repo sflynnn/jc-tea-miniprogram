@@ -70,9 +70,9 @@
           </view>
         </view>
         <view class="progress-text">
-          <text class="progress-current">{{(user && user.currentPoints) || 108}}</text>
+          <text class="progress-current">{{levelCurrentPoints}}</text>
           <text class="progress-separator">/</text>
-          <text class="progress-total">{{(user && user.totalPoints) || 500}}</text>
+          <text class="progress-total">{{levelTotalPoints}}</text>
         </view>
       </view>
       

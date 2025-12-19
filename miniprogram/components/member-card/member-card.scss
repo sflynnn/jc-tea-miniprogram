@@ -47,13 +47,27 @@
     transform: none;
     height: 380rpx !important;
   }
+
+  &.is-locked {
+    opacity: 0.72;
+  }
+}
+
+.member-card.is-locked::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  border-radius: 32rpx;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.18);
 }
 
 /* 纹理层 */
 .texture-noise {
   position: absolute;
   inset: 0;
-  opacity: 0.05;
+  opacity: 0.025;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   z-index: 1;
   mix-blend-mode: overlay;
@@ -70,9 +84,39 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  opacity: 0.1;
+  opacity: 0.05;
   background-size: 60rpx 60rpx;
   background-image: radial-gradient(circle, #fff 1rpx, transparent 1rpx);
+}
+
+.tier-illustration {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0.14;
+  background-repeat: no-repeat;
+  background-position: right 0 bottom -6rpx;
+  background-size: 300rpx 300rpx;
+  mix-blend-mode: normal;
+  pointer-events: none;
+  filter: blur(0);
+}
+
+.tier-border {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  border-radius: 32rpx;
+  pointer-events: none;
+  border: 1rpx solid rgba(255, 255, 255, 0.10);
+}
+
+.tier-highlight {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
 }
 
 /* 内容布局 */
@@ -173,46 +217,41 @@
   color: transparent;
 }
 
-/* Locked Info Group */
-.locked-info-group {
+/* Locked Overlay (no separate dark bar) */
+.locked-overlay {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 16rpx;
-  background: rgba(0, 0, 0, 0.15);
-  padding: 12rpx 20rpx; /* Reduced compact padding */
-  border-radius: 16rpx;
-  backdrop-filter: blur(8rpx);
-  width: 100%;
-  box-sizing: border-box;
-  margin-bottom: 12rpx; /* Reduced margin */
+  justify-content: flex-start;
 }
 
-.lock-icon-wrapper {
-  width: 52rpx; /* Reduced from 60rpx */
-  height: 52rpx;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 12rpx;
-  display: flex;
+.locked-overlay-inner {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
+  gap: 12rpx;
+  padding: 10rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1rpx solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(10rpx);
 }
 
 .locked-text-group {
   display: flex;
   flex-direction: column;
-  gap: 0; /* Tightest gap */
+  gap: 0;
 }
 
 .locked-title {
-  font-size: 24rpx; /* Reduced from 26rpx */
+  font-size: 22rpx;
   font-weight: 600;
-  color: #fff;
   letter-spacing: 1rpx;
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .locked-subtitle {
-  font-size: 18rpx; /* Reduced from 20rpx */
-  color: rgba(255, 255, 255, 0.8);
+  font-size: 18rpx;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 /* Footer Layout (Benefits) */
@@ -252,113 +291,254 @@
    Tier Visual Styles
    ================== */
 
-/* 1. Normal - 深岩灰/黑金 (Deep Slate) */
+/* 1. Normal - 墨色 (Ink) */
 .tier-normal {
-  background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
-  color: #e0e0e0;
+  background: linear-gradient(135deg, #0f241e 0%, #070a09 100%);
+  color: #efe6d3;
 
   .texture-gradient {
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.05), transparent);
+    background:
+      linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(239, 230, 211, 0.08) 18%,
+        rgba(255, 255, 255, 0) 36%,
+        rgba(239, 230, 211, 0.05) 60%,
+        rgba(255, 255, 255, 0) 78%
+      ),
+      radial-gradient(800rpx 420rpx at 20% 10%, rgba(239, 230, 211, 0.10), transparent 60%),
+      radial-gradient(720rpx 420rpx at 80% 0%, rgba(239, 230, 211, 0.06), transparent 62%);
+    opacity: 1;
+  }
+
+  .texture-pattern {
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(239, 230, 211, 0.045) 0,
+        rgba(239, 230, 211, 0.045) 1px,
+        rgba(0, 0, 0, 0) 1px,
+        rgba(0, 0, 0, 0) 8px
+      );
+    opacity: 0.35;
   }
 
   .tier-badge {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    background: rgba(239, 230, 211, 0.12);
+    color: #efe6d3;
+    border-color: rgba(239, 230, 211, 0.28);
+  }
+
+  .tier-illustration {
+    opacity: 0;
+    background-image: none;
   }
 }
 
 /* 2. Bronze - 古铜金 (Bronze) */
 .tier-bronze {
-  background: linear-gradient(135deg, #e6a26b 0%, #b87c4c 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, #d4a373 0%, #7f4f24 100%);
+  color: rgba(255, 255, 255, 0.96);
 
   .brand-logo,
   .info-value-big {
-    color: #5d2e14; /* 深褐文字增加对比度 */
+    color: #2b1b0f;
     background: none;
     -webkit-text-fill-color: initial;
   }
 
   .tier-badge {
-    background: rgba(93, 46, 20, 0.15);
-    color: #5d2e14;
-    border-color: rgba(93, 46, 20, 0.3);
+    background: rgba(43, 27, 15, 0.12);
+    color: #2b1b0f;
+    border-color: rgba(43, 27, 15, 0.26);
   }
 
   .brand-en {
-    color: #5d2e14;
-    opacity: 0.8;
+    color: rgba(43, 27, 15, 0.85);
+    opacity: 1;
+  }
+
+  .texture-gradient {
+    background:
+      linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.12) 18%,
+        rgba(255, 255, 255, 0) 38%,
+        rgba(43, 27, 15, 0.08) 62%,
+        rgba(255, 255, 255, 0) 82%
+      ),
+      radial-gradient(760rpx 420rpx at 20% 10%, rgba(255, 255, 255, 0.10), transparent 60%),
+      radial-gradient(680rpx 420rpx at 80% 0%, rgba(43, 27, 15, 0.08), transparent 62%);
+    opacity: 1;
   }
 
   .texture-pattern {
-    opacity: 0.15;
-    background-image: radial-gradient(circle, #5d2e14 1rpx, transparent 1rpx);
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(43, 27, 15, 0.075) 0,
+        rgba(43, 27, 15, 0.075) 1px,
+        rgba(0, 0, 0, 0) 1px,
+        rgba(0, 0, 0, 0) 9px
+      );
+    opacity: 0.22;
+  }
+
+  .tier-illustration {
+    opacity: 0;
+    background-image: none;
   }
 }
 
 /* 3. Silver - 铂金银 (Titanium Silver) */
 .tier-silver {
-  background: linear-gradient(135deg, #e8e9ea 0%, #a6abb3 100%);
-  color: #2c3e50; /* 深蓝灰文字 */
+  background: linear-gradient(135deg, #e7efe9 0%, #8aa399 100%);
+  color: #1f2b26;
 
   .info-value-big,
   .brand-logo {
-    text-shadow: 0 1rpx 0 rgba(255, 255, 255, 0.5);
+    text-shadow: 0 1rpx 0 rgba(255, 255, 255, 0.55);
     background: none;
     -webkit-text-fill-color: initial;
   }
 
   .tier-badge {
-    background: rgba(44, 62, 80, 0.1);
-    border-color: rgba(44, 62, 80, 0.3);
-    color: #2c3e50;
+    background: rgba(31, 43, 38, 0.08);
+    border-color: rgba(31, 43, 38, 0.22);
+    color: #1f2b26;
   }
 
   .benefit-tag {
-    border-color: rgba(44, 62, 80, 0.3);
-    background: rgba(44, 62, 80, 0.05);
-    color: #2c3e50;
+    border-color: rgba(31, 43, 38, 0.22);
+    background: rgba(255, 255, 255, 0.18);
+    color: #1f2b26;
+  }
+
+  .texture-gradient {
+    background:
+      linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.20) 18%,
+        rgba(255, 255, 255, 0) 38%,
+        rgba(31, 43, 38, 0.06) 62%,
+        rgba(255, 255, 255, 0) 82%
+      ),
+      radial-gradient(820rpx 420rpx at 20% 10%, rgba(255, 255, 255, 0.22), transparent 60%),
+      radial-gradient(720rpx 420rpx at 80% 0%, rgba(31, 43, 38, 0.06), transparent 62%);
+    opacity: 1;
+  }
+
+  .texture-pattern {
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(31, 43, 38, 0.06) 0,
+        rgba(31, 43, 38, 0.06) 1px,
+        rgba(0, 0, 0, 0) 1px,
+        rgba(0, 0, 0, 0) 10px
+      );
+    opacity: 0.18;
+  }
+
+  .tier-illustration {
+    opacity: 0;
+    background-image: none;
+  }
+
+  .locked-overlay-inner {
+    background: rgba(255, 255, 255, 0.26);
+    border-color: rgba(31, 43, 38, 0.14);
+  }
+
+  .locked-title {
+    color: rgba(31, 43, 38, 0.92);
+  }
+
+  .locked-subtitle {
+    color: rgba(31, 43, 38, 0.68);
   }
 }
 
 /* 4. Gold - 奢华黑金 (Luxury Gold) */
 .tier-gold {
-  background: linear-gradient(135deg, #fad961 0%, #f76b1c 100%);
-  color: #582e00;
+  background: linear-gradient(135deg, #f6edd6 0%, #caa45c 100%);
+  color: #2b2216;
 
   .brand-logo,
   .info-value-big {
-    color: #4a2700;
+    color: #2b2216;
     background: none;
     -webkit-text-fill-color: initial;
   }
 
   .tier-badge {
-    background: rgba(74, 39, 0, 0.15);
-    border-color: rgba(74, 39, 0, 0.3);
-    color: #4a2700;
+    background: rgba(43, 34, 22, 0.10);
+    border-color: rgba(43, 34, 22, 0.24);
+    color: #2b2216;
   }
 
   .benefit-tag {
-    border-color: rgba(74, 39, 0, 0.3);
-    color: #4a2700;
+    border-color: rgba(43, 34, 22, 0.22);
+    color: #2b2216;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .texture-gradient {
+    background:
+      linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.22) 18%,
+        rgba(255, 255, 255, 0) 38%,
+        rgba(43, 34, 22, 0.08) 62%,
+        rgba(255, 255, 255, 0) 82%
+      ),
+      radial-gradient(840rpx 420rpx at 20% 10%, rgba(255, 255, 255, 0.18), transparent 60%),
+      radial-gradient(740rpx 420rpx at 80% 0%, rgba(43, 34, 22, 0.08), transparent 62%);
+    opacity: 1;
   }
 
   .texture-pattern {
-    background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 0 L12 8 L20 10 L12 12 L10 20 L8 12 L0 10 L8 8 Z' fill='%239e7208' fill-opacity='0.1'/%3E%3C/svg%3E");
-    background-size: 40rpx 40rpx;
-    opacity: 0.3;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(43, 34, 22, 0.07) 0,
+        rgba(43, 34, 22, 0.07) 1px,
+        rgba(0, 0, 0, 0) 1px,
+        rgba(0, 0, 0, 0) 9px
+      );
+    opacity: 0.16;
+  }
+
+  .tier-illustration {
+    opacity: 0;
+    background-image: none;
+  }
+
+  .locked-overlay-inner {
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(43, 34, 22, 0.12);
+  }
+
+  .locked-title {
+    color: rgba(43, 34, 22, 0.92);
+  }
+
+  .locked-subtitle {
+    color: rgba(43, 34, 22, 0.68);
   }
 }
 
 /* 5. Diamond - 曜石蓝 (Obsidian) */
 .tier-diamond {
-  background: linear-gradient(135deg, #141e30 0%, #243b55 100%);
-  color: #f6e1ab; /* 香槟金文字 */
+  background: linear-gradient(135deg, #0b1d2a 0%, #091014 100%);
+  color: #d7efe3;
 
   .brand-logo,
   .info-value-big {
-    background: linear-gradient(to right, #f6e1ab, #fff5d6);
+    background: linear-gradient(to right, #d7efe3, #ffffff);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -366,20 +546,61 @@
   }
 
   .tier-badge {
-    background: linear-gradient(90deg, rgba(246, 225, 171, 0.2), rgba(246, 225, 171, 0.1));
-    border-color: rgba(246, 225, 171, 0.4);
-    color: #f6e1ab;
+    background: linear-gradient(90deg, rgba(215, 239, 227, 0.18), rgba(215, 239, 227, 0.08));
+    border-color: rgba(215, 239, 227, 0.35);
+    color: #d7efe3;
   }
 
   .benefit-tag {
-    border-color: rgba(246, 225, 171, 0.3);
-    color: #f6e1ab;
+    border-color: rgba(215, 239, 227, 0.28);
+    color: #d7efe3;
+  }
+
+  .texture-gradient {
+    background:
+      linear-gradient(
+        110deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(246, 225, 171, 0.06) 18%,
+        rgba(255, 255, 255, 0) 36%,
+        rgba(215, 239, 227, 0.05) 60%,
+        rgba(255, 255, 255, 0) 78%
+      ),
+      radial-gradient(800rpx 420rpx at 20% 10%, rgba(215, 239, 227, 0.10), transparent 60%),
+      radial-gradient(720rpx 420rpx at 80% 0%, rgba(246, 225, 171, 0.06), transparent 62%);
+    opacity: 1;
   }
 
   .texture-pattern {
-    background-image: radial-gradient(circle, rgba(246, 225, 171, 0.4) 1rpx, transparent 1rpx);
-    background-size: 80rpx 80rpx;
-    opacity: 0.4;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.035) 0,
+        rgba(255, 255, 255, 0.035) 1px,
+        rgba(0, 0, 0, 0) 1px,
+        rgba(0, 0, 0, 0) 7px
+      );
+    opacity: 0.55;
+  }
+
+  .tier-border {
+    border: 2rpx solid rgba(215, 239, 227, 0.42);
+    box-shadow:
+      0 0 0 1rpx rgba(11, 29, 42, 0.65) inset,
+      0 18rpx 60rpx rgba(0, 0, 0, 0.28);
+  }
+
+  .tier-illustration {
+    opacity: 0;
+    background-image: none;
+  }
+
+  .tier-highlight {
+    opacity: 1;
+    background:
+      radial-gradient(600rpx 360rpx at 20% 20%, rgba(215, 239, 227, 0.22), transparent 60%),
+      radial-gradient(520rpx 360rpx at 80% 10%, rgba(246, 225, 171, 0.10), transparent 62%),
+      radial-gradient(420rpx 300rpx at 70% 85%, rgba(215, 239, 227, 0.10), transparent 65%);
   }
 }
 

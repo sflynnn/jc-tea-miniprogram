@@ -74,7 +74,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  margin-top: -320rpx; /* 极深重叠，几乎遮挡住整个卡面，仅露出一角 */
+  margin-top: -360rpx; /* 收起态更深重叠，遮挡更多卡片 */
   padding-bottom: constant(safe-area-inset-bottom);
   padding-bottom: env(safe-area-inset-bottom);
   /* 弹性过渡曲线 */
@@ -159,7 +159,7 @@
 /* 用户信息区域 - 保持原有布局不变 */
 .user-info {
   width: 100%;
-  margin-top: 110rpx; /* Increased from 80rpx for more space between avatar and name */
+  margin-top: 86rpx; /* 收起态信息上移，遮挡更多卡片 */
   display: flex;
   flex-direction: column;
   align-items: center;

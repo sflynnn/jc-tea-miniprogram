@@ -4,6 +4,7 @@ import { appStore } from "../../store/app";
 import { userStore } from "../../store/user";
 import { couponsStore } from "../../store/coupons";
 import { AuthApi } from "../../services/api/auth";
+import { levelsApi } from "../../services/api/levels";
 import type { ApiResponse } from "../../types/api";
 import type { LoginResponse, UserProfileResponse } from "../../services/api/auth";
 import { formatMoney } from "../../utils/formatters";
@@ -23,6 +24,8 @@ Page({
     memberDiscountText: "八", // 会员折扣文本
     showLoginModal: false, // 控制登录引导弹窗显示
     progressPercent: 0, // 经验条百分比（0-100）
+    levelCurrentPoints: 0,
+    levelTotalPoints: 0,
     formattedBalance: "¥0.00", // 格式化的账户余额
     availableCouponsCount: 0, // 可用优惠券数量
   },
@@ -82,6 +85,7 @@ Page({
     // 如果用户已登录，调用profile接口获取最新用户信息
     if (userStore.isLoggedIn && userStore.accessToken) {
       this.fetchUserProfile();
+      this.fetchLevelProgress();
       // 获取优惠券数据（如果缓存过期）
       if (couponsStore.isCacheExpired()) {
         couponsStore
@@ -216,6 +220,7 @@ Page({
 
       // 获取详细的用户信息
       await this.fetchUserProfile();
+      await this.fetchLevelProgress();
 
       uiStore.hideLoading();
       uiStore.showToast("登录成功", "success");
@@ -296,7 +301,7 @@ Page({
           const isConnected = res.networkType !== "none";
           resolve(isConnected);
         },
-        fail: (error) => {
+        fail: () => {
           // 检查失败时，假设网络正常，避免阻塞用户
           resolve(true);
         },
@@ -485,31 +490,42 @@ Page({
   },
 
   // 更新经验条进度
-  updateProgressPercent(userOverride?: any) {
-    // 优先使用传入的用户数据，否则从userStore获取
-    const user = userOverride || userStore.user;
-
-    if (!user) {
+  updateProgressPercent(levelProgressOverride?: any) {
+    const levelProgress = levelProgressOverride || (this.data as any).levelProgress;
+    if (!levelProgress || !levelProgress.progress) {
       return;
     }
 
-    // 和前端展示保持一致：缺省时用 0 / 500 作为默认区间
-    const current = Number(user.currentPoints ?? 0);
-    const totalRaw = user.totalPoints;
-    const total =
-      totalRaw === 0 || totalRaw === undefined || totalRaw === null || Number(totalRaw) <= 0
-        ? 500
-        : Number(totalRaw);
+    const progress = levelProgress.progress;
+    const isMaxLevel = Number(progress.isMaxLevel) === 1;
+    const currentPoints = Number(progress.currentPoints ?? 0);
+    const requiredPoints = Number(progress.requiredPoints ?? 0);
+    const totalPoints = isMaxLevel ? currentPoints : requiredPoints;
 
-    // 计算进度百分比
-    const rawPercent = total > 0 ? Math.max(0, Math.min(100, (current / total) * 100)) : 0;
-
-    // 进度条可视化优化：存在积分但占比极小时至少显示1%
-    const percent = rawPercent > 0 && rawPercent < 1 ? 1 : rawPercent;
+    const rawPercent = Number(progress.progressPercent ?? 0);
+    const percent = rawPercent > 0 && rawPercent < 1 ? 1 : Math.max(0, Math.min(100, rawPercent));
 
     this.setData({
       progressPercent: Number(percent.toFixed(2)),
+      levelCurrentPoints: currentPoints,
+      levelTotalPoints: totalPoints,
     });
+  },
+
+  async fetchLevelProgress() {
+    try {
+      const res = await levelsApi.getLevelProgress();
+      if (!res.success || !res.data) {
+        return;
+      }
+
+      this.setData({
+        levelProgress: res.data,
+      });
+      this.updateProgressPercent(res.data);
+    } catch {
+      // 静默处理错误
+    }
   },
 
   // 显示登录引导弹窗
@@ -527,7 +543,7 @@ Page({
       if (tabbar && tabbar.setData) {
         tabbar.setData({ hidden: true });
       }
-    } catch (e) {
+    } catch {
       // 静默处理错误
     }
 
@@ -545,7 +561,7 @@ Page({
       if (tabbar && tabbar.setData) {
         tabbar.setData({ hidden: false });
       }
-    } catch (e) {
+    } catch {
       // 静默处理错误
     }
 
@@ -588,9 +604,6 @@ Page({
 
       // 更新页面数据
       this.updatePageData();
-
-      // 立刻基于最新profile数据计算进度
-      this.updateProgressPercent(profileRes.data);
     } catch (err: any) {
       // 获取失败时仍然更新页面数据（使用缓存数据）
       this.updatePageData();
@@ -643,7 +656,7 @@ Page({
       if (!currentUser || !currentUser.id) {
         // 尝试直接从userStore获取
         if (userStore.user && userStore.user.id) {
-          this.updateProgressPercent(userStore.user);
+          this.fetchLevelProgress();
           this.updateMemberDiscountText();
           this.updateBalanceDisplay();
           return;
@@ -652,7 +665,7 @@ Page({
         // 尝试从本地存储获取
         const localUserData = wx.getStorageSync("user_data");
         if (localUserData && localUserData.id) {
-          this.updateProgressPercent(localUserData);
+          this.fetchLevelProgress();
           this.updateMemberDiscountText();
           this.updateBalanceDisplay();
           return;
@@ -669,7 +682,7 @@ Page({
         userStore.setUser(profileRes.data);
 
         // 重新计算进度条、折扣文本和余额显示
-        this.updateProgressPercent(profileRes.data);
+        this.fetchLevelProgress();
         this.updateMemberDiscountText();
         this.updateBalanceDisplay();
 
@@ -678,7 +691,7 @@ Page({
       } else {
         // 使用现有数据更新界面
         if (currentUser) {
-          this.updateProgressPercent(currentUser);
+          this.fetchLevelProgress();
           this.updateMemberDiscountText();
           this.updateBalanceDisplay();
           uiStore.showToast("获取最新信息失败，显示缓存数据", "warning");
@@ -703,7 +716,7 @@ Page({
       }
 
       if (fallbackUser) {
-        this.updateProgressPercent(fallbackUser);
+        this.fetchLevelProgress();
         this.updateMemberDiscountText();
         this.updateBalanceDisplay();
         uiStore.showToast("网络错误，显示缓存数据", "warning");
@@ -866,7 +879,7 @@ Page({
   },
 
   // 签到有礼点击事件
-  onSignInTap(e: any) {
+  onSignInTap() {
     // catchtap 已经阻止了事件冒泡，不需要额外处理
     const isLoggedIn = userStore.isLoggedIn;
     if (!isLoggedIn) {

@@ -16,13 +16,16 @@
     >
       <swiper-item wx:for="{{levels}}" wx:key="code" class="card-wrapper">
         <!-- Card Container: Only expand if it is the CURRENT active card -->
-        <view class="member-card tier-{{item.code}} {{isExpanded && index === currentCardIndex ? 'expanded' : 'collapsed'}}"
+        <view class="member-card tier-{{item.code}} {{isExpanded && index === currentCardIndex ? 'expanded' : 'collapsed'}} {{(currentLevelInfo && item.levelOrder > currentLevelInfo.levelOrder) ? 'is-locked' : ''}}"
               bindtap="{{isLoggedIn ? 'onCardTap' : 'onLoginPrompt'}}">
           
           <!-- Background Textures -->
           <view class="texture-noise"></view>
           <view class="texture-gradient"></view>
           <view class="texture-pattern"></view>
+          <view class="tier-illustration"></view>
+          <view class="tier-border"></view>
+          <view class="tier-highlight"></view>
 
           <!-- Card Header (Always Visible) -->
           <view class="card-header">
@@ -47,13 +50,13 @@
                  </view>
               </block>
               <block wx:else>
-                 <view class="locked-info-group">
-                   <view class="lock-icon-wrapper">
-                      <t-icon name="lock-on" size="32rpx" color="rgba(255,255,255,0.8)" />
-                   </view>
-                   <view class="locked-text-group">
-                     <text class="locked-title">{{item.levelOrder > currentLevelInfo.levelOrder ? '升级解锁权益' : '已解锁权益'}}</text>
-                     <text wx:if="{{item.upgradeAmount > 0}}" class="locked-subtitle">再消费 ¥{{item.upgradeAmount}} 即可升级</text>
+                 <view class="locked-overlay">
+                   <view class="locked-overlay-inner">
+                     <t-icon name="lock-on" size="28rpx" color="rgba(255,255,255,0.82)" />
+                     <view class="locked-text-group">
+                       <text class="locked-title">{{item.levelOrder > currentLevelInfo.levelOrder ? '升级解锁权益' : '已解锁权益'}}</text>
+                       <text wx:if="{{item.upgradeAmount > 0}}" class="locked-subtitle">再消费 ¥{{item.upgradeAmount}} 即可升级</text>
+                     </view>
                    </view>
                  </view>
               </block>

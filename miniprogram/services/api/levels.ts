@@ -7,6 +7,32 @@ import type { ApiResponse } from "../../types/api";
 
 // ==================== 类型定义 ====================
 
+// 等级进度 - 当前/下一等级简要（teaProjects-fix OpenAPI）
+export interface LevelProgressLevel {
+  name: string;
+  code: string;
+  order: number;
+  discountRate?: number;
+  icon?: string;
+  color?: string;
+}
+
+// 等级进度 - 进度数据（基于积分的单一升级条件）
+export interface LevelProgressProgress {
+  currentPoints: number;
+  requiredPoints: number;
+  progressPercent: number;
+  pointsNeeded: number;
+  isMaxLevel: number;
+}
+
+// 等级进度响应 data
+export interface LevelProgress {
+  currentLevel: LevelProgressLevel;
+  nextLevel: LevelProgressLevel | null;
+  progress: LevelProgressProgress;
+}
+
 // 会员等级信息
 export interface MemberLevel {
   id: number;
@@ -27,6 +53,7 @@ export interface MemberLevel {
 // 等级列表响应
 export interface LevelsListResponse {
   levels: MemberLevel[];
+  totalCount?: number;
 }
 
 // ==================== API 服务类 ====================
@@ -43,6 +70,14 @@ class LevelsApi {
       useCache: true,
       cacheTime: 30 * 60 * 1000, // 30分钟缓存
     });
+  }
+
+  /**
+   * 获取等级进度
+   * GET /api/miniprogram/app/levels/progress/
+   */
+  public async getLevelProgress(): Promise<ApiResponse<LevelProgress>> {
+    return request.get<LevelProgress>(`${this.BASE_PATH}/progress/`);
   }
 }
 
