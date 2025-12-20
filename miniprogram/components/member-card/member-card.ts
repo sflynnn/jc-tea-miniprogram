@@ -78,9 +78,7 @@ Component({
 
         if (response.code === "0000" && response.data?.levels) {
           // 按 levelOrder 排序
-          const levels = response.data.levels.sort(
-            (a, b) => a.levelOrder - b.levelOrder
-          );
+          const levels = response.data.levels.sort((a, b) => a.levelOrder - b.levelOrder);
 
           this.setData({
             levels,
@@ -108,13 +106,10 @@ Component({
       const levels = this.data.levels;
 
       // 获取当前用户等级code
-      const currentLevelCode =
-        (user && user.currentLevel && user.currentLevel.code) || "normal";
+      const currentLevelCode = (user && user.currentLevel && user.currentLevel.code) || "normal";
 
       // 查找当前等级在列表中的索引
-      let currentCardIndex = levels.findIndex(
-        (level) => level.code === currentLevelCode
-      );
+      let currentCardIndex = levels.findIndex((level) => level.code === currentLevelCode);
       if (currentCardIndex === -1) {
         currentCardIndex = 0;
       }
@@ -123,8 +118,7 @@ Component({
       const currentLevelInfo = levels[currentCardIndex] || null;
 
       // 格式化用户数据
-      const nickname =
-        (user && user.nickname) || (isLoggedIn ? "茶友" : "尊贵会员");
+      const nickname = (user && user.nickname) || (isLoggedIn ? "茶友" : "尊贵会员");
       const balance =
         user && user.accountBalance !== undefined && user.accountBalance !== null
           ? Number(user.accountBalance).toFixed(2)
@@ -166,9 +160,7 @@ Component({
       const levels = this.data.levels;
       const currentLevelCode = this.data.currentLevelCode;
 
-      const currentIndex = levels.findIndex(
-        (level) => level.code === currentLevelCode
-      );
+      const currentIndex = levels.findIndex((level) => level.code === currentLevelCode);
       const targetIndex = levels.findIndex((level) => level.code === levelCode);
 
       return targetIndex <= currentIndex;
@@ -190,8 +182,8 @@ Component({
         cardNumber: !isLoggedIn
           ? "点击登录查看"
           : isUnlocked
-          ? `No.${user?.id || "0000"}`
-          : "升级后解锁",
+            ? `No.${user?.id || "0000"}`
+            : "升级后解锁",
       };
     },
 

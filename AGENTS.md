@@ -6,13 +6,13 @@
 
 ### 核心技术栈
 
-| 技术 | 版本 | 用途 |
-|------|------|------|
-| TypeScript | 4+ | 类型安全开发 |
-| MobX | 6.12.3 | 状态管理 |
-| MobX Miniprogram Bindings | 5.1.1 | 小程序 Store 绑定 |
-| TDesign | 1.10.0 | UI 组件库 |
-| SCSS | - | 样式预处理 |
+| 技术                      | 版本   | 用途              |
+| ------------------------- | ------ | ----------------- |
+| TypeScript                | 4+     | 类型安全开发      |
+| MobX                      | 6.12.3 | 状态管理          |
+| MobX Miniprogram Bindings | 5.1.1  | 小程序 Store 绑定 |
+| TDesign                   | 1.10.0 | UI 组件库         |
+| SCSS                      | -      | 样式预处理        |
 
 ---
 
@@ -80,16 +80,19 @@ miniprogram/
 ## 开发规范速查
 
 ### 文件命名
+
 - 页面/组件目录: `kebab-case` (如 `products-list/`)
 - 文件名: `kebab-case.ts` (如 `product-card.ts`)
 
 ### 代码风格
+
 - 双引号字符串
 - 语句末尾分号
 - 2 空格缩进
 - 行宽 100 字符
 
 ### API 调用模式
+
 ```typescript
 // 正确方式
 const res = await AuthApi.getUserProfile();
@@ -99,14 +102,15 @@ if (res.success && res.data) {
 
 // 请求配置选项
 request.get<T>(url, params, {
-  showLoading: true,      // 显示加载
-  showError: true,        // 自动显示错误
-  useCache: false,        // 不使用缓存
-  skipDuplicateCheck: true // 跳过去重
+  showLoading: true, // 显示加载
+  showError: true, // 自动显示错误
+  useCache: false, // 不使用缓存
+  skipDuplicateCheck: true, // 跳过去重
 });
 ```
 
 ### Store 绑定
+
 ```typescript
 // 页面中绑定 Store
 onLoad() {
@@ -123,11 +127,13 @@ onUnload() {
 ```
 
 ### 事件命名
+
 - 事件处理: `on<Action>` (如 `onCardTap`, `onSubmit`)
 - WXML 绑定: `bindtap="onCardTap"`
 - 组件事件: `this.triggerEvent("cardTap", { data })`
 
 ### 类型定义
+
 - API 响应: `<Entity>Response` (如 `LoginResponse`)
 - API 请求: `<Entity>Params` (如 `ProductListParams`)
 - Store 类型: `<Entity>Store` (如 `UserStore`)
@@ -151,6 +157,7 @@ onUnload() {
 ### 修改环境配置
 
 编辑 `config/api.ts`:
+
 - 本地开发: `BASE_URL: "http://localhost:8000"`
 - 生产环境: `BASE_URL: "https://www.jingchang.net.cn"`
 

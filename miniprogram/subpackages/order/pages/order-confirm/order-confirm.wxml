@@ -176,6 +176,7 @@
 <t-popup
   visible="{{ couponPopupVisible }}"
   placement="bottom"
+  overlay="{{true}}"
   bind:visible-change="closeCouponPopup"
   custom-style="border-radius: 24rpx 24rpx 0 0; overflow: hidden;"
 >
@@ -265,6 +266,7 @@
 <t-popup
   visible="{{ notesPopupVisible }}"
   placement="center"
+  overlay="{{true}}"
   bind:visible-change="closeNotesPopup"
 >
   <view class="notes-popup">

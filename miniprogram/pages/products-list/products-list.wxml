@@ -117,6 +117,7 @@
   <t-popup
     visible="{{ showFilterPopup }}"
     placement="left"
+    overlay="{{true}}"
     bind:visible-change="hideFilterDialog"
   >
     <view class="filter-popup" wx:if="{{ filterOptions }}">

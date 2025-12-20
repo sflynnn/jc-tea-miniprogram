@@ -88,4 +88,3 @@ export function getCheckinHistory(params?: {
     pageSize: params?.pageSize || 20,
   });
 }
-

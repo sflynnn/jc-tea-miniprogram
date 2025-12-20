@@ -82,4 +82,3 @@ export function getPointsSummary(days?: number): Promise<ApiResponse<PointsSumma
 export function getPointsTypes(): Promise<ApiResponse<PointsTypeOption[]>> {
   return request.get<PointsTypeOption[]>("/miniprogram/app/points/types/");
 }
-

@@ -155,7 +155,11 @@ export const productsStore = observable<ProductsState>({
    * @param params 查询参数
    * @param append 是否追加到现有列表（用于加载更多）
    */
-  fetchProducts: action(async function (this: ProductsState, params?: ProductListParams, append: boolean = false) {
+  fetchProducts: action(async function (
+    this: ProductsState,
+    params?: ProductListParams,
+    append: boolean = false
+  ) {
     this.loading.products = true;
     this.error.products = null;
 

@@ -56,9 +56,6 @@ export function formatCountdownText(seconds: number): string {
  * @param timeoutAt 订单超时时间
  * @returns 是否已超时
  */
-export function isOrderTimeout(
-  timeoutAt: string | null | undefined
-): boolean {
+export function isOrderTimeout(timeoutAt: string | null | undefined): boolean {
   return calculateRemainingTime(timeoutAt) <= 0;
 }
-

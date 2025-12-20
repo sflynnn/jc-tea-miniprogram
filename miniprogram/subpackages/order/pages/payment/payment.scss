@@ -1,7 +1,7 @@
 /* pages/payment/payment.scss */
 .payment-container {
   min-height: 100vh;
-  background-color: #F3F4F6;
+  background-color: #f3f4f6;
   padding-bottom: 140rpx;
 }
 
@@ -57,7 +57,7 @@
 
 /* 支付方式选择 */
 .payment-methods-section {
-  background-color: #FEFEFE;
+  background-color: #fefefe;
   margin-bottom: 20rpx;
   padding: 32rpx;
 }
@@ -107,7 +107,7 @@
 
 /* 支付提示 */
 .payment-tips {
-  background-color: #FEFEFE;
+  background-color: #fefefe;
   padding: 24rpx 32rpx;
   display: flex;
   align-items: flex-start;
@@ -127,7 +127,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background-color: #FEFEFE;
+  background-color: #fefefe;
   padding: 24rpx 32rpx;
   padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
   box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.05);
@@ -158,4 +158,3 @@
   flex: 0 0 80%;
   max-width: 640rpx;
 }
-

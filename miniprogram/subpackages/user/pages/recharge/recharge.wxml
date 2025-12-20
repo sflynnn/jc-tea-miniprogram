@@ -14,7 +14,7 @@
     <view class="account-info">
       <view class="balance-text">账户余额（元）</view>
       <view class="balance-amount">{{formattedBalance}}</view>
-      <view class="store-info">*仅限门店点单使用</view>
+      <view class="store-info">*仅限购物下单使用</view>
        <!-- 右下角充值历史入口 -->
         <view class="history-section">
         <view class="history-item" bindtap="showRechargeHistory">
@@ -22,7 +22,7 @@
         </view>
         <view class="history-divider">|</view>
         <view class="history-item" bindtap="showConsumeHistory">
-            <text class="history-text">消费充值记录</text>
+            <text class="history-text">消费记录</text>
         </view>
         </view>
     </view>
@@ -36,7 +36,7 @@
         <text class="title-text">充值档位</text>
       </view>
       <view class="store-selection">
-        <text class="store-text">天津市亲达永旺店</text>
+        <text class="store-text">天津市永旺店</text>
         <t-icon name="chevron-right" size="14" color="#999" />
       </view>
     </view>

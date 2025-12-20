@@ -410,11 +410,14 @@ Page({
     const { product } = event.detail as { product: Product };
 
     // 检查登录状态，登录成功后跳转到商品详情页
-    if (!this.checkLoginRequired(() => {
-      wx.navigateTo({
-        url: `/subpackages/product/pages/product-detail/product-detail?id=${product.id}`,
-      });
-    })) return;
+    if (
+      !this.checkLoginRequired(() => {
+        wx.navigateTo({
+          url: `/subpackages/product/pages/product-detail/product-detail?id=${product.id}`,
+        });
+      })
+    )
+      return;
   },
 
   /**
@@ -580,7 +583,6 @@ Page({
           }
         }, 500);
       }
-
     } catch (error: any) {
       uiStore.hideLoading();
       that.showToast(error?.message || "登录失败", "error");
@@ -592,11 +594,14 @@ Page({
    */
   goToSearch() {
     // 未登录先弹出登录引导，登录成功后跳转到搜索页面
-    if (!this.checkLoginRequired(() => {
-      wx.navigateTo({
-        url: "/subpackages/product/pages/product-search/product-search",
-      });
-    })) return;
+    if (
+      !this.checkLoginRequired(() => {
+        wx.navigateTo({
+          url: "/subpackages/product/pages/product-search/product-search",
+        });
+      })
+    )
+      return;
   },
 
   /**

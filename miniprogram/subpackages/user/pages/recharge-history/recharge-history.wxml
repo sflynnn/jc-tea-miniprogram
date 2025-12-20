@@ -18,153 +18,14 @@
     </view>
   </view>
 
-  <!-- 充值筛选头部（标题 + 展开收起按钮） -->
-  <view wx:if="{{currentType === 'recharge'}}" class="filter-header">
-    <view class="filter-header-left">
-      <text class="filter-header-title">充值筛选</text>
-    </view>
-    <view class="filter-header-right" bindtap="toggleFilterBar">
-      <text class="filter-toggle-text">{{showFilterBar ? '收起' : '筛选'}}</text>
-      <t-icon
-        name="{{showFilterBar ? 'chevron-up' : 'chevron-down'}}"
-        size="20"
-        color="#666666"
-      />
-    </view>
-  </view>
-
-  <!-- 充值筛选条（仅充值历史时显示） -->
-  <view wx:if="{{currentType === 'recharge' && showFilterBar}}" class="filter-bar">
-    <!-- 时间范围 -->
-    <view class="filter-group">
-      <text class="filter-label">时间</text>
-      <view class="filter-chip-group">
-        <view
-          class="filter-chip {{filterDays === 7 ? 'active' : ''}}"
-          data-days="7"
-          bindtap="onFilterDaysChange"
-        >
-          近7天
-        </view>
-        <view
-          class="filter-chip {{filterDays === 30 ? 'active' : ''}}"
-          data-days="30"
-          bindtap="onFilterDaysChange"
-        >
-          近30天
-        </view>
-        <view
-          class="filter-chip {{filterDays === 90 ? 'active' : ''}}"
-          data-days="90"
-          bindtap="onFilterDaysChange"
-        >
-          近90天
-        </view>
-      </view>
-    </view>
-
-    <!-- 充值状态 -->
-    <view class="filter-group">
-      <text class="filter-label">状态</text>
-      <view class="filter-chip-group">
-        <view
-          class="filter-chip {{filterStatus === 0 ? 'active' : ''}}"
-          data-status="0"
-          bindtap="onFilterStatusChange"
-        >
-          全部
-        </view>
-        <view
-          class="filter-chip {{filterStatus === 1 ? 'active' : ''}}"
-          data-status="1"
-          bindtap="onFilterStatusChange"
-        >
-          待处理
-        </view>
-        <view
-          class="filter-chip {{filterStatus === 2 ? 'active' : ''}}"
-          data-status="2"
-          bindtap="onFilterStatusChange"
-        >
-          成功
-        </view>
-        <view
-          class="filter-chip {{filterStatus === 3 ? 'active' : ''}}"
-          data-status="3"
-          bindtap="onFilterStatusChange"
-        >
-          失败
-        </view>
-        <view
-          class="filter-chip {{filterStatus === 4 ? 'active' : ''}}"
-          data-status="4"
-          bindtap="onFilterStatusChange"
-        >
-          已取消
-        </view>
-        <view
-          class="filter-chip {{filterStatus === 5 ? 'active' : ''}}"
-          data-status="5"
-          bindtap="onFilterStatusChange"
-        >
-          已退款
-        </view>
-      </view>
-    </view>
-
-    <!-- 充值方式 -->
-    <view class="filter-group">
-      <text class="filter-label">方式</text>
-      <view class="filter-chip-group">
-        <view
-          class="filter-chip {{filterRechargeMethod === '' ? 'active' : ''}}"
-          data-method=""
-          bindtap="onFilterRechargeMethodChange"
-        >
-          全部
-        </view>
-        <view
-          class="filter-chip {{filterRechargeMethod === 'wechat_pay' ? 'active' : ''}}"
-          data-method="wechat_pay"
-          bindtap="onFilterRechargeMethodChange"
-        >
-          微信
-        </view>
-        <view
-          class="filter-chip {{filterRechargeMethod === 'alipay' ? 'active' : ''}}"
-          data-method="alipay"
-          bindtap="onFilterRechargeMethodChange"
-        >
-          支付宝
-        </view>
-        <view
-          class="filter-chip {{filterRechargeMethod === 'bank_card' ? 'active' : ''}}"
-          data-method="bank_card"
-          bindtap="onFilterRechargeMethodChange"
-        >
-          银行卡
-        </view>
-        <view
-          class="filter-chip {{filterRechargeMethod === 'manual' ? 'active' : ''}}"
-          data-method="manual"
-          bindtap="onFilterRechargeMethodChange"
-        >
-          手工
-        </view>
-        <view
-          class="filter-chip {{filterRechargeMethod === 'gift' ? 'active' : ''}}"
-          data-method="gift"
-          bindtap="onFilterRechargeMethodChange"
-        >
-          赠送
-        </view>
-        <view
-          class="filter-chip {{filterRechargeMethod === 'system' ? 'active' : ''}}"
-          data-method="system"
-          bindtap="onFilterRechargeMethodChange"
-        >
-          系统
-        </view>
+  <!-- 记录筛选按钮 -->
+  <view wx:if="{{currentType === 'recharge' || currentType === 'consume'}}" class="filter-header">
+    <view class="filter-header-content">
+      <text class="filter-header-title">{{currentType === 'recharge' ? '充值历史' : '消费记录'}}</text>
+      <view class="header-actions">
+        <text class="history-count">共{{totalCount}}条</text>
+        <text wx:if="{{currentType === 'recharge'}}" class="filter-btn" bindtap="onShowFilter">筛选</text>
+        <text wx:if="{{currentType === 'consume'}}" class="filter-btn" bindtap="onShowConsumeFilter">筛选</text>
       </view>
     </view>
   </view>
@@ -206,24 +67,24 @@
         data-index="{{index}}"
       >
         <!-- 状态徽章 - 移到卡片右上角 -->
-        <view wx:if="{{currentType === 'recharge' && item.originalData}}" class="status-badge-corner">
-          <text class="status-text" style="color: {{item.originalData.statusColor}}">{{item.originalData.statusDisplay}}</text>
+        <view wx:if="{{item.statusDisplay}}" class="status-badge-corner">
+          <text class="status-text" style="color: {{item.statusColor}}">{{item.statusDisplay}}</text>
         </view>
         <view class="record-icon">
-          <!-- 充值记录显示状态图标 -->
-          <view wx:if="{{currentType === 'recharge' && item.originalData}}" class="status-icon">
-            <t-icon 
-              name="{{item.originalData.status === 2 ? 'check-circle' : item.originalData.status === 1 ? 'time' : item.originalData.status === 0 ? 'close-circle' : 'wallet'}}" 
-              size="24" 
-              color="{{item.originalData.statusColor || '#52C41A'}}" 
+          <!-- 显示支付方式图标 -->
+          <view wx:if="{{item.paymentMethodIcon}}" class="status-icon">
+            <t-icon
+              name="{{item.paymentMethodIcon}}"
+              size="24"
+              color="{{'#52C41A'}}"
             />
           </view>
-          <!-- 消费记录显示默认图标 -->
-          <t-icon 
+          <!-- 默认图标 -->
+          <t-icon
             wx:else
-            name="{{currentType === 'recharge' ? 'wallet' : 'shop'}}" 
-            size="24" 
-            color="{{currentType === 'recharge' ? '#52C41A' : '#FF6B35'}}" 
+            name="wallet"
+            size="24"
+            color="#52C41A"
           />
         </view>
         <view class="record-content">
@@ -293,13 +154,179 @@
     <!-- 消费记录使用原有统计逻辑 -->
     <block wx:else>
       <view class="summary-item">
-        <text class="summary-label">{{currentType === 'recharge' ? '累计充值' : '累计消费'}}</text>
-        <text class="summary-value">¥{{totalAmount}}</text>
+        <text class="summary-label">累计金额</text>
+        <text class="summary-value">¥{{formattedTotalAmount}}</text>
       </view>
       <view wx:if="{{currentType === 'recharge' && totalBonus > 0}}" class="summary-item">
         <text class="summary-label">累计赠送</text>
         <text class="summary-value bonus">¥{{totalBonus}}</text>
       </view>
     </block>
+  </view>
+
+  <!-- 筛选弹窗 -->
+  <view wx:if="{{showFilter}}" class="filter-mask" bindtap="onHideFilter">
+    <view class="filter-content" catchtap="preventClose">
+      <view class="filter-header">
+        <text class="filter-title">筛选</text>
+        <text class="filter-close" bindtap="onHideFilter">×</text>
+      </view>
+      <view class="filter-body">
+        <!-- 时间范围 -->
+        <view class="filter-item">
+          <text class="filter-label">时间范围</text>
+          <view class="filter-options">
+            <view
+              class="filter-option {{filterDays === 7 ? 'active' : ''}}"
+              bindtap="onSelectDays"
+              data-days="7"
+            >
+              <text>近7天</text>
+            </view>
+            <view
+              class="filter-option {{filterDays === 30 ? 'active' : ''}}"
+              bindtap="onSelectDays"
+              data-days="30"
+            >
+              <text>近30天</text>
+            </view>
+            <view
+              class="filter-option {{filterDays === 90 ? 'active' : ''}}"
+              bindtap="onSelectDays"
+              data-days="90"
+            >
+              <text>近90天</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 充值方式 -->
+        <view class="filter-item">
+          <text class="filter-label">充值方式</text>
+          <view class="filter-options">
+            <view
+              class="filter-option {{filterRechargeMethod === '' ? 'active' : ''}}"
+              bindtap="onClearFilter"
+            >
+              <text>全部</text>
+            </view>
+            <view
+              class="filter-option {{filterRechargeMethod === 'wechat_pay' ? 'active' : ''}}"
+              bindtap="onSelectRechargeMethod"
+              data-method="wechat_pay"
+            >
+              <text>微信支付</text>
+            </view>
+            <view
+              class="filter-option {{filterRechargeMethod === 'bank_card' ? 'active' : ''}}"
+              bindtap="onSelectRechargeMethod"
+              data-method="bank_card"
+            >
+              <text>银行卡</text>
+            </view>
+            <view
+              class="filter-option {{filterRechargeMethod === 'manual' ? 'active' : ''}}"
+              bindtap="onSelectRechargeMethod"
+              data-method="manual"
+            >
+              <text>手工充值</text>
+            </view>
+            <view
+              class="filter-option {{filterRechargeMethod === 'gift' ? 'active' : ''}}"
+              bindtap="onSelectRechargeMethod"
+              data-method="gift"
+            >
+              <text>赠送</text>
+            </view>
+            <view
+              class="filter-option {{filterRechargeMethod === 'system' ? 'active' : ''}}"
+              bindtap="onSelectRechargeMethod"
+              data-method="system"
+            >
+              <text>系统</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 消费记录筛选弹窗 -->
+  <view wx:if="{{consumeShowFilter}}" class="filter-mask" bindtap="onHideConsumeFilter">
+    <view class="filter-content" catchtap="preventClose">
+      <view class="filter-header">
+        <text class="filter-title">筛选</text>
+        <text class="filter-close" bindtap="onHideConsumeFilter">×</text>
+      </view>
+      <view class="filter-body">
+        <!-- 支付状态 -->
+        <view class="filter-item">
+          <text class="filter-label">支付状态</text>
+          <view class="filter-options">
+            <view
+              class="filter-option {{consumeFilterStatus === '' ? 'active' : ''}}"
+              bindtap="onClearConsumeFilter"
+            >
+              <text>全部</text>
+            </view>
+            <view
+              class="filter-option {{consumeFilterStatus === 'pending' ? 'active' : ''}}"
+              bindtap="onSelectConsumeStatus"
+              data-status="pending"
+            >
+              <text>待处理</text>
+            </view>
+            <view
+              class="filter-option {{consumeFilterStatus === 'success' ? 'active' : ''}}"
+              bindtap="onSelectConsumeStatus"
+              data-status="success"
+            >
+              <text>成功</text>
+            </view>
+            <view
+              class="filter-option {{consumeFilterStatus === 'failed' ? 'active' : ''}}"
+              bindtap="onSelectConsumeStatus"
+              data-status="failed"
+            >
+              <text>失败</text>
+            </view>
+            <view
+              class="filter-option {{consumeFilterStatus === 'refunded' ? 'active' : ''}}"
+              bindtap="onSelectConsumeStatus"
+              data-status="refunded"
+            >
+              <text>已退款</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 支付方式 -->
+        <view class="filter-item">
+          <text class="filter-label">支付方式</text>
+          <view class="filter-options">
+            <view
+              class="filter-option {{consumeFilterMethod === '' ? 'active' : ''}}"
+              bindtap="onClearConsumeFilter"
+            >
+              <text>全部</text>
+            </view>
+            <view
+              class="filter-option {{consumeFilterMethod === 'wechat' ? 'active' : ''}}"
+              bindtap="onSelectConsumeMethod"
+              data-method="wechat"
+            >
+              <text>微信支付</text>
+            </view>
+            <view
+              class="filter-option {{consumeFilterMethod === 'balance' ? 'active' : ''}}"
+              bindtap="onSelectConsumeMethod"
+              data-method="balance"
+            >
+              <text>余额支付</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
   </view>
 </view>

@@ -241,6 +241,7 @@
   <t-popup
     visible="{{ showSpecPopup }}"
     placement="bottom"
+    overlay="{{true}}"
     bind:visible-change="hideSpecDialog"
   >
     <view class="spec-popup">
@@ -335,6 +336,7 @@
   <t-popup
     visible="{{ showAddCartSuccessModal }}"
     placement="center"
+    overlay="{{true}}"
     bind:visible-change="hideAddCartSuccessModal"
   >
     <view class="add-cart-success-modal">

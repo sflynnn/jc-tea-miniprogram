@@ -29,7 +29,8 @@ Page({
     uiStore.setCurrentPage("/pages/address-list/address-list");
 
     // 选择模式：通过 query select=true 进入
-    const isSelectMode = options?.select === "true" || options?.select === true || options?.select === "1";
+    const isSelectMode =
+      options?.select === "true" || options?.select === true || options?.select === "1";
     this.setData({ isSelectMode });
 
     // 检查登录状态

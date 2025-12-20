@@ -162,7 +162,7 @@ Page({
   onCustomAmountBlur() {
     const { customAmount } = this.data;
     const amount = parseFloat(customAmount) || 0;
-    
+
     // 验证金额
     if (amount > 0 && amount < 1) {
       uiStore.showToast("充值金额不能小于1元", "warning");
@@ -294,7 +294,7 @@ Page({
 
     let content = "";
     if (selectedBonus > 0) {
-      content = `支付金额：￥${selectedAmount.toFixed(2)}\n\n赠送金额：￥${selectedBonus.toFixed(2)}\n\n实际到账：￥${totalAmount.toFixed(2)}`;
+      content = `支付金额：￥${selectedAmount.toFixed(2)}\n赠送金额：￥${selectedBonus.toFixed(2)}\n实际到账：￥${totalAmount.toFixed(2)}`;
     } else {
       content = `充值金额：￥${selectedAmount.toFixed(2)}`;
     }
@@ -417,7 +417,13 @@ Page({
       const packageValue = paymentInfo.packageValue || paymentInfo.package;
       const paySign = paymentInfo.paySign || paymentInfo.sign;
 
-      if (!paymentInfo || !paymentInfo.timeStamp || !paymentInfo.nonceStr || !packageValue || !paySign) {
+      if (
+        !paymentInfo ||
+        !paymentInfo.timeStamp ||
+        !paymentInfo.nonceStr ||
+        !packageValue ||
+        !paySign
+      ) {
         console.error("支付参数检查失败:", {
           timeStamp: paymentInfo?.timeStamp,
           nonceStr: paymentInfo?.nonceStr,
@@ -449,5 +455,4 @@ Page({
       });
     });
   },
-
 });

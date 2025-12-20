@@ -24,10 +24,32 @@
 
   <!-- 标签页 -->
   <view class="tabs-container">
-    <t-tabs value="{{tabs[activeTab].value}}" bind:change="onTabChange">
-      <t-tab-panel wx:for="{{tabs}}" wx:key="value" value="{{item.value}}" label="{{item.label}}" />
-    </t-tabs>
+    <!-- 固定的"全部"标签 -->
+    <view class="fixed-tab {{activeTab === 0 ? 'active' : ''}}" bindtap="onTabChange" data-index="0">
+      <text class="tab-text">{{tabs[0].label}}</text>
+    </view>
+
+    <!-- 可滑动的其他标签 -->
+    <view class="tabs-wrapper">
+      <view class="custom-tabs">
+        <view
+          wx:for="{{tabs}}"
+          wx:key="value"
+          wx:if="{{index > 0}}"
+          class="tab-item {{activeTab === index ? 'active' : ''}}"
+          bindtap="onTabChange"
+          data-index="{{index}}"
+        >
+          <text class="tab-text">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="filter-icon" bindtap="onShowFilter">
+      <t-icon name="filter" size="32rpx" color="{{hasFilter ? '#0052d9' : '#666'}}" />
+    </view>
   </view>
+
 
   <!-- 加载状态 -->
   <view wx:if="{{loading}}" class="loading-container">
@@ -39,58 +61,209 @@
     <t-empty description="暂无订单" icon="box" />
   </view>
 
-  <!-- 订单列表 -->
+  <!-- 订单列表 - 使用原生下拉刷新 -->
   <scroll-view
     wx:else
-    class="order-list"
-    scroll-y
-    refresher-enabled
+    class="order-scroll-container"
+    scroll-y="{{true}}"
+    refresher-enabled="{{true}}"
     refresher-triggered="{{loading}}"
     bindrefresherrefresh="onPullDownRefresh"
+    bindscrolltolower="loadMoreOrders"
   >
-    <view
-      wx:for="{{orders}}"
-      wx:key="id"
-      class="order-item"
-      bindtap="onOrderDetail"
-      data-id="{{item.id}}"
-    >
-      <view class="order-card">
-        <!-- 订单头部 -->
-        <view class="order-header">
-          <view class="order-info">
-            <text class="order-no">订单号：{{item.orderNo}}</text>
-            <text class="order-time">{{item.createdAt}}</text>
-          </view>
-          <view class="order-status {{item.status}}">
-            <text>{{item.statusDisplay}}</text>
-          </view>
+    <!-- 加载中状态 -->
+    <view wx:if="{{loading && orders.length === 0}}" class="loading-container">
+      <view class="loading-item" wx:for="{{3}}" wx:key="index">
+        <view class="loading-avatar"></view>
+        <view class="loading-content">
+          <view class="loading-line loading-line-title"></view>
+          <view class="loading-line loading-line-desc"></view>
         </view>
-
-        <!-- 待付款订单倒计时 -->
-        <view wx:if="{{item.status === 'pending_payment' && orderCountdowns[item.id]}}" class="countdown-section">
-          <t-icon name="time" size="16" color="#ff4d4f" />
-          <text class="countdown-text">请在 {{orderCountdowns[item.id]}} 内完成支付，超时订单将自动取消</text>
-        </view>
-
-        <!-- 订单商品（预留，订单列表项暂无商品信息） -->
-        <view class="order-content">
-          <view class="order-amount">
-            <text class="amount-label">订单金额：</text>
-            <text class="amount-value">¥{{item.totalAmount}}</text>
-          </view>
-          <view wx:if="{{item.paidAt}}" class="paid-time">
-            支付时间：{{item.paidAt}}
-          </view>
-        </view>
-
-        <!-- 订单操作（预留） -->
-        <!-- <view class="order-actions">
-          <view class="action-btn secondary">查看详情</view>
-          <view wx:if="{{item.status === 'pending_payment'}}" class="action-btn primary">去支付</view>
-        </view> -->
+        <view class="loading-amount"></view>
       </view>
     </view>
+
+    <!-- 订单列表 -->
+    <view wx:if="{{orders.length > 0}}" class="records-list">
+      <view
+        wx:for="{{orders}}"
+        wx:key="id"
+        class="order-item"
+        bindtap="onOrderDetail"
+        data-id="{{item.id}}"
+      >
+        <view class="order-card">
+          <!-- 订单头部 -->
+          <view class="order-header">
+            <view class="order-info">
+              <text class="order-no">订单号：{{item.orderNo}}</text>
+              <text class="order-time">{{item.createdAt}}</text>
+            </view>
+            <view class="order-status {{item.status}}">
+              <text>{{item.statusDisplay}}</text>
+            </view>
+          </view>
+
+          <!-- 待付款订单倒计时 -->
+          <view wx:if="{{item.status === 'pending_payment' && orderCountdowns[item.id]}}" class="countdown-section">
+            <t-icon name="time" size="16" color="#ff4d4f" />
+            <text class="countdown-text">请在 {{orderCountdowns[item.id]}} 内完成支付，超时订单将自动取消</text>
+          </view>
+
+          <!-- 订单商品（预留，订单列表项暂无商品信息） -->
+          <view class="order-content">
+            <view class="order-amount">
+              <text class="amount-label">订单金额：</text>
+              <text class="amount-value">¥{{item.totalAmount}}</text>
+            </view>
+            <view wx:if="{{item.paidAt}}" class="paid-time">
+              支付时间：{{item.paidAt}}
+            </view>
+          </view>
+
+          <!-- 订单操作（预留） -->
+          <!-- <view class="order-actions">
+            <view class="action-btn secondary">查看详情</view>
+            <view wx:if="{{item.status === 'pending_payment'}}" class="action-btn primary">去支付</view>
+          </view> -->
+        </view>
+      </view>
+
+      <!-- 加载更多指示器 -->
+      <view wx:if="{{hasMore || loadingMore}}" class="load-more-container">
+        <view wx:if="{{loadingMore}}" class="loading-more">
+          <t-loading theme="circular" size="32rpx" />
+          <text class="loading-more-text">加载中...</text>
+        </view>
+        <view wx:elif="{{hasMore}}" class="load-more-btn" bindtap="loadMoreOrders">
+          <text class="load-more-text">点击加载更多</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:elif="{{!loading}}" class="empty-container">
+      <t-empty
+        icon="box"
+        description="暂无订单"
+      />
+    </view>
   </scroll-view>
+
+  <!-- 筛选弹窗 -->
+  <t-popup
+    visible="{{showFilter}}"
+    placement="bottom"
+    close-on-overlay-click="{{true}}"
+    bind:visible-change="onFilterVisibleChange"
+  >
+    <view class="filter-popup">
+      <view class="filter-header">
+        <text class="filter-title">筛选</text>
+        <view class="filter-actions">
+          <text class="filter-reset" bindtap="onResetFilter">重置</text>
+          <text class="filter-confirm" bindtap="onConfirmFilter">确定</text>
+        </view>
+      </view>
+      <view class="filter-body">
+        <!-- 下单时间 -->
+        <view class="filter-item">
+          <text class="filter-label">下单时间</text>
+          <!-- 预设时间范围 -->
+          <view class="filter-options time-preset-options">
+            <view
+              class="filter-option {{filterDays === 7 ? 'active' : ''}}"
+              bindtap="onSelectDays"
+              data-days="7"
+            >
+              <text>近7天</text>
+            </view>
+            <view
+              class="filter-option {{filterDays === 30 ? 'active' : ''}}"
+              bindtap="onSelectDays"
+              data-days="30"
+            >
+              <text>近30天</text>
+            </view>
+            <view
+              class="filter-option {{filterDays === 90 ? 'active' : ''}}"
+              bindtap="onSelectDays"
+              data-days="90"
+            >
+              <text>近90天</text>
+            </view>
+          </view>
+          <!-- 自选时间范围 -->
+          <view class="custom-time-range">
+            <text class="time-range-label">自选时间范围</text>
+            <view class="time-inputs">
+              <picker
+                mode="date"
+                value="{{startDate}}"
+                start="2020-01-01"
+                end="{{endDate || currentDate}}"
+                bindchange="onStartDateChange"
+                class="date-picker"
+              >
+                <view class="date-input {{startDate ? 'has-value' : ''}}">
+                  <text class="date-text">{{startDate || '起始时间'}}</text>
+                  <t-icon name="calendar" size="16rpx" color="#999" />
+                </view>
+              </picker>
+              <text class="date-separator">-</text>
+              <picker
+                mode="date"
+                value="{{endDate}}"
+                start="{{startDate || '2020-01-01'}}"
+                end="{{currentDate}}"
+                bindchange="onEndDateChange"
+                class="date-picker"
+              >
+                <view class="date-input {{endDate ? 'has-value' : ''}}">
+                  <text class="date-text">{{endDate || '终止时间'}}</text>
+                  <t-icon name="calendar" size="16rpx" color="#999" />
+                </view>
+              </picker>
+            </view>
+          </view>
+        </view>
+
+        <!-- 排序方式 -->
+        <view class="filter-item">
+          <text class="filter-label">排序方式</text>
+          <view class="filter-options">
+            <view
+              class="filter-option {{filterOrdering === '-createdAt' ? 'active' : ''}}"
+              bindtap="onSelectOrdering"
+              data-ordering="-createdAt"
+            >
+              <text>创建时间倒序</text>
+            </view>
+            <view
+              class="filter-option {{filterOrdering === 'createdAt' ? 'active' : ''}}"
+              bindtap="onSelectOrdering"
+              data-ordering="createdAt"
+            >
+              <text>创建时间正序</text>
+            </view>
+            <view
+              class="filter-option {{filterOrdering === '-paidAt' ? 'active' : ''}}"
+              bindtap="onSelectOrdering"
+              data-ordering="-paidAt"
+            >
+              <text>支付时间倒序</text>
+            </view>
+            <view
+              class="filter-option {{filterOrdering === 'paidAt' ? 'active' : ''}}"
+              bindtap="onSelectOrdering"
+              data-ordering="paidAt"
+            >
+              <text>支付时间正序</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </t-popup>
 </view>
 

@@ -108,7 +108,7 @@
   z-index: 7;
   border-radius: 32rpx;
   pointer-events: none;
-  border: 1rpx solid rgba(255, 255, 255, 0.10);
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
 }
 
 .tier-highlight {
@@ -306,20 +306,19 @@
         rgba(239, 230, 211, 0.05) 60%,
         rgba(255, 255, 255, 0) 78%
       ),
-      radial-gradient(800rpx 420rpx at 20% 10%, rgba(239, 230, 211, 0.10), transparent 60%),
+      radial-gradient(800rpx 420rpx at 20% 10%, rgba(239, 230, 211, 0.1), transparent 60%),
       radial-gradient(720rpx 420rpx at 80% 0%, rgba(239, 230, 211, 0.06), transparent 62%);
     opacity: 1;
   }
 
   .texture-pattern {
-    background:
-      repeating-linear-gradient(
-        0deg,
-        rgba(239, 230, 211, 0.045) 0,
-        rgba(239, 230, 211, 0.045) 1px,
-        rgba(0, 0, 0, 0) 1px,
-        rgba(0, 0, 0, 0) 8px
-      );
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(239, 230, 211, 0.045) 0,
+      rgba(239, 230, 211, 0.045) 1px,
+      rgba(0, 0, 0, 0) 1px,
+      rgba(0, 0, 0, 0) 8px
+    );
     opacity: 0.35;
   }
 
@@ -368,20 +367,19 @@
         rgba(43, 27, 15, 0.08) 62%,
         rgba(255, 255, 255, 0) 82%
       ),
-      radial-gradient(760rpx 420rpx at 20% 10%, rgba(255, 255, 255, 0.10), transparent 60%),
+      radial-gradient(760rpx 420rpx at 20% 10%, rgba(255, 255, 255, 0.1), transparent 60%),
       radial-gradient(680rpx 420rpx at 80% 0%, rgba(43, 27, 15, 0.08), transparent 62%);
     opacity: 1;
   }
 
   .texture-pattern {
-    background:
-      repeating-linear-gradient(
-        0deg,
-        rgba(43, 27, 15, 0.075) 0,
-        rgba(43, 27, 15, 0.075) 1px,
-        rgba(0, 0, 0, 0) 1px,
-        rgba(0, 0, 0, 0) 9px
-      );
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(43, 27, 15, 0.075) 0,
+      rgba(43, 27, 15, 0.075) 1px,
+      rgba(0, 0, 0, 0) 1px,
+      rgba(0, 0, 0, 0) 9px
+    );
     opacity: 0.22;
   }
 
@@ -420,7 +418,7 @@
       linear-gradient(
         110deg,
         rgba(255, 255, 255, 0) 0%,
-        rgba(255, 255, 255, 0.20) 18%,
+        rgba(255, 255, 255, 0.2) 18%,
         rgba(255, 255, 255, 0) 38%,
         rgba(31, 43, 38, 0.06) 62%,
         rgba(255, 255, 255, 0) 82%
@@ -431,14 +429,13 @@
   }
 
   .texture-pattern {
-    background:
-      repeating-linear-gradient(
-        0deg,
-        rgba(31, 43, 38, 0.06) 0,
-        rgba(31, 43, 38, 0.06) 1px,
-        rgba(0, 0, 0, 0) 1px,
-        rgba(0, 0, 0, 0) 10px
-      );
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(31, 43, 38, 0.06) 0,
+      rgba(31, 43, 38, 0.06) 1px,
+      rgba(0, 0, 0, 0) 1px,
+      rgba(0, 0, 0, 0) 10px
+    );
     opacity: 0.18;
   }
 
@@ -474,7 +471,7 @@
   }
 
   .tier-badge {
-    background: rgba(43, 34, 22, 0.10);
+    background: rgba(43, 34, 22, 0.1);
     border-color: rgba(43, 34, 22, 0.24);
     color: #2b2216;
   }
@@ -501,14 +498,13 @@
   }
 
   .texture-pattern {
-    background:
-      repeating-linear-gradient(
-        0deg,
-        rgba(43, 34, 22, 0.07) 0,
-        rgba(43, 34, 22, 0.07) 1px,
-        rgba(0, 0, 0, 0) 1px,
-        rgba(0, 0, 0, 0) 9px
-      );
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(43, 34, 22, 0.07) 0,
+      rgba(43, 34, 22, 0.07) 1px,
+      rgba(0, 0, 0, 0) 1px,
+      rgba(0, 0, 0, 0) 9px
+    );
     opacity: 0.16;
   }
 
@@ -566,20 +562,19 @@
         rgba(215, 239, 227, 0.05) 60%,
         rgba(255, 255, 255, 0) 78%
       ),
-      radial-gradient(800rpx 420rpx at 20% 10%, rgba(215, 239, 227, 0.10), transparent 60%),
+      radial-gradient(800rpx 420rpx at 20% 10%, rgba(215, 239, 227, 0.1), transparent 60%),
       radial-gradient(720rpx 420rpx at 80% 0%, rgba(246, 225, 171, 0.06), transparent 62%);
     opacity: 1;
   }
 
   .texture-pattern {
-    background:
-      repeating-linear-gradient(
-        0deg,
-        rgba(255, 255, 255, 0.035) 0,
-        rgba(255, 255, 255, 0.035) 1px,
-        rgba(0, 0, 0, 0) 1px,
-        rgba(0, 0, 0, 0) 7px
-      );
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.035) 0,
+      rgba(255, 255, 255, 0.035) 1px,
+      rgba(0, 0, 0, 0) 1px,
+      rgba(0, 0, 0, 0) 7px
+    );
     opacity: 0.55;
   }
 
@@ -599,8 +594,8 @@
     opacity: 1;
     background:
       radial-gradient(600rpx 360rpx at 20% 20%, rgba(215, 239, 227, 0.22), transparent 60%),
-      radial-gradient(520rpx 360rpx at 80% 10%, rgba(246, 225, 171, 0.10), transparent 62%),
-      radial-gradient(420rpx 300rpx at 70% 85%, rgba(215, 239, 227, 0.10), transparent 65%);
+      radial-gradient(520rpx 360rpx at 80% 10%, rgba(246, 225, 171, 0.1), transparent 62%),
+      radial-gradient(420rpx 300rpx at 70% 85%, rgba(215, 239, 227, 0.1), transparent 65%);
   }
 }
 

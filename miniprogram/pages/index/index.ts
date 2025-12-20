@@ -89,7 +89,7 @@ Page({
 
     // 消息提醒气泡显示状态
     showMessageBubble: false,
-    
+
     // 消息自动隐藏定时器
     messageHideTimer: null as ReturnType<typeof setTimeout> | null,
 
@@ -214,12 +214,15 @@ Page({
   },
 
   onBookTeahouse() {
-    if (!this.checkLoginRequired(() => {
-      wx.showToast({
-        title: "功能开发中",
-        icon: "none",
-      });
-    })) return;
+    if (
+      !this.checkLoginRequired(() => {
+        wx.showToast({
+          title: "功能开发中",
+          icon: "none",
+        });
+      })
+    )
+      return;
   },
 
   // 活动卡片点击事件（保留向后兼容）
@@ -300,12 +303,15 @@ Page({
   // 店铺查看事件
   onViewStore(_e: any) {
     // 即使已登录，目前也只是提示功能开发中，但先做登录检查是好的实践
-    if (!this.checkLoginRequired(() => {
-      wx.showToast({
-        title: "功能开发中",
-        icon: "none",
-      });
-    })) return;
+    if (
+      !this.checkLoginRequired(() => {
+        wx.showToast({
+          title: "功能开发中",
+          icon: "none",
+        });
+      })
+    )
+      return;
   },
 
   // 会员充值卡片点击事件（统一处理登录和未登录状态）
@@ -345,11 +351,14 @@ Page({
   // 会员充值点击事件（仅在已登录时调用）
   onMembershipRecharge() {
     // 检查登录状态，登录成功后跳转到充值页面
-    if (!this.checkLoginRequired(() => {
-      wx.navigateTo({
-        url: "/subpackages/user/pages/recharge/recharge",
-      });
-    })) return;
+    if (
+      !this.checkLoginRequired(() => {
+        wx.navigateTo({
+          url: "/subpackages/user/pages/recharge/recharge",
+        });
+      })
+    )
+      return;
   },
 
   // 搜索点击事件
@@ -395,22 +404,25 @@ Page({
 
   // 扫码点击事件
   onScanTap() {
-    if (!this.checkLoginRequired(() => {
-      wx.scanCode({
-        success: () => {
-          wx.showToast({
-            title: "扫码成功",
-            icon: "success",
-          });
-        },
-        fail: () => {
-          wx.showToast({
-            title: "扫码失败",
-            icon: "none",
-          });
-        },
-      });
-    })) return;
+    if (
+      !this.checkLoginRequired(() => {
+        wx.scanCode({
+          success: () => {
+            wx.showToast({
+              title: "扫码成功",
+              icon: "success",
+            });
+          },
+          fail: () => {
+            wx.showToast({
+              title: "扫码失败",
+              icon: "none",
+            });
+          },
+        });
+      })
+    )
+      return;
   },
 
   // 初始化显示商品列表
@@ -426,7 +438,6 @@ Page({
         });
       });
     }
-
 
     this.setData({
       displayProducts: displayProducts,
@@ -1136,7 +1147,11 @@ Page({
 
     // 只有透明度变化较大时才更新，避免频繁setData
     const currentOpacity = this.data.notificationOpacity;
-    if (Math.abs(opacity - currentOpacity) > 0.05 || (opacity === 0 && currentOpacity !== 0) || (opacity === 1 && currentOpacity !== 1)) {
+    if (
+      Math.abs(opacity - currentOpacity) > 0.05 ||
+      (opacity === 0 && currentOpacity !== 0) ||
+      (opacity === 1 && currentOpacity !== 1)
+    ) {
       this.setData({
         notificationOpacity: opacity,
       });

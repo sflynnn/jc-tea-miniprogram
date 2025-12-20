@@ -409,4 +409,3 @@ Page({
     this.setData({ monthCalendarData: monthData });
   },
 });
-

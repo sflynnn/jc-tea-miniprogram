@@ -165,6 +165,43 @@ export interface CancelRechargeResponse {
   message: string;
 }
 
+// 支付记录数据类型
+export interface PaymentRecord {
+  id: number;
+  paymentNo: string;
+  paymentMethod: string;
+  amount: string;
+  status: string;
+  transactionId: string;
+  createdAt: string;
+  updatedAt: string;
+  isActive: number;
+  isDeleted: number;
+}
+
+// 支付记录列表响应数据类型
+export interface PaymentRecordsResponse {
+  list: PaymentRecord[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+// 支付记录查询参数
+export interface PaymentRecordsParams {
+  page?: number; // 页码，默认1
+  pageSize?: number; // 每页数量，默认10
+  search?: string; // 搜索：paymentNo/transactionId/orderNo
+  ordering?: string; // 排序字段：createdAt,amount,status，支持前缀 - 表示倒序
+  paymentMethod?: "wechat" | "balance" | "alipay" | "cash"; // 支付方式
+  status?: "pending" | "success" | "failed" | "refunded"; // 支付状态
+  orderNo?: string; // 订单号（模糊）
+  amountMin?: number; // 最小支付金额
+  amountMax?: number; // 最大支付金额
+  paymentNo?: string; // 支付单号（模糊）
+  transactionId?: string; // 第三方交易号（模糊）
+}
+
 export class AuthApi {
   /**
    * 微信小程序登录
@@ -285,7 +322,8 @@ export class AuthApi {
   }
 
   /**
-   * 获取用户消费记录
+   * 获取用户消费记录（旧接口，已废弃）
+   * @deprecated 请使用 getPaymentRecords 替代
    */
   static async getConsumeHistory(params?: {
     page?: number; // 页码，默认1
@@ -306,6 +344,18 @@ export class AuthApi {
     }>
   > {
     return request.get<any>("/miniprogram/app/user/profile/consume-history/", params, {
+      showLoading: false,
+      showError: false,
+    });
+  }
+
+  /**
+   * 获取用户支付记录列表
+   */
+  static async getPaymentRecords(
+    params?: PaymentRecordsParams
+  ): Promise<ApiResponse<PaymentRecordsResponse>> {
+    return request.get<PaymentRecordsResponse>("/orders/app/payments/", params, {
       showLoading: false,
       showError: false,
     });

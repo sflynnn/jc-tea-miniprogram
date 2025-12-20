@@ -63,15 +63,11 @@ class HomeApi {
     options?: { skipCache?: boolean }
   ): Promise<ApiResponse<HomePageData>> {
     const params = sectionType ? { sectionType } : undefined;
-    return request.get<HomePageData>(
-      "/home/app/page/",
-      params,
-      {
-        useCache: true,
-        cacheTime: 5 * 60 * 1000, // 5分钟缓存
-        ...options, // 允许覆盖配置，如 skipCache
-      }
-    );
+    return request.get<HomePageData>("/home/app/page/", params, {
+      useCache: true,
+      cacheTime: 5 * 60 * 1000, // 5分钟缓存
+      ...options, // 允许覆盖配置，如 skipCache
+    });
   }
 
   /**

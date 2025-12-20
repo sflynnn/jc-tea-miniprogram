@@ -164,7 +164,7 @@ Page({
         cartGroups: [],
         invalidCount: 0,
       });
-      
+
       // 加载推荐商品
       this.loadRecommendedProducts();
     }
@@ -176,7 +176,7 @@ Page({
   async loadRecommendedProducts() {
     try {
       const response = await productsApi.getFeaturedProducts(2); // 只加载2个推荐商品
-      
+
       if (response.success && response.data) {
         // 直接使用完整的Product对象，与商品详情页保持一致
         this.setData({
@@ -876,7 +876,6 @@ Page({
         // 如果没有待执行的操作，刷新购物车数据
         this.loadCartData();
       }
-
     } catch (error: any) {
       uiStore.hideLoading();
       that.showToast(error?.message || "登录失败", "error");

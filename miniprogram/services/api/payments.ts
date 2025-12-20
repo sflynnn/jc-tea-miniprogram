@@ -109,9 +109,7 @@ class PaymentsApi {
    * 获取支付记录详情
    * GET /api/orders/app/payments/{id}/
    */
-  public async getPaymentDetail(
-    id: number
-  ): Promise<ApiResponse<MiniProgramPaymentDetail>> {
+  public async getPaymentDetail(id: number): Promise<ApiResponse<MiniProgramPaymentDetail>> {
     return request.get<MiniProgramPaymentDetail>(`${this.BASE_PATH}/${id}/`, undefined, {
       useCache: true,
       cacheTime: 2 * 60 * 1000, // 2分钟缓存
@@ -158,4 +156,3 @@ class PaymentsApi {
 // 导出单例实例
 export const paymentsApi = new PaymentsApi();
 export default paymentsApi;
-

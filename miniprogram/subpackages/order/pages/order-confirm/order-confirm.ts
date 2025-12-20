@@ -52,8 +52,8 @@ Page({
     // 状态
     loading: false,
     submitting: false,
-      // 备注弹窗
-      notesPopupVisible: false,
+    // 备注弹窗
+    notesPopupVisible: false,
     // 临时存储的待处理商品信息
     _pendingProductId: 0,
     _pendingSpecificationId: 0,
@@ -101,18 +101,18 @@ Page({
       const productId = parseInt(options.productId, 10);
       const specificationId = parseInt(options.specificationId, 10);
       const quantity = parseInt(options.quantity, 10);
-      
+
       // 立即显示loading
       this.setData({ loading: true });
       uiStore.showLoading("加载商品信息...");
-      
+
       // 保存参数，用于加载商品信息
       this.setData({
         _pendingProductId: productId,
         _pendingSpecificationId: specificationId,
         _pendingQuantity: quantity,
       });
-      
+
       // 异步加载商品信息
       this.loadProductInfo(productId, specificationId, quantity);
     } else {
@@ -240,10 +240,12 @@ Page({
 
       if (response.success && response.data) {
         const product = response.data;
-        
+
         // 查找对应的规格
-        const spec = product.specifications.find((s: ProductSpecification) => s.id === specificationId);
-        
+        const spec = product.specifications.find(
+          (s: ProductSpecification) => s.id === specificationId
+        );
+
         if (!spec) {
           throw new Error("规格不存在");
         }
@@ -292,7 +294,6 @@ Page({
       }, 1500);
     }
   },
-
 
   /**
    * 加载默认地址
@@ -542,7 +543,10 @@ Page({
         const subtotalFromApi = Number(response.data.subtotalAmount || 0);
         const discountFromApi = Number(response.data.discountAmount || 0);
         const shippingFeeFromApi = Number(response.data.shippingFee || 0);
-        const payAmountFromApi = Math.max(0, subtotalFromApi - discountFromApi + shippingFeeFromApi);
+        const payAmountFromApi = Math.max(
+          0,
+          subtotalFromApi - discountFromApi + shippingFeeFromApi
+        );
 
         // 如果是从购物车结算，订单创建成功后购物车项会被后端自动删除
         // 这里可以清空购物车项ID列表
@@ -734,9 +738,11 @@ Page({
    * 计算下单用的金额（不含优惠）
    */
   getOrderAmountForCoupon() {
-    return this.data.items.reduce((sum, item) => {
-      return sum + (item.price || 0) * item.quantity;
-    }, 0) + (this.data.shippingFee || 0);
+    return (
+      this.data.items.reduce((sum, item) => {
+        return sum + (item.price || 0) * item.quantity;
+      }, 0) + (this.data.shippingFee || 0)
+    );
   },
 
   /**
@@ -748,4 +754,3 @@ Page({
       .filter((id): id is number => typeof id === "number");
   },
 });
-

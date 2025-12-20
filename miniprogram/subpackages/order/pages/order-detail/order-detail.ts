@@ -147,13 +147,13 @@ Page({
     // 先关闭对话框
     this.setData({ showCancelDialog: false });
     // 获取选中的取消原因
-    const cancelReason = 
-      this.data.selectedCancelReasonIndex >= 0 
+    const cancelReason =
+      this.data.selectedCancelReasonIndex >= 0
         ? this.data.cancelReasonOptions[this.data.selectedCancelReasonIndex]
         : this.data.cancelReason;
     // 重置选择状态
     this.setData({ cancelReason: "", selectedCancelReasonIndex: -1 });
-    
+
     // 临时停止倒计时，避免在 API 调用期间倒计时触发自动取消
     // 但先保存倒计时状态，如果取消失败可以恢复
     const wasCountdownActive = this.data.isCountdownActive;
@@ -171,11 +171,11 @@ Page({
       if (response.success) {
         // 立即清除倒计时和状态
         this.clearCountdown();
-        this.setData({ 
+        this.setData({
           isCancelling: false,
           isCountdownActive: false, // 确保倒计时不显示
         });
-        
+
         // 立即更新订单状态为已取消，避免倒计时继续显示
         if (this.data.order) {
           this.setData({
@@ -186,12 +186,12 @@ Page({
             },
           });
         }
-        
+
         wx.showToast({
           title: "订单已取消",
           icon: "success",
         });
-        
+
         // 取消成功后，延迟返回订单列表页
         // 给用户看到成功提示的时间
         setTimeout(() => {
@@ -236,13 +236,17 @@ Page({
    * 关闭取消对话框
    */
   onCloseCancelDialog() {
-    this.setData({ 
-      showCancelDialog: false, 
+    this.setData({
+      showCancelDialog: false,
       cancelReason: "",
       selectedCancelReasonIndex: -1,
     });
     // 关闭对话框时，如果订单还是待付款状态且有倒计时，确保倒计时继续运行
-    if (this.data.order?.status === "pending_payment" && this.data.order?.timeoutAt && !this.data.isCountdownActive) {
+    if (
+      this.data.order?.status === "pending_payment" &&
+      this.data.order?.timeoutAt &&
+      !this.data.isCountdownActive
+    ) {
       this.startCountdown(this.data.order.timeoutAt);
     }
   },
@@ -252,7 +256,7 @@ Page({
    */
   onSelectCancelReason(e: any) {
     const index = e.currentTarget.dataset.index;
-    this.setData({ 
+    this.setData({
       selectedCancelReasonIndex: index,
       cancelReason: "", // 清空自定义输入
     });
@@ -326,7 +330,7 @@ Page({
     this.clearCountdown();
 
     const remaining = calculateRemainingTime(timeoutAt);
-    
+
     console.log("订单详情倒计时计算:", {
       orderId: this.data.orderId,
       timeoutAt,
@@ -432,10 +436,10 @@ Page({
 
       // 立即清除倒计时和状态
       this.clearCountdown();
-      this.setData({ 
+      this.setData({
         isCountdownActive: false, // 确保倒计时不显示
       });
-      
+
       // 立即更新订单状态为已取消，避免倒计时继续显示
       if (this.data.order) {
         this.setData({
@@ -446,7 +450,7 @@ Page({
           },
         });
       }
-      
+
       // 刷新订单详情，确保状态更新
       setTimeout(async () => {
         await this.loadOrderDetail();
@@ -472,4 +476,3 @@ Page({
     this.clearCountdown();
   },
 });
-

@@ -7,18 +7,18 @@ import type {
   OrderStatus,
   OrderListParams,
 } from "../../../../services/api/orders";
-import {
-  calculateRemainingTime,
-  formatCountdownText,
-  isOrderTimeout,
-} from "../../../../utils/order-countdown";
+import { calculateRemainingTime, formatCountdownText } from "../../../../utils/order-countdown";
 
 Page({
   data: {
     // 订单列表
     orders: [] as MiniProgramOrderListItem[],
     total: 0,
+    totalCount: 0, // 总记录数
     loading: false,
+    loadingMore: false, // 加载更多状态
+    hasMore: false, // 是否还有更多数据
+    currentPage: 1, // 当前页码
     isEmpty: false,
 
     // 标签页状态
@@ -29,19 +29,37 @@ Page({
       { label: "待发货", value: "paid" },
       { label: "待收货", value: "shipped" },
       { label: "已完成", value: "completed" },
+      { label: "已取消", value: "cancelled" },
     ],
 
     // 搜索
     searchValue: "",
     showSearch: false,
 
+    // 筛选相关
+    showFilter: false, // 筛选弹窗显示状态
+    filterDays: 30, // 时间范围筛选，默认30天
+    filterOrdering: "-createdAt", // 排序筛选，默认按创建时间倒序
+    // 自选时间范围
+    startDate: "", // 起始日期
+    endDate: "", // 终止日期
+    currentDate: "", // 当前日期
+    // 筛选缓存（用于取消操作恢复）
+    tempFilterDays: 30,
+    tempFilterOrdering: "-createdAt",
+    tempStartDate: "",
+    tempEndDate: "",
+
     // 倒计时相关
     countdownTimers: {} as Record<number, any>, // 每个订单的倒计时定时器
     orderCountdowns: {} as Record<number, string>, // 每个订单的倒计时文本
+
+    // 筛选状态
+    hasFilter: false, // 是否有筛选内容
   },
 
   /**
-   * 顶部导航返回按钮：统一返回到“我的”页面
+   * 顶部导航返回按钮：统一返回到"我的"页面
    */
   onNavBack() {
     wx.switchTab({
@@ -85,6 +103,11 @@ Page({
       title: "我的订单",
     });
 
+    // 初始化当前日期
+    const now = new Date();
+    const currentDateStr = now.toISOString().split("T")[0];
+    this.setData({ currentDate: currentDateStr });
+
     // 加载订单列表
     this.loadOrderList();
   },
@@ -101,50 +124,117 @@ Page({
 
   /**
    * 加载订单列表
+   * @param isLoadMore 是否加载更多
    */
-  async loadOrderList() {
-    try {
+  async loadOrderList(isLoadMore = false) {
+    if (isLoadMore) {
+      this.setData({ loadingMore: true });
+    } else {
       this.setData({ loading: true });
+    }
 
+    try {
+      const {
+        currentPage: dataCurrentPage,
+        filterDays,
+        filterOrdering,
+        searchValue,
+        startDate,
+        endDate,
+      } = this.data;
+
+      const currentPage = isLoadMore ? dataCurrentPage + 1 : 1;
       const currentStatus = this.data.tabs[this.data.activeTab]?.value as OrderStatus | "";
-      const params: OrderListParams = {};
+
+      const params: OrderListParams = {
+        page: currentPage,
+        pageSize: 20, // 每页20条，参考充值历史页面
+        ordering: filterOrdering,
+      };
 
       // 根据当前标签页设置状态筛选
       if (currentStatus) {
-        params.status = currentStatus as OrderStatus;
+        params.status = currentStatus;
       }
 
       // 搜索参数
-      if (this.data.searchValue) {
-        params.search = this.data.searchValue;
+      if (searchValue) {
+        params.search = searchValue;
+      }
+
+      // 时间范围筛选
+      if (startDate && endDate) {
+        // 自选时间范围
+        params.createdAtAfter = startDate;
+        params.createdAtBefore = endDate;
+      } else if (filterDays > 0) {
+        // 预设时间范围
+        const now = new Date();
+        const pastDate = new Date(now.getTime() - filterDays * 24 * 60 * 60 * 1000);
+        params.createdAtAfter = pastDate.toISOString().split("T")[0];
       }
 
       const response = await ordersApi.getOrderList(params);
 
       if (response.success && response.data) {
         const { orders, total } = response.data;
+
+        // 确保 orders 是数组（兼容旧格式）
+        const orderList = Array.isArray(orders) ? orders : [];
+
+        // 临时设置分页信息（由于API还未完全支持分页）
+        const page = isLoadMore ? this.data.currentPage + 1 : 1;
+        const pageSize = 20;
+
+        let finalOrders;
+        if (isLoadMore) {
+          // 加载更多时追加数据
+          finalOrders = [...this.data.orders, ...orderList];
+        } else {
+          // 首次加载或刷新时替换数据
+          finalOrders = orderList;
+        }
+
+        // 计算总页数和是否有更多数据
+        const totalPages = Math.ceil(total / pageSize);
+        const hasMore = page < totalPages;
+
         this.setData({
-          orders: orders || [],
-          total,
-          isEmpty: (orders || []).length === 0,
+          orders: finalOrders,
+          total: total,
+          totalCount: total,
+          hasMore: hasMore,
+          currentPage: page,
+          isEmpty: finalOrders.length === 0,
           loading: false,
+          loadingMore: false,
         });
 
-        // 为待付款订单启动倒计时
-        this.startOrderCountdowns(orders || []);
+        // 为待付款订单启动倒计时（只在首次加载或刷新时）
+        if (!isLoadMore) {
+          this.startOrderCountdowns(finalOrders);
+        }
       } else {
         wx.showToast({
           title: response.message || "获取订单失败",
           icon: "none",
         });
-        this.setData({ loading: false, isEmpty: true });
+        this.setData({
+          loading: false,
+          loadingMore: false,
+          isEmpty: isLoadMore ? this.data.orders.length === 0 : true,
+        });
       }
     } catch (error: any) {
       wx.showToast({
         title: error.message || "网络错误，请稍后重试",
         icon: "none",
       });
-      this.setData({ loading: false, isEmpty: true });
+      this.setData({
+        loading: false,
+        loadingMore: false,
+        isEmpty: isLoadMore ? this.data.orders.length === 0 : true,
+      });
     }
   },
 
@@ -152,10 +242,27 @@ Page({
    * 标签页切换
    */
   onTabChange(e: any) {
-    const { value } = e.detail;
-    const index = this.data.tabs.findIndex((tab) => tab.value === value);
-    if (index !== -1 && index !== this.data.activeTab) {
-      this.setData({ activeTab: index });
+    const index = parseInt(e.currentTarget.dataset.index);
+    if (index !== this.data.activeTab) {
+      this.setData({
+        activeTab: index,
+        orders: [],
+        currentPage: 1,
+        hasMore: false,
+        totalCount: 0,
+        // 切换标签页时重置筛选条件
+        filterDays: 30,
+        filterOrdering: "-createdAt",
+        startDate: "",
+        endDate: "",
+        // 重置临时状态
+        tempFilterDays: 30,
+        tempFilterOrdering: "-createdAt",
+        tempStartDate: "",
+        tempEndDate: "",
+        showFilter: false,
+        hasFilter: false,
+      });
       this.loadOrderList();
     }
   },
@@ -185,6 +292,150 @@ Page({
   },
 
   /**
+   * 显示筛选弹窗
+   */
+  onShowFilter() {
+    // 保存当前筛选状态到临时变量，用于取消时恢复
+    this.setData({
+      showFilter: true,
+      tempFilterDays: this.data.filterDays,
+      tempFilterOrdering: this.data.filterOrdering,
+      tempStartDate: this.data.startDate,
+      tempEndDate: this.data.endDate,
+    });
+  },
+
+  /**
+   * popup显示状态变化
+   */
+  onFilterVisibleChange(e: any) {
+    // 只有当用户主动关闭时才恢复状态
+    if (!e.detail.visible && this.data.showFilter) {
+      this.onHideFilter();
+    }
+  },
+
+  /**
+   * 隐藏筛选弹窗（恢复原始状态）
+   */
+  onHideFilter() {
+    // 恢复到弹窗打开前的状态
+    this.setData({
+      showFilter: false,
+      filterDays: this.data.tempFilterDays,
+      filterOrdering: this.data.tempFilterOrdering,
+      startDate: this.data.tempStartDate,
+      endDate: this.data.tempEndDate,
+    });
+  },
+
+  /**
+   * 重置筛选条件
+   */
+  onResetFilter() {
+    this.setData({
+      filterDays: 30,
+      filterOrdering: "-createdAt",
+      startDate: "",
+      endDate: "",
+    });
+    // 更新筛选状态
+    this.updateFilterStatus();
+  },
+
+  /**
+   * 确定筛选条件
+   */
+  onConfirmFilter() {
+    this.setData({
+      showFilter: false,
+      // 更新临时状态为当前状态
+      tempFilterDays: this.data.filterDays,
+      tempFilterOrdering: this.data.filterOrdering,
+      tempStartDate: this.data.startDate,
+      tempEndDate: this.data.endDate,
+    });
+    // 更新筛选状态
+    this.updateFilterStatus();
+    // 重新加载订单列表
+    uiStore.showLoading("筛选中...");
+    this.loadOrderList().finally(() => {
+      uiStore.hideLoading();
+    });
+  },
+
+  /**
+   * 选择时间范围
+   */
+  onSelectDays(e: any) {
+    const days = parseInt(e.currentTarget.dataset.days);
+    this.setData({
+      filterDays: days,
+      startDate: "", // 清除自选时间
+      endDate: "",
+      currentPage: 1,
+    });
+    // 更新筛选状态
+    this.updateFilterStatus();
+  },
+
+  /**
+   * 选择排序方式
+   */
+  onSelectOrdering(e: any) {
+    const ordering = e.currentTarget.dataset.ordering;
+    this.setData({
+      filterOrdering: ordering,
+      currentPage: 1,
+    });
+    // 更新筛选状态
+    this.updateFilterStatus();
+  },
+
+  /**
+   * 起始日期选择
+   */
+  onStartDateChange(e: any) {
+    const startDate = e.detail.value;
+    this.setData({
+      startDate,
+      filterDays: 0, // 清除预设时间范围
+    });
+    // 更新筛选状态
+    this.updateFilterStatus();
+  },
+
+  /**
+   * 终止日期选择
+   */
+  onEndDateChange(e: any) {
+    const endDate = e.detail.value;
+    this.setData({
+      endDate,
+      filterDays: 0, // 清除预设时间范围
+    });
+    // 更新筛选状态
+    this.updateFilterStatus();
+  },
+
+  /**
+   * 阻止弹窗关闭（点击内容区域时）
+   */
+  preventClose() {
+    // 空函数，阻止事件冒泡
+  },
+
+  /**
+   * 更新筛选状态
+   */
+  updateFilterStatus() {
+    const { filterDays, filterOrdering, startDate, endDate } = this.data;
+    // 如果时间范围不是默认的30天，或排序不是默认的，或有自选时间范围，则认为有筛选内容
+    const hasFilter = filterDays !== 30 || filterOrdering !== "-createdAt" || startDate !== "" || endDate !== "";
+    this.setData({ hasFilter });
+  },
+
+  /**
    * 跳转到订单详情
    */
   onOrderDetail(e: any) {
@@ -195,12 +446,34 @@ Page({
   },
 
   /**
-   * 下拉刷新
+   * 上拉加载更多
    */
-  onPullDownRefresh() {
-    this.loadOrderList().finally(() => {
+  onReachBottom() {
+    this.loadMoreOrders();
+  },
+
+  /**
+   * 加载更多订单
+   */
+  loadMoreOrders() {
+    const { hasMore, loadingMore } = this.data;
+
+    if (!hasMore || loadingMore) {
+      return;
+    }
+
+    this.loadOrderList(true);
+  },
+
+  /**
+   * 下拉刷新（小程序原生）
+   */
+  async onPullDownRefresh() {
+    try {
+      await this.loadOrderList();
+    } finally {
       wx.stopPullDownRefresh();
-    });
+    }
   },
 
   /**
@@ -217,7 +490,7 @@ Page({
       if (order.status === "pending_payment" && order.timeoutAt) {
         // 计算剩余时间（基于 timeoutAt）
         const remaining = calculateRemainingTime(order.timeoutAt);
-        
+
         console.log("订单倒计时计算:", {
           orderId: order.id,
           orderNo: order.orderNo,
@@ -325,6 +598,5 @@ Page({
   onUnload() {
     // 页面卸载时清除所有倒计时
     this.clearAllCountdowns();
-  },
+  }
 });
-

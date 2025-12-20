@@ -58,7 +58,7 @@ export const uiStore = observable({
   ) {
     // 根据消息长度自动调整显示时长，确保长消息有足够时间显示
     const autoDuration = message.length > 30 ? 4000 : message.length > 15 ? 3000 : duration;
-    
+
     this.toast = { visible: true, message, type, duration: autoDuration };
 
     // 自动隐藏

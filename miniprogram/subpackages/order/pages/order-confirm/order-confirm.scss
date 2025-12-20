@@ -1,13 +1,13 @@
 /* pages/order-confirm/order-confirm.scss */
 .order-confirm-container {
   min-height: calc(100vh - 112px - 44px - 56rpx - 12rpx);
-  background-color: #F3F4F6;
+  background-color: #f3f4f6;
   padding-bottom: 180rpx;
 }
 
 /* 通用区块 */
 .section {
-  background-color: #FEFEFE;
+  background-color: #fefefe;
   margin-bottom: 20rpx;
   padding: 32rpx;
 }
@@ -376,11 +376,11 @@
   }
 
   .option-select {
-  width: 52rpx;
-  height: 52rpx;
+    width: 52rpx;
+    height: 52rpx;
     display: flex;
     align-items: center;
-  justify-content: center;
+    justify-content: center;
   }
 }
 
@@ -558,7 +558,7 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background-color: #FEFEFE;
+  background-color: #fefefe;
   padding: 24rpx 32rpx;
   padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
   box-shadow: 0 -2rpx 12rpx rgba(0, 0, 0, 0.05);
@@ -590,4 +590,3 @@
   flex: 1;
   max-width: none;
 }
-

@@ -431,7 +431,9 @@
   align-items: center;
   justify-content: center;
   min-width: 80rpx;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 
   /* 对话气泡的小三角形尾巴 - 在左下角 */
   &::after {
@@ -454,7 +456,7 @@
 }
 
 .sign-in-text {
-  color: #FFFFFF;
+  color: #ffffff;
   font-size: 22rpx;
   font-weight: 600;
   line-height: 1.2;

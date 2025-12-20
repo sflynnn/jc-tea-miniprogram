@@ -73,14 +73,19 @@ export interface MiniProgramOrderDetail {
   isDeleted: number; // 0或1
 }
 
-// 订单列表响应（非标准分页：orders + total）
+// 订单列表响应（兼容旧格式：orders + total，支持未来标准分页）
 export interface MiniProgramOrderListResponse {
-  orders: MiniProgramOrderListItem[];
+  orders?: MiniProgramOrderListItem[]; // 旧格式字段
+  list?: MiniProgramOrderListItem[]; // 新格式字段
   total: number;
+  page?: number;
+  pageSize?: number;
 }
 
 // 订单列表请求参数
 export interface OrderListParams {
+  page?: number; // 页码，从1开始，默认1
+  pageSize?: number; // 每页数量，默认10
   search?: string; // 搜索：orderNo/contactName/contactPhone
   ordering?: string; // 排序字段：createdAt,paidAt,status，支持前缀 - 表示倒序
   status?: OrderStatus; // 订单状态
@@ -119,7 +124,7 @@ class OrdersApi {
   /**
    * 获取订单列表
    * GET /api/orders/app/orders/
-   * 当前实现未启用标准分页，返回 orders + total
+   * 支持标准分页（page/pageSize/total/list）、过滤、搜索、排序
    */
   public async getOrderList(
     params?: OrderListParams
@@ -175,4 +180,3 @@ class OrdersApi {
 // 导出单例实例
 export const ordersApi = new OrdersApi();
 export default ordersApi;
-

@@ -4,10 +4,7 @@ import { userStore } from "../../../../store/user";
 import { paymentsApi, ordersApi } from "../../../../services/api/index";
 import { AuthApi } from "../../../../services/api/auth";
 import type { PaymentMethod } from "../../../../services/api/payments";
-import {
-  calculateRemainingTime,
-  formatCountdownText,
-} from "../../../../utils/order-countdown";
+import { calculateRemainingTime, formatCountdownText } from "../../../../utils/order-countdown";
 
 Page({
   data: {
@@ -102,10 +99,8 @@ Page({
       const amount = parseFloat(rawAmount || "0");
       const orderId = parseInt(this.options.orderId || "0");
       // timeoutAt 通过 URL 传递时会被编码，这里需要先解码
-      const timeoutAt = this.options.timeoutAt
-        ? decodeURIComponent(this.options.timeoutAt)
-        : "";
-      
+      const timeoutAt = this.options.timeoutAt ? decodeURIComponent(this.options.timeoutAt) : "";
+
       if (!Number.isNaN(amount) && amount > 0) {
         this.setData({
           orderAmount: amount,
@@ -145,9 +140,10 @@ Page({
   loadUserBalance() {
     const user = userStore.user;
     if (user && user.accountBalance !== undefined && user.accountBalance !== null) {
-      const balance = typeof user.accountBalance === "string" 
-        ? parseFloat(user.accountBalance) 
-        : user.accountBalance;
+      const balance =
+        typeof user.accountBalance === "string"
+          ? parseFloat(user.accountBalance)
+          : user.accountBalance;
       this.setData({
         accountBalance: balance,
         accountBalanceText: balance.toFixed(2),
@@ -310,10 +306,10 @@ Page({
           try {
             await this.requestWechatPayment(payInfo);
             wx.hideLoading();
-            
+
             // 清除倒计时
             this.clearCountdown();
-            
+
             wx.showToast({
               title: "支付成功",
               icon: "success",
@@ -508,7 +504,7 @@ Page({
    */
   navigateToOrderDetail() {
     const { orderId } = this.data;
-    
+
     if (orderId) {
       // 如果有订单ID，直接跳转到订单详情页
       wx.redirectTo({
@@ -522,4 +518,3 @@ Page({
     }
   },
 });
-

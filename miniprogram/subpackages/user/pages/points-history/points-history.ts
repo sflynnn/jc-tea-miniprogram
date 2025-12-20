@@ -3,7 +3,11 @@ import { uiStore } from "../../../../store/index";
 import { userStore } from "../../../../store/user";
 import * as PointsApi from "../../../../services/api/points";
 import type { ApiResponse } from "../../../../types/api";
-import type { PointsRecord, PointsHistoryResponse, PointsTypeOption } from "../../../../services/api/points";
+import type {
+  PointsRecord,
+  PointsHistoryResponse,
+  PointsTypeOption,
+} from "../../../../services/api/points";
 
 Page({
   data: {
@@ -148,4 +152,3 @@ Page({
     // 空函数，阻止事件冒泡
   },
 });
-
