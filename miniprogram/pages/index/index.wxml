@@ -208,17 +208,19 @@
             class="product-item" 
             bindtap="onProductTap" 
             data-id="{{item.id}}">
-            <image class="product-image" src="{{item.image}}" mode="aspectFill" binderror="onProductImageError" data-index="{{index}}"></image>
+            <view class="product-image-wrapper">
+              <image class="product-image" src="{{item.image}}" mode="aspectFill" binderror="onProductImageError" data-index="{{index}}"></image>
+              <!-- 商品标签 -->
+              <view class="product-tags">
+                <text wx:if="{{item.isHot}}" class="tag hot-tag">热</text>
+                <text wx:if="{{item.isNew}}" class="tag new-tag">新</text>
+                <text wx:if="{{item.isOnSale}}" class="tag sale-tag">促</text>
+              </view>
+            </view>
             <view class="product-name">{{item.name}}</view>
             <view class="product-price">
               <text wx:if="{{item.minPrice !== undefined}}">¥{{item.minPrice}}</text>
               <text wx:else>价格待定</text>
-            </view>
-            <!-- 商品标签 -->
-            <view class="product-tags">
-              <text wx:if="{{item.isHot}}" class="tag hot-tag">热</text>
-              <text wx:if="{{item.isNew}}" class="tag new-tag">新</text>
-              <text wx:if="{{item.isOnSale}}" class="tag sale-tag">促</text>
             </view>
           </view>
         </view>
