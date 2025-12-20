@@ -152,8 +152,10 @@ export const productsStore = observable<ProductsState>({
 
   /**
    * 获取商品列表
+   * @param params 查询参数
+   * @param append 是否追加到现有列表（用于加载更多）
    */
-  fetchProducts: action(async function (this: ProductsState, params?: ProductListParams) {
+  fetchProducts: action(async function (this: ProductsState, params?: ProductListParams, append: boolean = false) {
     this.loading.products = true;
     this.error.products = null;
 
@@ -162,7 +164,12 @@ export const productsStore = observable<ProductsState>({
 
       runInAction(() => {
         if (response.success && response.data) {
-          this.products = response.data.list;
+          // 如果是追加模式，将新数据追加到现有列表
+          if (append) {
+            this.products = [...this.products, ...response.data.list];
+          } else {
+            this.products = response.data.list;
+          }
           this.pagination = {
             page: response.data.page,
             pageSize: response.data.pageSize,

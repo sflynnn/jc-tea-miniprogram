@@ -143,8 +143,10 @@ Page({
         pageSize: 20,
       });
 
-      // 更新是否还有更多数据
-      const hasMore = result && result.list.length === result.pageSize;
+      // 更新是否还有更多数据 - 使用总数判断更准确
+      const currentCount = result?.list?.length || 0;
+      const total = result?.total || 0;
+      const hasMore = currentCount > 0 && currentCount < total;
       this.setData({ hasMore });
     } catch (error: any) {
       // 静默处理错误
@@ -173,8 +175,10 @@ Page({
         pageSize: 20,
       });
 
-      // 更新是否还有更多数据
-      const hasMore = result && result.list.length === result.pageSize;
+      // 更新是否还有更多数据 - 使用总数判断更准确
+      const currentCount = productsStore.searchResults?.length || 0;
+      const total = result?.total || productsStore.pagination.total || 0;
+      const hasMore = currentCount > 0 && currentCount < total;
       this.setData({ hasMore });
     } catch (error) {
       // 静默处理错误

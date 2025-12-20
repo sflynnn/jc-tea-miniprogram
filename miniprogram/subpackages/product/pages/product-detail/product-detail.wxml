@@ -37,96 +37,93 @@
     bindscroll="onPageScroll"
     scroll-top="{{scrollTop}}"
   >
-    <!-- 商品轮播图 (沉浸式) -->
-    <view class="product-banner">
+    <!-- 商品轮播图 -->
+    <view class="product-swiper-container">
       <swiper 
         class="product-swiper"
-        indicator-dots="{{ (productDetail.images && productDetail.images.length > 1) || (!productDetail.images && productDetail.primaryImage) }}"
-        indicator-color="rgba(255, 255, 255, 0.4)"
-        indicator-active-color="#ffffff"
+        indicator-dots
+        indicator-color="rgba(0, 0, 0, 0.3)"
+        indicator-active-color="#114C86"
         autoplay
         circular
         bindchange="onSwiperChange"
       >
-        <block wx:if="{{ productDetail.images && productDetail.images.length > 0 }}">
-          <swiper-item 
-            wx:for="{{ productDetail.images }}" 
-            wx:key="id"
-            bindtap="previewImage"
-            data-index="{{ index }}"
-          >
-            <image 
-              class="swiper-image" 
-              src="{{ item.imageUrl }}" 
-              mode="aspectFill"
-            />
-          </swiper-item>
-        </block>
-        <block wx:elif="{{ productDetail.primaryImage }}">
-          <swiper-item bindtap="previewImage" data-index="0">
-            <image 
-              class="swiper-image" 
-              src="{{ productDetail.primaryImage }}" 
-              mode="aspectFill"
-            />
-          </swiper-item>
-        </block>
+        <swiper-item 
+          wx:for="{{ productDetail.images }}" 
+          wx:key="id"
+          bindtap="previewImage"
+          data-index="{{ index }}"
+        >
+          <image 
+            class="swiper-image" 
+            src="{{ item.imageUrl }}" 
+            mode="aspectFill"
+          />
+        </swiper-item>
       </swiper>
       
-      <!-- 漂浮标签 -->
-      <view class="product-status-tags">
-        <view class="status-tag tag-featured" wx:if="{{ productDetail.isFeatured === 1 }}">
-          甄选推荐
+      <!-- 标签 -->
+      <view class="product-tags">
+        <view class="product-tag tag-featured" wx:if="{{ productDetail.isFeatured === 1 }}">
+          推荐
         </view>
-        <view class="status-tag tag-new" wx:if="{{ productDetail.isNew === 1 }}">
-          季节新品
+        <view class="product-tag tag-new" wx:if="{{ productDetail.isNew === 1 }}">
+          新品
         </view>
       </view>
       
-      <!-- 磨砂渐变底色，增加呼吸感 -->
-      <view class="banner-mask"></view>
+      <!-- 渐变遮罩，实现无缝融合 -->
+      <view class="swiper-overlay"></view>
     </view>
 
-    <!-- 悬浮核心信息卡片 -->
-    <view class="header-card">
-      <view class="info-main">
-        <view class="brand-line">
-          <text class="brand-tag">{{ productDetail.brand.name }}</text>
-          <view class="share-btn" bindtap="onShareAppMessage">
-            <t-icon name="share" size="36rpx" color="#999" />
-          </view>
-        </view>
-        <view class="product-name">{{ productDetail.name }}</view>
-        <view class="product-desc" wx:if="{{ productDetail.subtitle }}">
+    <!-- 商品基本信息 -->
+    <view class="product-info">
+      <view class="info-header">
+        <view class="product-title">{{ productDetail.name }}</view>
+        <view class="product-subtitle" wx:if="{{ productDetail.subtitle }}">
           {{ productDetail.subtitle }}
         </view>
       </view>
 
-      <view class="price-box">
-        <view class="price-current">
-          <text class="symbol">¥</text>
-          <text class="value">{{ selectedSpec ? selectedSpec.salePrice : (productDetail.minPrice || 0) }}</text>
-          <text class="suffix">/{{ selectedSpec ? selectedSpec.weight : '份' }}</text>
+      <view class="product-price-section">
+        <view class="price-main">
+          <text class="price-symbol">¥</text>
+          <text class="price-value">{{ selectedSpec ? selectedSpec.salePrice : (productDetail.minPrice || 0) }}</text>
+          <text class="price-unit">/{{ selectedSpec ? selectedSpec.weight : '起' }}</text>
         </view>
-        <view class="price-refer" wx:if="{{ selectedSpec && selectedSpec.marketPrice && selectedSpec.marketPrice > selectedSpec.salePrice }}">
-          <text>零售参考价</text>
-          <text class="cross-line">¥{{ selectedSpec.marketPrice }}</text>
+        <view class="price-market" wx:if="{{ selectedSpec && selectedSpec.marketPrice && selectedSpec.marketPrice > selectedSpec.salePrice }}">
+          市场价：¥{{ selectedSpec.marketPrice }}
         </view>
       </view>
 
-      <!-- 核心参数图标栏 -->
-      <view class="meta-icon-grid">
-        <view class="icon-item">
-          <image class="icon" src="/assets/images/leaf-icon.png" mode="aspectFit" />
-          <text class="label">{{ productDetail.teaTypeDisplay }}</text>
+      <view class="product-meta">
+        <view class="meta-item">
+          <text class="meta-label">茶叶类型</text>
+          <text class="meta-value">{{ productDetail.teaTypeDisplay }}</text>
         </view>
-        <view class="icon-item">
-          <image class="icon" src="/assets/images/location-icon.png" mode="aspectFit" />
-          <text class="label">{{ productDetail.origin.name }}</text>
+        <view class="meta-item">
+          <text class="meta-label">品牌</text>
+          <text class="meta-value">{{ productDetail.brand.name }}</text>
         </view>
-        <view class="icon-item">
-          <image class="icon" src="/assets/images/calendar-icon.png" mode="aspectFit" />
-          <text class="label">{{ productDetail.harvestYear }} · {{ productDetail.harvestSeasonDisplay }}</text>
+        <view class="meta-item">
+          <text class="meta-label">产地</text>
+          <text class="meta-value">{{ productDetail.origin.name }}</text>
+        </view>
+        <view class="meta-item">
+          <text class="meta-label">年份</text>
+          <text class="meta-value">{{ productDetail.harvestYear }}</text>
+        </view>
+        <view class="meta-item">
+          <text class="meta-label">采摘季节</text>
+          <text class="meta-value">{{ productDetail.harvestSeasonDisplay }}</text>
+        </view>
+        <view class="meta-item" wx:if="{{ productDetail.currentStock !== undefined }}">
+          <text class="meta-label">总库存</text>
+          <text class="meta-value">{{ productDetail.currentStock }}</text>
+        </view>
+        <view class="meta-item" wx:if="{{ productDetail.availableStock !== undefined }}">
+          <text class="meta-label">可用库存</text>
+          <text class="meta-value">{{ productDetail.availableStock }}</text>
         </view>
       </view>
     </view>

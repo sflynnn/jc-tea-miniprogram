@@ -48,12 +48,12 @@
   </view>
 
   <!-- 商品列表 -->
-  <scroll-view 
-    class="products-container" 
-    scroll-y 
-    enhanced 
-    show-scrollbar="{{false}}" 
-    bindscrolltolower="onReachBottom"
+  <scroll-view
+    class="products-container"
+    scroll-y
+    enhanced
+    show-scrollbar="{{false}}"
+    bindscrolltolower="loadMore"
     bindscroll="onPageScroll"
     scroll-top="{{scrollTop}}"
   >

@@ -146,12 +146,8 @@ Page({
     this.handleRefresh();
   },
 
-  /**
-   * 页面上拉触底事件的处理函数
-   */
-  onReachBottom() {
-    this.loadMore();
-  },
+  // 注意：不使用 onReachBottom 生命周期，因为页面使用 scroll-view 的 bindscrolltolower 事件
+  // 如果同时使用两者会导致双重触发
 
   /**
    * 用户点击右上角分享
@@ -199,19 +195,11 @@ Page({
         ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== null && v !== "")),
       };
 
-      // 如果是加载更多，先保存当前列表
-      const currentProducts = isLoadMore ? [...productsStore.products] : [];
-
-      const result = await (this as any).fetchProducts(params);
+      // 使用 Store 的 append 参数，避免数据覆盖导致闪烁
+      const result = await (this as any).fetchProducts(params, isLoadMore);
 
       if (result) {
-        // 如果是加载更多，需要追加到现有列表
-        if (isLoadMore && result.list && result.list.length > 0) {
-          productsStore.products = [...currentProducts, ...result.list];
-        }
-
         // 根据 total 判断是否还有更多数据
-        // 计算方式：当前已加载数量 vs 总数量
         const currentCount = productsStore.products.length;
         const total = result.total || productsStore.pagination.total || 0;
 
@@ -285,6 +273,7 @@ Page({
     this.setData({
       ordering,
       activeOrderingIndex: index,
+      hasMore: true, // 重置 hasMore，因为切换排序后需要重新加载
     });
 
     // 重新加载数据
@@ -328,6 +317,9 @@ Page({
    */
   applyFilters() {
     this.hideFilterDialog();
+
+    // 重置 hasMore，因为切换筛选条件后需要重新加载
+    this.setData({ hasMore: true });
 
     // 重新加载数据
     this.loadProducts(false);
