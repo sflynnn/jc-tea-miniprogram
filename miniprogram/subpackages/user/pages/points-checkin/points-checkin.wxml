@@ -36,7 +36,7 @@
         <view class="summary-actions">
           <view class="action-btn" bindtap="onViewPointsHistory">
             <text class="action-text">积分明细</text>
-            <text class="action-arrow">></text>
+            <t-icon name="chevron-right" size="32rpx" color="#666" />
           </view>
         </view>
       </view>
@@ -75,7 +75,7 @@
         <!-- 展开整月日历按钮 -->
         <view class="expand-calendar-btn" bindtap="onShowMonthCalendar">
           <text class="expand-text">展开</text>
-          <text class="expand-icon">▼</text>
+          <t-icon name="chevron-down" size="32rpx" color="#666" />
         </view>
       </view>
     </view>
@@ -119,14 +119,9 @@
       mode="aspectFit"
     />
     <view wx:if="{{successInfo}}" class="success-info">
-      <text class="success-title">签到成功！</text>
       <text class="success-points">获得 {{successInfo.totalPoints}} 积分</text>
-      <text wx:if="{{successInfo.continuousDays > 1}}" class="success-days">
-        连续签到 {{successInfo.continuousDays}} 天
-      </text>
-      <text wx:if="{{successInfo.bonusPoints > 0}}" class="success-bonus">
-        奖励 {{successInfo.bonusPoints}} 积分
-      </text>
+      <text wx:if="{{successInfo.continuousDays > 1}}" class="success-days">连续签到 {{successInfo.continuousDays}} 天</text>
+      <text wx:if="{{successInfo.bonusPoints > 0}}" class="success-bonus">奖励 {{successInfo.bonusPoints}} 积分</text>
       <text wx:if="{{successInfo.hasSpecialReward && successInfo.specialRewardDesc}}" class="success-special">
         {{successInfo.specialRewardDesc}}
       </text>
