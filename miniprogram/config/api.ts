@@ -9,13 +9,13 @@ export const ENV = {
 } as const;
 
 // 当前环境（后续可以通过构建工具动态设置）
-export const CURRENT_ENV = ENV.PRODUCTION;
+export const CURRENT_ENV = ENV.DEVELOPMENT;
 
 // API基础配置
 export const API_CONFIG = {
   [ENV.DEVELOPMENT]: {
-    // BASE_URL: "http://localhost:8000", // 本地开发
-    BASE_URL: "https://jingchangtea.cpolar.top", // 开发环境域名
+    BASE_URL: "http://localhost:8000", // 本地开发
+    // BASE_URL: "https://jingchangtea.cpolar.top", // 开发环境域名
     TIMEOUT: 10000, // 10秒超时
   },
   [ENV.PRODUCTION]: {

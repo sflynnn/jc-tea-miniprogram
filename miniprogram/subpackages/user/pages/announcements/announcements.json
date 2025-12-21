@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "公告通知",
+  "navigationStyle": "custom",
+  "backgroundColor": "#114C86",
+  "usingComponents": {
+    "global-toast": "/components/global-toast/global-toast",
+    "navigation-bar": "/components/navigation-bar/navigation-bar",
+    "t-icon": "tdesign-miniprogram/icon/icon"
+  }
+}

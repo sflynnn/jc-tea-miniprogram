@@ -9,7 +9,6 @@
   enhanced="true"
   show-scrollbar="false"
   upper-threshold="50"
-  style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};"
   bindscroll="onPageScroll"
   bindscrolltoupper="onScrollToTop">
   <!-- 顶部图片区域 -->
@@ -18,16 +17,20 @@
     <image class="header-bg" src="{{resourceImages.headerBg}}" mode="aspectFill"></image>
 
     <!-- 左上角提醒标志 -->
-    <view class="notification-icon {{!showMessageBubble ? 'has-notification' : ''}}" style="top: {{navBarTop}}px; opacity: {{notificationOpacity}};" bindtap="onNotificationTap">
+    <view class="notification-icon {{hasUnreadAnnouncement ? 'has-notification' : ''}}" style="top: {{navBarTop}}px; opacity: {{notificationOpacity}};" bindtap="onNotificationTap">
       <t-icon name="notification" size="36rpx" color="#114c86" />
-      <view class="notification-dot"></view>
+      <view wx:if="{{hasUnreadAnnouncement}}" class="notification-dot"></view>
     </view>
 
-    <!-- 消息提醒内容 -->
-    <view class="notification-message" wx:if="{{showMessageBubble}}" style="top: {{navBarTop + 40}}px; opacity: {{notificationOpacity}};">
-      <view class="message-bubble">
-        <view class="message-arrow"></view>
-        <text class="message-text">🧧 百亿补贴优惠券即将发放，快来抢吧！</text>
+    <!-- 气泡遮罩层（点击收起） -->
+    <view class="notification-overlay" wx:if="{{showMessageBubble}}" bindtap="onOverlayTap"></view>
+
+    <!-- 简约通知气泡 -->
+    <view class="notification-bubble" wx:if="{{showMessageBubble && latestAnnouncement}}" style="top: {{navBarTop + 48}}px;">
+      <view class="bubble-arrow"></view>
+      <view class="bubble-content">
+        <text class="bubble-title">{{latestAnnouncement.title}}</text>
+        <text class="bubble-text">{{latestAnnouncement.content}}</text>
       </view>
     </view>
     
@@ -56,14 +59,14 @@
   <!-- 会员卡片 -->
   <view class="membership-section">
     <!-- 未登录状态 -->
-    <view wx:if="{{!isLoggedIn}}" class="membership-card" bindtap="onMembershipCardTap">
+    <view wx:if="{{!isLoggedIn}}" class="membership-card" bindtap="onLoginTap">
       <view class="membership-left">
         <view class="membership-icon">
           <t-icon name="user-vip" size="40rpx" color="#712702" />
         </view>
         <view class="membership-text">
-          <view class="membership-title">登录后充值</view>
-          <view class="membership-subtitle">充值享受更多优惠</view>
+          <view class="membership-title">登录享会员权益</view>
+          <view class="membership-subtitle">专属折扣·积分兑换·更多优惠</view>
         </view>
       </view>
       <view class="membership-button">
@@ -76,7 +79,7 @@
     <view wx:else class="membership-card logged-in">
       <!-- 背景装饰 -->
       <view class="user-card-decoration"></view>
-      
+
       <view class="user-info-section" bindtap="navigateToProfile">
         <!-- 用户头像 -->
         <view class="user-avatar">
@@ -101,7 +104,7 @@
         </view>
       </view>
       <!-- 充值按钮 -->
-      <view class="recharge-button" bindtap="onMembershipCardTap">
+      <view class="recharge-button" bindtap="onRechargeTap">
         <text class="button-text">充值</text>
         <t-icon name="chevron-right" size="24rpx" color="#712702" />
       </view>
@@ -200,8 +203,19 @@
         </view>
       </view>
       
-      <view wx:if="{{!isLoadingProducts && displayProducts.length > 0}}" class="products-scroll-wrapper" bindtouchstart="onProductsTouchStart" bindtouchend="onProductsTouchEnd">
-        <view class="products-list {{isScrollPaused ? 'paused' : ''}}">
+      <scroll-view 
+        wx:if="{{!isLoadingProducts && displayProducts.length > 0}}" 
+        class="products-scroll-view"
+        scroll-x="{{true}}"
+        enhanced="{{true}}"
+        show-scrollbar="{{false}}"
+        scroll-left="{{scrollLeft}}"
+        scroll-with-animation="{{scrollWithAnimation}}"
+        bindscroll="onProductsScroll"
+        bindtouchstart="onProductsTouchStart"
+        bindtouchend="onProductsTouchEnd"
+      >
+        <view class="products-list">
           <!-- 使用wx:for渲染商品，支持无限循环 -->
           <view 
             wx:for="{{displayProducts}}" 
@@ -210,7 +224,7 @@
             bindtap="onProductTap" 
             data-id="{{item.id}}">
             <view class="product-image-wrapper">
-              <image class="product-image" src="{{item.image}}" mode="aspectFill" binderror="onProductImageError" data-index="{{index}}"></image>
+              <image class="product-image" src="{{item.image}}" mode="aspectFill" lazy-load binderror="onProductImageError" data-index="{{index}}"></image>
               <!-- 商品标签 -->
               <view class="product-tags">
                 <text wx:if="{{item.isHot}}" class="tag hot-tag">热</text>
@@ -225,7 +239,7 @@
             </view>
           </view>
         </view>
-      </view>
+      </scroll-view>
       
       <!-- 加载中状态 -->
       <view wx:if="{{isLoadingProducts}}" class="products-loading">

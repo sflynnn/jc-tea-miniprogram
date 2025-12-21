@@ -201,6 +201,7 @@ class ProductsApi {
     return request.get<PaginationResponse<Product>>(`${this.BASE_PATH}/`, params, {
       useCache: true,
       cacheTime: 5 * 60 * 1000, // 5分钟缓存
+      showLoading: false, // 不显示全局loading，商品列表页有自己的骨架屏和loadingMore状态
       ...(requestOptions || {}),
     });
   }

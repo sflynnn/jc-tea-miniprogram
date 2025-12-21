@@ -19,6 +19,8 @@ class RequestService {
   private cache: Map<string, CacheItem> = new Map();
   private requestQueue: Map<string, RequestQueueItem[]> = new Map();
   private pendingRequests: Map<string, boolean> = new Map();
+  private isShowingTokenExpiredModal: boolean = false; // 防止重复显示登录过期弹窗
+
   /**
    * 标记错误已处理，避免重复弹窗
    */
@@ -67,9 +69,10 @@ class RequestService {
       if (!data.success || data.code !== RESPONSE_CODE.SUCCESS) {
         // Token过期处理
         if (data.code === RESPONSE_CODE.UNAUTHORIZED) {
-          this.markErrorHandled(data);
           this.handleTokenExpired();
-          return Promise.reject(new Error(data.message || "登录已过期"));
+          const error = new Error(data.message || "登录已过期");
+          this.markErrorHandled(error); // 标记新创建的Error对象
+          return Promise.reject(error);
         }
 
         return Promise.reject(new Error(data.message || "请求失败"));
@@ -111,20 +114,30 @@ class RequestService {
    * 处理Token过期
    */
   private handleTokenExpired() {
+    // 防止重复显示弹窗
+    if (this.isShowingTokenExpiredModal) {
+      return;
+    }
+    this.isShowingTokenExpiredModal = true;
+
     // 清除本地Token
     wx.removeStorageSync(TOKEN_CONFIG.STORAGE_KEY);
     wx.removeStorageSync(TOKEN_CONFIG.REFRESH_STORAGE_KEY);
 
     // 跳转到登录页
-    uiStore.showModal({
-      title: "提示",
-      content: "登录已过期，请重新登录",
-      showCancel: false,
-    }).then(() => {
+    uiStore
+      .showModal({
+        title: "提示",
+        content: "登录已过期，请重新登录",
+        showCancel: false,
+      })
+      .then(() => {
+        // 弹窗关闭后重置标记
+        this.isShowingTokenExpiredModal = false;
         wx.navigateTo({
           url: "/pages/login/login",
         });
-    });
+      });
   }
 
   /**

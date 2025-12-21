@@ -2,7 +2,7 @@
 <!-- 全局 loading -->
 <global-loading />
 
-<view class="edit-profile-container" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
+<view class="edit-profile-container">
   <!-- 顶部导航栏 -->
   <navigation-bar title="个人资料" showBack="{{true}}" />
   

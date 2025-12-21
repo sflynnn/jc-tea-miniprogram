@@ -664,6 +664,32 @@
   margin: 0 auto;
 }
 
+/* 菜单项右侧区域 */
+.menu-item-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+/* 未读徽章 */
+.unread-badge {
+  min-width: 32rpx;
+  height: 32rpx;
+  padding: 0 10rpx;
+  background-color: #d12b34;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.unread-badge-text {
+  font-size: 20rpx;
+  font-weight: 500;
+  color: #fff;
+  line-height: 1;
+}
+
 /* 版权和版本信息区域 */
 .copyright-section {
   display: flex;

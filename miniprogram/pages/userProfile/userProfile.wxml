@@ -9,7 +9,7 @@
   enhanced="{{true}}"
   show-scrollbar="{{false}}"
 >
-  <view class="user-profile" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
+  <view class="user-profile">
     <view class="safe-top" />
     
     <view class="bottom-background"></view>
@@ -243,6 +243,20 @@
               <text class="menu-text">我的优惠券</text>
             </view>
             <t-icon name="chevron-right" size="18" color="#999999" />
+          </view>
+          <view class="menu-item" bindtap="navigateToAnnouncements">
+            <view class="menu-item-content">
+              <view class="menu-icon">
+                <t-icon name="notification" size="16" color="#333333" />
+              </view>
+              <text class="menu-text">通知公告</text>
+            </view>
+            <view class="menu-item-right">
+              <view wx:if="{{unreadAnnouncementCount > 0}}" class="unread-badge">
+                <text class="unread-badge-text">{{unreadAnnouncementCount > 99 ? '99+' : unreadAnnouncementCount}}</text>
+              </view>
+              <t-icon name="chevron-right" size="18" color="#999999" />
+            </view>
           </view>
           <view class="menu-divider"></view>
         </view>

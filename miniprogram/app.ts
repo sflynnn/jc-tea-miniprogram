@@ -71,9 +71,13 @@ App<IAppOption>({
       });
     }
 
-    // 展示本地存储能力
+    // 记录启动日志（限制最多保留100条，避免存储超限）
     const logs = wx.getStorageSync("logs") || [];
     logs.unshift(Date.now());
+    // 只保留最近100条日志
+    if (logs.length > 100) {
+      logs.length = 100;
+    }
     wx.setStorageSync("logs", logs);
 
     // 检查用户登录状态

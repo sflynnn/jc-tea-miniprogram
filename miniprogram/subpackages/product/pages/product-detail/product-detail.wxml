@@ -21,7 +21,7 @@
   };
 </wxs>
 
-<view class="product-detail" wx:if="{{ productDetail }}" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
+<view class="product-detail" wx:if="{{ productDetail }}">
   <!-- 自定义导航栏 -->
   <navigation-bar 
     title="商品详情" 
