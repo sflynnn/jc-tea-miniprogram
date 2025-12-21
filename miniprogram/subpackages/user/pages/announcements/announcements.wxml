@@ -1,75 +1,90 @@
 <!-- 公告列表页面 -->
-<navigation-bar title="公告通知" back="{{true}}" />
+<page-meta page-style="overflow: hidden; height: 100vh;" />
+<navigation-bar title="公告通知" back="{{true}}" background="#ffffff" color="#000000" />
 
 <view class="announcements-page">
   <!-- 顶部装饰 -->
   <view class="page-header">
-    <view class="header-bg"></view>
     <view class="header-content">
-      <view class="header-icon">
-        <t-icon name="notification" size="48rpx" color="#fff" />
-      </view>
-      <view class="header-info">
+      <view class="header-title-wrap">
         <text class="header-title">公告中心</text>
-        <text class="header-subtitle" wx:if="{{unreadCount > 0}}">{{unreadCount}}条未读消息</text>
-        <text class="header-subtitle" wx:else>暂无未读消息</text>
+        <view class="header-meta">
+          <text class="header-subtitle" wx:if="{{unreadCount > 0}}">你有未读消息</text>
+          <text class="header-subtitle" wx:else>暂无未读消息</text>
+          <view class="unread-badge" wx:if="{{unreadCount > 0}}">
+            <text class="unread-badge-text">{{unreadCount}}</text>
+          </view>
+        </view>
       </view>
       <view class="mark-all-btn" wx:if="{{hasUnread}}" bindtap="onMarkAllRead">
-        <t-icon name="check-double" size="28rpx" color="#114c86" />
+        <t-icon name="check-double" size="28rpx" color="#999" />
         <text>全部已读</text>
       </view>
     </view>
   </view>
 
   <!-- 公告列表 -->
-  <scroll-view
-    class="announcements-list"
-    scroll-y="{{true}}"
-    enhanced="{{true}}"
-    show-scrollbar="{{false}}"
-    refresher-enabled="{{true}}"
-    refresher-triggered="{{loading}}"
-    bindrefresherrefresh="onRefresh">
+  <view class="list-container">
+    <scroll-view
+      class="announcements-list"
+      scroll-y="{{true}}"
+      enhanced="{{true}}"
+      show-scrollbar="{{false}}"
+      refresher-enabled="{{true}}"
+      refresher-triggered="{{loading}}"
+      bindrefresherrefresh="onRefresh">
 
-    <!-- 公告卡片 -->
-    <view
-      wx:for="{{announcements}}"
-      wx:key="id"
-      class="announcement-card {{expandedId === item.id ? 'expanded' : ''}}"
-      bindtap="onAnnouncementTap"
-      data-id="{{item.id}}">
+      <view class="list-content">
+        <!-- 公告卡片 -->
+        <view
+          wx:for="{{announcements}}"
+          wx:key="id"
+          class="announcement-card {{expandedId === item.id ? 'expanded' : ''}}"
+          bindtap="onAnnouncementTap"
+          data-id="{{item.id}}">
 
-      <!-- 卡片头部 -->
-      <view class="card-header">
-        <view class="card-icon {{expandedId === item.id ? 'active' : ''}}">
-          <t-icon name="sound" size="32rpx" color="{{expandedId === item.id ? '#fff' : '#114c86'}}" />
+          <!-- 卡片头部 -->
+          <view class="card-header">
+            <view class="card-icon {{expandedId === item.id ? 'active' : ''}}">
+              <t-icon
+                name="sound"
+                size="32rpx"
+                color="{{expandedId === item.id ? '#fff' : '#114c86'}}"
+              />
+            </view>
+            <view class="card-info">
+              <view class="card-title-row">
+                <text class="card-title">{{item.title}}</text>
+                <text class="card-tag" wx:if="{{item.isUnread}}">未读</text>
+              </view>
+              <text class="card-time">{{item.displayTime}}</text>
+            </view>
+            <view class="card-arrow {{expandedId === item.id ? 'expanded' : ''}}">
+              <t-icon name="chevron-down" size="32rpx" color="#999" />
+            </view>
+          </view>
+
+          <!-- 展开的内容 -->
+          <view class="card-body" wx:if="{{expandedId === item.id}}">
+            <view class="card-divider"></view>
+            <view class="card-content-wrap">
+              <text class="card-content">{{item.content}}</text>
+            </view>
+          </view>
         </view>
-        <view class="card-info">
-          <text class="card-title">{{item.title}}</text>
-          <text class="card-time">{{item.createdAt}}</text>
+
+        <!-- 空状态 -->
+        <view wx:if="{{!loading && announcements.length === 0}}" class="empty-state">
+          <view class="empty-icon">
+            <t-icon name="notification-filled" size="120rpx" color="#ddd" />
+          </view>
+          <text class="empty-title">暂无公告</text>
+          <text class="empty-desc">有新公告时会在这里显示</text>
         </view>
-        <view class="card-arrow {{expandedId === item.id ? 'expanded' : ''}}">
-          <t-icon name="chevron-down" size="32rpx" color="#999" />
-        </view>
-      </view>
 
-      <!-- 展开的内容 -->
-      <view class="card-body" wx:if="{{expandedId === item.id}}">
-        <view class="card-divider"></view>
-        <text class="card-content">{{item.content}}</text>
+        <!-- 底部安全区域 -->
+        <view class="safe-area-bottom"></view>
       </view>
-    </view>
-
-    <!-- 空状态 -->
-    <view wx:if="{{!loading && announcements.length === 0}}" class="empty-state">
-      <view class="empty-icon">
-        <t-icon name="notification-filled" size="120rpx" color="#ddd" />
-      </view>
-      <text class="empty-title">暂无公告</text>
-      <text class="empty-desc">有新公告时会在这里显示</text>
-    </view>
-
-    <!-- 底部安全区域 -->
-    <view class="safe-area-bottom"></view>
-  </scroll-view>
+    </scroll-view>
+  </view>
 </view>

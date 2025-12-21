@@ -1,7 +1,8 @@
 {
   "navigationBarTitleText": "公告通知",
   "navigationStyle": "custom",
-  "backgroundColor": "#114C86",
+  "backgroundColor": "#f5f5f5",
+  "disableScroll": true,
   "usingComponents": {
     "global-toast": "/components/global-toast/global-toast",
     "navigation-bar": "/components/navigation-bar/navigation-bar",

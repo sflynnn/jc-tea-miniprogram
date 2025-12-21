@@ -3,10 +3,15 @@ import { uiStore } from "../../../../store/index";
 import { announcementsApi } from "../../../../services/api/announcements";
 import type { Announcement } from "../../../../services/api/announcements";
 
+type AnnouncementViewItem = Announcement & {
+  displayTime?: string;
+  isUnread?: boolean;
+};
+
 Page({
   data: {
     // 公告列表
-    announcements: [] as Announcement[],
+    announcements: [] as AnnouncementViewItem[],
     // 是否有未读公告
     hasUnread: false,
     // 未读公告数量
@@ -42,8 +47,17 @@ Page({
       const res = await announcementsApi.getList();
 
       if (res.success && res.data) {
+        const announcements = (res.data.list || []).map((item: any) => {
+          const displayTime = this.formatDateTime(item.createdAt || item.startTime || "");
+          return {
+            ...item,
+            displayTime,
+            isUnread: Boolean(item.isUnread),
+          } as AnnouncementViewItem;
+        });
+
         this.setData({
-          announcements: res.data.list || [],
+          announcements,
           hasUnread: res.data.hasUnread,
           unreadCount: res.data.unreadCount,
         });
