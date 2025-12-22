@@ -1,3 +1,4 @@
+<global-loading />
 <wxs module="priceFilter">
   var getPriceDisplay = function(product) {
     if (!product) return "¥0.00";
@@ -28,12 +29,13 @@
   />
 
   <!-- 主体内容 -->
-  <scroll-view 
-    class="cart-scroll" 
-    scroll-y 
-    enhanced 
-    show-scrollbar="{{false}}"
-  >
+  <t-pull-down-refresh value="{{refreshing}}" loading-props="{{ { text: '刷新中...' } }}" bind:refresh="handleRefresh">
+    <scroll-view 
+      class="cart-scroll" 
+      scroll-y 
+      enhanced 
+      show-scrollbar="{{false}}"
+    >
     <!-- 空状态 -->
     <view class="cart-empty" wx:if="{{ !isLoading && cartGroups.length === 0 }}">
       <view class="cart-empty__card">
@@ -188,7 +190,8 @@
         </view>
       </view>
     </view>
-  </scroll-view>
+    </scroll-view>
+  </t-pull-down-refresh>
 
   <!-- 底部结算栏 -->
   <view class="cart-footer" wx:if="{{ cartGroups.length > 0 }}">
@@ -242,13 +245,9 @@
     </view>
   </view>
 
-  <!-- 全局 Toast -->
-  <t-toast
-    visible="{{ toastConfig.visible }}"
-    message="{{ toastConfig.message }}"
-    theme="{{ toastConfig.type }}"
-    bind:close="onToastClose"
-  />
+  <!-- 全局 toast 组件 -->
+  <global-toast></global-toast>
+  <global-modal></global-modal>
 
   <!-- 登录引导弹窗 -->
   <login-guide 

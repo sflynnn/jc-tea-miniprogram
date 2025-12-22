@@ -1,5 +1,8 @@
 import { observable, action } from "mobx-miniprogram";
 
+// 内部用于保存当前 modal 的 resolve 函数
+let _currentModalResolve: ((res: { confirm: boolean }) => void) | null = null;
+
 export const uiStore = observable({
   // 全局加载状态
   loading: false,
@@ -21,8 +24,7 @@ export const uiStore = observable({
     showCancel: true,
     confirmText: "确定",
     cancelText: "取消",
-    onConfirm: null as (() => void) | null,
-    onCancel: null as (() => void) | null,
+    confirmColor: "",
   },
 
   // 网络状态
@@ -71,48 +73,66 @@ export const uiStore = observable({
     this.toast = { visible: false, message: "", type: "success", duration: 2000 };
   }),
 
-  // 模态框管理
+  // 模态框管理：将 modal 状态暴露给 UI 组件，并返回 Promise 供调用方 await
   showModal: action(function (
     this: any,
     options: {
       title?: string;
-      content: string;
+      content?: string;
       showCancel?: boolean;
       confirmText?: string;
       cancelText?: string;
-      onConfirm?: () => void;
-      onCancel?: () => void;
+      confirmColor?: string;
     }
   ) {
+    return new Promise<{ confirm: boolean }>((resolve) => {
+      _currentModalResolve = resolve;
     this.modal = {
       visible: true,
       title: options.title || "提示",
-      content: options.content,
+        content: options.content || "",
       showCancel: options.showCancel !== false,
       confirmText: options.confirmText || "确定",
       cancelText: options.cancelText || "取消",
-      onConfirm: options.onConfirm || null,
-      onCancel: options.onCancel || null,
+        confirmColor: options.confirmColor || "",
     };
-
-    wx.showModal({
-      title: this.modal.title,
-      content: this.modal.content,
-      showCancel: this.modal.showCancel,
-      confirmText: this.modal.confirmText,
-      cancelText: this.modal.cancelText,
-      success: (res) => {
-        if (res.confirm && this.modal.onConfirm) {
-          this.modal.onConfirm();
-        } else if (res.cancel && this.modal.onCancel) {
-          this.modal.onCancel();
-        }
-        this.hideModal();
-      },
     });
   }),
 
+  // 由全局 Modal 组件或调用方触发：确认
+  confirmModal: action(function (this: any) {
+    try {
+      if (_currentModalResolve) {
+        _currentModalResolve({ confirm: true });
+      }
+    } finally {
+      _currentModalResolve = null;
+      this.hideModal();
+    }
+  }),
+
+  // 由全局 Modal 组件或调用方触发：取消
+  cancelModal: action(function (this: any) {
+    try {
+      if (_currentModalResolve) {
+        _currentModalResolve({ confirm: false });
+      }
+    } finally {
+      _currentModalResolve = null;
+      this.hideModal();
+    }
+  }),
+
   hideModal: action(function (this: any) {
+    // 如果有未决的 promise，默认视为取消
+    if (_currentModalResolve) {
+      try {
+        _currentModalResolve({ confirm: false });
+      } finally {
+        _currentModalResolve = null;
+      }
+    }
+
     this.modal = {
       visible: false,
       title: "",
@@ -120,8 +140,7 @@ export const uiStore = observable({
       showCancel: true,
       confirmText: "确定",
       cancelText: "取消",
-      onConfirm: null,
-      onCancel: null,
+      confirmColor: "",
     };
   }),
 
@@ -159,3 +178,4 @@ export const uiStore = observable({
     };
   }),
 });
+

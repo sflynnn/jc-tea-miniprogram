@@ -1,4 +1,5 @@
 <!--pages/recharge/recharge.wxml-->
+<global-loading />
 <view class="recharge-page">
   <!-- 自定义导航栏 -->
   <navigation-bar 
@@ -175,3 +176,6 @@
     bind:cancel="onCancelRecharge"
   />
 </view>
+<!-- 全局 toast 组件 -->
+  <global-toast></global-toast>
+  <global-modal></global-modal>

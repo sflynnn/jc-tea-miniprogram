@@ -11,9 +11,8 @@
     "t-button": "tdesign-miniprogram/button/button",
     "t-toast": "tdesign-miniprogram/toast/toast",
     "login-guide": "/components/login-guide/login-guide",
-    "crane-loading": "/components/crane-loading/crane-loading",
-    "global-loading": "/components/global-loading/global-loading"
+    "crane-loading": "/components/crane-loading/crane-loading"
   },
-  "enablePullDownRefresh": false,
+  "enablePullDownRefresh": true,
   "backgroundTextStyle": "light"
 }

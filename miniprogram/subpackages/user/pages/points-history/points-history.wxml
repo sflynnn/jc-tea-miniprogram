@@ -49,6 +49,9 @@
     </view>
   </view>
 </scroll-view>
+<!-- 全局 toast 组件 -->
+<global-toast></global-toast>
+<global-modal></global-modal>
 
 <!-- 筛选弹窗 -->
 <view wx:if="{{showFilter}}" class="filter-mask" bindtap="onHideFilter">

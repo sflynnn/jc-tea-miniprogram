@@ -195,11 +195,13 @@ class ProductsApi {
    * GET /api/miniprogram/products/
    */
   public async getProductList(
-    params?: ProductListParams
+    params?: ProductListParams,
+    requestOptions?: Record<string, any>
   ): Promise<ApiResponse<PaginationResponse<Product>>> {
     return request.get<PaginationResponse<Product>>(`${this.BASE_PATH}/`, params, {
       useCache: true,
       cacheTime: 5 * 60 * 1000, // 5分钟缓存
+      ...(requestOptions || {}),
     });
   }
 

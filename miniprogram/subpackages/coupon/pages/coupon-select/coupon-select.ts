@@ -323,28 +323,13 @@ Page({
    * 显示Toast提示
    */
   showToast(message: string, type: "success" | "error" | "warning" | "info" = "success") {
-    this.setData({
-      toastConfig: {
-        visible: true,
-        message,
-        type,
-      },
-    });
-
-    // 自动隐藏
-    setTimeout(() => {
-      this.setData({
-        "toastConfig.visible": false,
-      });
-    }, 2000);
+    uiStore.showToast(message, type);
   },
 
   /**
    * 处理Toast关闭
    */
   onToastClose() {
-    this.setData({
-      "toastConfig.visible": false,
-    });
+    // no-op for global toast
   },
 });

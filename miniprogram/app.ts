@@ -16,65 +16,57 @@ App<IAppOption>({
     // 如果不需要自定义处理，可以注释掉此代码，直接使用官方弹窗
     if (typeof wx.onNeedPrivacyAuthorization === "function") {
       wx.onNeedPrivacyAuthorization((resolve: any) => {
-        // 显示授权提示，引导用户查看隐私政策
-        wx.showModal({
+        // 使用全局 modal 引导用户查看隐私政策并选择是否同意
+        uiStore
+          .showModal({
           title: "隐私授权",
           content:
             "我们需要获取您的位置信息以提供更好的服务。请先查看隐私政策，了解我们如何保护您的隐私。",
           confirmText: "查看隐私政策",
           cancelText: "暂不同意",
-          success: (res) => {
+          })
+          .then((res) => {
             if (res.confirm) {
               // 跳转到隐私政策列表页面，用户可以在那里查看详细内容
               wx.navigateTo({
                 url: "/subpackages/policy/pages/policy-list/policy-list",
                 success: () => {
                   // 用户查看隐私政策后，再次询问是否同意
-                  // 注意：实际应用中可以在 policy-list 页面返回时通过事件或全局状态触发
-                  setTimeout(() => {
-                    wx.showModal({
+                  setTimeout(async () => {
+                    const authRes = await uiStore.showModal({
                       title: "隐私授权",
                       content: "是否同意隐私政策并授权使用位置信息？",
                       confirmText: "同意",
                       cancelText: "拒绝",
-                      success: (authRes) => {
+                    });
                         if (authRes.confirm) {
                           resolve({ buttonId: "agree" });
                         } else {
                           resolve({ buttonId: "disagree" });
-                          wx.showToast({
-                            title: "需要授权才能使用该功能",
-                            icon: "none",
-                          });
+                          uiStore.showToast("需要授权才能使用该功能", "info");
                         }
-                      },
-                    });
                   }, 500);
                 },
-                fail: () => {
+                fail: async () => {
                   // 跳转失败，直接询问
-                  wx.showModal({
+                  const authRes = await uiStore.showModal({
                     title: "隐私授权",
                     content: "是否同意隐私政策？",
-                    success: (authRes) => {
+                    confirmText: "同意",
+                    cancelText: "拒绝",
+                  });
                       if (authRes.confirm) {
                         resolve({ buttonId: "agree" });
                       } else {
                         resolve({ buttonId: "disagree" });
                       }
-                    },
-                  });
                 },
               });
             } else {
               // 用户选择暂不同意
               resolve({ buttonId: "disagree" });
-              wx.showToast({
-                title: "需要授权才能使用该功能",
-                icon: "none",
-              });
+              uiStore.showToast("需要授权才能使用该功能", "info");
             }
-          },
         });
       });
     }

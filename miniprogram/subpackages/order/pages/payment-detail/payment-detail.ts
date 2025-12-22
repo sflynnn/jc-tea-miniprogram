@@ -24,10 +24,7 @@ Page({
 
     // 检查登录状态
     if (!userStore.isLoggedIn) {
-      wx.showToast({
-        title: "请先登录",
-        icon: "none",
-      });
+      uiStore.showToast("请先登录", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -37,10 +34,7 @@ Page({
     // 获取支付记录ID
     const paymentId = parseInt(options.id, 10);
     if (!paymentId) {
-      wx.showToast({
-        title: "支付记录不存在",
-        icon: "none",
-      });
+      uiStore.showToast("支付记录不存在", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -73,17 +67,11 @@ Page({
           loading: false,
         });
       } else {
-        wx.showToast({
-          title: response.message || "获取支付详情失败",
-          icon: "none",
-        });
+        uiStore.showToast(response.message || "获取支付详情失败", "error");
         this.setData({ loading: false });
       }
     } catch (error: any) {
-      wx.showToast({
-        title: error.message || "网络错误，请稍后重试",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "网络错误，请稍后重试", "error");
       this.setData({ loading: false });
     }
   },
@@ -93,10 +81,7 @@ Page({
    */
   onViewOrder() {
     if (!this.data.payment?.orderNo) {
-      wx.showToast({
-        title: "订单号不存在",
-        icon: "none",
-      });
+      uiStore.showToast("订单号不存在", "info");
       return;
     }
 

@@ -52,12 +52,10 @@ Page({
     // 是否显示筛选弹窗
     showFilterPopup: false,
 
-    // Toast 配置
-    toastConfig: {
-      visible: false,
-      message: "",
-      type: "success" as "success" | "error" | "warning" | "info",
-    },
+    // 页面首次加载（用于显示骨架而不是空状态）
+    initialLoading: true,
+
+    // Toast handled by global uiStore
 
     // 登录引导弹窗
     showLoginModal: false,
@@ -143,6 +141,8 @@ Page({
    * 页面相关事件处理函数--监听用户下拉动作
    */
   onPullDownRefresh() {
+    // 支持原生下拉（兼容环境），将请求委托给通用刷新处理器
+    // handleRefresh 会设置 refreshing 并在完成后调用 wx.stopPullDownRefresh()
     this.handleRefresh();
   },
 
@@ -164,26 +164,24 @@ Page({
    */
   async initData() {
     try {
-      // 显示全局 loading
-      uiStore.showLoading("加载中...");
+      // 页面首次加载，显示局部骨架
+      this.setData({ initialLoading: true });
 
-      // 获取筛选选项
+      // 获取筛选选项并加载商品列表（使用 store 的 loading 状态展示局部骨架或 loading）
       await (this as any).fetchFilterOptions();
-
-      // 获取商品列表
       await this.loadProducts();
     } catch (error) {
-      this.showToast("加载失败，请重试", "error");
+      uiStore.showToast("加载失败，请重试", "error");
     } finally {
-      // 隐藏全局 loading
-      uiStore.hideLoading();
+      // 结束首次加载标志
+      this.setData({ initialLoading: false });
     }
   },
 
   /**
    * 加载商品列表
    */
-  async loadProducts(isLoadMore = false) {
+  async loadProducts(isLoadMore = false, requestOptions?: Record<string, any>) {
     const { filters, ordering } = this.data;
     const currentPage = isLoadMore ? productsStore.pagination.page + 1 : 1;
 
@@ -196,7 +194,7 @@ Page({
       };
 
       // 使用 Store 的 append 参数，避免数据覆盖导致闪烁
-      const result = await (this as any).fetchProducts(params, isLoadMore);
+      const result = await (this as any).fetchProducts(params, isLoadMore, requestOptions);
 
       if (result) {
         // 根据 total 判断是否还有更多数据
@@ -225,10 +223,11 @@ Page({
     this.setData({ refreshing: true });
 
     try {
-      await this.loadProducts(false);
-      this.showToast("刷新成功", "success");
+      // skip cache and duplicate suppression to ensure fresh request on pull-down
+      await this.loadProducts(false, { skipCache: true, skipDuplicateCheck: true });
+      uiStore.showToast("刷新成功", "success");
     } catch (error) {
-      this.showToast("刷新失败，请重试", "error");
+      uiStore.showToast("刷新失败，请重试", "error");
     } finally {
       this.setData({ refreshing: false });
       wx.stopPullDownRefresh();
@@ -250,9 +249,9 @@ Page({
     this.setData({ loadingMore: true });
 
     try {
-      await this.loadProducts(true);
+      await this.loadProducts(true, { skipDuplicateCheck: true });
     } catch (error) {
-      this.showToast("加载更多失败", "error");
+      uiStore.showToast("加载更多失败", "error");
     } finally {
       this.setData({ loadingMore: false });
     }
@@ -489,8 +488,8 @@ Page({
     this.hideLoginGuide();
 
     // 检查事件数据
-    if (!e || !e.detail || !e.detail.phoneAuthData) {
-      this.showToast("登录数据获取失败", "error");
+      if (!e || !e.detail || !e.detail.phoneAuthData) {
+      uiStore.showToast("登录数据获取失败", "error");
       return;
     }
 
@@ -509,13 +508,13 @@ Page({
   async processLogin(e: any) {
     const that = this as any;
 
-    if (!e || !e.detail) {
-      that.showToast?.("授权数据获取失败", "error");
+      if (!e || !e.detail) {
+      uiStore.showToast("授权数据获取失败", "error");
       return;
     }
 
-    if (e.detail.errMsg !== "getPhoneNumber:ok") {
-      that.showToast?.("需要手机号授权", "warning");
+      if (e.detail.errMsg !== "getPhoneNumber:ok") {
+      uiStore.showToast("需要手机号授权", "warning");
       return;
     }
 
@@ -563,7 +562,7 @@ Page({
       });
 
       uiStore.hideLoading();
-      that.showToast("登录成功", "success");
+      uiStore.showToast("登录成功", "success");
       // 登录成功后获取优惠券数量
       couponsStore.fetchSummary({ skipCache: true }).catch(() => {
         // 静默处理错误
@@ -583,9 +582,9 @@ Page({
           }
         }, 500);
       }
-    } catch (error: any) {
+      } catch (error: any) {
       uiStore.hideLoading();
-      that.showToast(error?.message || "登录失败", "error");
+      uiStore.showToast(error?.message || "登录失败", "error");
     }
   },
 
@@ -607,31 +606,7 @@ Page({
   /**
    * 显示Toast提示
    */
-  showToast(message: string, type: "success" | "error" | "warning" | "info" = "success") {
-    this.setData({
-      toastConfig: {
-        visible: true,
-        message,
-        type,
-      },
-    });
-
-    // 自动隐藏
-    setTimeout(() => {
-      this.setData({
-        "toastConfig.visible": false,
-      });
-    }, 2000);
-  },
-
-  /**
-   * 处理Toast关闭
-   */
-  onToastClose() {
-    this.setData({
-      "toastConfig.visible": false,
-    });
-  },
+  // Toast handled globally by uiStore.showToast(...)
 
   /**
    * 页面滚动事件

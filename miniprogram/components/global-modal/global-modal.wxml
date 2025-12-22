@@ -1,0 +1,21 @@
+<block wx:if="{{modal.visible}}">
+  <view class="gc-modal-overlay" bindtap="onMaskTap">
+    <view class="gc-modal" catchtap>
+      <view class="gc-modal-title">{{modal.title}}</view>
+      <view class="gc-modal-content">{{modal.content}}</view>
+      <view class="gc-modal-actions">
+        <button
+          wx:if="{{modal.showCancel}}"
+          class="gc-btn gc-btn-cancel"
+          bindtap="onCancel"
+        >
+          {{modal.cancelText}}
+        </button>
+        <button class="gc-btn gc-btn-confirm" bindtap="onConfirm" style="color: {{modal.confirmColor || '#1677ff'}}">
+          {{modal.confirmText}}
+        </button>
+      </view>
+    </view>
+  </view>
+</block>
+

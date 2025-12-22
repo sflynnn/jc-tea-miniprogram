@@ -132,3 +132,7 @@
     保存
   </view>
 </view>
+
+  <!-- 全局 toast 组件 -->
+  <global-toast></global-toast>
+  <global-modal></global-modal>

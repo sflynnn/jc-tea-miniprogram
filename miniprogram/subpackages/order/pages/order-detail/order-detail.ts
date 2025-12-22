@@ -43,10 +43,7 @@ Page({
 
     // 检查登录状态
     if (!userStore.isLoggedIn) {
-      wx.showToast({
-        title: "请先登录",
-        icon: "none",
-      });
+      uiStore.showToast("请先登录", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -56,10 +53,7 @@ Page({
     // 获取订单ID
     const orderId = parseInt(options.id, 10);
     if (!orderId) {
-      wx.showToast({
-        title: "订单不存在",
-        icon: "none",
-      });
+      uiStore.showToast("订单不存在", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -109,17 +103,11 @@ Page({
           this.clearCountdown();
         }
       } else {
-        wx.showToast({
-          title: response.message || "获取订单详情失败",
-          icon: "none",
-        });
+        uiStore.showToast(response.message || "获取订单详情失败", "error");
         this.setData({ loading: false });
       }
     } catch (error: any) {
-      wx.showToast({
-        title: error.message || "网络错误，请稍后重试",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "网络错误，请稍后重试", "error");
       this.setData({ loading: false });
     }
   },
@@ -187,10 +175,7 @@ Page({
           });
         }
 
-        wx.showToast({
-          title: "订单已取消",
-          icon: "success",
-        });
+        uiStore.showToast("订单已取消", "success");
 
         // 取消成功后，延迟返回订单列表页
         // 给用户看到成功提示的时间
@@ -200,20 +185,14 @@ Page({
           });
         }, 1500);
       } else {
-        wx.showToast({
-          title: response.message || "取消订单失败",
-          icon: "none",
-        });
+        uiStore.showToast(response.message || "取消订单失败", "error");
         // 如果取消失败，且订单状态还是待付款，重新启动倒计时
         if (this.data.order.status === "pending_payment" && timeoutAt && wasCountdownActive) {
           this.startCountdown(timeoutAt);
         }
       }
-    } catch (error: any) {
-      wx.showToast({
-        title: error.message || "取消订单失败",
-        icon: "none",
-      });
+      } catch (error: any) {
+      uiStore.showToast(error.message || "取消订单失败", "error");
       // 如果取消失败，且订单状态还是待付款，重新启动倒计时
       if (this.data.order.status === "pending_payment" && timeoutAt && wasCountdownActive) {
         this.startCountdown(timeoutAt);
@@ -279,10 +258,7 @@ Page({
    */
   onBuyAgain() {
     // TODO: 实现再次购买逻辑，可能需要添加到购物车或直接跳转到确认订单页
-    wx.showToast({
-      title: "功能开发中",
-      icon: "none",
-    });
+    uiStore.showToast("功能开发中", "info");
   },
 
   /**
@@ -290,10 +266,7 @@ Page({
    */
   onConfirmReceive() {
     // TODO: 如果后端有确认收货接口，在这里调用
-    wx.showToast({
-      title: "功能开发中",
-      icon: "none",
-    });
+    uiStore.showToast("功能开发中", "info");
   },
 
   /**
@@ -301,17 +274,11 @@ Page({
    */
   onViewLogistics() {
     if (!this.data.order?.trackingNo) {
-      wx.showToast({
-        title: "暂无物流信息",
-        icon: "none",
-      });
+      uiStore.showToast("暂无物流信息", "info");
       return;
     }
     // TODO: 实现查看物流逻辑
-    wx.showToast({
-      title: "功能开发中",
-      icon: "none",
-    });
+    uiStore.showToast("功能开发中", "info");
   },
 
   /**

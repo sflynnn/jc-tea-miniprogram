@@ -83,49 +83,23 @@ class RequestService {
       // 网络错误处理
       if (error.errMsg) {
         if (error.errMsg.includes("timeout")) {
-          wx.showToast({
-            title: "请求超时，请重试",
-            icon: "none",
-            duration: 3000,
-          });
+          // 请求超时：由页面层负责提示
         } else if (error.errMsg.includes("url not in domain list")) {
           // 开发环境域名校验错误
-          wx.showModal({
+          uiStore.showModal({
             title: "开发环境配置提示",
             content: "请在微信开发者工具中勾选'不校验合法域名'选项，或检查API地址配置",
             showCancel: false,
           });
         } else if (error.errMsg.includes("fail")) {
-          // 更详细的错误提示
-          let errorMsg = "网络连接失败";
-          if (error.errMsg.includes("connect")) {
-            errorMsg = "无法连接到服务器，请检查网络";
-          } else if (error.errMsg.includes("ssl")) {
-            errorMsg = "SSL证书验证失败";
-          } else if (error.statusCode) {
-            errorMsg = `请求失败 (${error.statusCode})`;
-          }
-          wx.showToast({
-            title: errorMsg,
-            icon: "none",
-            duration: 3000,
-          });
+          // 更详细的错误提示（页面层负责展示）
+          // 例如：connect / ssl / statusCode 情况可以在页面层决定如何提示
         } else {
-          // 其他错误
-          wx.showToast({
-            title: error.errMsg || "请求失败",
-            icon: "none",
-            duration: 3000,
-          });
+          // 其他错误：由页面层负责提示
         }
         this.markErrorHandled(error);
       } else {
-        // 没有errMsg的错误
-        wx.showToast({
-          title: "请求失败，请重试",
-          icon: "none",
-          duration: 3000,
-        });
+        // 没有 errMsg 的错误：由页面层负责提示
         this.markErrorHandled(error);
       }
 
@@ -142,15 +116,14 @@ class RequestService {
     wx.removeStorageSync(TOKEN_CONFIG.REFRESH_STORAGE_KEY);
 
     // 跳转到登录页
-    wx.showModal({
+    uiStore.showModal({
       title: "提示",
       content: "登录已过期，请重新登录",
       showCancel: false,
-      success: () => {
+    }).then(() => {
         wx.navigateTo({
           url: "/pages/login/login",
         });
-      },
     });
   }
 
@@ -322,13 +295,7 @@ class RequestService {
       return response;
     } catch (error: any) {
       // 显示错误提示
-      const handled = (error as any)?.__handled;
-      if (!handled && config.showError !== false) {
-        wx.showToast({
-          title: error.message || "请求失败",
-          icon: "none",
-        });
-      }
+      // 不在请求层自动展示 toast；页面应在 catch 中自行处理错误提示。
       throw error;
     }
   }

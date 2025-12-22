@@ -45,10 +45,7 @@ Page({
 
     // 检查登录状态
     if (!userStore.isLoggedIn) {
-      wx.showToast({
-        title: "请先登录",
-        icon: "none",
-      });
+      uiStore.showToast("请先登录", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -58,10 +55,7 @@ Page({
     // 获取订单号
     const orderNo = options.orderNo;
     if (!orderNo) {
-      wx.showToast({
-        title: "订单号不能为空",
-        icon: "none",
-      });
+      uiStore.showToast("订单号不能为空", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -119,16 +113,10 @@ Page({
       } else {
         // 如果没有传入金额，尝试根据订单号查询订单详情
         // 注意：需要先通过订单列表接口查找订单ID
-        wx.showToast({
-          title: "订单信息不完整",
-          icon: "none",
-        });
+        uiStore.showToast("订单信息不完整", "info");
       }
     } catch (error: any) {
-      wx.showToast({
-        title: error.message || "加载订单信息失败",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "加载订单信息失败", "error");
     } finally {
       this.setData({ loading: false });
     }
@@ -269,28 +257,42 @@ Page({
     }
 
     if (!this.data.orderNo || this.data.orderAmount <= 0) {
-      wx.showToast({
-        title: "订单信息不完整",
-        icon: "none",
-      });
+      uiStore.showToast("订单信息不完整", "info");
       return;
     }
 
     try {
       this.setData({ submitting: true });
 
-      // 创建支付记录
+      // 优先使用后端订单详情返回的 totalAmount，避免前端浮点计算误差
+      let amountToPay: number = this.data.orderAmount;
+      try {
+        if (this.data.orderId) {
+          const orderDetailRes = await ordersApi.getOrderDetail(this.data.orderId);
+          if (orderDetailRes.success && orderDetailRes.data) {
+            const totalAmountStr = orderDetailRes.data.totalAmount;
+            const parsed = parseFloat(String(totalAmountStr || this.data.orderAmount));
+            amountToPay = Number(parsed.toFixed(2));
+          }
+        }
+      } catch (orderErr) {
+        console.warn("获取订单详情以确定支付金额失败，使用页面金额作为回退：", orderErr);
+      }
+
+      // 创建支付记录，使用后端返回的精确 totalAmount
       const paymentResponse = await paymentsApi.createPayment({
         orderNo: this.data.orderNo,
         paymentMethod: this.data.paymentMethod,
-        amount: this.data.orderAmount,
+        amount: amountToPay,
       });
 
       if (!paymentResponse.success || !paymentResponse.data) {
         throw new Error(paymentResponse.message || "创建支付记录失败");
       }
 
-      const { payment, payInfo } = paymentResponse.data as any;
+      const respData = paymentResponse.data as any;
+      const payment = respData.payment;
+      const payInfo = respData.payInfo || respData.wechatParams || payment?.wechatParams;
       this.setData({ paymentId: payment.id });
 
       // 根据支付方式处理支付
@@ -298,39 +300,67 @@ Page({
         // 微信支付
         if (payInfo) {
           // 已接入微信支付：调起微信支付
-          wx.showLoading({
-            title: "调起微信支付...",
-            mask: true,
-          });
+          uiStore.showLoading("调起微信支付...");
 
           try {
             await this.requestWechatPayment(payInfo);
-            wx.hideLoading();
+            // 立即给用户反馈并开始确认
+            uiStore.showToast("支付已完成，正在确认支付结果...", "success");
+
+            // 开始轮询支付状态（使用 payment.id，即已保存到 this.data.paymentId）
+            uiStore.showLoading("确认支付结果...");
+            let confirmed = false;
+            try {
+              for (let i = 0; i < 3; i++) {
+                // 使用 paymentsApi.getPaymentDetail 查询支付状态
+                const detailRes = await paymentsApi.getPaymentDetail(this.data.paymentId);
+                console.log("getPaymentDetail:", detailRes);
+                if (detailRes.success && detailRes.data) {
+                  const status = detailRes.data.status;
+                  if (status === "success") {
+                    confirmed = true;
+                    break;
+                  }
+                  if (status === "failed") {
+                    uiStore.showToast("支付失败", "error");
+                    break;
+                  }
+                  if (status === "refunded") {
+                    uiStore.showToast("已退款", "info");
+                    break;
+                  }
+                }
+                if (i < 2) {
+                  await new Promise((r) => setTimeout(r, 1000));
+                }
+              }
+            } finally {
+              uiStore.hideLoading();
+            }
 
             // 清除倒计时
             this.clearCountdown();
 
-            wx.showToast({
-              title: "支付成功",
-              icon: "success",
-            });
-
-            // 支付成功后跳转订单详情/列表
-            setTimeout(() => {
-              this.navigateToOrderDetail();
-            }, 1500);
+            if (confirmed) {
+              uiStore.showToast("支付成功", "success");
+              // 支付成功后跳转订单详情/列表
+              setTimeout(() => {
+                this.navigateToOrderDetail();
+              }, 1500);
+            } else {
+              uiStore.showToast("支付已发起，正在确认中，请稍候查看订单或联系客服", "info");
+            }
           } catch (err: any) {
-            wx.hideLoading();
-            wx.showToast({
-              title: err?.message || "支付失败",
-              icon: "none",
-            });
+            uiStore.hideLoading();
+            uiStore.showToast(err?.message || "支付失败", "error");
           } finally {
             this.setData({ submitting: false });
           }
         } else {
-          // 后端暂未返回微信支付参数，降级为模拟支付（兼容旧逻辑）
-          this.mockPayment(payment.id);
+          // 后端未返回微信支付参数：停止并提示（真实支付测试时不应使用 mock）
+          throw new Error(
+            "服务器未返回微信支付参数，请检查后端 /orders/app/payments/ 接口是否返回 payInfo"
+          );
         }
       } else if (this.data.paymentMethod === "alipay") {
         // 支付宝支付
@@ -342,22 +372,17 @@ Page({
         await this.payWithBalance();
       } else if (this.data.paymentMethod === "cash") {
         // 现金支付（可能需要特殊处理）
-        wx.showModal({
+        await uiStore.showModal({
           title: "提示",
           content: "现金支付需要线下完成，请联系客服",
           showCancel: false,
-          success: () => {
-            // 跳转到订单详情
-            this.navigateToOrderDetail();
-          },
         });
+        // 跳转到订单详情
+        this.navigateToOrderDetail();
         return;
       }
     } catch (error: any) {
-      wx.showToast({
-        title: error.message || "支付失败",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "支付失败", "error");
       this.setData({ submitting: false });
     }
   },
@@ -400,10 +425,7 @@ Page({
       });
 
       if (response.success) {
-        wx.showToast({
-          title: "支付成功",
-          icon: "success",
-        });
+        uiStore.showToast("支付成功", "success");
 
         // 跳转到订单详情
         setTimeout(() => {
@@ -413,10 +435,7 @@ Page({
         throw new Error(response.message || "支付失败");
       }
     } catch (error: any) {
-      wx.showToast({
-        title: error.message || "支付失败",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "支付失败", "error");
       this.setData({ submitting: false });
     }
   },
@@ -429,18 +448,17 @@ Page({
 
     // 检查余额是否充足
     if (accountBalance < orderAmount) {
-      wx.showModal({
+      uiStore.showModal({
         title: "余额不足",
         content: `当前余额¥${this.data.accountBalanceText}，订单金额¥${this.data.orderAmountText}，请先充值`,
         showCancel: false,
         confirmText: "去充值",
-        success: (res) => {
+      }).then((res) => {
           if (res.confirm) {
             wx.navigateTo({
               url: "/subpackages/user/pages/recharge/recharge",
             });
           }
-        },
       });
       this.setData({ submitting: false });
       return;
@@ -490,10 +508,7 @@ Page({
       }
     } catch (error: any) {
       uiStore.hideLoading();
-      wx.showToast({
-        title: error.message || "支付失败",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "支付失败", "error");
     } finally {
       this.setData({ submitting: false });
     }

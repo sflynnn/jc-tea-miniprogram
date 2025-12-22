@@ -9,7 +9,7 @@ export const ENV = {
 } as const;
 
 // 当前环境（后续可以通过构建工具动态设置）
-export const CURRENT_ENV = ENV.PRODUCTION;
+export const CURRENT_ENV = ENV.DEVELOPMENT;
 
 // API基础配置
 export const API_CONFIG = {

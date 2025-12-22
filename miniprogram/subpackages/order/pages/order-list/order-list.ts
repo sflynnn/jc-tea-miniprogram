@@ -16,6 +16,8 @@ Page({
     total: 0,
     totalCount: 0, // 总记录数
     loading: false,
+    initialLoading: true,
+    refreshing: false,
     loadingMore: false, // 加载更多状态
     hasMore: false, // 是否还有更多数据
     currentPage: 1, // 当前页码
@@ -88,10 +90,7 @@ Page({
 
     // 检查登录状态
     if (!userStore.isLoggedIn) {
-      wx.showToast({
-        title: "请先登录",
-        icon: "none",
-      });
+      uiStore.showToast("请先登录", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -108,8 +107,15 @@ Page({
     const currentDateStr = now.toISOString().split("T")[0];
     this.setData({ currentDate: currentDateStr });
 
-    // 加载订单列表
-    this.loadOrderList();
+    // 首次加载订单列表（显示骨架）
+    (async () => {
+      try {
+        this.setData({ initialLoading: true });
+        await this.loadOrderList();
+      } finally {
+        this.setData({ initialLoading: false });
+      }
+    })();
   },
 
   onShow() {
@@ -176,38 +182,40 @@ Page({
 
       const response = await ordersApi.getOrderList(params);
 
-      if (response.success && response.data) {
-        const { orders, total } = response.data;
+      const isSuccess = response && (response.success === true || response.code === "0000");
+      const data = response && response.data ? (response.data as any) : ({} as any);
 
-        // 确保 orders 是数组（兼容旧格式）
-        const orderList = Array.isArray(orders) ? orders : [];
+      if (isSuccess && data) {
+        // 兼容：优先使用 data.list（新格式），回退到 data.orders（旧格式）
+        const listFromData = Array.isArray(data.list)
+          ? data.list
+          : Array.isArray((data as any).orders)
+            ? (data as any).orders
+          : [];
 
-        // 临时设置分页信息（由于API还未完全支持分页）
-        const page = isLoadMore ? this.data.currentPage + 1 : 1;
-        const pageSize = 20;
+        const total = Number(data.total ?? 0);
+        const pageFromRes = Number(data.page ?? (isLoadMore ? this.data.currentPage + 1 : 1));
+        const pageSizeFromRes = Number(data.pageSize ?? 20);
 
         let finalOrders;
         if (isLoadMore) {
-          // 加载更多时追加数据
-          finalOrders = [...this.data.orders, ...orderList];
+          finalOrders = [...this.data.orders, ...listFromData];
         } else {
-          // 首次加载或刷新时替换数据
-          finalOrders = orderList;
+          finalOrders = listFromData;
         }
 
-        // 计算总页数和是否有更多数据
-        const totalPages = Math.ceil(total / pageSize);
-        const hasMore = page < totalPages;
+        const hasMore = pageFromRes * pageSizeFromRes < total;
 
         this.setData({
           orders: finalOrders,
           total: total,
           totalCount: total,
-          hasMore: hasMore,
-          currentPage: page,
+          hasMore,
+          currentPage: pageFromRes,
           isEmpty: finalOrders.length === 0,
           loading: false,
           loadingMore: false,
+          refreshing: false,
         });
 
         // 为待付款订单启动倒计时（只在首次加载或刷新时）
@@ -215,24 +223,20 @@ Page({
           this.startOrderCountdowns(finalOrders);
         }
       } else {
-        wx.showToast({
-          title: response.message || "获取订单失败",
-          icon: "none",
-        });
+        uiStore.showToast(response?.message || "获取订单失败", "error");
         this.setData({
           loading: false,
           loadingMore: false,
+          refreshing: false,
           isEmpty: isLoadMore ? this.data.orders.length === 0 : true,
         });
       }
     } catch (error: any) {
-      wx.showToast({
-        title: error.message || "网络错误，请稍后重试",
-        icon: "none",
-      });
+      uiStore.showToast(error?.message || "网络错误，请稍后重试", "error");
       this.setData({
         loading: false,
         loadingMore: false,
+        refreshing: false,
         isEmpty: isLoadMore ? this.data.orders.length === 0 : true,
       });
     }
@@ -358,9 +362,9 @@ Page({
     // 更新筛选状态
     this.updateFilterStatus();
     // 重新加载订单列表
-    uiStore.showLoading("筛选中...");
+    this.setData({ loading: true });
     this.loadOrderList().finally(() => {
-      uiStore.hideLoading();
+      this.setData({ loading: false });
     });
   },
 
@@ -431,7 +435,8 @@ Page({
   updateFilterStatus() {
     const { filterDays, filterOrdering, startDate, endDate } = this.data;
     // 如果时间范围不是默认的30天，或排序不是默认的，或有自选时间范围，则认为有筛选内容
-    const hasFilter = filterDays !== 30 || filterOrdering !== "-createdAt" || startDate !== "" || endDate !== "";
+    const hasFilter =
+      filterDays !== 30 || filterOrdering !== "-createdAt" || startDate !== "" || endDate !== "";
     this.setData({ hasFilter });
   },
 
@@ -462,6 +467,7 @@ Page({
       return;
     }
 
+    // 请求时跳过重复去重，避免触底请求被合并
     this.loadOrderList(true);
   },
 
@@ -469,9 +475,11 @@ Page({
    * 下拉刷新（小程序原生）
    */
   async onPullDownRefresh() {
+    this.setData({ refreshing: true });
     try {
       await this.loadOrderList();
     } finally {
+      this.setData({ refreshing: false });
       wx.stopPullDownRefresh();
     }
   },
@@ -598,5 +606,5 @@ Page({
   onUnload() {
     // 页面卸载时清除所有倒计时
     this.clearAllCountdowns();
-  }
+  },
 });

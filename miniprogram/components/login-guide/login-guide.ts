@@ -1,5 +1,6 @@
 // 登录引导弹窗组件
 import { PolicyApi } from "../../services/api/policies";
+import { uiStore } from "../../store/index";
 import type { ApiResponse } from "../../types/api";
 import type { PolicyDetailResponse, PolicyListResponse } from "../../services/api/policies";
 
@@ -70,10 +71,7 @@ Component({
           policyListLoading: false,
           policyErrorMessage: error?.message || "加载基础协议失败",
         });
-        wx.showToast({
-          title: "加载基础协议失败",
-          icon: "none",
-        });
+        uiStore.showToast("加载基础协议失败", "error");
       }
     },
     // 关闭弹窗
@@ -107,18 +105,12 @@ Component({
     // 处理手机号授权结果（已同意协议时）
     async onGetPhoneNumber(e: any) {
       if (!e || !e.detail) {
-        wx.showToast({
-          title: "授权数据获取失败",
-          icon: "none",
-        });
+        uiStore.showToast("授权数据获取失败", "error");
         return;
       }
 
       if (e.detail.errMsg !== "getPhoneNumber:ok") {
-        wx.showToast({
-          title: "需要手机号授权",
-          icon: "none",
-        });
+        uiStore.showToast("需要手机号授权", "warning");
         return;
       }
 
@@ -204,18 +196,12 @@ Component({
 
       // 然后处理手机号授权
       if (!e || !e.detail) {
-        wx.showToast({
-          title: "授权数据获取失败",
-          icon: "none",
-        });
+        uiStore.showToast("授权数据获取失败", "error");
         return;
       }
 
       if (e.detail.errMsg !== "getPhoneNumber:ok") {
-        wx.showToast({
-          title: "需要手机号授权",
-          icon: "none",
-        });
+        uiStore.showToast("需要手机号授权", "warning");
         return;
       }
 
@@ -259,10 +245,7 @@ Component({
           policyLoading: false,
           policyErrorMessage: error?.message || "加载协议详情失败",
         });
-        wx.showToast({
-          title: "加载协议详情失败",
-          icon: "none",
-        });
+        uiStore.showToast("加载协议详情失败", "error");
       }
     },
 

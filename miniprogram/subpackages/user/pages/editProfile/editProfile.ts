@@ -253,10 +253,7 @@ Page({
   // 微信授权获取手机号
   async onGetPhoneNumber(e: any) {
     if (e.detail.errMsg !== "getPhoneNumber:ok") {
-      wx.showToast({
-        title: "授权失败，请重试",
-        icon: "error",
-      });
+      uiStore.showToast("授权失败，请重试", "error");
       return;
     }
 
@@ -286,10 +283,7 @@ Page({
 
       if (result.success || result.code === "0000") {
         uiStore.hideLoading();
-        wx.showToast({
-          title: "手机号绑定成功",
-          icon: "success",
-        });
+        uiStore.showToast("手机号绑定成功", "success");
 
         // 重新获取用户信息以更新手机号显示
         setTimeout(() => {
@@ -301,10 +295,7 @@ Page({
     } catch (error: any) {
       uiStore.hideLoading();
       // 静默处理错误
-      wx.showToast({
-        title: error.message || "绑定失败，请重试",
-        icon: "error",
-      });
+      uiStore.showToast(error.message || "绑定失败，请重试", "error");
     }
   },
 

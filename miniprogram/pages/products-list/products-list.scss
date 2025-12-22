@@ -138,6 +138,7 @@ $price-color: #d4af37;
   gap: 16rpx; /* 恢复原来的间距 */
   padding: 16rpx; /* 恢复原来的内边距 */
   box-sizing: border-box;
+  width: 100%;
 }
 
 // 加载容器
@@ -145,7 +146,6 @@ $price-color: #d4af37;
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 120rpx 0;
 }
 
 // 加载更多
@@ -265,29 +265,57 @@ $price-color: #d4af37;
   }
 }
 
-// 空状态样式
-.empty-state {
+// 空状态
+.cart-empty {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  gap: 24rpx;
-  min-height: 600rpx;
-  width: 100%;
+  gap: 0;
+  text-align: center;
+  z-index: 2;
+  padding-bottom: 40rpx;
 
-  .empty-icon-container {
+  &__card {
+    width: 100%;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    margin: 80rpx 0 120rpx;
+  }
+
+  &__image-wrapper {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 160rpx;
-    height: 160rpx;
+    margin-bottom: 40rpx;
   }
-}
 
-.empty-text {
-  font-size: 28rpx;
-  color: $text-sub;
-  font-weight: 500;
+  &__image {
+    width: 280rpx;
+    height: 280rpx;
+  }
+
+  &__texts {
+    display: flex;
+    flex-direction: column;
+    gap: 12rpx;
+    margin-bottom: 32rpx;
+  }
+
+  .empty-title {
+    font-size: 36rpx;
+    color: $text-main;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .empty-subtitle {
+    font-size: 26rpx;
+    color: $text-sub;
+    line-height: 1.6;
+  }
 }
 
 // 回到顶部按钮
@@ -347,6 +375,8 @@ $price-color: #d4af37;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .skeleton-image {

@@ -158,13 +158,14 @@ export const productsStore = observable<ProductsState>({
   fetchProducts: action(async function (
     this: ProductsState,
     params?: ProductListParams,
-    append: boolean = false
+    append: boolean = false,
+    requestOptions?: Record<string, any>
   ) {
     this.loading.products = true;
     this.error.products = null;
 
     try {
-      const response = await productsApi.getProductList(params);
+      const response = await productsApi.getProductList(params, requestOptions);
 
       runInAction(() => {
         if (response.success && response.data) {

@@ -73,10 +73,7 @@ Page({
     // 获取商品ID
     const productId = parseInt(options.id);
     if (!productId) {
-      wx.showToast({
-        title: "商品不存在",
-        icon: "none",
-      });
+      uiStore.showToast("商品不存在", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -157,15 +154,13 @@ Page({
       uiStore.hideLoading();
     } catch (error: any) {
       uiStore.hideLoading();
-      wx.showModal({
+      await uiStore.showModal({
         title: "加载失败",
         content: error.message || "商品信息加载失败，请重试",
         confirmText: "返回",
         showCancel: false,
-        success: () => {
-          wx.navigateBack();
-        },
       });
+      wx.navigateBack();
     }
   },
 
@@ -395,10 +390,7 @@ Page({
    * 联系客服
    */
   contactService() {
-    wx.showToast({
-      title: "即将打开客服",
-      icon: "none",
-    });
+    uiStore.showToast("即将打开客服", "info");
   },
 
   /**
@@ -414,29 +406,15 @@ Page({
    * 显示Toast提示
    */
   showToast(message: string, type: "success" | "error" | "warning" | "info" = "success") {
-    this.setData({
-      toastConfig: {
-        visible: true,
-        message,
-        type,
-      },
-    });
-
-    // 自动隐藏
-    setTimeout(() => {
-      this.setData({
-        "toastConfig.visible": false,
-      });
-    }, 2000);
+    // delegate to global uiStore
+    uiStore.showToast(message, type);
   },
 
   /**
    * 处理Toast关闭
    */
   onToastClose() {
-    this.setData({
-      "toastConfig.visible": false,
-    });
+    // no-op when using global toast
   },
 
   /**

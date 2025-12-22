@@ -1,4 +1,4 @@
-import { storeBindingsBehavior, createStoreBindings } from "../../../../store/index";
+import { storeBindingsBehavior, createStoreBindings, uiStore } from "../../../../store/index";
 import { couponsStore } from "../../../../store/coupons";
 import { userStore } from "../../../../store/user";
 import type { CouponTemplate } from "../../../../services/api/coupons";
@@ -208,17 +208,16 @@ Page({
   checkLoginStatus(): boolean {
     // 检查用户登录状态和token
     if (!userStore.isLoggedIn || !userStore.accessToken) {
-      wx.showModal({
+      uiStore.showModal({
         title: "提示",
         content: "请先登录再领取优惠券",
         confirmText: "去登录",
-        success: (res) => {
+      }).then((res) => {
           if (res.confirm) {
             wx.navigateTo({
               url: "/pages/login/login",
             });
           }
-        },
       });
       return false;
     }
@@ -266,29 +265,14 @@ Page({
    * 显示Toast提示
    */
   showToast(message: string, type: "success" | "error" | "warning" | "info" = "success") {
-    this.setData({
-      toastConfig: {
-        visible: true,
-        message,
-        type,
-      },
-    });
-
-    // 自动隐藏
-    setTimeout(() => {
-      this.setData({
-        "toastConfig.visible": false,
-      });
-    }, 2000);
+    uiStore.showToast(message, type);
   },
 
   /**
    * 处理Toast关闭
    */
   onToastClose() {
-    this.setData({
-      "toastConfig.visible": false,
-    });
+    // no-op for global toast
   },
 
   /**

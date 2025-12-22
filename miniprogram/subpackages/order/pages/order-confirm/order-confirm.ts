@@ -75,10 +75,7 @@ Page({
 
     // 检查登录状态
     if (!userStore.isLoggedIn) {
-      wx.showToast({
-        title: "请先登录",
-        icon: "none",
-      });
+      uiStore.showToast("请先登录", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -116,10 +113,7 @@ Page({
       // 异步加载商品信息
       this.loadProductInfo(productId, specificationId, quantity);
     } else {
-      wx.showToast({
-        title: "缺少商品信息",
-        icon: "none",
-      });
+      uiStore.showToast("缺少商品信息", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -176,7 +170,7 @@ Page({
       // 检查是否有失效的商品
       const invalidItems = selectedItems.filter((item) => item.status !== "normal");
       if (invalidItems.length > 0) {
-        wx.showModal({
+        uiStore.showModal({
           title: "提示",
           content: `有 ${invalidItems.length} 件商品已失效，将自动移除`,
           showCancel: false,
@@ -218,10 +212,7 @@ Page({
     } catch (error: any) {
       this.setData({ loading: false });
       uiStore.hideLoading();
-      wx.showToast({
-        title: error.message || "加载购物车商品失败",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "加载购物车商品失败", "error");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -285,10 +276,7 @@ Page({
     } catch (error: any) {
       this.setData({ loading: false });
       uiStore.hideLoading();
-      wx.showToast({
-        title: error.message || "加载商品信息失败",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "加载商品信息失败", "error");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -468,18 +456,12 @@ Page({
   async onSubmitOrder() {
     // 校验
     if (!this.data.selectedAddress) {
-      wx.showToast({
-        title: "请选择收货地址",
-        icon: "none",
-      });
+      uiStore.showToast("请选择收货地址", "warning");
       return;
     }
 
     if (this.data.items.length === 0) {
-      wx.showToast({
-        title: "订单商品不能为空",
-        icon: "none",
-      });
+      uiStore.showToast("订单商品不能为空", "warning");
       return;
     }
 
@@ -499,10 +481,7 @@ Page({
           const validation = await this.validateCoupon(coupon, { silent: true });
           if (validation && validation.canUse === 0) {
             this.setData({ submitting: false });
-            wx.showToast({
-              title: "当前优惠券不可用",
-              icon: "none",
-            });
+            uiStore.showToast("当前优惠券不可用", "info");
             return;
           }
         }
@@ -534,10 +513,7 @@ Page({
       const response = await ordersApi.createOrder(orderData);
 
       if (response.success && response.data) {
-        wx.showToast({
-          title: "订单创建成功",
-          icon: "success",
-        });
+        uiStore.showToast("订单创建成功", "success");
 
         // 使用订单接口返回的金额计算实际支付金额：subtotalAmount - discountAmount + shippingFee
         const subtotalFromApi = Number(response.data.subtotalAmount || 0);
@@ -563,17 +539,11 @@ Page({
           });
         }, 1500);
       } else {
-        wx.showToast({
-          title: response.message || "创建订单失败",
-          icon: "none",
-        });
+        uiStore.showToast(response.message || "创建订单失败", "error");
         this.setData({ submitting: false });
       }
     } catch (error: any) {
-      wx.showToast({
-        title: error.message || "创建订单失败",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "创建订单失败", "error");
       this.setData({ submitting: false });
     }
   },
@@ -657,10 +627,7 @@ Page({
    */
   onCouponConfirm() {
     if (this.data.selectedCouponId && this.data.couponValidationResult?.canUse === 0) {
-      wx.showToast({
-        title: "当前优惠券不可用",
-        icon: "none",
-      });
+      uiStore.showToast("当前优惠券不可用", "info");
       return;
     }
     this.closeCouponPopup();
@@ -686,7 +653,7 @@ Page({
         selectedCoupon: coupon,
       });
 
-      if (result.canUse === 1) {
+        if (result.canUse === 1) {
         const discount = parseFloat(result.expectedDiscount || "0") || 0;
         this.setData({
           discountAmount: discount,
@@ -696,22 +663,16 @@ Page({
       } else {
         this.setData({ discountAmount: 0 });
         this.calculateAmount();
-        if (!options?.silent) {
-          wx.showToast({
-            title: "该优惠券不可用",
-            icon: "none",
-          });
-        }
+          if (!options?.silent) {
+            uiStore.showToast("该优惠券不可用", "info");
+          }
       }
 
       return result;
     } catch (error: any) {
       this.resetCouponSelection();
       if (!options?.silent) {
-        wx.showToast({
-          title: error.message || "优惠券验证失败",
-          icon: "none",
-        });
+        uiStore.showToast(error.message || "优惠券验证失败", "error");
       }
       throw error;
     } finally {

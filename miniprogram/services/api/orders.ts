@@ -127,11 +127,13 @@ class OrdersApi {
    * 支持标准分页（page/pageSize/total/list）、过滤、搜索、排序
    */
   public async getOrderList(
-    params?: OrderListParams
+    params?: OrderListParams,
+    requestOptions?: Record<string, any>
   ): Promise<ApiResponse<MiniProgramOrderListResponse>> {
     return request.get<MiniProgramOrderListResponse>(`${this.BASE_PATH}/`, params, {
       useCache: false, // 订单列表不缓存，保证数据实时性
       showLoading: true,
+      ...(requestOptions || {}),
     });
   }
 

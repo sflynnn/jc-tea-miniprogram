@@ -110,17 +110,11 @@ Page({
           },
         });
       } else {
-        wx.showToast({
-          title: response.message || "获取地址信息失败",
-          icon: "none",
-        });
+        uiStore.showToast(response.message || "获取地址信息失败", "error");
       }
     } catch (error) {
       // 静默处理错误
-      wx.showToast({
-        title: "网络错误，请稍后重试",
-        icon: "none",
-      });
+      uiStore.showToast("网络错误，请稍后重试", "error");
     } finally {
       this.setData({ loading: false });
     }
@@ -190,10 +184,7 @@ Page({
           },
         });
 
-        wx.showToast({
-          title: "导入成功",
-          icon: "success",
-        });
+        uiStore.showToast("导入成功", "success");
       },
       fail: (error) => {
         // 静默处理错误
@@ -205,24 +196,20 @@ Page({
 
         // 用户拒绝授权
         if (error.errMsg.includes("auth deny") || error.errMsg.includes("authorize")) {
-          wx.showModal({
+          uiStore.showModal({
             title: "需要授权",
             content: "需要获取您的微信收货地址，以便快速填写地址信息",
             confirmText: "去设置",
-            success: (res) => {
+          }).then((res) => {
               if (res.confirm) {
                 wx.openSetting();
               }
-            },
           });
           return;
         }
 
         // 其他错误
-        wx.showToast({
-          title: "获取地址失败",
-          icon: "none",
-        });
+        uiStore.showToast("获取地址失败", "error");
       },
     });
   },
@@ -249,10 +236,7 @@ Page({
       },
     });
 
-    wx.showToast({
-      title: "位置选择成功",
-      icon: "success",
-    });
+    uiStore.showToast("位置选择成功", "success");
   },
 
   // 微信导入地址（点击微信导入按钮时调用）
@@ -331,28 +315,19 @@ Page({
         response = await AddressApi.createAddress(createData);
       }
 
-      if (response.success) {
-        wx.showToast({
-          title: isEditMode ? "更新成功" : "保存成功",
-          icon: "success",
-        });
+        if (response.success) {
+        uiStore.showToast(isEditMode ? "更新成功" : "保存成功", "success");
 
         // 延迟返回上一页
         setTimeout(() => {
           wx.navigateBack();
         }, 1500);
       } else {
-        wx.showToast({
-          title: response.message || "操作失败",
-          icon: "none",
-        });
+        uiStore.showToast(response.message || "操作失败", "error");
       }
     } catch (error) {
       // 静默处理错误
-      wx.showToast({
-        title: "网络错误，请稍后重试",
-        icon: "none",
-      });
+      uiStore.showToast("网络错误，请稍后重试", "error");
     } finally {
       uiStore.hideLoading();
     }
@@ -362,44 +337,35 @@ Page({
   async onDelete() {
     const { addressId } = this.data;
 
-    wx.showModal({
+    {
+      const res = await uiStore.showModal({
       title: "删除地址",
       content: "确定要删除这个地址吗？",
       confirmText: "删除",
       confirmColor: "#dc2626",
-      success: async (res) => {
+      });
         if (res.confirm) {
           try {
             uiStore.showLoading("删除中...");
 
             const response = await AddressApi.deleteAddress(addressId);
             if (response.success) {
-              wx.showToast({
-                title: "删除成功",
-                icon: "success",
-              });
+              uiStore.showToast("删除成功", "success");
 
               // 延迟返回上一页
               setTimeout(() => {
                 wx.navigateBack();
               }, 1500);
             } else {
-              wx.showToast({
-                title: response.message || "删除失败",
-                icon: "none",
-              });
+              uiStore.showToast(response.message || "删除失败", "error");
             }
           } catch (error) {
             // 静默处理错误
-            wx.showToast({
-              title: "网络错误，请稍后重试",
-              icon: "none",
-            });
+            uiStore.showToast("网络错误，请稍后重试", "error");
           } finally {
             uiStore.hideLoading();
           }
         }
-      },
-    });
+    }
   },
 });

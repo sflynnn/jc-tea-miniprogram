@@ -47,12 +47,14 @@ Component({
                   });
                 });
               } else {
-                // 若当前页未实现登录引导，则退化为 Toast 提示
-                wx.showToast({
-                  title: "请先登录后再查看购物车",
-                  icon: "none",
-                  duration: 2000,
-                });
+                // 若当前页未实现登录引导，则退化为全局 toast 提示
+                try {
+                  // eslint-disable-next-line @typescript-eslint/no-var-requires
+                  const { uiStore } = require("../store/index");
+                  uiStore.showToast("请先登录后再查看购物车", "info");
+                } catch (e) {
+                  /* ignore */
+                }
               }
             }
             // 阻止跳转到购物车列表

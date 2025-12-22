@@ -75,7 +75,8 @@
     "navigationStyle": "custom"
   },
   "usingComponents": {
-    "global-toast": "/components/global-toast/global-toast"
+    "global-toast": "/components/global-toast/global-toast",
+    "global-modal": "/components/global-modal/global-modal"
   },
   "style": "v2",
   "rendererOptions": {

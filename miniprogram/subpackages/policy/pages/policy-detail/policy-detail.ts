@@ -1,5 +1,6 @@
 // 协议详情页面
 import { PolicyApi } from "../../../../services/api/policies";
+import { uiStore } from "../../../../store/index";
 import type { ApiResponse } from "../../../../types/api";
 import type { PolicyDetailResponse } from "../../../../services/api/policies";
 
@@ -85,11 +86,7 @@ Page({
         errorMessage: error.message || "网络错误，请重试",
       });
 
-      wx.showToast({
-        title: "加载失败",
-        icon: "none",
-        duration: 2000,
-      });
+      uiStore.showToast("加载失败", "error");
     }
   },
 

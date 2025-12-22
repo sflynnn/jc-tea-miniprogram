@@ -59,11 +59,7 @@
     </t-tabs>
   </view>
 
-  <!-- Toast 提示 -->
-  <t-toast
-    visible="{{ toastConfig.visible }}"
-    message="{{ toastConfig.message }}"
-    theme="{{ toastConfig.type }}"
-    bind:close="onToastClose"
-  />
+  <!-- 全局 toast 组件 -->
+  <global-toast></global-toast>
+  <global-modal></global-modal>
 </view>

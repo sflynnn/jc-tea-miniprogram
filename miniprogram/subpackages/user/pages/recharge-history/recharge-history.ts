@@ -582,10 +582,11 @@ Page({
   // 取消充值订单
   async cancelRechargeOrder(record: RechargeRecord) {
     try {
-      wx.showModal({
+      {
+        const res = await uiStore.showModal({
         title: "取消充值",
         content: `确认要取消充值订单 ${record.orderNo} 吗？`,
-        success: async (res) => {
+        });
           if (res.confirm) {
             try {
               uiStore.showLoading("取消中...");
@@ -610,8 +611,7 @@ Page({
               uiStore.showToast(error?.message || "取消失败", "error");
             }
           }
-        },
-      });
+      }
     } catch (error: any) {
       uiStore.hideLoading();
       uiStore.showToast("取消失败", "error");
@@ -632,7 +632,7 @@ Page({
       .filter(Boolean)
       .join("\r\n");
 
-    wx.showModal({
+    uiStore.showModal({
       title: "充值详情",
       content: content,
       showCancel: false,

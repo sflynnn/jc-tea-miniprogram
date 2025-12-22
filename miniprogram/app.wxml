@@ -1,3 +1,3 @@
 <!--app.wxml-->
 <!-- 全局Toast提示组件 -->
-<global-toast />
+<!-- global-toast moved to individual pages (app root shouldn't mount components) -->

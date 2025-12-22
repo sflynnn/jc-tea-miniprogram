@@ -14,8 +14,14 @@
     <!-- 积分汇总卡片 -->
     <view class="points-summary-card">
       <view class="summary-header">
-        <text class="summary-title">我的积分</text>
-        <text class="summary-subtitle">当前可用积分</text>
+        <view class="header-content">
+          <text class="summary-title">我的积分</text>
+          <text class="summary-subtitle">当前可用积分</text>
+        </view>
+        <view class="points-detail-btn" bindtap="onViewPointsHistory">
+          <text class="detail-text">积分明细</text>
+          <t-icon name="chevron-right" size="24rpx" color="#ffffff" />
+        </view>
       </view>
       <view class="summary-content">
         <text class="current-points">{{user ? (user.currentPoints || 0) : 0}}</text>
@@ -31,12 +37,6 @@
           <view class="summary-stat-item">
             <text class="stat-label">净积分</text>
             <text class="stat-value">{{pointsSummary ? pointsSummary.netPoints : 0}}</text>
-          </view>
-        </view>
-        <view class="summary-actions">
-          <view class="action-btn" bindtap="onViewPointsHistory">
-            <text class="action-text">积分明细</text>
-            <t-icon name="chevron-right" size="32rpx" color="#666" />
           </view>
         </view>
       </view>
@@ -171,3 +171,7 @@
     </view>
   </view>
 </view>
+
+<!-- 全局 toast 组件 -->
+<global-toast></global-toast>
+<global-modal></global-modal>

@@ -1,0 +1,51 @@
+/* 简单样式，匹配现有项目风格，可根据需要调整 */
+.gc-modal-overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+.gc-modal {
+  width: 680rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  text-align: center;
+}
+.gc-modal-title {
+  font-weight: 600;
+  font-size: 32rpx;
+  margin-bottom: 12rpx;
+}
+.gc-modal-content {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 20rpx;
+  word-break: break-word;
+}
+.gc-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12rpx;
+}
+.gc-btn {
+  padding: 12rpx 20rpx;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+}
+.gc-btn-cancel {
+  background: #f3f4f6;
+  color: #111827;
+}
+.gc-btn-confirm {
+  background: transparent;
+  font-weight: 600;
+}
+

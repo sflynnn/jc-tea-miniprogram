@@ -2,7 +2,7 @@
 import { PolicyApi } from "../../../../services/api/policies";
 import type { ApiResponse } from "../../../../types/api";
 import type { PolicyListResponse, PolicyListItem } from "../../../../services/api/policies";
-import { appStore } from "../../../../store/app";
+import { appStore, uiStore } from "../../../../store/index";
 
 Page({
   data: {
@@ -47,11 +47,7 @@ Page({
         errorMessage: error.message || "网络错误，请重试",
       });
 
-      wx.showToast({
-        title: "加载失败",
-        icon: "none",
-        duration: 2000,
-      });
+      uiStore.showToast("加载失败", "error");
     }
   },
 

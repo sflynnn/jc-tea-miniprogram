@@ -115,8 +115,7 @@ Page({
     // 设置当前页面
     uiStore.setCurrentPage("/pages/index/index");
 
-    // 检查并获取位置信息
-    this.checkAndGetLocation();
+    // 首次进入页面不再主动请求位置信息，避免打断用户体验
 
     // 加载页面数据
     this.loadPageData();
@@ -126,11 +125,6 @@ Page({
     // 页面渲染完成时同步TabBar状态
     // @ts-ignore
     updateTabBarSelected(this, "/pages/index/index");
-
-    // 检查是否首次启动
-    if (appStore.status.isFirstLaunch) {
-      (this as any).showToast("欢迎使用敬昌号茶叶小程序！", "success");
-    }
 
     // 延迟启动自动滚动，确保DOM完全渲染
     setTimeout(() => {
@@ -214,15 +208,11 @@ Page({
   },
 
   onBookTeahouse() {
-    if (
-      !this.checkLoginRequired(() => {
-        wx.showToast({
-          title: "功能开发中",
-          icon: "none",
-        });
-      })
-    )
-      return;
+    // 功能暂未开放，改为显示中性提示，避免触发权限或登录流程
+    wx.showToast({
+      title: "敬请期待",
+      icon: "none",
+    });
   },
 
   // 活动卡片点击事件（保留向后兼容）
@@ -302,16 +292,11 @@ Page({
 
   // 店铺查看事件
   onViewStore(_e: any) {
-    // 即使已登录，目前也只是提示功能开发中，但先做登录检查是好的实践
-    if (
-      !this.checkLoginRequired(() => {
-        wx.showToast({
-          title: "功能开发中",
-          icon: "none",
-        });
-      })
-    )
-      return;
+    // 店铺查看功能暂未开放，显示中性提示
+    wx.showToast({
+      title: "敬请期待",
+      icon: "none",
+    });
   },
 
   // 会员充值卡片点击事件（统一处理登录和未登录状态）

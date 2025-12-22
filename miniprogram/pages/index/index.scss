@@ -382,6 +382,10 @@
     transform: scale(0.95);
     opacity: 0.9;
   }
+
+  & .button-text {
+    font-size: 24rpx;
+  }
 }
 
 /* ========== 已登录状态会员卡片样式 ========== */
@@ -512,7 +516,7 @@
   z-index: 1;
   background: linear-gradient(135deg, #fcebc0 0%, #f6e1ab 100%);
   border-radius: 24rpx;
-  padding: 12rpx 32rpx;
+  padding: 10rpx 30rpx;
   display: flex;
   align-items: center;
   gap: 6rpx;
@@ -522,6 +526,10 @@
 
   &:active {
     transform: scale(0.95);
+  }
+
+  & .button-text {
+    font-size: 24rpx;
   }
 }
 
@@ -1135,20 +1143,20 @@
   flex-direction: row; /* 确保横向显示 */
   align-items: center;
   gap: 8rpx; /* 4px * 2 */
-}
 
-/* 查看按钮文字 */
-.view-button .button-text {
-  font-family:
-    "PingFang SC",
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
-  font-size: 24rpx; /* 12px * 2 */
-  font-weight: 300;
-  color: rgba(255, 255, 255, 0.85);
-  line-height: 1.4;
-  white-space: nowrap; /* 防止文字换行 */
+  /* 查看按钮文字 */
+  & .button-text {
+    font-family:
+      "PingFang SC",
+      -apple-system,
+      BlinkMacSystemFont,
+      sans-serif;
+    font-size: 18rpx; /* 12px * 2 */
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.4;
+    white-space: nowrap; /* 防止文字换行 */
+  }
 }
 
 /* ========== 加载状态样式 ========== */

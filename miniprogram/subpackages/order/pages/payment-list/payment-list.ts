@@ -42,10 +42,7 @@ Page({
 
     // 检查登录状态
     if (!userStore.isLoggedIn) {
-      wx.showToast({
-        title: "请先登录",
-        icon: "none",
-      });
+      uiStore.showToast("请先登录", "info");
       setTimeout(() => {
         wx.navigateBack();
       }, 1500);
@@ -112,17 +109,11 @@ Page({
           loading: false,
         });
       } else {
-        wx.showToast({
-          title: response.message || "获取支付记录失败",
-          icon: "none",
-        });
+        uiStore.showToast(response.message || "获取支付记录失败", "error");
         this.setData({ loading: false, isEmpty: true });
       }
     } catch (error: any) {
-      wx.showToast({
-        title: error.message || "网络错误，请稍后重试",
-        icon: "none",
-      });
+      uiStore.showToast(error.message || "网络错误，请稍后重试", "error");
       this.setData({ loading: false, isEmpty: true });
     }
   },

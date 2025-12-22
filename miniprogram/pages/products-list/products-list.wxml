@@ -1,8 +1,5 @@
 <!--pages/products-list/products-list.wxml-->
-<!-- 全局 loading -->
-<global-loading />
-
-<view class="products-list" style="opacity: {{loading ? 0 : 1}}; pointer-events: {{loading ? 'none' : 'auto'}};">
+<view class="products-list">
   <!-- 自定义导航栏 -->
   <navigation-bar 
     title="商品列表" 
@@ -54,8 +51,12 @@
     enhanced
     show-scrollbar="{{false}}"
     bindscrolltolower="loadMore"
+    lower-threshold="300"
     bindscroll="onPageScroll"
     scroll-top="{{scrollTop}}"
+      refresher-enabled="{{true}}"
+      refresher-triggered="{{refreshing}}"
+      bindrefresherrefresh="handleRefresh"
   >
     <!-- 商品网格 -->
     <view class="products-grid" wx:if="{{ products.length > 0 }}">
@@ -72,15 +73,27 @@
     </view>
 
     <!-- 空状态 -->
-    <view class="empty-state" wx:if="{{ products.length === 0 && !loading.products }}">
-      <view class="empty-icon-container">
-        <t-icon name="info-circle" size="160rpx" color="#D4AF37" />
+    <view class="cart-empty" wx:if="{{ products.length === 0 && !loading.products && !initialLoading }}">
+      <view class="cart-empty__card">
+        <!-- 空状态插画 -->
+        <view class="cart-empty__image-wrapper">
+          <image
+            class="cart-empty__image"
+            src="/assets/images/empty-product.png"
+            mode="aspectFit"
+          />
+        </view>
+        
+        <!-- 空状态文字 -->
+        <view class="cart-empty__texts">
+          <text class="empty-title">暂无商品</text>
+          <text class="empty-subtitle">好物筹备中，敬请期待</text>
+        </view>
       </view>
-      <text class="empty-text">暂无商品</text>
     </view>
 
     <!-- 加载中 - 骨架屏 -->
-    <view class="loading-container" wx:if="{{ loading.products && products.length === 0 }}">
+    <view class="loading-container" wx:if="{{ (initialLoading || loading.products) && products.length === 0 }}">
       <view class="products-grid">
         <view class="skeleton-card" wx:for="{{ 6 }}" wx:key="index">
           <view class="skeleton-image"></view>
@@ -185,12 +198,9 @@
   </t-popup>
 
   <!-- Toast 提示 -->
-  <t-toast
-    visible="{{ toastConfig.visible }}"
-    message="{{ toastConfig.message }}"
-    theme="{{ toastConfig.type }}"
-    bind:close="onToastClose"
-  />
+  <!-- 全局 toast 组件 -->
+  <global-toast></global-toast>
+  <global-modal></global-modal>
 
   <!-- 登录引导弹窗 -->
   <login-guide 

@@ -1,6 +1,7 @@
 <!-- 全局 loading -->
 <global-loading />
-
+<global-toast />
+<global-modal></global-modal>
 <!-- 首页 -->
 <scroll-view
   class="index-page"

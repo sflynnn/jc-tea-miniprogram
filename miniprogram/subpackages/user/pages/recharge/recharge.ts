@@ -17,7 +17,7 @@ Page({
     customAmountSelected: false, // 是否选择了自定义金额
     calculatedBonus: 0, // 计算出的赠送金额（用于自定义金额）
     agreed: false, // 是否同意协议
-    useMockPayment: true, // 是否使用模拟支付（开发测试用）
+    useMockPayment: false, // 是否使用模拟支付（开发测试用）。设为 false 将调用真实微信支付
     rechargeOptions: [
       { amount: 98, bonus: 5, description: "送5元" },
       { amount: 168, bonus: 12, description: "送12元", recommended: true },
@@ -342,8 +342,10 @@ Page({
         throw new Error(rechargeResponse.message || "创建充值订单失败");
       }
 
-      // 根据实际返回的数据结构，orderNo 和 paymentInfo 在 data 的顶层
-      const { orderNo: responseOrderNo, paymentInfo } = rechargeResponse.data;
+      // 根据实际返回的数据结构，orderNo 和支付参数可能在不同字段，兼容 wechatParams/payInfo/paymentInfo 等字段
+      const respData: any = rechargeResponse.data;
+      const responseOrderNo = respData.orderNo || respData.order?.orderNo || respData.order_no;
+      const paymentInfo = respData.paymentInfo || respData.payInfo || respData.wechatParams || respData.payment?.wechatParams;
       orderNo = responseOrderNo;
 
       if (!orderNo) {
@@ -361,21 +363,96 @@ Page({
       } else {
         // 真实微信支付流程
         if (!paymentInfo) {
-          throw new Error("支付信息获取失败");
+          throw new Error("支付信息获取失败（后端需返回 wechatParams 或 payInfo）");
         }
 
         uiStore.showLoading("调起微信支付...");
 
-        // 调起微信支付
+        // 调起微信支付（客户端成功只表示调用成功，最终结果需向后端确认）
         await this.requestWechatPayment(paymentInfo);
 
-        uiStore.hideLoading();
-        uiStore.showToast("充值成功", "success");
+        // 给用户反馈：支付已完成，开始确认结果
+        uiStore.showToast("支付已完成，正在确认支付结果...", "success");
 
-        // 刷新用户信息
-        setTimeout(() => {
-          this.fetchUserProfile();
-        }, 1000);
+        // 调用后端查询订单状态以确认支付结果（最多轮询3次）
+        uiStore.showLoading("确认支付结果...");
+        let confirmed = false;
+        let transactionIdVar: string | undefined = undefined;
+        try {
+          for (let i = 0; i < 3; i++) {
+            const statusRes = await AuthApi.getRechargeStatus({ orderNo });
+            console.log("getRechargeStatus response:", statusRes);
+            if (statusRes.success && statusRes.data) {
+              const sAny: any = statusRes.data.status;
+              if (statusRes.data.transactionId) {
+                transactionIdVar = statusRes.data.transactionId;
+              }
+              // 规范为数字判断：1=待处理，2=成功，3=失败，4=已取消，5=已退款
+              const numericStatus = Number(sAny);
+              if (numericStatus === 2) {
+                // 成功
+                confirmed = true;
+                break;
+              }
+              if (numericStatus === 3) {
+                // 支付失败
+                uiStore.showToast("支付失败", "error");
+                break;
+              }
+              if (numericStatus === 4) {
+                // 已取消
+                uiStore.showToast("已取消支付", "info");
+                break;
+              }
+              if (numericStatus === 5) {
+                // 已退款（极少出现）
+                uiStore.showToast("已退款", "info");
+                break;
+              }
+              // 若为 1 或其他未明确状态，继续轮询
+            }
+            // 若仍为 pending/processing，短等待后重试
+            if (i < 2) {
+              await new Promise((r) => setTimeout(r, 1000));
+            }
+          }
+        } finally {
+          uiStore.hideLoading();
+        }
+
+        if (confirmed) {
+          uiStore.showToast("充值成功", "success");
+
+          // 弹窗提示支付成功，显示订单号、金额和交易号（如有）
+          const modalContentLines = [
+            `订单号：${orderNo}`,
+            `金额：${String(totalAmount).startsWith("¥") ? totalAmount : `¥${totalAmount.toFixed ? totalAmount.toFixed(2) : totalAmount}`}`,
+          ];
+          // 若后端返回了 transactionId，则显示
+          if (transactionIdVar) {
+            modalContentLines.push(`交易号：${transactionIdVar}`);
+          }
+
+          // 确保使用全局 loading（兼容性：隐藏全局 loading）
+          uiStore.hideLoading();
+
+          // 使用全局 uiStore 的 toast 提示（并兼容性调用原生 toast 作为兜底）
+          const toastMessage = `充值成功 ${typeof totalAmount === "number" ? `¥${totalAmount.toFixed(2)}` : totalAmount}`;
+          uiStore.showToast(toastMessage, "success");
+
+          // 可选：记录交易号到日志
+          if (transactionIdVar) {
+            console.log("充值交易号:", transactionIdVar);
+          }
+
+          // 刷新用户信息
+          setTimeout(() => {
+            this.fetchUserProfile();
+          }, 500);
+        } else {
+          // 如果未确认成功，提示用户支付已发起并等待后端回调确认
+          uiStore.showToast("支付已发起，正在确认中，请稍候查看充值记录或联系客服", "info");
+        }
       }
     } catch (err: any) {
       uiStore.hideLoading();

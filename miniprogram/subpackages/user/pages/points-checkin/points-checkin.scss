@@ -21,9 +21,16 @@
 
 .summary-header {
   display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32rpx;
+  position: relative;
+}
+
+.header-content {
+  display: flex;
   flex-direction: column;
   gap: 8rpx;
-  margin-bottom: 32rpx;
 }
 
 .summary-title {
@@ -34,6 +41,27 @@
 .summary-subtitle {
   font-size: 24rpx;
   color: rgba(255, 255, 255, 0.7);
+}
+
+.points-detail-btn {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  padding: 8rpx 12rpx;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 20rpx;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:active {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.detail-text {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
 }
 
 .summary-content {
@@ -79,21 +107,6 @@
   text-align: center;
 }
 
-.summary-actions {
-  margin-top: 8rpx;
-}
-
-.action-btn {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16rpx 0;
-}
-
-.action-text {
-  font-size: 26rpx;
-  color: #f6e1ab;
-}
 
 
 /* 签到区域 */

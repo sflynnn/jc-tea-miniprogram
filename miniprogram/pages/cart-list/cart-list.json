@@ -8,6 +8,7 @@
     "t-button": "tdesign-miniprogram/button/button",
     "t-stepper": "tdesign-miniprogram/stepper/stepper",
     "t-toast": "tdesign-miniprogram/toast/toast",
+    "t-pull-down-refresh": "tdesign-miniprogram/pull-down-refresh/pull-down-refresh",
     "t-loading": "tdesign-miniprogram/loading/loading",
     "login-guide": "/components/login-guide/login-guide",
     "product-card": "/components/product-card/product-card"

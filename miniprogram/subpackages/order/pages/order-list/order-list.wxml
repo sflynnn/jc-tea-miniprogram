@@ -1,6 +1,4 @@
 <!--pages/order-list/order-list.wxml-->
-<!-- 全局 loading -->
-<global-loading />
 <navigation-bar
   title="我的订单"
   show-back="{{true}}"
@@ -51,8 +49,8 @@
   </view>
 
 
-  <!-- 加载状态 -->
-  <view wx:if="{{loading}}" class="loading-container">
+  <!-- 加载状态（使用局部 skeleton / refresher，不使用全局 loading） -->
+  <view wx:if="{{false}}" class="loading-container">
     <view class="loading-text"></view>
   </view>
 
@@ -67,19 +65,34 @@
     class="order-scroll-container"
     scroll-y="{{true}}"
     refresher-enabled="{{true}}"
-    refresher-triggered="{{loading}}"
+    refresher-triggered="{{refreshing}}"
     bindrefresherrefresh="onPullDownRefresh"
     bindscrolltolower="loadMoreOrders"
   >
-    <!-- 加载中状态 -->
-    <view wx:if="{{loading && orders.length === 0}}" class="loading-container">
-      <view class="loading-item" wx:for="{{3}}" wx:key="index">
-        <view class="loading-avatar"></view>
-        <view class="loading-content">
-          <view class="loading-line loading-line-title"></view>
-          <view class="loading-line loading-line-desc"></view>
+    <!-- 加载中状态（骨架：与订单项布局一致） -->
+    <view wx:if="{{ (initialLoading || loading) && orders.length === 0 }}" class="loading-container">
+      <view class="order-item skeleton-order" wx:for="{{3}}" wx:key="index">
+        <view class="order-card">
+          <!-- 头部：订单号 / 时间 / 状态 -->
+          <view class="order-header">
+            <view class="order-info">
+              <view class="skeleton-line title"></view>
+              <view class="skeleton-line subtitle"></view>
+            </view>
+            <view class="order-status skeleton-status"></view>
+          </view>
+
+          <!-- 倒计时区域（仅占位） -->
+          <view class="countdown-section skeleton-countdown"></view>
+
+          <!-- 订单内容预览：金额等 -->
+          <view class="order-content">
+            <view class="order-amount">
+              <view class="skeleton-line amount-label"></view>
+              <view class="skeleton-line amount-value"></view>
+            </view>
+          </view>
         </view>
-        <view class="loading-amount"></view>
       </view>
     </view>
 
@@ -129,14 +142,16 @@
         </view>
       </view>
 
-      <!-- 加载更多指示器 -->
-      <view wx:if="{{hasMore || loadingMore}}" class="load-more-container">
-        <view wx:if="{{loadingMore}}" class="loading-more">
-          <t-loading theme="circular" size="32rpx" />
-          <text class="loading-more-text">加载中...</text>
-        </view>
-        <view wx:elif="{{hasMore}}" class="load-more-btn" bindtap="loadMoreOrders">
-          <text class="load-more-text">点击加载更多</text>
+      <!-- 加载更多（与商品列表一致的展示） -->
+      <view class="load-more" wx:if="{{ orders.length > 0 }}">
+        <crane-loading 
+          wx:if="{{ loadingMore }}"
+          visible="{{ loadingMore }}"
+          text="加载更多..."
+          size="small"
+        />
+        <view wx:elif="{{ !hasMore }}" class="no-more-text">
+          没有更多啦~
         </view>
       </view>
     </view>
@@ -265,5 +280,8 @@
       </view>
     </view>
   </t-popup>
+<!-- 全局 toast 组件 -->
+<global-toast></global-toast>
+<global-modal></global-modal>
 </view>
 

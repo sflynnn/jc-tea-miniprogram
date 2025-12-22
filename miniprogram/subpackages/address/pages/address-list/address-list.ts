@@ -71,18 +71,12 @@ Page({
         });
       } else {
         // 静默处理错误
-        wx.showToast({
-          title: response.message || "获取地址失败",
-          icon: "none",
-        });
+        uiStore.showToast(response.message || "获取地址失败", "error");
         this.setData({ loading: false, isEmpty: true });
       }
     } catch (error) {
       // 静默处理错误
-      wx.showToast({
-        title: "网络错误，请稍后重试",
-        icon: "none",
-      });
+      uiStore.showToast("网络错误，请稍后重试", "error");
       this.setData({ loading: false, isEmpty: true });
     }
   },
@@ -91,7 +85,7 @@ Page({
   onAddAddress() {
     // 检查地址数量限制
     if (this.data.addresses.length >= this.data.maxCount) {
-      wx.showModal({
+      uiStore.showModal({
         title: "提示",
         content: `最多只能添加${this.data.maxCount}个地址，请先删除不常用的地址`,
         showCancel: false,
@@ -142,25 +136,16 @@ Page({
 
       const response = await AddressApi.deleteAddress(deleteAddressId);
       if (response.success) {
-        wx.showToast({
-          title: "删除成功",
-          icon: "success",
-        });
+        uiStore.showToast("删除成功", "success");
 
         // 重新加载列表
         this.loadAddressList();
       } else {
-        wx.showToast({
-          title: response.message || "删除失败",
-          icon: "none",
-        });
+        uiStore.showToast(response.message || "删除失败", "error");
       }
     } catch (error) {
       // 静默处理错误
-      wx.showToast({
-        title: "网络错误，请稍后重试",
-        icon: "none",
-      });
+      uiStore.showToast("网络错误，请稍后重试", "error");
     } finally {
       uiStore.hideLoading();
       this.onHideDeleteConfirm();

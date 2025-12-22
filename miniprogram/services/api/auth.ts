@@ -376,6 +376,24 @@ export class AuthApi {
   }
 
   /**
+   * 查询充值订单状态
+   * GET /miniprogram/app/recharge/status/?orderNo=xxx
+   */
+  static async getRechargeStatus(params: { orderNo: string }): Promise<
+    ApiResponse<{
+      orderNo: string;
+      // 状态：1=待处理，2=成功，3=失败，4=已取消，5=已退款
+      status: number;
+      transactionId?: string;
+    }>
+  > {
+    return request.get("/miniprogram/app/recharge/status/", params, {
+      showLoading: false,
+      showError: false,
+    });
+  }
+
+  /**
    * 取消充值订单
    * 仅支持待处理订单取消。若订单已超过30分钟未支付，服务端会自动标记为失败
    */

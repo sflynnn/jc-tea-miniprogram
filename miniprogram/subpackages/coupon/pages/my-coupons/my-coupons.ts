@@ -1,4 +1,4 @@
-import { storeBindingsBehavior, createStoreBindings } from "../../../../store/index";
+import { storeBindingsBehavior, createStoreBindings, uiStore } from "../../../../store/index";
 import { couponsStore } from "../../../../store/coupons";
 import type { UserCoupon } from "../../../../services/api/coupons";
 
@@ -414,17 +414,16 @@ Page({
     }
 
     // 可以创建一个专门的即将过期页面，或者在当前页面显示
-    wx.showModal({
+    uiStore.showModal({
       title: "即将过期提醒",
       content: `您有${expiringSoonCoupons.length}张优惠券即将过期，请及时使用`,
       confirmText: "查看详情",
-      success: (res) => {
+    }).then((res) => {
         if (res.confirm) {
           // 切换到可使用标签页
           this.setData({ activeTab: 0 });
           this.updateFilteredCoupons();
         }
-      },
     });
   },
 
@@ -483,29 +482,14 @@ Page({
    * 显示Toast提示
    */
   showToast(message: string, type: "success" | "error" | "warning" | "info" = "success") {
-    this.setData({
-      toastConfig: {
-        visible: true,
-        message,
-        type,
-      },
-    });
-
-    // 自动隐藏
-    setTimeout(() => {
-      this.setData({
-        "toastConfig.visible": false,
-      });
-    }, 2000);
+    uiStore.showToast(message, type);
   },
 
   /**
    * 处理Toast关闭
    */
   onToastClose() {
-    this.setData({
-      "toastConfig.visible": false,
-    });
+    // no-op for global toast
   },
 
   /**
