@@ -17,6 +17,10 @@ Page({
     page: 1,
     pageSize: 20,
     total: 0,
+    // 下拉刷新 / 触底加载 状态
+    refreshing: false,
+    loadingMore: false,
+    hasMore: false,
     // 加载状态
     loading: false,
     // 查询天数
@@ -65,50 +69,72 @@ Page({
 
   // 加载积分历史
   async loadPointsHistory(reset: boolean = false) {
-    if (this.data.loading) {
+    if (this.data.loading || this.data.loadingMore) {
       return;
     }
 
+    // 计算要请求的页码，避免 setData 异步导致传入旧 page
+    const currentPage = reset ? 1 : this.data.page;
+
     if (reset) {
+      // 清空列表以便显示刷新状态
       this.setData({ page: 1, pointsList: [] });
     }
 
-    this.setData({ loading: true });
+    // 区分 loading 类型，便于显示加载更多/刷新状态
+    if (this.data.loadingMore) {
+      // already set by onLoadMore
+    } else if (reset) {
+      this.setData({ refreshing: true });
+    } else {
+      this.setData({ loading: true });
+    }
 
     try {
       const res: ApiResponse<PointsHistoryResponse> = await PointsApi.getPointsHistory({
         days: this.data.days,
         pointsType: this.data.selectedType || undefined,
-        page: this.data.page,
+        page: currentPage,
         pageSize: this.data.pageSize,
       });
 
       if (res.success && res.data) {
         const newList = reset ? res.data.list : [...this.data.pointsList, ...res.data.list];
+        const pageFromRes = Number(res.data.page ?? currentPage);
+        const pageSizeFromRes = Number(res.data.pageSize ?? this.data.pageSize);
+        const totalFromRes = Number(res.data.total ?? 0);
         this.setData({
           pointsList: newList,
-          total: res.data.total,
-          page: res.data.page,
+          total: totalFromRes,
+          page: pageFromRes,
+          hasMore: pageFromRes * pageSizeFromRes < totalFromRes,
         });
       }
     } catch (error: any) {
       console.error("加载积分历史失败:", error);
       uiStore.showToast(error?.message || "加载失败", "error");
     } finally {
-      this.setData({ loading: false });
+      this.setData({ loading: false, loadingMore: false, refreshing: false });
+      // 如果是原生下拉刷新，手动停止（防止状态不同步）
+      try {
+        wx.stopPullDownRefresh();
+      } catch (e) {
+        // ignore
+      }
     }
   },
 
   // 加载更多
   onLoadMore() {
-    if (this.data.pointsList.length < this.data.total && !this.data.loading) {
-      this.setData({ page: this.data.page + 1 });
+    if (this.data.pointsList.length < this.data.total && !this.data.loading && !this.data.loadingMore) {
+      this.setData({ page: this.data.page + 1, loadingMore: true });
       this.loadPointsHistory(false);
     }
   },
 
   // 下拉刷新
   onRefresh() {
+    this.setData({ refreshing: true });
     this.loadPointsHistory(true);
   },
 

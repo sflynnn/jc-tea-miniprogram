@@ -14,7 +14,7 @@
   scroll-y="{{true}}"
   enhanced="{{true}}"
   refresher-enabled="{{true}}"
-  refresher-triggered="{{loading}}"
+  refresher-triggered="{{refreshing}}"
   bindrefresherrefresh="onRefresh"
   bindscrolltolower="onLoadMore"
 >
@@ -41,6 +41,19 @@
             {{item.points > 0 ? '+' : ''}}{{item.points}}
           </text>
         </view>
+      </view>
+    </view>
+
+    <!-- 加载更多（仅在加载中或无更多时显示，避免占位） -->
+    <view class="load-more" wx:if="{{ pointsList.length > 0 && (loadingMore || !hasMore) }}">
+      <crane-loading
+        wx:if="{{ loadingMore }}"
+        visible="{{ loadingMore }}"
+        text="加载更多..."
+        size="small"
+      />
+      <view wx:elif="{{ !hasMore }}" class="no-more-text">
+        没有更多啦~
       </view>
     </view>
 

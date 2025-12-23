@@ -31,15 +31,19 @@
     </view>
   </view>
 
-  <!-- 记录列表 - 使用下拉刷新组件 -->
+  <!-- 记录列表 - 使用原生下拉刷新（与订单列表一致） -->
   <view class="records-wrapper">
-    <t-pull-down-refresh
-      value="{{refreshing}}"
-      loading-props="{{ { text: '刷新中...' } }}"
-      bind:refresh="onRefresh"
+    <scroll-view
+      wx:if="{{records.length > 0}}"
+      class="records-scroll-container"
+      scroll-y="{{true}}"
+      refresher-enabled="{{true}}"
+      refresher-triggered="{{refreshing}}"
+      bindrefresherrefresh="onRefresh"
+      bindscrolltolower="loadMoreRecords"
     >
       <!-- 加载中状态 -->
-      <view wx:if="{{loading}}" class="loading-container">
+      <view wx:if="{{ (loading) && records.length === 0 }}" class="loading-container">
         <view class="loading-item" wx:for="{{3}}" wx:key="index">
           <view class="loading-avatar"></view>
           <view class="loading-content">
@@ -50,92 +54,84 @@
         </view>
       </view>
 
-      <!-- 有数据时显示列表 -->
-      <scroll-view 
-        wx:elif="{{records.length > 0}}"
-        class="records-scroll-container" 
-        scroll-y="{{true}}"
-        enhanced="{{true}}"
-        show-scrollbar="{{false}}"
-        bindscrolltolower="loadMoreRecords"
-      >
       <view class="records-list">
-      <view 
-        class="record-item" 
-        wx:for="{{records}}" 
-        wx:key="id"
-        bindtap="{{currentType === 'recharge' ? 'onRechargeRecordTap' : ''}}"
-        data-index="{{index}}"
-      >
-        <!-- 状态徽章 - 移到卡片右上角 -->
-        <view wx:if="{{item.statusDisplay}}" class="status-badge-corner">
-          <text class="status-text" style="color: {{item.statusColor}}">{{item.statusDisplay}}</text>
-        </view>
-        <view class="record-icon">
-          <!-- 显示支付方式图标 -->
-          <view wx:if="{{item.paymentMethodIcon}}" class="status-icon">
+        <view 
+          class="record-item" 
+          wx:for="{{records}}" 
+          wx:key="id"
+          bindtap="{{currentType === 'recharge' ? 'onRechargeRecordTap' : ''}}"
+          data-index="{{index}}"
+        >
+          <!-- 状态徽章 - 移到卡片右上角 -->
+          <view wx:if="{{item.statusDisplay}}" class="status-badge-corner">
+            <text class="status-text" style="color: {{item.statusColor}}">{{item.statusDisplay}}</text>
+          </view>
+          <view class="record-icon">
+            <!-- 显示支付方式图标 -->
+            <view wx:if="{{item.paymentMethodIcon}}" class="status-icon">
+              <t-icon
+                name="{{item.paymentMethodIcon}}"
+                size="24"
+                color="{{'#52C41A'}}"
+              />
+            </view>
+            <!-- 默认图标 -->
             <t-icon
-              name="{{item.paymentMethodIcon}}"
+              wx:else
+              name="wallet"
               size="24"
-              color="{{'#52C41A'}}"
+              color="#52C41A"
             />
           </view>
-          <!-- 默认图标 -->
-          <t-icon
-            wx:else
-            name="wallet"
-            size="24"
-            color="#52C41A"
+          <view class="record-content">
+            <view class="record-title">
+              <text>{{item.title}}</text>
+            </view>
+            <view class="record-desc">{{item.description}}</view>
+            <view class="record-time-row">
+              <text class="record-time">{{item.createTime}}</text>
+            </view>
+            <!-- 充值记录显示订单号 -->
+            <view wx:if="{{currentType === 'recharge' && item.originalData}}" class="record-order-row">
+              <text class="order-no">订单号：{{item.originalData.orderNo}}</text>
+            </view>
+          </view>
+          <view class="record-amount {{currentType === 'recharge' ? 'income' : 'expense'}}">
+            <view class="amount-main">
+              <text class="amount-value">¥{{item.amount}}</text>
+            </view>
+            <view wx:if="{{item.bonus && currentType === 'recharge'}}" class="bonus-amount">
+              <text class="bonus-text">赠送¥{{item.bonus}}</text>
+            </view>
+            <!-- 充值记录可取消标识 -->
+            <view wx:if="{{currentType === 'recharge' && item.originalData && item.originalData.canCancel}}" class="cancel-badge">
+              <text class="cancel-text">可取消</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 加载更多（与订单列表一致的展示） -->
+        <view class="load-more" wx:if="{{ records.length > 0 }}">
+          <crane-loading 
+            wx:if="{{ loadingMore }}"
+            visible="{{ loadingMore }}"
+            text="加载更多..."
+            size="small"
           />
-        </view>
-        <view class="record-content">
-          <view class="record-title">
-            <text>{{item.title}}</text>
-          </view>
-          <view class="record-desc">{{item.description}}</view>
-          <view class="record-time-row">
-            <text class="record-time">{{item.createTime}}</text>
-          </view>
-          <!-- 充值记录显示订单号 -->
-          <view wx:if="{{currentType === 'recharge' && item.originalData}}" class="record-order-row">
-            <text class="order-no">订单号：{{item.originalData.orderNo}}</text>
-          </view>
-        </view>
-        <view class="record-amount {{currentType === 'recharge' ? 'income' : 'expense'}}">
-          <view class="amount-main">
-            <text class="amount-value">¥{{item.amount}}</text>
-          </view>
-          <view wx:if="{{item.bonus && currentType === 'recharge'}}" class="bonus-amount">
-            <text class="bonus-text">赠送¥{{item.bonus}}</text>
-          </view>
-          <!-- 充值记录可取消标识 -->
-          <view wx:if="{{currentType === 'recharge' && item.originalData && item.originalData.canCancel}}" class="cancel-badge">
-            <text class="cancel-text">可取消</text>
+          <view wx:elif="{{ !hasMore }}" class="no-more-text">
+            没有更多啦~
           </view>
         </view>
       </view>
+    </scroll-view>
 
-      <!-- 加载更多指示器 -->
-      <view wx:if="{{hasMore || loadingMore}}" class="load-more-container">
-        <view wx:if="{{loadingMore}}" class="loading-more">
-          <t-loading theme="circular" size="32rpx" />
-          <text class="loading-more-text">加载中...</text>
-        </view>
-        <view wx:elif="{{hasMore}}" class="load-more-btn" bindtap="loadMoreRecords">
-          <text class="load-more-text">点击加载更多</text>
-        </view>
-      </view>
-      </view>
-      </scroll-view>
-
-      <!-- 空状态 -->
-      <view wx:else class="empty-container">
-        <t-empty 
-          icon="{{currentType === 'recharge' ? 'wallet' : 'order'}}"
-          description="{{currentType === 'recharge' ? '暂无充值记录' : '暂无消费记录'}}"
-        />
-      </view>
-    </t-pull-down-refresh>
+    <!-- 空状态 -->
+    <view wx:else class="empty-container">
+      <t-empty 
+        icon="{{currentType === 'recharge' ? 'wallet' : 'order'}}"
+        description="{{currentType === 'recharge' ? '暂无充值记录' : '暂无消费记录'}}"
+      />
+    </view>
   </view>
 
   <!-- 统计信息 - 固定在底部 -->
