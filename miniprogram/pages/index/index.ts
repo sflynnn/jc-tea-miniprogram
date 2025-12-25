@@ -7,6 +7,8 @@ import { couponsStore } from "../../store/coupons";
 import { AuthApi } from "../../services/api/auth";
 import { homeApi } from "../../services/api/home";
 import { productsApi } from "../../services/api/products";
+import { announcementsApi } from "../../services/api/announcements";
+import type { Announcement } from "../../services/api/announcements";
 import type { Product, HomeData } from "../../services/api/products";
 import type { NearbyStore } from "../../services/api/stores";
 import type { StaticResource } from "../../services/api/resources"; // Keep Type if needed
@@ -93,10 +95,19 @@ Page({
     // 消息自动隐藏定时器
     messageHideTimer: null as ReturnType<typeof setTimeout> | null,
 
+    // 公告相关状态
+    hasUnreadAnnouncement: false, // 是否有未读公告
+    unreadAnnouncementCount: 0, // 未读公告数量
+    latestAnnouncement: null as Announcement | null, // 最新公告（用于气泡显示）
+
     // 导航栏相关
     statusBarHeight: 0,
-    navBarTop: 0, // 通知图标顶部位置
+    navBarTop: 48, // 通知图标顶部位置（默认48，onLoad时会计算精确值）
     notificationOpacity: 1, // 通知图标透明度（随滚动渐隐）
+
+    // 商品滚动控制
+    scrollLeft: 0, // scroll-view 的滚动位置
+    scrollWithAnimation: false, // 是否使用动画滚动
   },
 
   onLoad() {
@@ -152,25 +163,19 @@ Page({
       this.setData({ messageHideTimer: null });
     }
 
-    // 进入首页时自动显示消息气泡
-    this.setData({
-      showMessageBubble: true,
-    });
-
-    // 15秒后自动隐藏消息气泡
-    const timer = setTimeout(() => {
-      this.setData({
-        showMessageBubble: false,
-        messageHideTimer: null,
-      });
-    }, 15000); // 15秒
-
-    this.setData({ messageHideTimer: timer });
+    // 每次进入首页时刷新公告状态
+    this.loadAnnouncementStatus();
   },
 
   onHide() {
     // 页面隐藏时停止自动滚动
     this.stopAutoScroll();
+
+    // 清除恢复滚动定时器
+    if ((this as any)._resumeTimer) {
+      clearTimeout((this as any)._resumeTimer);
+      (this as any)._resumeTimer = null;
+    }
 
     // 清除消息自动隐藏定时器
     if (this.data.messageHideTimer) {
@@ -182,6 +187,12 @@ Page({
   onUnload() {
     // 页面卸载时停止自动滚动
     this.stopAutoScroll();
+
+    // 清除恢复滚动定时器
+    if ((this as any)._resumeTimer) {
+      clearTimeout((this as any)._resumeTimer);
+      (this as any)._resumeTimer = null;
+    }
 
     // 清除消息自动隐藏定时器
     if (this.data.messageHideTimer) {
@@ -299,6 +310,24 @@ Page({
     });
   },
 
+  // 未登录时点击登录
+  onLoginTap() {
+    this.showLoginGuide();
+  },
+
+  // 已登录时点击充值
+  onRechargeTap() {
+    wx.navigateTo({
+      url: "/subpackages/user/pages/recharge/recharge",
+      fail: () => {
+        wx.showToast({
+          title: "页面跳转失败",
+          icon: "none",
+        });
+      },
+    });
+  },
+
   // 会员充值卡片点击事件（统一处理登录和未登录状态）
   onMembershipCardTap() {
     const that = this as any;
@@ -360,7 +389,7 @@ Page({
     });
   },
 
-  // 通知点击事件
+  // 通知点击事件 - 展开/收起气泡显示最新公告
   onNotificationTap() {
     // 清除自动隐藏定时器
     if (this.data.messageHideTimer) {
@@ -368,23 +397,53 @@ Page({
       this.setData({ messageHideTimer: null });
     }
 
-    // 切换消息气泡的显示状态
+    // 切换气泡显示状态
     const newState = !this.data.showMessageBubble;
-    this.setData({
-      showMessageBubble: newState,
-    });
+    this.setData({ showMessageBubble: newState });
 
-    // 如果显示消息气泡，重新启动15秒自动隐藏定时器
-    if (newState) {
+    // 如果展开气泡且有最新公告，设置自动隐藏定时器
+    if (newState && this.data.latestAnnouncement) {
       const timer = setTimeout(() => {
         this.setData({
           showMessageBubble: false,
           messageHideTimer: null,
         });
-      }, 15000); // 15秒
-
+      }, 10000); // 10秒后自动隐藏
       this.setData({ messageHideTimer: timer });
+
+      // 标记最新公告为已读
+      this.markAnnouncementAsRead(this.data.latestAnnouncement.id);
     }
+  },
+
+  // 标记公告为已读
+  async markAnnouncementAsRead(id: number) {
+    try {
+      await announcementsApi.markAsRead(id);
+      // 刷新未读状态
+      this.loadAnnouncementStatus();
+    } catch (error) {
+      // 静默失败
+    }
+  },
+
+  // 点击遮罩层收起气泡
+  onOverlayTap() {
+    if (this.data.messageHideTimer) {
+      clearTimeout(this.data.messageHideTimer);
+      this.setData({ messageHideTimer: null });
+    }
+    this.setData({ showMessageBubble: false });
+  },
+
+  // 查看全部公告
+  onViewAllAnnouncements() {
+    // 先收起气泡
+    this.setData({ showMessageBubble: false });
+    // 跳转到公告列表
+    wx.navigateTo({
+      url: "/subpackages/user/pages/announcements/announcements",
+    });
   },
 
   // 扫码点击事件
@@ -413,9 +472,13 @@ Page({
   // 初始化显示商品列表
   initDisplayProducts() {
     const products = this.data.hotProducts;
-    // 动态重复商品列表2次以支持无限滚动
+    if (products.length === 0) return;
+
+    // 动态重复商品列表3次以支持无限滚动（更多重复确保更流畅）
     const displayProducts: any[] = [];
-    for (let i = 0; i < 2; i++) {
+    const repeatCount = Math.max(3, Math.ceil(12 / products.length)); // 至少重复3次，确保有足够的商品
+
+    for (let i = 0; i < repeatCount; i++) {
       products.forEach((product, index) => {
         displayProducts.push({
           ...product,
@@ -426,32 +489,98 @@ Page({
 
     this.setData({
       displayProducts: displayProducts,
+      scrollLeft: 0,
     });
+
+    // 计算单组商品的宽度（用于无缝循环）
+    // 每个商品 220rpx + 32rpx 间距 = 252rpx，加上左右 padding 40rpx
+    const itemWidth = 252; // rpx
+    const singleGroupWidth = products.length * itemWidth;
+    (this as any)._singleGroupWidth = singleGroupWidth;
+    (this as any)._totalProducts = products.length;
   },
 
   // 启动自动滚动
   startAutoScroll() {
-    this.setData({
-      isScrollPaused: false,
-    });
+    // 如果没有商品，不启动滚动
+    if (this.data.displayProducts.length === 0) return;
+
+    // 清除之前的定时器
+    this.stopAutoScroll();
+
+    // 标记自动滚动已启动
+    (this as any)._isAutoScrolling = true;
+
+    // 使用 setInterval 实现平滑滚动
+    const scrollSpeed = 1; // 每次滚动的像素数（调整此值改变速度）
+    const scrollInterval = 30; // 滚动间隔（毫秒）
+
+    (this as any)._scrollTimer = setInterval(() => {
+      if ((this as any)._isScrollPaused) return;
+
+      const currentScrollLeft = (this as any)._currentScrollLeft || 0;
+      const newScrollLeft = currentScrollLeft + scrollSpeed;
+
+      // 获取单组商品的宽度（rpx 转 px，假设屏幕宽度 375px = 750rpx）
+      const systemInfo = wx.getWindowInfo();
+      const ratio = systemInfo.windowWidth / 750;
+      const singleGroupWidth = ((this as any)._singleGroupWidth || 0) * ratio;
+
+      // 当滚动超过一组商品宽度时，无缝重置到开头
+      if (singleGroupWidth > 0 && newScrollLeft >= singleGroupWidth) {
+        // 直接重置位置（不使用动画，避免跳动）
+        (this as any)._currentScrollLeft = 0;
+        this.setData({
+          scrollWithAnimation: false,
+          scrollLeft: 0,
+        });
+        // 下一帧恢复动画
+        setTimeout(() => {
+          this.setData({ scrollWithAnimation: true });
+        }, 16);
+      } else {
+        (this as any)._currentScrollLeft = newScrollLeft;
+        this.setData({
+          scrollWithAnimation: false,
+          scrollLeft: newScrollLeft,
+        });
+      }
+    }, scrollInterval);
   },
 
   // 停止自动滚动
   stopAutoScroll() {
-    this.setData({
-      isScrollPaused: true,
-    });
+    if ((this as any)._scrollTimer) {
+      clearInterval((this as any)._scrollTimer);
+      (this as any)._scrollTimer = null;
+    }
+    (this as any)._isAutoScrolling = false;
+  },
+
+  // 处理 scroll-view 滚动事件
+  onProductsScroll(e: any) {
+    // 记录当前滚动位置
+    (this as any)._currentScrollLeft = e.detail.scrollLeft;
   },
 
   // 处理手动触摸事件
   onProductsTouchStart() {
-    // 用户触摸时暂停动画
-    this.stopAutoScroll();
+    // 用户触摸时暂停自动滚动
+    (this as any)._isScrollPaused = true;
+
+    // 清除恢复定时器
+    if ((this as any)._resumeTimer) {
+      clearTimeout((this as any)._resumeTimer);
+      (this as any)._resumeTimer = null;
+    }
   },
 
   onProductsTouchEnd() {
-    // 触摸结束后3秒重新启动动画
-    this.stopAutoScroll();
+    // 触摸结束后延迟恢复自动滚动
+    (this as any)._resumeTimer = setTimeout(() => {
+      (this as any)._isScrollPaused = false;
+      (this as any)._resumeTimer = null;
+    }, 2000); // 2秒后恢复
   },
 
   /**
@@ -469,6 +598,9 @@ Page({
       // 加载首页配置内容 (使用新的 HomeAPI)
       // 热销商品数据已从 product_carousel section 中获取，不再单独调用接口
       await this.loadHomePageContent();
+
+      // 加载公告未读状态
+      await this.loadAnnouncementStatus();
     } finally {
       // 隐藏全局 loading
       that.hideLoading?.();
@@ -729,12 +861,8 @@ Page({
           // API调用成功，更新用户信息
           userStore.updateUser(response.data);
         } else {
-          // API调用失败，清除登录状态
+          // API调用失败，清除登录状态（提示由 request.ts 统一处理）
           userStore.clearUser();
-          wx.showToast({
-            title: "登录状态已过期",
-            icon: "none",
-          });
         }
       } else {
         // 清理不完整的登录状态
@@ -744,7 +872,7 @@ Page({
       }
     } catch (error) {
       // 网络错误或其他错误，暂时保持当前状态
-      // 只在明确的身份验证错误时才清除用户状态
+      // 只在明确的身份验证错误时才清除用户状态（提示由 request.ts 统一处理）
       if ((error as any)?.message?.includes("登录") || (error as any)?.message?.includes("授权")) {
         userStore.clearUser();
       }
@@ -753,6 +881,32 @@ Page({
 
   // Removed loadResourceCategories as requested
   // Removed loadHomeResources as requested
+
+  /**
+   * 加载公告未读状态
+   * 用于首页铃铛图标显示摇晃动画
+   */
+  async loadAnnouncementStatus() {
+    try {
+      // 获取公告列表（包含未读状态和最新公告）
+      const response = await announcementsApi.getList();
+
+      if (response.success && response.data) {
+        const { list, hasUnread, unreadCount } = response.data;
+
+        // 获取最新公告用于气泡显示
+        const latestAnnouncement = list && list.length > 0 ? list[0] : null;
+
+        this.setData({
+          hasUnreadAnnouncement: hasUnread,
+          unreadAnnouncementCount: unreadCount,
+          latestAnnouncement: latestAnnouncement,
+        });
+      }
+    } catch (error) {
+      // 静默失败，不影响页面正常使用
+    }
+  },
 
   /**
    * 检查并获取位置信息

@@ -8,14 +8,36 @@ export const ENV = {
   PRODUCTION: "production",
 } as const;
 
-// 当前环境（后续可以通过构建工具动态设置）
-export const CURRENT_ENV = ENV.PRODUCTION;
+/**
+ * 动态获取当前环境
+ * - 开发版(develop): 使用开发环境
+ * - 体验版(trial): 使用生产环境
+ * - 正式版(release): 使用生产环境
+ */
+const getEnvByMiniProgramEnv = (): string => {
+  try {
+    const accountInfo = wx.getAccountInfoSync();
+    const envVersion = accountInfo.miniProgram.envVersion;
+
+    // 只有开发版使用开发环境，体验版和正式版都使用生产环境
+    if (envVersion === "develop") {
+      return ENV.DEVELOPMENT;
+    }
+    return ENV.PRODUCTION;
+  } catch (e) {
+    // 获取失败时默认使用开发环境
+    return ENV.DEVELOPMENT;
+  }
+};
+
+// 当前环境（动态判断）
+export const CURRENT_ENV = getEnvByMiniProgramEnv();
 
 // API基础配置
 export const API_CONFIG = {
   [ENV.DEVELOPMENT]: {
-    // BASE_URL: "http://localhost:8000", // 本地开发
-    BASE_URL: "https://jingchangtea.cpolar.top", // 开发环境域名
+    BASE_URL: "http://localhost:8000", // 本地开发
+    // BASE_URL: "https://jingchangtea.cpolar.top", // 开发环境域名
     TIMEOUT: 10000, // 10秒超时
   },
   [ENV.PRODUCTION]: {

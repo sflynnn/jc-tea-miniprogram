@@ -1,4 +1,7 @@
 <!--pages/products-list/products-list.wxml-->
+<!-- 全局 loading -->
+<global-loading />
+
 <view class="products-list">
   <!-- 自定义导航栏 -->
   <navigation-bar 

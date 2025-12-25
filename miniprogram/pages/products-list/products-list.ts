@@ -488,7 +488,7 @@ Page({
     this.hideLoginGuide();
 
     // 检查事件数据
-      if (!e || !e.detail || !e.detail.phoneAuthData) {
+    if (!e || !e.detail || !e.detail.phoneAuthData) {
       uiStore.showToast("登录数据获取失败", "error");
       return;
     }
@@ -508,12 +508,12 @@ Page({
   async processLogin(e: any) {
     const that = this as any;
 
-      if (!e || !e.detail) {
+    if (!e || !e.detail) {
       uiStore.showToast("授权数据获取失败", "error");
       return;
     }
 
-      if (e.detail.errMsg !== "getPhoneNumber:ok") {
+    if (e.detail.errMsg !== "getPhoneNumber:ok") {
       uiStore.showToast("需要手机号授权", "warning");
       return;
     }
@@ -582,7 +582,7 @@ Page({
           }
         }, 500);
       }
-      } catch (error: any) {
+    } catch (error: any) {
       uiStore.hideLoading();
       uiStore.showToast(error?.message || "登录失败", "error");
     }

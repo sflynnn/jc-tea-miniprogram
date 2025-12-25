@@ -5,6 +5,7 @@ import { userStore } from "../../store/user";
 import { couponsStore } from "../../store/coupons";
 import { AuthApi } from "../../services/api/auth";
 import { levelsApi } from "../../services/api/levels";
+import { announcementsApi } from "../../services/api/announcements";
 import type { ApiResponse } from "../../types/api";
 import type { LoginResponse, UserProfileResponse } from "../../services/api/auth";
 import { formatMoney } from "../../utils/formatters";
@@ -28,6 +29,7 @@ Page({
     levelTotalPoints: 0,
     formattedBalance: "¥0.00", // 格式化的账户余额
     availableCouponsCount: 0, // 可用优惠券数量
+    unreadAnnouncementCount: 0, // 未读公告数量
   },
 
   onLoad() {
@@ -81,6 +83,9 @@ Page({
     this.setData({
       isExpanded: false,
     });
+
+    // 加载公告未读数量（无需登录）
+    this.loadAnnouncementCount();
 
     // 如果用户已登录，调用profile接口获取最新用户信息
     if (userStore.isLoggedIn && userStore.accessToken) {
@@ -829,6 +834,27 @@ Page({
     wx.navigateTo({
       url: "/subpackages/coupon/pages/coupon-center/coupon-center",
     });
+  },
+
+  // 跳转到通知公告
+  navigateToAnnouncements() {
+    wx.navigateTo({
+      url: "/subpackages/user/pages/announcements/announcements",
+    });
+  },
+
+  // 加载公告未读数量
+  async loadAnnouncementCount() {
+    try {
+      const res = await announcementsApi.getUnreadStatus();
+      if (res.success && res.data) {
+        this.setData({
+          unreadAnnouncementCount: res.data.unreadCount || 0,
+        });
+      }
+    } catch (error) {
+      // 静默失败
+    }
   },
 
   // 防止弹窗背景滚动

@@ -1,0 +1,303 @@
+/* 公告列表页面样式 */
+
+// 主题色定义（与优惠券中心保持一致）
+$primary-color: #e8e3d8;
+$secondary-color: #114c86;
+$text-dark: #2c2c2c;
+$text-light: #666666;
+$border-color: rgba(17, 76, 134, 0.1);
+$shadow-light: rgba(17, 76, 134, 0.08);
+
+.announcements-page {
+  height: 100vh;
+  background: linear-gradient(180deg, $primary-color 0%, lighten($primary-color, 8%) 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* 防止页面滚动和横向溢出 */
+
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+}
+
+/* 顶部装饰区域 */
+.page-header {
+  background: #fff;
+  padding: 0 24rpx 32rpx;
+  margin-bottom: 24rpx;
+  border-radius: 0 0 32rpx 32rpx;
+  box-shadow: 0 4rpx 20rpx $shadow-light;
+  flex-shrink: 0; /* 防止被压缩 */
+  overflow: hidden; /* 防止溢出 */
+
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 0;
+}
+
+.header-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.header-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: $text-dark;
+  letter-spacing: 1rpx;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.header-subtitle {
+  font-size: 24rpx;
+  color: $text-light;
+  font-weight: 500;
+}
+
+.unread-badge {
+  padding: 0 14rpx;
+  height: 32rpx;
+  border-radius: 999rpx;
+  background: rgba(229, 57, 53, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.unread-badge-text {
+  font-size: 22rpx;
+  line-height: 32rpx;
+  color: #e53935;
+  font-weight: 600;
+}
+
+.mark-all-btn {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 16rpx;
+  background: #f8f9fa;
+  border-radius: 20rpx;
+  flex-shrink: 0;
+
+  text {
+    font-size: 24rpx;
+    color: $text-light;
+    margin-left: 2rpx;
+  }
+
+  &:active {
+    background: #e9ecef;
+  }
+}
+
+.list-container {
+  background: #fff;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  /* 禁用iOS弹性滚动 */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+}
+
+/* 公告列表 */
+.announcements-list {
+  flex: 1;
+  min-height: 0; /* 让 flex:1 在滚动容器中生效 */
+}
+
+.list-content {
+  padding: 0 24rpx;
+  padding-bottom: 20rpx;
+  box-sizing: border-box;
+}
+
+/* 公告卡片 */
+.announcement-card {
+  background: #fff;
+  border-radius: 24rpx;
+  margin-bottom: 24rpx;
+  overflow: hidden;
+  border: 2rpx solid $border-color;
+  box-shadow: 0 4rpx 20rpx $shadow-light;
+  transition: all 0.3s ease;
+
+  &.expanded {
+    border-color: rgba(17, 76, 134, 0.2);
+  }
+
+  &:active {
+    transform: translateY(2rpx);
+  }
+}
+
+/* 卡片头部 */
+.card-header {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 32rpx;
+}
+
+.card-icon {
+  width: 64rpx;
+  height: 64rpx;
+  background: rgba(17, 76, 134, 0.08);
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+
+  &.active {
+    background: linear-gradient(135deg, $secondary-color 0%, #2c5e8b 100%);
+  }
+}
+
+.card-info {
+  flex: 1;
+  margin-left: 20rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 500;
+  color: $text-dark;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-tag {
+  flex-shrink: 0;
+  padding: 0 12rpx;
+  height: 30rpx;
+  border-radius: 999rpx;
+  background: rgba(229, 57, 53, 0.12);
+  color: #e53935;
+  font-size: 22rpx;
+  line-height: 30rpx;
+  font-weight: 600;
+}
+
+.card-time {
+  font-size: 24rpx;
+  color: $text-light;
+}
+
+.card-arrow {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+
+  &.expanded {
+    transform: rotate(180deg);
+  }
+}
+
+/* 卡片内容 */
+.card-body {
+  padding: 0 32rpx 28rpx;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-divider {
+  height: 1rpx;
+  background: linear-gradient(90deg, transparent, #eee, transparent);
+  margin-bottom: 24rpx;
+}
+
+.card-content-wrap {
+  padding-right: 8rpx;
+}
+
+.card-content {
+  font-size: 28rpx;
+  color: #666;
+  line-height: 1.7;
+  display: block;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 0;
+  gap: 16rpx;
+}
+
+.empty-icon {
+  width: 160rpx;
+  height: 160rpx;
+  background: #f8f8f8;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16rpx;
+}
+
+.empty-title {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #999;
+}
+
+/* 底部安全区域 */
+.safe-area-bottom {
+  height: constant(safe-area-inset-bottom);
+  height: env(safe-area-inset-bottom);
+  min-height: 32rpx;
+}
