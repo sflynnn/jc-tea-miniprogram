@@ -13,6 +13,8 @@
   justify-content: center;
   background-color: transparent;
   pointer-events: none;
+  /* 遮罩色：使用主题色 #e8e3d8 的 rgba 等价，保留原有透明度 */
+  background-color: rgba(232, 227, 216, 0.85);
 }
 
 /* loading 内容区域允许交互 */

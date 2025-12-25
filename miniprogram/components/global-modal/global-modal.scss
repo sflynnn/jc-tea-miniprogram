@@ -1,4 +1,3 @@
-/* 简单样式，匹配现有项目风格，可根据需要调整 */
 .gc-modal-overlay {
   position: fixed;
   left: 0;
@@ -13,7 +12,9 @@
 }
 .gc-modal {
   width: 680rpx;
-  background: #fff;
+  /* 使用主题背景色变量，默认回退到 #e8e3d8（茶色系） */
+  $gc-modal-bg: rgba(232, 227, 216, 1) !default;
+  background: $gc-modal-bg;
   border-radius: 16rpx;
   padding: 24rpx;
   box-sizing: border-box;

@@ -469,6 +469,17 @@
   height: 100%;
 }
 
+/* 头像占位符（无头像时） */
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  line-height: 0;
+}
+
 /* 用户详情 */
 .user-details {
   display: flex;
