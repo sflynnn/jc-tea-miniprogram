@@ -69,7 +69,8 @@ Page({
 
   // 加载积分历史
   async loadPointsHistory(reset: boolean = false) {
-    if (this.data.loading || this.data.loadingMore) {
+    // 允许 loadingMore 为 true 的场景（由 onLoadMore 先行设置），只阻止普通 loading 重复请求
+    if (this.data.loading) {
       return;
     }
 
