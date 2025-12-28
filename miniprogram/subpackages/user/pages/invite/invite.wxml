@@ -1,0 +1,255 @@
+<!-- 页面配置 -->
+<page-meta page-style="overflow: hidden; height: 100vh;" />
+<global-loading />
+<view class="page-invite">
+  <!-- 自定义导航栏 -->
+  <navigation-bar
+    title="邀请好友"
+    background="#e8e3d8"
+    color="#000000"
+    back="{{true}}"
+  />
+
+  <!-- 页面背景 -->
+  <view class="page-background">
+    <view class="background-pattern"></view>
+    <view class="background-gradient"></view>
+  </view>
+
+  <!-- 主要内容 -->
+  <scroll-view
+    class="page-content"
+    scroll-y="{{true}}"
+    enable-back-to-top="{{true}}"
+    enhanced="{{true}}"
+    show-scrollbar="{{false}}"
+  >
+
+ <!-- 统计信息 -->
+    <view class="stats-section" wx:if="{{statistics}}">
+      <view class="section-header">
+        <view class="header-icon">
+          <t-icon name="chart" size="20" color="#114C86" />
+        </view>
+        <text class="header-title">邀请统计</text>
+      </view>
+
+      <view class="stats-grid">
+        <view class="stat-card">
+          <view class="stat-icon">
+            <t-icon name="user-add" size="24" color="#114C86" />
+          </view>
+          <view class="stat-content">
+            <text class="stat-value">{{statistics.inviteCount}}</text>
+            <text class="stat-label">邀请人数</text>
+          </view>
+        </view>
+
+        <view class="stat-card">
+          <view class="stat-icon">
+            <t-icon name="gift" size="24" color="#D9B360" />
+          </view>
+          <view class="stat-content">
+            <text class="stat-value">¥{{statistics.totalInviteReward}}</text>
+            <text class="stat-label">累计奖励</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 奖励历史 -->
+    <view class="rewards-section" wx:if="{{rewardList && rewardList.length}}">
+      <view class="section-header">
+        <view class="header-icon">
+          <t-icon name="time" size="20" color="#114C86" />
+        </view>
+        <text class="header-title">奖励记录</text>
+      </view>
+
+      <view class="rewards-list">
+        <view class="reward-item" wx:for="{{rewardList}}" wx:key="id">
+          <view class="reward-icon">
+            <t-icon name="gift" size="20" color="#D9B360" />
+          </view>
+
+          <view class="reward-content">
+            <view class="reward-main">
+              <text class="reward-type">{{item.rewardTypeDisplay}}</text>
+              <text class="reward-amount">+{{item.rewardAmount}}</text>
+            </view>
+            <view class="reward-meta">
+              <text class="reward-time">{{item.createdAt}}</text>
+              <view class="status-badge" data-status="{{item.status}}">
+                <text class="status-text">{{item.statusDisplay}}</text>
+              </view>
+            </view>
+          </view>
+
+          <view class="reward-action" wx:if="{{item.statusDisplay === '已发放'}}">
+            <view class="action-btn" bindtap="onRewardAction" data-index="{{index}}">
+              <t-icon name="chevron-right" size="16" color="#114C86" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-section" wx:elif="{{!statistics || !rewardList || rewardList.length === 0}}">
+      <view class="empty-icon">
+        <t-icon name="gift" size="80" color="#ddd" />
+      </view>
+      <text class="empty-text">还没有奖励记录</text>
+      <text class="empty-subtitle">邀请好友注册即可获得丰厚奖励</text>
+    </view>
+
+    <!-- 顶部操作已移入参与步骤卡片下方 -->
+    
+    <!-- 参与步骤卡片 -->
+    <view class="steps-card">
+      <view class="steps-title">
+        <view class="line"></view>
+        <text>参与步骤</text>
+        <view class="line"></view>
+      </view>
+      <view class="steps-list">
+        <view class="step">
+          <view class="step-icon"><t-icon name="share" size="28" color="#114C86" /></view>
+          <view class="step-text">分享链接</view>
+        </view>
+        <view class="step">
+          <view class="step-icon"><t-icon name="user" size="28" color="#114C86" /></view>
+          <view class="step-text">好友注册</view>
+        </view>
+        <view class="step">
+          <view class="step-icon"><t-icon name="check" size="28" color="#114C86" /></view>
+          <view class="step-text">完成首单</view>
+        </view>
+        <view class="step">
+          <view class="step-icon"><t-icon name="gift" size="28" color="#114C86" /></view>
+          <view class="step-text">获得奖励</view>
+        </view>
+      </view>
+      <!-- 在参与步骤卡片下方放置操作按钮 -->
+      <view class="steps-actions">
+        <button class="we-chat-btn" open-type="share" bindtap="onWeChatShare">
+          <t-icon name="logo-wechat-stroke-filled" size="24" color="#fff" />
+          <text class="btn-text">微信好友</text>
+        </button>
+
+        <button class="generate-btn" bindtap="onGenerateInvitePoster">
+          <t-icon name="image-filled" size="24" color="#fff" />
+          <text class="btn-text">生成图片</text>
+        </button>
+      </view>
+    </view>
+    <!-- 底部留白 -->
+    <view class="bottom-spacer"></view>
+  </scroll-view>
+
+  <!-- 浮动分享按钮组件 -->
+  <floating-share-ball
+    visible="{{true}}"
+    icon-src="/assets/images/{{isDragging ? 'invite-blue' : (isClicked ? 'invite-blue' : 'invite-black')}}.png"
+    bindtap="onShareTap"
+  />
+
+  <!-- 海报预览弹窗 -->
+  <view wx:if="{{showFullPoster}}" class="full-poster-modal" bindtap="onCloseFullPoster">
+    <view class="full-poster-modal-content" bindtap="">
+      <!-- 关闭按钮 -->
+      <view class="full-poster-close" bindtap="onCloseFullPoster">
+        <t-icon name="close" size="28" color="#ffffff" />
+      </view>
+
+      <!-- 海报图片 -->
+      <image class="full-poster-image" src="{{posterTempPath || '/assets/images/poster.jpg'}}" mode="widthFix" />
+
+      <!-- 操作区域 -->
+      <view class="full-poster-actions">
+        <block wx:if="{{!isPosterGenerated}}">
+          <view class="generate-large-btn" bindtap="onGenerateFromModal">
+            <text class="generate-large-text">生成海报</text>
+          </view>
+        </block>
+
+        <block wx:elif="{{isPosterGenerated}}">
+          <view class="action-row">
+            <!-- 发送给朋友 -->
+            <button bindtap="onShareImageToFriends" class="action-circle share-btn">
+              <t-icon name="share-1-filled" size="28" color="#fff" />
+              <text class="action-label">发送给朋友</text>
+            </button>
+
+            <!-- 保存到相册 -->
+            <button class="action-circle save-btn" bindtap="onFullPosterSave">
+              <t-icon name="download" size="28" color="#fff" />
+              <text class="action-label">保存到相册</text>
+            </button>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <!-- fullShareModal 已不再使用（分享选项在海报下方直接展示） -->
+
+  <!-- Canvas 用于海报绘制（隐藏） -->
+  <canvas
+    id="inviteCanvas"
+    canvas-id="inviteCanvas"
+    style="width:300px;height:450px;position:absolute;left:-9999px;top:-9999px;z-index:-1;opacity:0;"
+    disable-scroll="{{true}}"
+  />
+  <canvas
+    id="testCanvas"
+    canvas-id="testCanvas"
+    style="width:200px;height:300px;position:absolute;left:-9999px;top:-9999px;z-index:-1;opacity:0;"
+    disable-scroll="{{true}}"
+  />
+
+  <!-- 已移除全局 share-preview-modal -->
+
+  <!-- 生成海报弹窗 -->
+  <view wx:if="{{showGeneratePosterModal}}" class="poster-modal" bindtap="onCloseGeneratePosterModal">
+    <view class="poster-container" bindtap="">
+      <view class="poster-header">
+        <text class="poster-title">生成海报</text>
+        <view class="close-btn" bindtap="onClosePoster">
+          <t-icon name="close" size="20" color="#666" />
+        </view>
+      </view>
+
+      <view class="poster-content">
+        <image src="{{isGeneratedInModal ? posterTempPath : '/assets/images/poster.jpg'}}" mode="widthFix" />
+      </view>
+
+      <view class="poster-actions">
+        <block wx:if="{{!isGeneratedInModal}}">
+          <view class="action-btn secondary" bindtap="onCloseGeneratePosterModal">
+            <text class="action-text">取消</text>
+          </view>
+          <view class="action-btn primary" bindtap="onGeneratePosterFromModal">
+            <text class="action-text">生成海报</text>
+          </view>
+        </block>
+        <block wx:elif="{{isGeneratedInModal}}">
+          <view class="action-row">
+            <!-- 发送给朋友 -->
+            <button bindtap="onShareImageToFriends" class="action-circle share-btn">
+              <t-icon name="share-1-filled" size="28" color="#fff" />
+              <text class="action-label">发送给朋友</text>
+            </button>
+            <!-- 保存到相册 -->
+            <button class="action-circle save-btn" bindtap="onSavePoster">
+              <t-icon name="download" size="28" color="#fff" />
+              <text class="action-label">保存到相册</text>
+            </button>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>
+
+

@@ -33,8 +33,20 @@
 
   <!-- 记录列表 - 使用原生下拉刷新（与订单列表一致） -->
   <view class="records-wrapper">
+    <!-- 首次进入或切换时正在加载且无数据：优先显示加载占位，避免展示空状态 -->
+    <view wx:if="{{loading && records.length === 0}}" class="loading-container">
+      <view class="loading-item" wx:for="{{3}}" wx:key="index">
+        <view class="loading-avatar"></view>
+        <view class="loading-content">
+          <view class="loading-line loading-line-title"></view>
+          <view class="loading-line loading-line-desc"></view>
+        </view>
+        <view class="loading-amount"></view>
+      </view>
+    </view>
+
     <scroll-view
-      wx:if="{{records.length > 0}}"
+      wx:elif="{{records.length > 0}}"
       class="records-scroll-container"
       scroll-y="{{true}}"
       refresher-enabled="{{true}}"
@@ -42,18 +54,6 @@
       bindrefresherrefresh="onRefresh"
       bindscrolltolower="loadMoreRecords"
     >
-      <!-- 加载中状态 -->
-      <view wx:if="{{ (loading) && records.length === 0 }}" class="loading-container">
-        <view class="loading-item" wx:for="{{3}}" wx:key="index">
-          <view class="loading-avatar"></view>
-          <view class="loading-content">
-            <view class="loading-line loading-line-title"></view>
-            <view class="loading-line loading-line-desc"></view>
-          </view>
-          <view class="loading-amount"></view>
-        </view>
-      </view>
-
       <view class="records-list">
         <view 
           class="record-item" 

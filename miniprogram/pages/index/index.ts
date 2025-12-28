@@ -587,19 +587,19 @@ Page({
    * 加载页面数据
    */
   async loadPageData() {
-    // 显示全局 loading
+    // 显示全局 loading（统一控制，不让单个请求显示loading）
     const that = this as any;
     that.showLoading?.("加载中...");
 
     try {
-      // 首先检查用户状态
+      // 首先检查用户状态（禁用请求级别的loading）
       await this.checkUserStatus();
 
       // 加载首页配置内容 (使用新的 HomeAPI)
       // 热销商品数据已从 product_carousel section 中获取，不再单独调用接口
       await this.loadHomePageContent();
 
-      // 加载公告未读状态
+      // 加载公告未读状态（禁用请求级别的loading）
       await this.loadAnnouncementStatus();
     } finally {
       // 隐藏全局 loading
@@ -667,9 +667,10 @@ Page({
     try {
       // this.setData({ isLoadingResources: true }); // Reuse existing loading state variable if suitable
 
-      // 首次加载时跳过缓存，确保显示 loading
+      // 首次加载时跳过缓存，确保显示 loading，禁用请求级别的loading
       const response = await homeApi.getHomePageData(undefined, {
         skipCache: true,
+        showLoading: false, // 禁用请求级别的loading，由页面统一控制
       });
 
       if (response.success && response.data) {
@@ -855,7 +856,9 @@ Page({
         userStore.accessToken.trim() !== "";
 
       if (hasValidLoginState) {
-        const response = await AuthApi.getUserProfile();
+        const response = await AuthApi.getUserProfile({
+          showLoading: false, // 禁用请求级别的loading，由页面统一控制
+        });
 
         if (response.success && response.data) {
           // API调用成功，更新用户信息
@@ -888,8 +891,10 @@ Page({
    */
   async loadAnnouncementStatus() {
     try {
-      // 获取公告列表（包含未读状态和最新公告）
-      const response = await announcementsApi.getList();
+      // 获取公告列表（包含未读状态和最新公告），禁用请求级别的loading
+      const response = await announcementsApi.getList({
+        showLoading: false, // 禁用请求级别的loading，由页面统一控制
+      });
 
       if (response.success && response.data) {
         const { list, hasUnread, unreadCount } = response.data;
@@ -1383,7 +1388,7 @@ Page({
       });
 
       // 执行登录前保存的操作
-      if (this.data.pendingActionAfterLogin) {
+      if (this.data.pendingActionAfterLogin && typeof this.data.pendingActionAfterLogin === 'function') {
         const action = this.data.pendingActionAfterLogin;
         // 清空保存的操作
         this.setData({ pendingActionAfterLogin: null });
@@ -1395,6 +1400,10 @@ Page({
             console.error("执行登录后操作失败:", error);
           }
         }, 500);
+      } else if (this.data.pendingActionAfterLogin && typeof this.data.pendingActionAfterLogin !== 'function') {
+        // 如果 pendingActionAfterLogin 不是函数，清除它并记录警告
+        console.warn("pendingActionAfterLogin 不是函数，已清除:", this.data.pendingActionAfterLogin);
+        this.setData({ pendingActionAfterLogin: null });
       }
     } catch (error: any) {
       wx.showToast({

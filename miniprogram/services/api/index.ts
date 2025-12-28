@@ -12,6 +12,7 @@ export { default as ResourcesApi, resourcesApi } from "./resources.js";
 export { default as CartApi, cartApi } from "./cart.js";
 export { default as OrdersApi, ordersApi } from "./orders.js";
 export { default as PaymentsApi, paymentsApi } from "./payments.js";
+export { default as RefundsApi, refundsApi } from "./refunds.js";
 export * as CheckinApi from "./checkin.js";
 export * as PointsApi from "./points.js";
 

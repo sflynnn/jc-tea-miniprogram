@@ -17,7 +17,8 @@
         "pages/checkin-history/checkin-history",
         "pages/points-history/points-history",
         "pages/points-checkin/points-checkin",
-        "pages/announcements/announcements"
+        "pages/announcements/announcements",
+        "pages/invite/invite"
       ]
     },
     {

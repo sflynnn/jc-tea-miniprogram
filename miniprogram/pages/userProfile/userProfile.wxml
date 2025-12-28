@@ -50,7 +50,7 @@
     </view>
     
     <!-- 用户信息区域 -->
-    <view class="user-info">
+    <view class="user-info {{!isLoggedIn ? 'user-info-logged-out' : ''}}">
       <!-- 用户名称 -->
       <view class="name-header">
         <view class="user-name-container">
@@ -203,6 +203,11 @@
       </view>
     </view>
     
+    <!-- 邀请入口 -->
+    <view class="invite-entry" style="margin-top:12rpx;">
+      <invite-card inviteCode="{{inviteCode}}" isLoggedIn="{{isLoggedIn}}" bind:poster="onInvitePoster" bind:share="onInviteShare" />
+    </view>
+
     <!-- 设置菜单区域 -->
     <view class="settings-section">
       <view class="settings-menu">
@@ -223,24 +228,6 @@
                 <t-icon name="location" size="16" color="#333333" />
               </view>
               <text class="menu-text">我的地址</text>
-            </view>
-            <t-icon name="chevron-right" size="18" color="#999999" />
-          </view>
-          <view class="menu-item" bindtap="navigateToCouponCenter">
-            <view class="menu-item-content">
-              <view class="menu-icon">
-                <t-icon name="coupon" size="16" color="#333333" />
-              </view>
-              <text class="menu-text">优惠券中心</text>
-            </view>
-            <t-icon name="chevron-right" size="18" color="#999999" />
-          </view>
-          <view class="menu-item" bindtap="navigateToMyCoupons">
-            <view class="menu-item-content">
-              <view class="menu-icon">
-                <t-icon name="coupon" size="16" color="#333333" />
-              </view>
-              <text class="menu-text">我的优惠券</text>
             </view>
             <t-icon name="chevron-right" size="18" color="#999999" />
           </view>

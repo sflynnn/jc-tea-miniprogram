@@ -12,6 +12,7 @@
 }
 .gc-modal {
   width: 680rpx;
+  min-height: 300rpx; /* 增加最小高度 */
   /* 使用主题背景色变量，默认回退到 #e8e3d8（茶色系） */
   $gc-modal-bg: rgba(232, 227, 216, 1) !default;
   background: $gc-modal-bg;
@@ -19,6 +20,9 @@
   padding: 24rpx;
   box-sizing: border-box;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 .gc-modal-title {
   font-weight: 600;
@@ -30,6 +34,11 @@
   color: #333;
   margin-bottom: 20rpx;
   word-break: break-word;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80rpx; /* 确保内容区域有足够高度 */
 }
 .gc-modal-actions {
   display: flex;

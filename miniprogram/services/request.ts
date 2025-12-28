@@ -65,20 +65,32 @@ class RequestService {
     this.interceptors.response = (response: any) => {
       const { data } = response;
 
-      // 处理业务错误
-      if (!data.success || data.code !== RESPONSE_CODE.SUCCESS) {
-        // Token过期处理
-        if (data.code === RESPONSE_CODE.UNAUTHORIZED) {
-          this.handleTokenExpired();
-          const error = new Error(data.message || "登录已过期");
-          this.markErrorHandled(error); // 标记新创建的Error对象
-          return Promise.reject(error);
+      // 支持两种后端返回格式：
+      // 1) 统一包装：{ success: boolean, code: string, data: any, message?: string }
+      // 2) 直接返回资源对象（legacy 或简单接口）
+      const looksLikeWrapped =
+        data && typeof data === "object" && ("code" in data || "success" in data);
+
+      if (looksLikeWrapped) {
+        // 处理业务错误（包装式响应）
+        if (!data.success || data.code !== RESPONSE_CODE.SUCCESS) {
+          // Token过期处理
+          if (data.code === RESPONSE_CODE.UNAUTHORIZED) {
+            this.handleTokenExpired();
+            const error = new Error(data.message || "登录已过期");
+            this.markErrorHandled(error); // 标记新创建的Error对象
+            return Promise.reject(error);
+          }
+
+          return Promise.reject(new Error(data.message || "请求失败"));
         }
 
-        return Promise.reject(new Error(data.message || "请求失败"));
+        // 返回包装中的 data 字段以保持向后兼容（调用方期望 ApiResponse 结构）
+        return data;
       }
 
-      return data;
+      // 非包装式响应：直接返回原始响应数据（例如后端直接返回资源对象）
+      return response.data;
     };
 
     // 错误拦截器

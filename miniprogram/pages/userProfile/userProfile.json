@@ -8,6 +8,7 @@
     "t-divider": "tdesign-miniprogram/divider/divider",
     "login-guide": "../../components/login-guide/login-guide",
     "member-card": "../../components/member-card/member-card",
+    "invite-card": "../../components/invite-card/invite-card",
     "global-loading": "/components/global-loading/global-loading"
   },
   "enablePullDownRefresh": false,

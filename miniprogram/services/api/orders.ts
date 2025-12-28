@@ -5,6 +5,7 @@
 
 import request from "../request";
 import type { ApiResponse } from "../../types/api";
+import type { RefundInfo } from "./refunds";
 
 // ==================== 类型定义 ====================
 
@@ -28,6 +29,9 @@ export interface MiniProgramOrderListItem {
   paidAt: string | null;
   timeoutAt: string | null;
   createdAt: string;
+  canRefund?: boolean; // 是否可申请退款
+  hasPendingRefund?: boolean; // 是否有待处理退款
+  refundInfo?: RefundInfo | null; // 最新退款申请信息
 }
 
 // 订单商品项
@@ -71,6 +75,9 @@ export interface MiniProgramOrderDetail {
   updatedAt: string;
   isActive: number; // 0或1
   isDeleted: number; // 0或1
+  canRefund?: boolean; // 是否可申请退款
+  hasPendingRefund?: boolean; // 是否有待处理退款
+  refundInfo?: RefundInfo | null; // 最新退款申请信息
 }
 
 // 订单列表响应（兼容旧格式：orders + total，支持未来标准分页）

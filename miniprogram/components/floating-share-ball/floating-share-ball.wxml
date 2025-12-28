@@ -1,0 +1,16 @@
+<view
+  wx:if="{{visible}}"
+  class="floating-share-ball {{isDragging ? 'dragging' : ''}} {{isClicked ? 'clicked' : ''}}"
+  style="left: {{btnLeft}}px; top: {{btnTop}}px;"
+  bindtouchstart="onTouchStart"
+  bindtouchmove="onTouchMove"
+  bindtouchend="onTouchEnd"
+  bindtap="onTap"
+  catchtouchmove="onTouchMove"
+>
+  <image
+    class="share-ball-icon"
+    src="{{iconSrc}}"
+    mode="aspectFit"
+  />
+</view>

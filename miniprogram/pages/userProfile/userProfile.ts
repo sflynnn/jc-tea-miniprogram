@@ -3,6 +3,7 @@ import { uiStore, createStoreBindings } from "../../store/index";
 import { appStore } from "../../store/app";
 import { userStore } from "../../store/user";
 import { couponsStore } from "../../store/coupons";
+import { inviteStore } from "../../store/invite";
 import { AuthApi } from "../../services/api/auth";
 import { levelsApi } from "../../services/api/levels";
 import { announcementsApi } from "../../services/api/announcements";
@@ -28,6 +29,7 @@ Page({
     levelCurrentPoints: 0,
     levelTotalPoints: 0,
     formattedBalance: "¥0.00", // 格式化的账户余额
+    inviteCode: "", // 邀请码
     availableCouponsCount: 0, // 可用优惠券数量
     unreadAnnouncementCount: 0, // 未读公告数量
   },
@@ -37,6 +39,13 @@ Page({
     (this as any).uiStoreBindings = createStoreBindings(this, {
       store: uiStore,
       fields: ["loading"],
+      actions: [],
+    });
+
+    // 绑定 invite store
+    (this as any).inviteStoreBindings = createStoreBindings(this, {
+      store: inviteStore,
+      fields: ["inviteCode"],
       actions: [],
     });
 
@@ -91,6 +100,12 @@ Page({
     if (userStore.isLoggedIn && userStore.accessToken) {
       this.fetchUserProfile();
       this.fetchLevelProgress();
+      // 获取邀请数据（如果缓存过期或未加载）
+      if (!inviteStore.inviteCode) {
+        inviteStore.fetchStatistics().catch(() => {
+          // 静默处理错误
+        });
+      }
       // 获取优惠券数据（如果缓存过期）
       if (couponsStore.isCacheExpired()) {
         couponsStore
@@ -124,6 +139,9 @@ Page({
     if ((this as any).uiStoreBindings) {
       (this as any).uiStoreBindings.destroyStoreBindings();
     }
+    if ((this as any).inviteStoreBindings) {
+      (this as any).inviteStoreBindings.destroyStoreBindings();
+    }
   },
 
   // 初始化页面数据
@@ -133,9 +151,9 @@ Page({
 
   // 更新页面数据（直接从store获取）
   updatePageData() {
-    // 直接从store获取数据并设置到页面
+    // 直接从store获取数据并设置到页面，确保 user 始终为对象
     this.setData({
-      user: userStore.user,
+      user: userStore.user || {}, // 确保不为 null
       isLoggedIn: userStore.isLoggedIn,
       loading: uiStore.loading,
     });
@@ -208,6 +226,7 @@ Page({
               gender: phoneAuthDetail.userInfo.gender,
             }
           : undefined,
+        showLoading: false, // 禁用请求级别的loading，由页面统一控制
       });
       if (!res.success || !res.data) {
         throw new Error(res.message || "登录失败");
@@ -246,7 +265,7 @@ Page({
       });
 
       // 执行登录前保存的操作
-      if (pendingActionAfterLogin) {
+      if (pendingActionAfterLogin && typeof pendingActionAfterLogin === 'function') {
         const action = pendingActionAfterLogin;
         // 清空保存的操作
         pendingActionAfterLogin = null;
@@ -258,6 +277,10 @@ Page({
             console.error("执行登录后操作失败:", error);
           }
         }, 500);
+      } else if (pendingActionAfterLogin && typeof pendingActionAfterLogin !== 'function') {
+        // 如果 pendingActionAfterLogin 不是函数，清除它并记录警告
+        console.warn("pendingActionAfterLogin 不是函数，已清除:", pendingActionAfterLogin);
+        pendingActionAfterLogin = null;
       }
     } catch (err: any) {
       uiStore.hideLoading();
@@ -271,6 +294,7 @@ Page({
     uiStore.showModal({
       title: "确认退出",
       content: "确定要退出登录吗？",
+      // @ts-expect-error: 兼容 uiStore.showModal 扩展 onConfirm 钩子，见自定义 UI 组件实现
       onConfirm: async () => {
         try {
           // 尝试从 userStore 直接获取
@@ -519,7 +543,9 @@ Page({
 
   async fetchLevelProgress() {
     try {
-      const res = await levelsApi.getLevelProgress();
+      const res = await levelsApi.getLevelProgress({
+        showLoading: false, // 禁用请求级别的loading，由页面统一控制
+      });
       if (!res.success || !res.data) {
         return;
       }
@@ -598,7 +624,9 @@ Page({
   // 获取用户详细信息
   async fetchUserProfile() {
     try {
-      const profileRes: ApiResponse<UserProfileResponse> = await AuthApi.getUserProfile();
+      const profileRes: ApiResponse<UserProfileResponse> = await AuthApi.getUserProfile({
+        showLoading: false, // 禁用请求级别的loading，由页面统一控制
+      });
 
       if (!profileRes.success || !profileRes.data) {
         throw new Error(profileRes.message || "获取用户信息失败");
@@ -680,7 +708,9 @@ Page({
       }
 
       // 重新获取用户资料
-      const profileRes = await AuthApi.getUserProfile();
+      const profileRes = await AuthApi.getUserProfile({
+        showLoading: false, // 禁用请求级别的loading，由页面统一控制
+      });
 
       if (profileRes && profileRes.success && profileRes.data) {
         // 更新用户数据
@@ -846,7 +876,9 @@ Page({
   // 加载公告未读数量
   async loadAnnouncementCount() {
     try {
-      const res = await announcementsApi.getUnreadStatus();
+      const res = await announcementsApi.getUnreadStatus({
+        showLoading: false, // 禁用请求级别的loading，由页面统一控制
+      });
       if (res.success && res.data) {
         this.setData({
           unreadAnnouncementCount: res.data.unreadCount || 0,
@@ -930,5 +962,31 @@ Page({
     wx.navigateTo({
       url: "/subpackages/user/pages/points-checkin/points-checkin",
     });
+  },
+  // 邀请入口 - 生成海报或打开邀请页
+  onInvitePoster() {
+    const navigate = () => {
+      wx.navigateTo({
+        url: "/subpackages/user/pages/invite/invite",
+      });
+    };
+    if (!userStore.isLoggedIn) {
+      this.showLoginGuide(navigate);
+      return;
+    }
+    navigate();
+  },
+  // 邀请入口 - 分享/详情
+  onInviteShare() {
+    const navigate = () => {
+      wx.navigateTo({
+        url: "/subpackages/user/pages/invite/invite",
+      });
+    };
+    if (!userStore.isLoggedIn) {
+      this.showLoginGuide(navigate);
+      return;
+    }
+    navigate();
   },
 });

@@ -4,7 +4,7 @@ import { userStore } from "../../../../store/user";
 import { AuthApi } from "../../../../services/api/auth";
 import { PolicyApi } from "../../../../services/api/policies";
 import type { ApiResponse } from "../../../../types/api";
-import type { UserProfileResponse } from "../../../../services/api/auth";
+import type { UserProfileResponse, RechargeMethodItem, RechargeSummaryResponse } from "../../../../services/api/auth";
 import type { PolicyListResponse, PolicyListItem } from "../../../../services/api/policies";
 import { formatMoney } from "../../../../utils/formatters";
 
@@ -18,12 +18,12 @@ Page({
     calculatedBonus: 0, // 计算出的赠送金额（用于自定义金额）
     agreed: false, // 是否同意协议
     useMockPayment: false, // 是否使用模拟支付（开发测试用）。设为 false 将调用真实微信支付
-    rechargeOptions: [
-      { amount: 98, bonus: 5, description: "送5元" },
-      { amount: 168, bonus: 12, description: "送12元", recommended: true },
-      { amount: 328, bonus: 28, description: "送28元" },
-      { amount: 648, bonus: 78, description: "送78元" },
-    ],
+    rechargeOptions: [] as Array<any>, // 从接口加载的充值档次
+    // 充值方式与汇总
+    rechargeMethods: [] as RechargeMethodItem[],
+    methodsLoading: false,
+    rechargeSummary: null as RechargeSummaryResponse | null,
+    summaryLoading: false,
     // 充值协议相关
     policyList: [] as PolicyListItem[], // 充值协议列表
     policyListLoading: false, // 协议加载状态
@@ -49,6 +49,11 @@ Page({
 
     // 加载充值协议
     this.loadRechargePolicies();
+    // 加载充值档次
+    this.loadRechargePackages();
+    // 加载充值方式与汇总信息
+    this.loadRechargeMethods();
+    this.loadRechargeSummary();
 
     // 获取最新用户信息
     this.fetchUserProfile();
@@ -108,10 +113,12 @@ Page({
   // 选择充值金额（固定档位）
   selectAmount(e: any) {
     const { amount, bonus } = e.currentTarget.dataset;
+    const parsedAmount = parseFloat(amount) || 0;
+    const parsedBonus = parseFloat(bonus) || 0;
 
     this.setData({
-      selectedAmount: parseInt(amount),
-      selectedBonus: parseInt(bonus),
+      selectedAmount: parsedAmount,
+      selectedBonus: parsedBonus,
       customAmount: "",
       customAmountSelected: false,
       calculatedBonus: 0,
@@ -190,8 +197,8 @@ Page({
   // 如果匹配固定档位，返回对应的赠送金额；否则返回0（自定义金额无赠送）
   calculateBonus(amount: number): number {
     const { rechargeOptions } = this.data;
-    const option = rechargeOptions.find((opt) => opt.amount === amount);
-    return option ? option.bonus : 0;
+    const option = rechargeOptions.find((opt) => Number(opt.amount) === Number(amount));
+    return option ? Number(option.bonus || 0) : 0;
   },
 
   // 加载充值协议
@@ -225,6 +232,92 @@ Page({
       // 静默处理错误
       // 统一错误提示，与登录引导页保持一致
       uiStore.showToast("协议加载失败", "error");
+    }
+  },
+
+  // 加载充值档次列表（从后端新接口获取）
+  async loadRechargePackages() {
+    try {
+      uiStore.showLoading("加载充值档次...");
+      const resp = await AuthApi.getRechargePackages();
+      uiStore.hideLoading();
+
+      if (!resp || !resp.success || !resp.data) {
+        throw new Error(resp?.message || "获取充值档次失败");
+      }
+
+      const list = resp.data.list || [];
+      // 映射为页面使用的结构
+      const options = list.map((p: any) => {
+        const payAmount = parseFloat(String(p.payAmount || p.pay_amount || 0)) || 0;
+        const bonusAmount = parseFloat(String(p.bonusAmount || p.bonus_amount || 0)) || 0;
+        return {
+          id: p.id,
+          name: p.name,
+          amount: payAmount,
+          bonus: bonusAmount,
+          totalAmount: parseFloat(String(p.totalAmount || p.total_amount || payAmount + bonusAmount)) || 0,
+          isCustom: Number(p.isCustom || p.is_custom || 0),
+          minAmount: p.minAmount ? parseFloat(String(p.minAmount)) : null,
+          maxAmount: p.maxAmount ? parseFloat(String(p.maxAmount)) : null,
+          description: p.description || "",
+          icon: p.icon || "",
+          tag: p.tag || "",
+        };
+      });
+
+      this.setData({
+        rechargeOptions: options,
+      });
+    } catch (error: any) {
+      uiStore.hideLoading();
+      this.setData({
+        rechargeOptions: [],
+      });
+      uiStore.showToast("充值档次加载失败", "error");
+      console.error("loadRechargePackages error:", error);
+    }
+  },
+
+  // 加载充值方式
+  async loadRechargeMethods() {
+    this.setData({ methodsLoading: true });
+    try {
+      const resp = await AuthApi.getRechargeMethods();
+      if (resp && resp.success && resp.data) {
+        // 过滤：不需要支付宝支付方式（alipay）
+        const methods = (resp.data.methods || []).filter(
+          (m: any) => String(m.key).toLowerCase() !== "alipay"
+        );
+        this.setData({
+          rechargeMethods: methods,
+          methodsLoading: false,
+        });
+      } else {
+        this.setData({ rechargeMethods: [], methodsLoading: false });
+      }
+    } catch (error: any) {
+      this.setData({ rechargeMethods: [], methodsLoading: false });
+      console.warn("loadRechargeMethods error:", error);
+    }
+  },
+
+  // 加载充值汇总信息
+  async loadRechargeSummary() {
+    this.setData({ summaryLoading: true });
+    try {
+      const resp = await AuthApi.getRechargeSummary();
+      if (resp && resp.success && resp.data) {
+        this.setData({
+          rechargeSummary: resp.data,
+          summaryLoading: false,
+        });
+      } else {
+        this.setData({ rechargeSummary: null, summaryLoading: false });
+      }
+    } catch (error: any) {
+      this.setData({ rechargeSummary: null, summaryLoading: false });
+      console.warn("loadRechargeSummary error:", error);
     }
   },
 

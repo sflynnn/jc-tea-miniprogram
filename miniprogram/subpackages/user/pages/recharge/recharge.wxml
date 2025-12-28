@@ -42,48 +42,26 @@
       </view>
     </view>
     
-    <!-- 充值选项 -->
+    <!-- 充值选项：从接口加载 -->
     <view class="recharge-options">
-      <view 
-        class="recharge-option {{selectedAmount === 98 && !customAmountSelected ? 'selected' : ''}}" 
-        bindtap="selectAmount" 
-        data-amount="98" 
-        data-bonus="5"
-      >
-        <view class="amount-text">¥98</view>
-        <view class="bonus-text">+5元</view>
-      </view>
-      
-      <view 
-        class="recharge-option recommended {{selectedAmount === 168 && !customAmountSelected ? 'selected' : ''}}" 
-        bindtap="selectAmount" 
-        data-amount="168" 
-        data-bonus="12"
-      >
-        <view class="recommend-tag">推荐</view>
-        <view class="amount-text">¥168</view>
-        <view class="bonus-text">+12元</view>
-      </view>
-      
-      <view 
-        class="recharge-option {{selectedAmount === 328 && !customAmountSelected ? 'selected' : ''}}" 
-        bindtap="selectAmount" 
-        data-amount="328" 
-        data-bonus="28"
-      >
-        <view class="amount-text">¥328</view>
-        <view class="bonus-text">+28元</view>
-      </view>
-      
-      <view 
-        class="recharge-option {{selectedAmount === 648 && !customAmountSelected ? 'selected' : ''}}" 
-        bindtap="selectAmount" 
-        data-amount="648" 
-        data-bonus="78"
-      >
-        <view class="amount-text">¥648</view>
-        <view class="bonus-text">+78元</view>
-      </view>
+      <block wx:if="{{rechargeOptions && rechargeOptions.length > 0}}">
+        <block wx:for="{{rechargeOptions}}" wx:key="id">
+          <view wx:if="{{item.isCustom === 0}}"
+            class="recharge-option {{selectedAmount === item.amount && !customAmountSelected ? 'selected' : ''}}"
+            bindtap="selectAmount"
+            data-amount="{{item.amount}}"
+            data-bonus="{{item.bonus}}"
+            data-id="{{item.id}}"
+          >
+            <view wx:if="{{item.tag}}" class="recommend-tag">{{item.tag}}</view>
+            <view class="amount-text">¥{{item.amount}}</view>
+            <view wx:if="{{item.bonus > 0}}" class="bonus-text">赠{{item.bonus}}元</view>
+          </view>
+        </block>
+      </block>
+      <block wx:else>
+        <view class="empty-options">暂无充值档位，或请稍后重试</view>
+      </block>
     </view>
     
     <!-- 自定义金额输入 -->

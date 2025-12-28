@@ -157,6 +157,52 @@ export interface CreateRechargeResponse {
   message?: string; // 响应消息
 }
 
+// 充值档次项（充值档位列表）
+export interface RechargePackageItem {
+  id: number;
+  name: string;
+  payAmount: string; // 实付金额，字符串形式 "50.00"
+  bonusAmount: string; // 赠送金额，字符串形式 "0.00"
+  totalAmount: string; // 到账金额，字符串形式 "50.00"
+  isCustom: number; // 0固定，1自定义
+  minAmount?: string | null;
+  maxAmount?: string | null;
+  description?: string;
+  icon?: string;
+  tag?: string;
+}
+
+export interface RechargePackagesResponse {
+  list: RechargePackageItem[];
+}
+
+// 充值方式项
+export interface RechargeMethodItem {
+  key: string;
+  display: string;
+  description?: string;
+}
+
+// 充值方式响应
+export interface RechargeMethodsResponse {
+  methods: RechargeMethodItem[];
+}
+
+// 充值汇总信息（简单结构，根据后端返回可扩展）
+export interface RechargeSummaryResponse {
+  totalRechargeAmount?: number;
+  totalRechargeCount?: number;
+  currentBalance?: number;
+  formattedCurrentBalance?: string;
+  lastRechargeTime?: string;
+}
+
+// 充值记录详情（复用 RechargeRecord 并补充可能字段）
+export interface RechargeRecordDetail extends RechargeRecord {
+  transactionId?: string;
+  paymentInfo?: any;
+}
+
 // 取消充值订单响应数据类型
 export interface CancelRechargeResponse {
   orderNo: string;
@@ -388,6 +434,50 @@ export class AuthApi {
     }>
   > {
     return request.get("/miniprogram/app/recharge/status/", params, {
+      showLoading: false,
+      showError: false,
+    });
+  }
+
+  /**
+   * 获取充值档次列表
+   * GET /miniprogram/app/recharge/packages/
+   */
+  static async getRechargePackages(): Promise<ApiResponse<RechargePackagesResponse>> {
+    return request.get<RechargePackagesResponse>("/miniprogram/app/recharge/packages/", undefined, {
+      showLoading: false,
+      showError: true,
+    });
+  }
+
+  /**
+   * 获取充值方式列表
+   * GET /miniprogram/app/recharge/methods/
+   */
+  static async getRechargeMethods(): Promise<ApiResponse<RechargeMethodsResponse>> {
+    return request.get<RechargeMethodsResponse>("/miniprogram/app/recharge/methods/", undefined, {
+      showLoading: false,
+      showError: false,
+    });
+  }
+
+  /**
+   * 获取充值汇总信息
+   * GET /miniprogram/app/recharge/summary/
+   */
+  static async getRechargeSummary(params?: { days?: number }): Promise<ApiResponse<RechargeSummaryResponse>> {
+    return request.get<RechargeSummaryResponse>("/miniprogram/app/recharge/summary/", params, {
+      showLoading: false,
+      showError: false,
+    });
+  }
+
+  /**
+   * 获取单条充值记录详情
+   * GET /miniprogram/app/recharge/records/{id}/
+   */
+  static async getRechargeRecordDetail(id: number): Promise<ApiResponse<RechargeRecordDetail>> {
+    return request.get<RechargeRecordDetail>(`/miniprogram/app/recharge/records/${id}/`, undefined, {
       showLoading: false,
       showError: false,
     });
