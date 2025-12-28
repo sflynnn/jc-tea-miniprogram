@@ -77,7 +77,7 @@
 
 <!-- 删除确认弹窗 -->
 <view wx:if="{{showDeleteConfirm}}" class="modal-overlay" bindtap="onHideDeleteConfirm">
-  <view class="modal-container" catchtap="">
+  <view class="modal-container" catchtap>
     <view class="modal-title">删除地址</view>
     <view class="modal-content">
       确定要删除 "{{deleteAddressName}}" 的收货地址吗？

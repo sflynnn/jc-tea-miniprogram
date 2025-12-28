@@ -226,7 +226,6 @@ Page({
               gender: phoneAuthDetail.userInfo.gender,
             }
           : undefined,
-        showLoading: false, // 禁用请求级别的loading，由页面统一控制
       });
       if (!res.success || !res.data) {
         throw new Error(res.message || "登录失败");
@@ -265,7 +264,7 @@ Page({
       });
 
       // 执行登录前保存的操作
-      if (pendingActionAfterLogin && typeof pendingActionAfterLogin === 'function') {
+      if (pendingActionAfterLogin && typeof pendingActionAfterLogin === "function") {
         const action = pendingActionAfterLogin;
         // 清空保存的操作
         pendingActionAfterLogin = null;
@@ -277,7 +276,7 @@ Page({
             console.error("执行登录后操作失败:", error);
           }
         }, 500);
-      } else if (pendingActionAfterLogin && typeof pendingActionAfterLogin !== 'function') {
+      } else if (pendingActionAfterLogin && typeof pendingActionAfterLogin !== "function") {
         // 如果 pendingActionAfterLogin 不是函数，清除它并记录警告
         console.warn("pendingActionAfterLogin 不是函数，已清除:", pendingActionAfterLogin);
         pendingActionAfterLogin = null;
@@ -543,9 +542,7 @@ Page({
 
   async fetchLevelProgress() {
     try {
-      const res = await levelsApi.getLevelProgress({
-        showLoading: false, // 禁用请求级别的loading，由页面统一控制
-      });
+      const res = await levelsApi.getLevelProgress();
       if (!res.success || !res.data) {
         return;
       }
@@ -624,9 +621,7 @@ Page({
   // 获取用户详细信息
   async fetchUserProfile() {
     try {
-      const profileRes: ApiResponse<UserProfileResponse> = await AuthApi.getUserProfile({
-        showLoading: false, // 禁用请求级别的loading，由页面统一控制
-      });
+      const profileRes: ApiResponse<UserProfileResponse> = await AuthApi.getUserProfile();
 
       if (!profileRes.success || !profileRes.data) {
         throw new Error(profileRes.message || "获取用户信息失败");
@@ -708,9 +703,7 @@ Page({
       }
 
       // 重新获取用户资料
-      const profileRes = await AuthApi.getUserProfile({
-        showLoading: false, // 禁用请求级别的loading，由页面统一控制
-      });
+      const profileRes = await AuthApi.getUserProfile();
 
       if (profileRes && profileRes.success && profileRes.data) {
         // 更新用户数据
@@ -876,9 +869,7 @@ Page({
   // 加载公告未读数量
   async loadAnnouncementCount() {
     try {
-      const res = await announcementsApi.getUnreadStatus({
-        showLoading: false, // 禁用请求级别的loading，由页面统一控制
-      });
+      const res = await announcementsApi.getUnreadStatus();
       if (res.success && res.data) {
         this.setData({
           unreadAnnouncementCount: res.data.unreadCount || 0,
@@ -988,5 +979,35 @@ Page({
       return;
     }
     navigate();
+  },
+
+  // 点击邀请按钮
+  onInviteTap() {
+    const navigate = () => {
+      wx.navigateTo({
+        url: "/subpackages/user/pages/invite/invite",
+      });
+    };
+    if (!userStore.isLoggedIn) {
+      this.showLoginGuide(navigate);
+      return;
+    }
+    navigate();
+  },
+
+  // 复制邀请码
+  onCopyInviteCode() {
+    const code = this.data.inviteCode;
+    if (code) {
+      wx.setClipboardData({
+        data: code,
+        success: () => {
+          uiStore.showToast("邀请码已复制", "success");
+        },
+        fail: () => {
+          uiStore.showToast("复制失败", "error");
+        },
+      });
+    }
   },
 });

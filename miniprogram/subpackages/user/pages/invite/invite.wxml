@@ -1,6 +1,7 @@
 <!-- 页面配置 -->
-<page-meta page-style="overflow: hidden; height: 100vh;" />
 <global-loading />
+<global-toast />
+<page-meta page-style="overflow: hidden; height: 100vh;" />
 <view class="page-invite">
   <!-- 自定义导航栏 -->
   <navigation-bar
@@ -154,43 +155,6 @@
     bindtap="onShareTap"
   />
 
-  <!-- 海报预览弹窗 -->
-  <view wx:if="{{showFullPoster}}" class="full-poster-modal" bindtap="onCloseFullPoster">
-    <view class="full-poster-modal-content" bindtap="">
-      <!-- 关闭按钮 -->
-      <view class="full-poster-close" bindtap="onCloseFullPoster">
-        <t-icon name="close" size="28" color="#ffffff" />
-      </view>
-
-      <!-- 海报图片 -->
-      <image class="full-poster-image" src="{{posterTempPath || '/assets/images/poster.jpg'}}" mode="widthFix" />
-
-      <!-- 操作区域 -->
-      <view class="full-poster-actions">
-        <block wx:if="{{!isPosterGenerated}}">
-          <view class="generate-large-btn" bindtap="onGenerateFromModal">
-            <text class="generate-large-text">生成海报</text>
-          </view>
-        </block>
-
-        <block wx:elif="{{isPosterGenerated}}">
-          <view class="action-row">
-            <!-- 发送给朋友 -->
-            <button bindtap="onShareImageToFriends" class="action-circle share-btn">
-              <t-icon name="share-1-filled" size="28" color="#fff" />
-              <text class="action-label">发送给朋友</text>
-            </button>
-
-            <!-- 保存到相册 -->
-            <button class="action-circle save-btn" bindtap="onFullPosterSave">
-              <t-icon name="download" size="28" color="#fff" />
-              <text class="action-label">保存到相册</text>
-            </button>
-          </view>
-        </block>
-      </view>
-    </view>
-  </view>
 
   <!-- fullShareModal 已不再使用（分享选项在海报下方直接展示） -->
 
@@ -212,7 +176,7 @@
 
   <!-- 生成海报弹窗 -->
   <view wx:if="{{showGeneratePosterModal}}" class="poster-modal" bindtap="onCloseGeneratePosterModal">
-    <view class="poster-container" bindtap="">
+    <view class="poster-container" catchtap>
       <view class="poster-header">
         <text class="poster-title">生成海报</text>
         <view class="close-btn" bindtap="onClosePoster">

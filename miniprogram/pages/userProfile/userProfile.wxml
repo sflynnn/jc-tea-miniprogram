@@ -205,7 +205,37 @@
     
     <!-- 邀请入口 -->
     <view class="invite-entry" style="margin-top:12rpx;">
-      <invite-card inviteCode="{{inviteCode}}" isLoggedIn="{{isLoggedIn}}" bind:poster="onInvitePoster" bind:share="onInviteShare" />
+      <view class="invite-card">
+        <!-- 背景装饰 -->
+        <view class="card-background">
+          <view class="texture-pattern"></view>
+          <view class="gradient-overlay"></view>
+        </view>
+
+        <!-- 主要内容 -->
+        <view class="card-content">
+          <!-- 邀请信息（左侧信息 + 右侧邀请按钮） -->
+          <view class="invite-info">
+            <view class="invite-info-left">
+              <text class="title">邀请好友赚奖励</text>
+              <text class="subtitle">邀请新用户注册，即可获得丰厚奖励</text>
+              <view wx:if="{{inviteCode}}" class="code-display">
+                <text class="code-label">邀请码：</text>
+                <text class="code-value">{{inviteCode}}</text>
+                <view class="copy-btn" bindtap="onCopyInviteCode">
+                  <t-icon name="copy" size="16" color="#712702" />
+                </view>
+              </view>
+            </view>
+
+            <view class="invite-info-right">
+              <view class="invite-btn" bindtap="onInviteTap">
+                <text class="invite-btn-text">点击邀请</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
 
     <!-- 设置菜单区域 -->

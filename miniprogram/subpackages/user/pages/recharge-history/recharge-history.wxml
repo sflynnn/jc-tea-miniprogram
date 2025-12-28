@@ -55,11 +55,12 @@
       bindscrolltolower="loadMoreRecords"
     >
       <view class="records-list">
-        <view 
-          class="record-item" 
-          wx:for="{{records}}" 
+        <view
+          class="record-item {{currentType === 'recharge' ? 'clickable' : ''}}"
+          wx:for="{{records}}"
           wx:key="id"
-          bindtap="{{currentType === 'recharge' ? 'onRechargeRecordTap' : ''}}"
+          wx:if="{{currentType === 'recharge'}}"
+          bindtap="onRechargeRecordTap"
           data-index="{{index}}"
         >
           <!-- 状态徽章 - 移到卡片右上角 -->

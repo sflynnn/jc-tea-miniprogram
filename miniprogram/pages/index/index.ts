@@ -210,20 +210,14 @@ Page({
     wx.switchTab({
       url: "/pages/products-list/products-list",
       fail: () => {
-        wx.showToast({
-          title: "页面跳转失败",
-          icon: "none",
-        });
+        uiStore.showToast("页面跳转失败", "error");
       },
     });
   },
 
   onBookTeahouse() {
     // 功能暂未开放，改为显示中性提示，避免触发权限或登录流程
-    wx.showToast({
-      title: "敬请期待",
-      icon: "none",
-    });
+    uiStore.showToast("敬请期待", "info");
   },
 
   // 活动卡片点击事件（保留向后兼容）
@@ -251,10 +245,7 @@ Page({
     const item = this.data.productCarouselItems[index];
 
     if (!item || !item.linkUrl) {
-      wx.showToast({
-        title: "链接不存在",
-        icon: "none",
-      });
+      uiStore.showToast("链接不存在", "error");
       return;
     }
 
@@ -265,10 +256,7 @@ Page({
     // 如果包含 http:// 或 https://，说明是外部链接，需要特殊处理
     if (url.startsWith("http://") || url.startsWith("https://")) {
       // 外部链接，可以打开 web-view 或复制链接
-      wx.showToast({
-        title: "外部链接暂不支持",
-        icon: "none",
-      });
+      uiStore.showToast("外部链接暂不支持", "info");
       return;
     }
 
@@ -277,10 +265,7 @@ Page({
     wx.navigateTo({
       url: url,
       fail: () => {
-        wx.showToast({
-          title: "页面跳转失败",
-          icon: "none",
-        });
+        uiStore.showToast("页面跳转失败", "error");
       },
     });
   },
@@ -304,10 +289,7 @@ Page({
   // 店铺查看事件
   onViewStore(_e: any) {
     // 店铺查看功能暂未开放，显示中性提示
-    wx.showToast({
-      title: "敬请期待",
-      icon: "none",
-    });
+    uiStore.showToast("敬请期待", "info");
   },
 
   // 未登录时点击登录
@@ -320,10 +302,7 @@ Page({
     wx.navigateTo({
       url: "/subpackages/user/pages/recharge/recharge",
       fail: () => {
-        wx.showToast({
-          title: "页面跳转失败",
-          icon: "none",
-        });
+        uiStore.showToast("页面跳转失败", "error");
       },
     });
   },
@@ -339,10 +318,7 @@ Page({
       wx.navigateTo({
         url: "/subpackages/user/pages/recharge/recharge",
         fail: () => {
-          wx.showToast({
-            title: "页面跳转失败",
-            icon: "none",
-          });
+          uiStore.showToast("页面跳转失败", "error");
         },
       });
     } else {
@@ -351,11 +327,8 @@ Page({
         // 登录成功后跳转到充值页面
         wx.navigateTo({
           url: "/subpackages/user/pages/recharge/recharge",
-          fail: (err) => {
-            wx.showToast({
-              title: "页面跳转失败",
-              icon: "none",
-            });
+          fail: () => {
+            uiStore.showToast("页面跳转失败", "error");
           },
         });
       });
@@ -452,16 +425,10 @@ Page({
       !this.checkLoginRequired(() => {
         wx.scanCode({
           success: () => {
-            wx.showToast({
-              title: "扫码成功",
-              icon: "success",
-            });
+            uiStore.showToast("扫码成功", "success");
           },
           fail: () => {
-            wx.showToast({
-              title: "扫码失败",
-              icon: "none",
-            });
+            uiStore.showToast("扫码失败", "error");
           },
         });
       })
@@ -588,8 +555,7 @@ Page({
    */
   async loadPageData() {
     // 显示全局 loading（统一控制，不让单个请求显示loading）
-    const that = this as any;
-    that.showLoading?.("加载中...");
+    uiStore.showLoading("加载中...");
 
     try {
       // 首先检查用户状态（禁用请求级别的loading）
@@ -603,7 +569,7 @@ Page({
       await this.loadAnnouncementStatus();
     } finally {
       // 隐藏全局 loading
-      that.hideLoading?.();
+      uiStore.hideLoading();
     }
   },
 
@@ -651,10 +617,7 @@ Page({
         this.initDisplayProducts();
       }
     } catch (error) {
-      wx.showToast({
-        title: "加载商品失败",
-        icon: "none",
-      });
+      uiStore.showToast("加载商品失败", "error");
     } finally {
       this.setData({ isLoadingProducts: false });
     }
@@ -667,10 +630,9 @@ Page({
     try {
       // this.setData({ isLoadingResources: true }); // Reuse existing loading state variable if suitable
 
-      // 首次加载时跳过缓存，确保显示 loading，禁用请求级别的loading
+      // 首次加载时跳过缓存，确保显示 loading
       const response = await homeApi.getHomePageData(undefined, {
         skipCache: true,
-        showLoading: false, // 禁用请求级别的loading，由页面统一控制
       });
 
       if (response.success && response.data) {
@@ -856,9 +818,7 @@ Page({
         userStore.accessToken.trim() !== "";
 
       if (hasValidLoginState) {
-        const response = await AuthApi.getUserProfile({
-          showLoading: false, // 禁用请求级别的loading，由页面统一控制
-        });
+        const response = await AuthApi.getUserProfile();
 
         if (response.success && response.data) {
           // API调用成功，更新用户信息
@@ -891,10 +851,8 @@ Page({
    */
   async loadAnnouncementStatus() {
     try {
-      // 获取公告列表（包含未读状态和最新公告），禁用请求级别的loading
-      const response = await announcementsApi.getList({
-        showLoading: false, // 禁用请求级别的loading，由页面统一控制
-      });
+      // 获取公告列表（包含未读状态和最新公告）
+      const response = await announcementsApi.getList();
 
       if (response.success && response.data) {
         const { list, hasUnread, unreadCount } = response.data;
@@ -1024,7 +982,7 @@ Page({
             resolve(null);
           }
         },
-        fail: (error) => {
+        fail: () => {
           resolve(null);
         },
       });
@@ -1165,10 +1123,7 @@ Page({
 
     // 检查事件数据
     if (!e || !e.detail || !e.detail.phoneAuthData) {
-      wx.showToast({
-        title: "登录数据获取失败",
-        icon: "none",
-      });
+      uiStore.showToast("登录数据获取失败", "error");
       return;
     }
 
@@ -1373,11 +1328,7 @@ Page({
         refreshToken: data.refreshToken,
       });
 
-      wx.showToast({
-        title: "登录成功",
-        icon: "success",
-        duration: 2000,
-      });
+      uiStore.showToast("登录成功", "success");
 
       // 登录成功后刷新页面数据
       this.loadPageData();
@@ -1388,7 +1339,10 @@ Page({
       });
 
       // 执行登录前保存的操作
-      if (this.data.pendingActionAfterLogin && typeof this.data.pendingActionAfterLogin === 'function') {
+      if (
+        this.data.pendingActionAfterLogin &&
+        typeof this.data.pendingActionAfterLogin === "function"
+      ) {
         const action = this.data.pendingActionAfterLogin;
         // 清空保存的操作
         this.setData({ pendingActionAfterLogin: null });
@@ -1400,17 +1354,19 @@ Page({
             console.error("执行登录后操作失败:", error);
           }
         }, 500);
-      } else if (this.data.pendingActionAfterLogin && typeof this.data.pendingActionAfterLogin !== 'function') {
+      } else if (
+        this.data.pendingActionAfterLogin &&
+        typeof this.data.pendingActionAfterLogin !== "function"
+      ) {
         // 如果 pendingActionAfterLogin 不是函数，清除它并记录警告
-        console.warn("pendingActionAfterLogin 不是函数，已清除:", this.data.pendingActionAfterLogin);
+        console.warn(
+          "pendingActionAfterLogin 不是函数，已清除:",
+          this.data.pendingActionAfterLogin
+        );
         this.setData({ pendingActionAfterLogin: null });
       }
     } catch (error: any) {
-      wx.showToast({
-        title: error?.message || "登录失败",
-        icon: "none",
-        duration: 2000,
-      });
+      uiStore.showToast(error?.message || "登录失败", "error");
     } finally {
       // 确保在所有情况下都隐藏加载状态（使用全局 loading）
       uiStore.hideLoading();

@@ -845,3 +845,164 @@
   width: calc(100% - 50rpx);
   margin: 16rpx 25rpx 0 25rpx;
 }
+
+.invite-card {
+  position: relative;
+  width: 100%;
+  border-radius: 20rpx;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f8f5f0 0%, #e8dcc3 100%);
+  box-shadow:
+    0 8rpx 32rpx rgba(113, 39, 2, 0.08),
+    0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+  margin: 16rpx 0;
+}
+
+.card-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+}
+
+.texture-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image:
+    radial-gradient(circle at 25% 25%, rgba(217, 179, 96, 0.06) 0%, transparent 50%),
+    radial-gradient(circle at 75% 75%, rgba(113, 39, 2, 0.04) 0%, transparent 50%);
+}
+
+.gradient-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(217, 179, 96, 0.1) 50%,
+    rgba(113, 39, 2, 0.05) 100%
+  );
+}
+
+.card-content {
+  position: relative;
+  z-index: 2;
+  padding: 32rpx;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.invite-info {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.invite-info-left {
+  flex: 1;
+  padding-right: 16rpx;
+}
+
+.invite-info-right {
+  display: flex;
+  align-items: center;
+}
+
+.invite-btn {
+  background: linear-gradient(135deg, #712702 0%, #8B4513 100%);
+  color: #fff;
+  padding: 0 18rpx;
+  height: 64rpx;
+  min-width: 140rpx;
+  border-radius: 32rpx;
+  box-shadow: 0 4rpx 12rpx rgba(113, 39, 2, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.invite-btn-text {
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.invite-info .title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #712702;
+  margin-bottom: 8rpx;
+  letter-spacing: 1rpx;
+}
+
+.invite-info .subtitle {
+  display: block;
+  font-size: 26rpx;
+  color: #666;
+  line-height: 1.4;
+  margin-bottom: 16rpx;
+}
+
+.code-display {
+  display: flex;
+  align-items: center;
+  background: rgba(113, 39, 2, 0.04);
+  border: 1rpx solid rgba(113, 39, 2, 0.08);
+  border-radius: 12rpx;
+  padding: 12rpx 16rpx;
+}
+
+.code-label {
+  font-size: 24rpx;
+  color: #712702;
+  font-weight: 500;
+  margin-right: 8rpx;
+}
+
+.code-value {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #D9B360;
+  font-family: 'DINAlternate-Bold', sans-serif;
+  flex: 1;
+}
+
+.copy-btn {
+  padding: 6rpx;
+  border-radius: 8rpx;
+  background: rgba(113, 39, 2, 0.06);
+  transition: background-color 0.2s;
+}
+
+.copy-btn:active {
+  background: rgba(113, 39, 2, 0.12);
+}
+
+/* 响应式调整 */
+@media screen and (max-width: 750rpx) {
+  .card-content {
+    padding: 24rpx;
+  }
+
+  .invite-info .title {
+    font-size: 28rpx;
+  }
+
+  .invite-info .subtitle {
+    font-size: 24rpx;
+  }
+}
