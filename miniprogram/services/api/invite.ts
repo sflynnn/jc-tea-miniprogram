@@ -1,12 +1,27 @@
 import request from "../request";
 import type { ApiResponse } from "../../types/api";
 
+export interface InviteConfig {
+  enabled: boolean;
+  registerReward: string;
+  rechargeRate: string;
+}
+
+export interface InviteRewardStats {
+  totalReward: string;
+  totalCount: number;
+  registerReward: string;
+  registerCount: number;
+  rechargeReward: string;
+  rechargeCount: number;
+}
+
 export interface InviteStatistics {
   inviteCode: string;
   inviteCount: number;
   totalInviteReward: string;
-  rewardStats?: any;
-  config?: any;
+  rewardStats?: InviteRewardStats;
+  config?: InviteConfig;
 }
 
 export interface InviteRewardItem {

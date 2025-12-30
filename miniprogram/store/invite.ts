@@ -29,8 +29,9 @@ export const inviteStore = observable({
   setStatistics: action(function (stat: InviteStatistics | null) {
     inviteStore.statistics = stat;
     inviteStore.inviteCode = stat?.inviteCode || "";
-    inviteStore.inviteCount = stat?.inviteCount || 0;
-    inviteStore.totalInviteReward = stat?.totalInviteReward || "0.00";
+    // 优先使用rewardStats中的数据，如果没有则使用顶层字段
+    inviteStore.inviteCount = stat?.rewardStats?.totalCount || stat?.inviteCount || 0;
+    inviteStore.totalInviteReward = stat?.rewardStats?.totalReward || stat?.totalInviteReward || "0.00";
   }),
 
   setRewards: action(function (list: InviteRewardItem[]) {
@@ -58,7 +59,9 @@ export const inviteStore = observable({
     inviteStore.setLoading("rewards", true);
     try {
       const res = await inviteApi.getRewards(params);
-      if (res && (res as any).code === 200 && (res as any).data) {
+      // 支持多种成功码判断，与其他方法保持一致
+      const isSuccess = (res as any).code === 200 || (res as any).code === "0000" || (res as any).success === true;
+      if (res && isSuccess && (res as any).data) {
         inviteStore.setRewards((res as any).data.list || []);
       }
     } catch (error) {

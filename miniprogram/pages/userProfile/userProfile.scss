@@ -960,17 +960,14 @@
 .code-display {
   display: flex;
   align-items: center;
-  background: rgba(113, 39, 2, 0.04);
-  border: 1rpx solid rgba(113, 39, 2, 0.08);
   border-radius: 12rpx;
-  padding: 12rpx 16rpx;
+  gap: 12rpx;
 }
 
 .code-label {
-  font-size: 24rpx;
+  font-size: 28rpx;
   color: #712702;
   font-weight: 500;
-  margin-right: 8rpx;
 }
 
 .code-value {
@@ -978,7 +975,6 @@
   font-weight: 600;
   color: #D9B360;
   font-family: 'DINAlternate-Bold', sans-serif;
-  flex: 1;
 }
 
 .copy-btn {

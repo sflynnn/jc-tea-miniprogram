@@ -1,12 +1,12 @@
 <!-- 页面配置 -->
+<page-meta page-style="overflow: hidden; height: 100vh;" />
 <global-loading />
 <global-toast />
-<page-meta page-style="overflow: hidden; height: 100vh;" />
 <view class="page-invite">
   <!-- 自定义导航栏 -->
   <navigation-bar
     title="邀请好友"
-    background="#e8e3d8"
+    background="linear-gradient(135deg, #f8f5f0 0%, #e8dcc3 50%, #f5f0e8 100%);"
     color="#000000"
     back="{{true}}"
   />
@@ -30,7 +30,7 @@
     <view class="stats-section" wx:if="{{statistics}}">
       <view class="section-header">
         <view class="header-icon">
-          <t-icon name="chart" size="20" color="#114C86" />
+          <t-icon name="chart" size="18" color="#114C86" />
         </view>
         <text class="header-title">邀请统计</text>
       </view>
@@ -41,7 +41,7 @@
             <t-icon name="user-add" size="24" color="#114C86" />
           </view>
           <view class="stat-content">
-            <text class="stat-value">{{statistics.inviteCount}}</text>
+            <text class="stat-value">{{statistics.rewardStats ? statistics.rewardStats.totalCount : statistics.inviteCount}}</text>
             <text class="stat-label">邀请人数</text>
           </view>
         </view>
@@ -51,61 +51,33 @@
             <t-icon name="gift" size="24" color="#D9B360" />
           </view>
           <view class="stat-content">
-            <text class="stat-value">¥{{statistics.totalInviteReward}}</text>
+            <text class="stat-value">¥{{statistics.rewardStats ? statistics.rewardStats.totalReward : statistics.totalInviteReward}}</text>
             <text class="stat-label">累计奖励</text>
           </view>
         </view>
-      </view>
-    </view>
 
-    <!-- 奖励历史 -->
-    <view class="rewards-section" wx:if="{{rewardList && rewardList.length}}">
-      <view class="section-header">
-        <view class="header-icon">
-          <t-icon name="time" size="20" color="#114C86" />
+        <view class="stat-card" wx:if="{{statistics.rewardStats}}">
+          <view class="stat-icon">
+            <t-icon name="user-checked" size="24" color="#4CAF50" />
+          </view>
+          <view class="stat-content">
+            <text class="stat-value">{{statistics.rewardStats.registerCount || 0}}</text>
+            <text class="stat-label">注册奖励</text>
+          </view>
         </view>
-        <text class="header-title">奖励记录</text>
-      </view>
 
-      <view class="rewards-list">
-        <view class="reward-item" wx:for="{{rewardList}}" wx:key="id">
-          <view class="reward-icon">
-            <t-icon name="gift" size="20" color="#D9B360" />
+        <view class="stat-card" wx:if="{{statistics.rewardStats}}">
+          <view class="stat-icon">
+            <t-icon name="wallet" size="24" color="#FF9800" />
           </view>
-
-          <view class="reward-content">
-            <view class="reward-main">
-              <text class="reward-type">{{item.rewardTypeDisplay}}</text>
-              <text class="reward-amount">+{{item.rewardAmount}}</text>
-            </view>
-            <view class="reward-meta">
-              <text class="reward-time">{{item.createdAt}}</text>
-              <view class="status-badge" data-status="{{item.status}}">
-                <text class="status-text">{{item.statusDisplay}}</text>
-              </view>
-            </view>
-          </view>
-
-          <view class="reward-action" wx:if="{{item.statusDisplay === '已发放'}}">
-            <view class="action-btn" bindtap="onRewardAction" data-index="{{index}}">
-              <t-icon name="chevron-right" size="16" color="#114C86" />
-            </view>
+          <view class="stat-content">
+            <text class="stat-value">{{statistics.rewardStats.rechargeCount || 0}}</text>
+            <text class="stat-label">充值奖励</text>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- 空状态 -->
-    <view class="empty-section" wx:elif="{{!statistics || !rewardList || rewardList.length === 0}}">
-      <view class="empty-icon">
-        <t-icon name="gift" size="80" color="#ddd" />
-      </view>
-      <text class="empty-text">还没有奖励记录</text>
-      <text class="empty-subtitle">邀请好友注册即可获得丰厚奖励</text>
-    </view>
-
-    <!-- 顶部操作已移入参与步骤卡片下方 -->
-    
     <!-- 参与步骤卡片 -->
     <view class="steps-card">
       <view class="steps-title">
@@ -118,13 +90,22 @@
           <view class="step-icon"><t-icon name="share" size="28" color="#114C86" /></view>
           <view class="step-text">分享链接</view>
         </view>
+        <view class="step-arrow">
+          <t-icon name="chevron-right" size="24" color="#114C86" />
+        </view>
         <view class="step">
           <view class="step-icon"><t-icon name="user" size="28" color="#114C86" /></view>
           <view class="step-text">好友注册</view>
         </view>
+        <view class="step-arrow">
+          <t-icon name="chevron-right" size="24" color="#114C86" />
+        </view>
         <view class="step">
           <view class="step-icon"><t-icon name="check" size="28" color="#114C86" /></view>
           <view class="step-text">完成充值</view>
+        </view>
+        <view class="step-arrow">
+          <t-icon name="chevron-right" size="24" color="#114C86" />
         </view>
         <view class="step">
           <view class="step-icon"><t-icon name="gift" size="28" color="#114C86" /></view>
@@ -144,6 +125,60 @@
         </button>
       </view>
     </view>
+
+    <!-- 奖励历史 -->
+    <view class="rewards-section" wx:if="{{rewardList && rewardList.length}}">
+      <view class="section-header">
+        <view class="header-icon">
+          <t-icon name="time" size="18" color="#114C86" />
+        </view>
+        <text class="header-title">奖励记录</text>
+      </view>
+
+      <scroll-view class="rewards-scroll" scroll-y="{{true}}" enable-flex="{{true}}">
+        <view class="rewards-list">
+          <view class="reward-item" wx:for="{{rewardList}}" wx:key="id">
+            <view class="reward-icon">
+              <t-icon name="gift" size="20" color="#D9B360" />
+            </view>
+
+              <view class="status-badge top-right" data-status="{{item.status}}">
+              <text class="status-text">{{item.statusDisplay}}</text>
+            </view>
+
+            <view class="reward-content">
+              <view class="reward-main">
+                <text class="reward-type">{{item.rewardTypeDisplay}}</text>
+                <text class="reward-amount">+{{item.rewardAmount}}</text>
+              </view>
+              <view class="reward-details" wx:if="{{item.inviteeNickname || item.reason}}">
+                <text class="reward-detail" wx:if="{{item.inviteeNickname}}">邀请人：{{item.inviteeNickname}}</text>
+                <text class="reward-detail" wx:if="{{item.reason}}">{{item.reason}}</text>
+              </view>
+              <view class="reward-meta">
+                <text class="reward-time">{{item.createdAt}}</text>
+              </view>
+            </view>
+
+            <view class="reward-action" wx:if="{{item.statusDisplay === '已发放'}}">
+              <view class="action-btn" bindtap="onRewardAction" data-index="{{index}}">
+                <t-icon name="chevron-right" size="16" color="#114C86" />
+              </view>
+            </view>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-section" wx:elif="{{!statistics || !rewardList || rewardList.length === 0}}">
+      <view class="empty-icon">
+        <t-icon name="gift" size="80" color="#ddd" />
+      </view>
+      <text class="empty-text">还没有奖励记录</text>
+      <text class="empty-subtitle">邀请好友注册即可获得丰厚奖励</text>
+    </view>
+
     <!-- 底部留白 -->
     <view class="bottom-spacer"></view>
   </scroll-view>
