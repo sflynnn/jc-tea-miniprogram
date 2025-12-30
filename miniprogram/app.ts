@@ -4,10 +4,13 @@ import { appStore, userStore, uiStore } from "./store/index";
 App<IAppOption>({
   globalData: {},
 
-  onLaunch() {
+  onLaunch(options?: WechatMiniprogram.LaunchOptionsApp) {
     // 初始化应用Store
     appStore.initSystemInfo();
     appStore.onAppLaunch();
+
+    // 处理启动参数（邀请码等）
+    this.handleLaunchOptions(options);
 
     // 监听隐私授权需求事件
     // 当用户触发隐私接口（如 getLocation、chooseLocation 等）时，会触发此事件
@@ -112,6 +115,31 @@ App<IAppOption>({
         uiStore.updateNetworkStatus(true, "unknown");
       },
     });
+  },
+
+  // 处理小程序启动参数
+  handleLaunchOptions(options?: WechatMiniprogram.LaunchOptionsApp) {
+    if (!options) return;
+
+    // 处理邀请码
+    if (options.query && options.query.inviteCode) {
+      const inviteCode = options.query.inviteCode;
+      // 将邀请码存储到本地缓存，供后续使用
+      wx.setStorageSync("inviteCode", inviteCode);
+      console.log("检测到邀请码:", inviteCode);
+    }
+
+    // 处理其他启动参数（如scene等）
+    if (options.scene) {
+      console.log("启动场景值:", options.scene);
+      // 可以根据不同场景值进行不同处理
+      // 例如：扫码进入（scene: 1011-1013, 1047-1049）
+      const scanScenes = [1011, 1012, 1013, 1047, 1048, 1049, 1124, 1125, 1126];
+      if (scanScenes.includes(options.scene)) {
+        console.log("通过扫码进入小程序");
+        // 可以在这里添加扫码进入的特殊处理逻辑
+      }
+    }
   },
 
   onShow() {

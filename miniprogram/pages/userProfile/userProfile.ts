@@ -287,38 +287,35 @@ Page({
     }
   },
 
-  onLogout() {
+  async onLogout() {
     const that = this as any;
     // 显示确认对话框
-    uiStore.showModal({
+    const result = await uiStore.showModal({
       title: "确认退出",
       content: "确定要退出登录吗？",
-      // @ts-expect-error: 兼容 uiStore.showModal 扩展 onConfirm 钩子，见自定义 UI 组件实现
-      onConfirm: async () => {
-        try {
-          // 尝试从 userStore 直接获取
-          const { userStore } = require("../../store/index");
-
-          const refresh = that.refreshToken || userStore.refreshToken;
-          if (refresh) {
-            await AuthApi.logout(refresh);
-          }
-        } catch (err) {
-          // 即使失败也清理本地登录状态，避免残留
-        } finally {
-          userStore.clearUser();
-          uiStore.showToast("已退出登录", "info");
-
-          // 延迟重新加载页面，确保toast显示完成
-          setTimeout(() => {
-            // 重新加载当前页面
-            wx.reLaunch({
-              url: "/pages/userProfile/userProfile",
-            });
-          }, 1500);
-        }
-      },
     });
+
+    if (result.confirm) {
+      try {
+        const refresh = that.refreshToken || userStore.refreshToken;
+        if (refresh) {
+          await AuthApi.logout(refresh);
+        }
+      } catch (err) {
+        // 即使失败也清理本地登录状态，避免残留
+      } finally {
+        userStore.clearUser();
+        uiStore.showToast("已退出登录", "info");
+
+        // 延迟重新加载页面，确保toast显示完成
+        setTimeout(() => {
+          // 重新加载当前页面
+          wx.reLaunch({
+            url: "/pages/userProfile/userProfile",
+          });
+        }, 1500);
+      }
+    }
   },
 
   // 网络状态检查辅助方法

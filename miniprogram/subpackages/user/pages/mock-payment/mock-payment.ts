@@ -148,15 +148,16 @@ Page({
   },
 
   // 取消支付
-  onCancel() {
-    uiStore.showModal({
+  async onCancel() {
+    const result = await uiStore.showModal({
       title: "确认取消",
       content: "确定要取消本次支付吗？",
-      onConfirm: () => {
-        // 取消充值订单
-        this.cancelOrder();
-      },
     });
+
+    if (result.confirm) {
+      // 取消充值订单
+      this.cancelOrder();
+    }
   },
 
   // 取消订单

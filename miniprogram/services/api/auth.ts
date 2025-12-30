@@ -49,6 +49,7 @@ export interface WechatLoginParams {
     avatarUrl?: string;
     gender?: number; // 0-未知，1-男，2-女
   };
+  inviteCode?: string; // 邀请码（可选）
 }
 
 // 用户状态响应数据类型

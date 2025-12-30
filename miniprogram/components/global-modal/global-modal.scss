@@ -51,8 +51,12 @@
   font-size: 28rpx;
 }
 .gc-btn-cancel {
-  background: #f3f4f6;
-  color: #111827;
+  /* 取消按钮采用透明背景并使用细边框，避免白底突兀 */
+  background: transparent;
+  color: #70421e; /* 茶色主色调，避免黑色过重 */
+  /* 保持与确认按钮在视觉上的平衡 */
+  min-width: 140rpx;
+  padding: 10rpx 18rpx;
 }
 .gc-btn-confirm {
   background: transparent;

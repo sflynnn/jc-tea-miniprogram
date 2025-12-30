@@ -136,6 +136,17 @@ class RequestService {
     wx.removeStorageSync(TOKEN_CONFIG.STORAGE_KEY);
     wx.removeStorageSync(TOKEN_CONFIG.REFRESH_STORAGE_KEY);
 
+    // 检查是否通过扫码进入（有邀请码）
+    const inviteCode = wx.getStorageSync("inviteCode");
+    if (inviteCode) {
+      // 通过扫码进入的用户，不显示登录过期弹窗，直接跳转首页
+      this.isShowingTokenExpiredModal = false;
+      wx.reLaunch({
+        url: "/pages/index/index",
+      });
+      return;
+    }
+
     // 跳转到登录页
     uiStore
       .showModal({

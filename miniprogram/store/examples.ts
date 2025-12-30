@@ -135,18 +135,19 @@ export const SettingsPageExample = {
   },
 
   // 退出登录
-  handleLogout() {
+  async handleLogout() {
     const that = this as any;
 
-    that.showModal({
+    const result = await that.showModal({
       title: "确认退出",
       content: "确定要退出登录吗？",
-      onConfirm: () => {
-        that.clearUser();
-        that.showToast("已退出登录", "info");
-        wx.reLaunch({ url: "/pages/index/index" });
-      },
     });
+
+    if (result.confirm) {
+      that.clearUser();
+      that.showToast("已退出登录", "info");
+      wx.reLaunch({ url: "/pages/index/index" });
+    }
   },
 };
 
@@ -208,7 +209,7 @@ export class StoreUsageExamples {
   }
 
   // 显示网络错误
-  static handleNetworkError(error: any) {
+  static handleNetworkError(_error: any) {
     // 静默处理错误
 
     if (!uiStore.networkStatus.isConnected) {
@@ -254,27 +255,27 @@ export class StoreUsageExamples {
     try {
       const updateManager = wx.getUpdateManager();
 
-      updateManager.onCheckForUpdate((res) => {
+      updateManager.onCheckForUpdate(async (res) => {
         if (res.hasUpdate) {
-          uiStore.showModal({
+          const result = await uiStore.showModal({
             title: "发现新版本",
             content: "发现新版本，是否立即更新？",
-            onConfirm: () => {
-              uiStore.showLoading("更新中...");
-            },
           });
+          if (result.confirm) {
+            uiStore.showLoading("更新中...");
+          }
         }
       });
 
-      updateManager.onUpdateReady(() => {
+      updateManager.onUpdateReady(async () => {
         uiStore.hideLoading();
-        uiStore.showModal({
+        const result = await uiStore.showModal({
           title: "更新完成",
           content: "新版本已准备好，是否立即重启应用？",
-          onConfirm: () => {
-            updateManager.applyUpdate();
-          },
         });
+        if (result.confirm) {
+          updateManager.applyUpdate();
+        }
       });
 
       updateManager.onUpdateFailed(() => {
@@ -328,7 +329,7 @@ export class StoreDataSync {
     }
   }
 
-  private static async mockSyncApi(userData: any) {
+  private static async mockSyncApi(_userData: any) {
     return new Promise((resolve) => {
       setTimeout(resolve, 1000);
     });
@@ -356,7 +357,11 @@ export class StoreListeners {
     // 模拟监听逻辑
     setInterval(() => {
       if (userStore.isLoggedIn && !userStore.checkAuthStatus()) {
-        uiStore.showToast("登录状态已过期", "warning");
+        // 检查是否通过扫码进入（有邀请码），如果是则不显示过期提示
+        const inviteCode = wx.getStorageSync("inviteCode");
+        if (!inviteCode) {
+          uiStore.showToast("登录状态已过期", "warning");
+        }
       }
     }, 60000); // 每分钟检查一次
   }

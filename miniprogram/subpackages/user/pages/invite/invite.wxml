@@ -201,12 +201,12 @@
           <view class="action-row">
             <!-- 发送给朋友 -->
             <button bindtap="onShareImageToFriends" class="action-circle share-btn">
-              <t-icon name="share-1-filled" size="28" color="#fff" />
+              <t-icon name="share-1-filled" size="24" color="#fff" />
               <text class="action-label">发送给朋友</text>
             </button>
             <!-- 保存到相册 -->
             <button class="action-circle save-btn" bindtap="onSavePoster">
-              <t-icon name="download" size="28" color="#fff" />
+              <t-icon name="download" size="24" color="#fff" />
               <text class="action-label">保存到相册</text>
             </button>
           </view>

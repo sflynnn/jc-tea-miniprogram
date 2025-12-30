@@ -110,7 +110,10 @@ Page({
     scrollWithAnimation: false, // 是否使用动画滚动
   },
 
-  onLoad() {
+  onLoad(options?: AnyObject) {
+    // 处理启动参数（邀请码等）
+    this.handlePageOptions(options);
+
     // 获取胶囊按钮位置信息，计算通知图标对齐位置
     this.initNavBarPosition();
     // 绑定Store
@@ -548,6 +551,31 @@ Page({
       (this as any)._isScrollPaused = false;
       (this as any)._resumeTimer = null;
     }, 2000); // 2秒后恢复
+  },
+
+  /**
+   * 处理页面启动参数
+   */
+  handlePageOptions(options?: AnyObject) {
+    if (!options) return;
+
+    // 处理邀请码
+    if (options.inviteCode) {
+      const inviteCode = options.inviteCode;
+      console.log("页面收到邀请码:", inviteCode);
+
+      // 存储邀请码到本地缓存
+      wx.setStorageSync("inviteCode", inviteCode);
+
+      // 如果用户未登录，显示邀请提示
+      if (!userStore.isLoggedIn) {
+        uiStore.showToast(`欢迎通过邀请码 ${inviteCode} 进入！注册即可获得奖励`, "info");
+      } else {
+        // 如果用户已登录，可以在这里处理已登录用户的邀请逻辑
+        // 例如：绑定邀请关系或显示邀请信息
+        console.log("已登录用户通过邀请码进入:", inviteCode);
+      }
+    }
   },
 
   /**
@@ -1301,6 +1329,9 @@ Page({
         throw new Error("登录凭证获取失败");
       }
 
+      // 获取邀请码（如果存在）
+      const inviteCode = wx.getStorageSync("inviteCode") || undefined;
+
       // 调用登录API
       const response = await AuthApi.wechatLogin({
         code: loginRes.code,
@@ -1313,6 +1344,7 @@ Page({
               gender: e.detail.userInfo.gender,
             }
           : undefined,
+        inviteCode: inviteCode,
       });
 
       if (!response.success || !response.data) {
@@ -1329,6 +1361,18 @@ Page({
       });
 
       uiStore.showToast("登录成功", "success");
+
+      // 如果是通过邀请码进入且为新用户，显示邀请奖励提示
+      if (inviteCode && data.isNewUser) {
+        setTimeout(() => {
+          uiStore.showToast("恭喜获得邀请奖励！", "success");
+        }, 1000);
+      }
+
+      // 登录成功后清除邀请码（避免重复使用）
+      if (inviteCode) {
+        wx.removeStorageSync("inviteCode");
+      }
 
       // 登录成功后刷新页面数据
       this.loadPageData();
