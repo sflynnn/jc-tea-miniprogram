@@ -61,6 +61,7 @@ export const appStore = observable({
     enableDebug: initialConfig.enableDebug || false,
     autoLogin: initialConfig.autoLogin !== false,
     cacheExpireTime: initialConfig.cacheExpireTime || 24 * 60 * 60 * 1000, // 24小时
+    enableWechatPaymentMock: initialConfig.enableWechatPaymentMock || true, // 是否启用微信支付mock
   },
 
   // 应用状态
@@ -125,6 +126,7 @@ export const appStore = observable({
       enableDebug: boolean;
       autoLogin: boolean;
       cacheExpireTime: number;
+      enableWechatPaymentMock: boolean;
     }>
   ) {
     this.config = { ...this.config, ...config };

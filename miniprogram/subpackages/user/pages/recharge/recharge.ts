@@ -17,7 +17,7 @@ Page({
     customAmountSelected: false, // 是否选择了自定义金额
     calculatedBonus: 0, // 计算出的赠送金额（用于自定义金额）
     agreed: false, // 是否同意协议
-    useMockPayment: false, // 是否使用模拟支付（开发测试用）。设为 false 将调用真实微信支付
+    useMockPayment: true, // 是否使用模拟支付（开发测试用）。设为 false 将调用真实微信支付
     rechargeOptions: [] as Array<any>, // 从接口加载的充值档次
     // 充值方式与汇总
     rechargeMethods: [] as RechargeMethodItem[],

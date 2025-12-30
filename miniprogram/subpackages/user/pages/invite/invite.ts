@@ -58,7 +58,8 @@ Page({
     // 尝试加载小程序码（异步，不影响主要展示）
     try {
       const res = await inviteApi.getQrcode();
-      const isSuccess = (res as any).code === 200 || (res as any).code === "0000" || (res as any).success === true;
+      const isSuccess =
+        (res as any).code === 200 || (res as any).code === "0000" || (res as any).success === true;
       if (res && isSuccess && (res as any).data?.qrcodeData) {
         this.setData({ qrcodeData: (res as any).data.qrcodeData });
       }
@@ -242,7 +243,8 @@ Page({
 
       const res = await inviteApi.getQrcode({}, { showLoading: false });
       // 支持多种成功码判断，与 inviteStore 保持一致
-      const isSuccess = (res as any).code === 200 || (res as any).code === "0000" || (res as any).success === true;
+      const isSuccess =
+        (res as any).code === 200 || (res as any).code === "0000" || (res as any).success === true;
 
       if (res && isSuccess && (res as any).data?.qrcodeData) {
         const qrcodeData = (res as any).data.qrcodeData;
@@ -260,7 +262,7 @@ Page({
     const skipPreview = options?.skipPreview === true;
     const fromModal = options?.fromModal === true;
     const that = this as any;
-    uiStore.showLoading("生成名片中...");
+    uiStore.showLoading("生成海报中...");
 
     try {
       const user = userStore.user;
@@ -418,7 +420,7 @@ Page({
                     }
                   }
 
-                  uiStore.showToast("名片生成成功", "success");
+                  uiStore.showToast("海报生成成功", "success");
                 },
                 fail: () => {
                   that.setData({ posterTempPath: "preview" });

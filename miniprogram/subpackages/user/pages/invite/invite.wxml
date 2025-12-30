@@ -124,7 +124,7 @@
         </view>
         <view class="step">
           <view class="step-icon"><t-icon name="check" size="28" color="#114C86" /></view>
-          <view class="step-text">完成首单</view>
+          <view class="step-text">完成充值</view>
         </view>
         <view class="step">
           <view class="step-icon"><t-icon name="gift" size="28" color="#114C86" /></view>
@@ -140,7 +140,7 @@
 
         <button class="generate-btn" bindtap="onGenerateInvitePoster">
           <t-icon name="image-filled" size="24" color="#fff" />
-          <text class="btn-text">生成图片</text>
+          <text class="btn-text">生成海报</text>
         </button>
       </view>
     </view>

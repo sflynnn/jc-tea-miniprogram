@@ -1,5 +1,5 @@
 // pages/payment/payment.ts
-import { uiStore, createStoreBindings } from "../../../../store/index";
+import { uiStore, createStoreBindings, appStore } from "../../../../store/index";
 import { userStore } from "../../../../store/user";
 import { paymentsApi, ordersApi } from "../../../../services/api/index";
 import { AuthApi } from "../../../../services/api/auth";
@@ -211,7 +211,7 @@ Page({
    * 倒计时超时处理 - 取消订单
    */
   async handleCountdownTimeout() {
-    const { orderId, orderNo } = this.data;
+    const { orderId } = this.data;
 
     if (!orderId) {
       console.warn("订单ID不存在，无法取消订单");
@@ -299,62 +299,93 @@ Page({
       if (this.data.paymentMethod === "wechat") {
         // 微信支付
         if (payInfo) {
-          // 已接入微信支付：调起微信支付
-          uiStore.showLoading("调起微信支付...");
-
-          try {
-            await this.requestWechatPayment(payInfo);
-            // 立即给用户反馈并开始确认
-            uiStore.showToast("支付已完成，正在确认支付结果...", "success");
-
-            // 开始轮询支付状态（使用 payment.id，即已保存到 this.data.paymentId）
-            uiStore.showLoading("确认支付结果...");
-            let confirmed = false;
+          // 检查是否启用微信支付mock
+          if (appStore.config.enableWechatPaymentMock) {
+            // 使用mock支付
+            uiStore.showLoading("模拟支付中...");
             try {
-              for (let i = 0; i < 3; i++) {
-                // 使用 paymentsApi.getPaymentDetail 查询支付状态
-                const detailRes = await paymentsApi.getPaymentDetail(this.data.paymentId);
-                console.log("getPaymentDetail:", detailRes);
-                if (detailRes.success && detailRes.data) {
-                  const status = detailRes.data.status;
-                  if (status === "success") {
-                    confirmed = true;
-                    break;
-                  }
-                  if (status === "failed") {
-                    uiStore.showToast("支付失败", "error");
-                    break;
-                  }
-                  if (status === "refunded") {
-                    uiStore.showToast("已退款", "info");
-                    break;
-                  }
-                }
-                if (i < 2) {
-                  await new Promise((r) => setTimeout(r, 1000));
-                }
+              const mockResponse = await paymentsApi.mockPaymentSuccess(this.data.paymentId, {
+                transactionId: `WECHAT_MOCK_${Date.now()}`,
+              });
+
+              if (mockResponse.success) {
+                // 清除倒计时
+                this.clearCountdown();
+
+                uiStore.hideLoading();
+                uiStore.showToast("支付成功", "success");
+
+                // 支付成功后跳转订单详情/列表
+                setTimeout(() => {
+                  this.navigateToOrderDetail();
+                }, 1500);
+              } else {
+                throw new Error(mockResponse.message || "支付失败");
               }
-            } finally {
+            } catch (err: any) {
               uiStore.hideLoading();
+              uiStore.showToast(err?.message || "支付失败", "error");
+            } finally {
+              this.setData({ submitting: false });
             }
+          } else {
+            // 已接入微信支付：调起微信支付
+            uiStore.showLoading("调起微信支付...");
 
-            // 清除倒计时
-            this.clearCountdown();
+            try {
+              await this.requestWechatPayment(payInfo);
+              // 立即给用户反馈并开始确认
+              uiStore.showToast("支付已完成，正在确认支付结果...", "success");
 
-            if (confirmed) {
-              uiStore.showToast("支付成功", "success");
-              // 支付成功后跳转订单详情/列表
-              setTimeout(() => {
-                this.navigateToOrderDetail();
-              }, 1500);
-            } else {
-              uiStore.showToast("支付已发起，正在确认中，请稍候查看订单或联系客服", "info");
+              // 开始轮询支付状态（使用 payment.id，即已保存到 this.data.paymentId）
+              uiStore.showLoading("确认支付结果...");
+              let confirmed = false;
+              try {
+                for (let i = 0; i < 3; i++) {
+                  // 使用 paymentsApi.getPaymentDetail 查询支付状态
+                  const detailRes = await paymentsApi.getPaymentDetail(this.data.paymentId);
+                  console.log("getPaymentDetail:", detailRes);
+                  if (detailRes.success && detailRes.data) {
+                    const status = detailRes.data.status;
+                    if (status === "success") {
+                      confirmed = true;
+                      break;
+                    }
+                    if (status === "failed") {
+                      uiStore.showToast("支付失败", "error");
+                      break;
+                    }
+                    if (status === "refunded") {
+                      uiStore.showToast("已退款", "info");
+                      break;
+                    }
+                  }
+                  if (i < 2) {
+                    await new Promise((r) => setTimeout(r, 1000));
+                  }
+                }
+              } finally {
+                uiStore.hideLoading();
+              }
+
+              // 清除倒计时
+              this.clearCountdown();
+
+              if (confirmed) {
+                uiStore.showToast("支付成功", "success");
+                // 支付成功后跳转订单详情/列表
+                setTimeout(() => {
+                  this.navigateToOrderDetail();
+                }, 1500);
+              } else {
+                uiStore.showToast("支付已发起，正在确认中，请稍候查看订单或联系客服", "info");
+              }
+            } catch (err: any) {
+              uiStore.hideLoading();
+              uiStore.showToast(err?.message || "支付失败", "error");
+            } finally {
+              this.setData({ submitting: false });
             }
-          } catch (err: any) {
-            uiStore.hideLoading();
-            uiStore.showToast(err?.message || "支付失败", "error");
-          } finally {
-            this.setData({ submitting: false });
           }
         } else {
           // 后端未返回微信支付参数：停止并提示（真实支付测试时不应使用 mock）
@@ -521,9 +552,9 @@ Page({
     const { orderId } = this.data;
 
     if (orderId) {
-      // 如果有订单ID，直接跳转到订单详情页
+      // 如果有订单ID，直接跳转到订单详情页，并标记为强制刷新
       wx.redirectTo({
-        url: `/subpackages/order/pages/order-detail/order-detail?id=${orderId}`,
+        url: `/subpackages/order/pages/order-detail/order-detail?id=${orderId}&forceRefresh=true&fromPayment=true`,
       });
     } else {
       // 如果没有订单ID，跳转到订单列表页

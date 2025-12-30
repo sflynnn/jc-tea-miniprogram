@@ -1,16 +1,64 @@
 // app.ts
 import { appStore, userStore, uiStore } from "./store/index";
 
+// 处理小程序启动参数
+function handleLaunchOptions(options?: WechatMiniprogram.App.LaunchShowOption) {
+  if (!options) return;
+
+  // 处理邀请码：优先从 query.inviteCode，其次从 query.scene 解析
+  let inviteCode = "";
+
+  // 方式1：直接从 query.inviteCode 获取（分享链接方式）
+  if (options.query?.inviteCode) {
+    inviteCode = options.query.inviteCode as string;
+  }
+
+  // 方式2：从 query.scene 解析（小程序码方式）
+  if (!inviteCode && options.query?.scene) {
+    try {
+      const sceneStr = decodeURIComponent(options.query.scene as string);
+      // 解析 scene 参数（格式：ic=TE3Q7D3Q 或 key=val&key2=val2）
+      const params: Record<string, string> = {};
+      sceneStr.split("&").forEach((pair) => {
+        const idx = pair.indexOf("=");
+        if (idx > -1) {
+          const k = pair.slice(0, idx);
+          const v = pair.slice(idx + 1);
+          if (k) params[k] = v;
+        }
+      });
+      // 支持多种 key：ic, inviteCode, code
+      inviteCode = params.ic || params.inviteCode || params.code || "";
+    } catch (e) {
+      // decodeURIComponent 解析失败，静默处理
+    }
+  }
+
+  // 存储邀请码到本地缓存
+  if (inviteCode) {
+    wx.setStorageSync("inviteCode", inviteCode);
+  }
+
+  // 处理场景值
+  if (options.scene) {
+    // 扫码进入的场景值：1011-1013, 1047-1049, 1124-1126
+    const scanScenes = [1011, 1012, 1013, 1047, 1048, 1049, 1124, 1125, 1126];
+    if (scanScenes.includes(options.scene)) {
+      // 通过扫码进入小程序
+    }
+  }
+}
+
 App<IAppOption>({
   globalData: {},
 
-  onLaunch(options?: WechatMiniprogram.LaunchOptionsApp) {
+  onLaunch(options: WechatMiniprogram.App.LaunchShowOption) {
     // 初始化应用Store
     appStore.initSystemInfo();
     appStore.onAppLaunch();
 
     // 处理启动参数（邀请码等）
-    this.handleLaunchOptions(options);
+    handleLaunchOptions(options);
 
     // 监听隐私授权需求事件
     // 当用户触发隐私接口（如 getLocation、chooseLocation 等）时，会触发此事件
@@ -22,11 +70,11 @@ App<IAppOption>({
         // 使用全局 modal 引导用户查看隐私政策并选择是否同意
         uiStore
           .showModal({
-          title: "隐私授权",
-          content:
-            "我们需要获取您的位置信息以提供更好的服务。请先查看隐私政策，了解我们如何保护您的隐私。",
-          confirmText: "查看隐私政策",
-          cancelText: "暂不同意",
+            title: "隐私授权",
+            content:
+              "我们需要获取您的位置信息以提供更好的服务。请先查看隐私政策，了解我们如何保护您的隐私。",
+            confirmText: "查看隐私政策",
+            cancelText: "暂不同意",
           })
           .then((res) => {
             if (res.confirm) {
@@ -42,12 +90,12 @@ App<IAppOption>({
                       confirmText: "同意",
                       cancelText: "拒绝",
                     });
-                        if (authRes.confirm) {
-                          resolve({ buttonId: "agree" });
-                        } else {
-                          resolve({ buttonId: "disagree" });
-                          uiStore.showToast("需要授权才能使用该功能", "info");
-                        }
+                    if (authRes.confirm) {
+                      resolve({ buttonId: "agree" });
+                    } else {
+                      resolve({ buttonId: "disagree" });
+                      uiStore.showToast("需要授权才能使用该功能", "info");
+                    }
                   }, 500);
                 },
                 fail: async () => {
@@ -58,11 +106,11 @@ App<IAppOption>({
                     confirmText: "同意",
                     cancelText: "拒绝",
                   });
-                      if (authRes.confirm) {
-                        resolve({ buttonId: "agree" });
-                      } else {
-                        resolve({ buttonId: "disagree" });
-                      }
+                  if (authRes.confirm) {
+                    resolve({ buttonId: "agree" });
+                  } else {
+                    resolve({ buttonId: "disagree" });
+                  }
                 },
               });
             } else {
@@ -70,7 +118,7 @@ App<IAppOption>({
               resolve({ buttonId: "disagree" });
               uiStore.showToast("需要授权才能使用该功能", "info");
             }
-        });
+          });
       });
     }
 
@@ -89,11 +137,11 @@ App<IAppOption>({
     if (!isLoggedIn && appStore.config.autoLogin) {
       // 自动登录
       wx.login({
-        success: (res) => {
+        success: (_res) => {
           // 发送 res.code 到后台换取 openId, sessionKey, unionId
           // 这里可以调用登录API
         },
-        fail: (error) => {
+        fail: (_error) => {
           // 自动登录失败，静默处理
         },
       });
@@ -110,59 +158,11 @@ App<IAppOption>({
         const isConnected = res.networkType !== "none";
         uiStore.updateNetworkStatus(isConnected, res.networkType);
       },
-      fail: (error) => {
+      fail: (_error) => {
         // 如果获取失败，默认设置为已连接，避免阻塞用户操作
         uiStore.updateNetworkStatus(true, "unknown");
       },
     });
-  },
-
-  // 处理小程序启动参数
-  handleLaunchOptions(options?: WechatMiniprogram.LaunchOptionsApp) {
-    if (!options) return;
-
-    // 处理邀请码：优先从 query.inviteCode，其次从 query.scene 解析
-    let inviteCode = "";
-
-    // 方式1：直接从 query.inviteCode 获取（分享链接方式）
-    if (options.query?.inviteCode) {
-      inviteCode = options.query.inviteCode as string;
-    }
-
-    // 方式2：从 query.scene 解析（小程序码方式）
-    if (!inviteCode && options.query?.scene) {
-      try {
-        const sceneStr = decodeURIComponent(options.query.scene as string);
-        // 解析 scene 参数（格式：ic=TE3Q7D3Q 或 key=val&key2=val2）
-        const params: Record<string, string> = {};
-        sceneStr.split("&").forEach((pair) => {
-          const idx = pair.indexOf("=");
-          if (idx > -1) {
-            const k = pair.slice(0, idx);
-            const v = pair.slice(idx + 1);
-            if (k) params[k] = v;
-          }
-        });
-        // 支持多种 key：ic, inviteCode, code
-        inviteCode = params.ic || params.inviteCode || params.code || "";
-      } catch (e) {
-        // decodeURIComponent 解析失败，静默处理
-      }
-    }
-
-    // 存储邀请码到本地缓存
-    if (inviteCode) {
-      wx.setStorageSync("inviteCode", inviteCode);
-    }
-
-    // 处理场景值
-    if (options.scene) {
-      // 扫码进入的场景值：1011-1013, 1047-1049, 1124-1126
-      const scanScenes = [1011, 1012, 1013, 1047, 1048, 1049, 1124, 1125, 1126];
-      if (scanScenes.includes(options.scene)) {
-        // 通过扫码进入小程序
-      }
-    }
   },
 
   onShow() {
@@ -173,7 +173,7 @@ App<IAppOption>({
     appStore.onAppBackground();
   },
 
-  onError(error) {
+  onError(_error) {
     // 显示错误提示
     uiStore.showToast("应用发生错误，请重试", "error");
 

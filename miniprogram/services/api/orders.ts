@@ -147,11 +147,16 @@ class OrdersApi {
   /**
    * 获取订单详情
    * GET /api/orders/app/orders/{id}/
+   * @param id 订单ID
+   * @param skipCache 是否跳过缓存，默认false
    */
-  public async getOrderDetail(id: number): Promise<ApiResponse<MiniProgramOrderDetail>> {
+  public async getOrderDetail(
+    id: number,
+    skipCache: boolean = false
+  ): Promise<ApiResponse<MiniProgramOrderDetail>> {
     return request.get<MiniProgramOrderDetail>(`${this.BASE_PATH}/${id}/`, undefined, {
-      useCache: true,
-      cacheTime: 2 * 60 * 1000, // 2分钟缓存
+      useCache: !skipCache, // 根据skipCache决定是否使用缓存
+      cacheTime: skipCache ? 0 : 2 * 60 * 1000, // 强制刷新时不缓存
       showLoading: true,
     });
   }

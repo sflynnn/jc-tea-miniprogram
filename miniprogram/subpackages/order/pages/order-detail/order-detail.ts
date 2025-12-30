@@ -2,7 +2,7 @@
 import { uiStore, createStoreBindings } from "../../../../store/index";
 import { userStore } from "../../../../store/user";
 import { ordersApi } from "../../../../services/api/index";
-import type { MiniProgramOrderDetail, OrderStatus } from "../../../../services/api/orders";
+import type { MiniProgramOrderDetail } from "../../../../services/api/orders";
 import { calculateRemainingTime, formatCountdownText } from "../../../../utils/order-countdown";
 
 Page({
@@ -61,13 +61,16 @@ Page({
     }
 
     this.setData({ orderId });
-    this.loadOrderDetail();
+
+    // 检查是否需要强制刷新（从支付页面跳转过来）
+    const forceRefresh = options.forceRefresh === "true" || options.fromPayment === "true";
+    this.loadOrderDetail(forceRefresh);
   },
 
   onShow() {
-    // 页面显示时刷新订单详情
+    // 页面显示时刷新订单详情（非强制刷新，避免缓存问题）
     if (this.data.orderId) {
-      this.loadOrderDetail();
+      this.loadOrderDetail(false);
     }
   },
 
@@ -78,12 +81,13 @@ Page({
 
   /**
    * 加载订单详情
+   * @param forceRefresh 是否强制刷新，跳过缓存
    */
-  async loadOrderDetail() {
+  async loadOrderDetail(forceRefresh: boolean = false) {
     try {
       this.setData({ loading: true });
 
-      const response = await ordersApi.getOrderDetail(this.data.orderId);
+      const response = await ordersApi.getOrderDetail(this.data.orderId, forceRefresh);
 
       if (response.success && response.data) {
         this.setData({
@@ -191,7 +195,7 @@ Page({
           this.startCountdown(timeoutAt);
         }
       }
-      } catch (error: any) {
+    } catch (error: any) {
       uiStore.showToast(error.message || "取消订单失败", "error");
       // 如果取消失败，且订单状态还是待付款，重新启动倒计时
       if (this.data.order.status === "pending_payment" && timeoutAt && wasCountdownActive) {
