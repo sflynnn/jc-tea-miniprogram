@@ -18,6 +18,7 @@ const getEnvByMiniProgramEnv = (): (typeof ENV)[keyof typeof ENV] => {
   try {
     const accountInfo = wx.getAccountInfoSync();
     const envVersion = accountInfo.miniProgram.envVersion;
+    console.log("envVersion", envVersion);
 
     // 只有开发版使用开发环境，体验版和正式版都使用生产环境
     if (envVersion === "develop") {

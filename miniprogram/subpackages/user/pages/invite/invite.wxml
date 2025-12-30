@@ -198,7 +198,6 @@
           </view>
         </block>
         <block wx:elif="{{isGeneratedInModal}}">
-          <view class="action-row">
             <!-- 发送给朋友 -->
             <button bindtap="onShareImageToFriends" class="action-circle share-btn">
               <t-icon name="share-1-filled" size="24" color="#fff" />
@@ -209,7 +208,6 @@
               <t-icon name="download" size="24" color="#fff" />
               <text class="action-label">保存到相册</text>
             </button>
-          </view>
         </block>
       </view>
     </view>

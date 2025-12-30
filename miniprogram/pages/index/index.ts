@@ -108,6 +108,8 @@ Page({
     // 商品滚动控制
     scrollLeft: 0, // scroll-view 的滚动位置
     scrollWithAnimation: false, // 是否使用动画滚动
+    // 邀请码（扫码或链接带入）
+    inviteCode: "" as string,
   },
 
   onLoad(options?: AnyObject) {
@@ -117,6 +119,8 @@ Page({
     // 获取胶囊按钮位置信息，计算通知图标对齐位置
     this.initNavBarPosition();
     // 绑定Store
+    // createPageStoreBindings 返回 { storeBindings: { destroy() { ... } } }
+    // 这里直接保存内部 storeBindings，方便页面在 onUnload 时调用 destroy()
     (this as any).storeBindings = StoreUtils.createPageStoreBindings(this, {
       user: ["user", "isLoggedIn"],
       ui: ["loading", "networkStatus"],
@@ -124,7 +128,7 @@ Page({
       actions: {
         ui: ["showToast", "showLoading", "hideLoading"],
       },
-    });
+    }).storeBindings;
 
     // 设置当前页面
     uiStore.setCurrentPage("/pages/index/index");
@@ -557,22 +561,67 @@ Page({
    * 处理页面启动参数
    */
   handlePageOptions(options?: AnyObject) {
-    if (!options) return;
+    console.log("handlePageOptions called, initial options:", options);
 
-    // 处理邀请码
-    if (options.inviteCode) {
-      const inviteCode = options.inviteCode;
+    // 优先使用传入的 options（在多数场景下 onLoad 会提供）
+    let parsedOptions: AnyObject | undefined = options && Object.keys(options).length ? options : undefined;
+
+    // 如果 options 为空，尝试使用同步接口获取启动/进入参数（真机扫码常出现 onLoad options 为空）
+    if (!parsedOptions) {
+      try {
+        const enter = (wx.getEnterOptionsSync && wx.getEnterOptionsSync()) || (wx.getLaunchOptionsSync && wx.getLaunchOptionsSync && wx.getLaunchOptionsSync());
+        console.log("enterOptionsSync:", enter);
+        if (enter) {
+          // getEnterOptionsSync 返回 { path, query, scene, shareTicket, referrerInfo }
+          if (enter.query && Object.keys(enter.query).length) {
+            parsedOptions = enter.query as AnyObject;
+          } else if (enter.scene) {
+            parsedOptions = { scene: String(enter.scene) };
+          }
+        }
+      } catch (err) {
+        console.warn("获取 enter/launch options 同步接口失败:", err);
+      }
+    }
+
+    console.log("最终解析到的 options:", parsedOptions);
+    if (!parsedOptions) return;
+
+    // 解析 scene（如果 scene 中携带了参数，例如通过短 scene 承载的 query）
+    const parseSceneParams = (sceneStr: string) => {
+      const decoded = decodeURIComponent(sceneStr || "");
+      const params: AnyObject = {};
+      // 支持常见的 key=val&k2=v2 格式
+      decoded.split("&").forEach((pair) => {
+        const idx = pair.indexOf("=");
+        if (idx > -1) {
+          const k = pair.slice(0, idx);
+          const v = pair.slice(idx + 1);
+          if (k) params[k] = v;
+        }
+      });
+      return params;
+    };
+
+    // 处理邀请码：优先从 parsedOptions.inviteCode，若无则尝试从 scene 解析
+    let inviteCode = parsedOptions.inviteCode || "";
+    if (!inviteCode && parsedOptions.scene) {
+      const sceneParams = parseSceneParams(String(parsedOptions.scene));
+      inviteCode = sceneParams.inviteCode || sceneParams.code || sceneParams.invite || "";
+    }
+
+    if (inviteCode) {
       console.log("页面收到邀请码:", inviteCode);
-
       // 存储邀请码到本地缓存
       wx.setStorageSync("inviteCode", inviteCode);
+      // 将邀请码显示在首页
+      this.setData({ inviteCode });
 
       // 如果用户未登录，显示邀请提示
       if (!userStore.isLoggedIn) {
         uiStore.showToast(`欢迎通过邀请码 ${inviteCode} 进入！注册即可获得奖励`, "info");
       } else {
-        // 如果用户已登录，可以在这里处理已登录用户的邀请逻辑
-        // 例如：绑定邀请关系或显示邀请信息
+        // 已登录用户通过邀请码进入的处理（可扩展）
         console.log("已登录用户通过邀请码进入:", inviteCode);
       }
     }
