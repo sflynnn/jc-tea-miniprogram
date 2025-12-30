@@ -607,7 +607,8 @@ Page({
     let inviteCode = parsedOptions.inviteCode || "";
     if (!inviteCode && parsedOptions.scene) {
       const sceneParams = parseSceneParams(String(parsedOptions.scene));
-      inviteCode = sceneParams.inviteCode || sceneParams.code || sceneParams.invite || "";
+      // 支持多种 key：ic（小程序码）、inviteCode、code、invite
+      inviteCode = sceneParams.ic || sceneParams.inviteCode || sceneParams.code || sceneParams.invite || "";
     }
 
     if (inviteCode) {

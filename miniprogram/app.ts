@@ -121,23 +121,46 @@ App<IAppOption>({
   handleLaunchOptions(options?: WechatMiniprogram.LaunchOptionsApp) {
     if (!options) return;
 
-    // 处理邀请码
-    if (options.query && options.query.inviteCode) {
-      const inviteCode = options.query.inviteCode;
-      // 将邀请码存储到本地缓存，供后续使用
-      wx.setStorageSync("inviteCode", inviteCode);
-      console.log("检测到邀请码:", inviteCode);
+    // 处理邀请码：优先从 query.inviteCode，其次从 query.scene 解析
+    let inviteCode = "";
+
+    // 方式1：直接从 query.inviteCode 获取（分享链接方式）
+    if (options.query?.inviteCode) {
+      inviteCode = options.query.inviteCode as string;
     }
 
-    // 处理其他启动参数（如scene等）
+    // 方式2：从 query.scene 解析（小程序码方式）
+    if (!inviteCode && options.query?.scene) {
+      try {
+        const sceneStr = decodeURIComponent(options.query.scene as string);
+        // 解析 scene 参数（格式：ic=TE3Q7D3Q 或 key=val&key2=val2）
+        const params: Record<string, string> = {};
+        sceneStr.split("&").forEach((pair) => {
+          const idx = pair.indexOf("=");
+          if (idx > -1) {
+            const k = pair.slice(0, idx);
+            const v = pair.slice(idx + 1);
+            if (k) params[k] = v;
+          }
+        });
+        // 支持多种 key：ic, inviteCode, code
+        inviteCode = params.ic || params.inviteCode || params.code || "";
+      } catch (e) {
+        // decodeURIComponent 解析失败，静默处理
+      }
+    }
+
+    // 存储邀请码到本地缓存
+    if (inviteCode) {
+      wx.setStorageSync("inviteCode", inviteCode);
+    }
+
+    // 处理场景值
     if (options.scene) {
-      console.log("启动场景值:", options.scene);
-      // 可以根据不同场景值进行不同处理
-      // 例如：扫码进入（scene: 1011-1013, 1047-1049）
+      // 扫码进入的场景值：1011-1013, 1047-1049, 1124-1126
       const scanScenes = [1011, 1012, 1013, 1047, 1048, 1049, 1124, 1125, 1126];
       if (scanScenes.includes(options.scene)) {
-        console.log("通过扫码进入小程序");
-        // 可以在这里添加扫码进入的特殊处理逻辑
+        // 通过扫码进入小程序
       }
     }
   },

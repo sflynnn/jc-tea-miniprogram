@@ -41,7 +41,10 @@ export const inviteStore = observable({
     inviteStore.setLoading("statistics", true);
     try {
       const res = await inviteApi.getStatistics();
-      if (res && (res as any).code === 200 && (res as any).data) {
+      // 支持 code === 200 或 code === "0000" 或 success === true
+      const isSuccess = (res as any).code === 200 || (res as any).code === "0000" || (res as any).success === true;
+
+      if (res && isSuccess && (res as any).data) {
         inviteStore.setStatistics((res as any).data);
       }
     } catch (error) {

@@ -49,6 +49,7 @@ Page({
   async loadData() {
     // 加载统计数据与奖励历史
     await Promise.all([inviteStore.fetchStatistics(), inviteStore.fetchRewards()]);
+
     this.setData({
       statistics: inviteStore.statistics,
       rewardList: inviteStore.rewardList,
@@ -57,7 +58,8 @@ Page({
     // 尝试加载小程序码（异步，不影响主要展示）
     try {
       const res = await inviteApi.getQrcode();
-      if (res && (res as any).code === 200 && (res as any).data?.qrcodeData) {
+      const isSuccess = (res as any).code === 200 || (res as any).code === "0000" || (res as any).success === true;
+      if (res && isSuccess && (res as any).data?.qrcodeData) {
         this.setData({ qrcodeData: (res as any).data.qrcodeData });
       }
     } catch (e) {
@@ -239,8 +241,10 @@ Page({
       }
 
       const res = await inviteApi.getQrcode({}, { showLoading: false });
+      // 支持多种成功码判断，与 inviteStore 保持一致
+      const isSuccess = (res as any).code === 200 || (res as any).code === "0000" || (res as any).success === true;
 
-      if (res && (res as any).code === "0000" && (res as any).data?.qrcodeData) {
+      if (res && isSuccess && (res as any).data?.qrcodeData) {
         const qrcodeData = (res as any).data.qrcodeData;
         this.setData({ qrcodeData });
         return qrcodeData;
